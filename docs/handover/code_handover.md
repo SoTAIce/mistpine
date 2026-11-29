@@ -135,3 +135,4 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 
 ### 待主会话裁决
 - 晾挂底片的"遮罩上微光"是我加的提示（暗面的规则是只有光区、红光点、声波、叠影头部始终可见）。如果觉得破坏规则，把 `world.ts` 里 `decoGlow` 去掉即可。
+- **还没做**：总控转达的第 4 项"`caught()` 里的 `flag_faded_<char>` 记在被抓的人（`m.id`）身上，现在记在当前角色身上"。消息在暂停通知之后才读到，按暂停要求没有动手。改动在 `GameScene.caught` / `restoreCheckpoint` 附近，很小。
