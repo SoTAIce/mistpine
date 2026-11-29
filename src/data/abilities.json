@@ -12,7 +12,7 @@
   "passive_gate_listen": { "gate_radius_tiles": 2, "monster_radius_tiles": 16, "update_interval": 0.5 },
   "ability_slingshot": {
     "type": "aimed", "range": 128, "projectile_speed": 240, "cooldown": 1.0,
-    "ammo_item": "item_pebble", "faulty_lamp_flicker": 10
+    "ammo_item": "item_pebble", "faulty_lamp_flicker": 14
   },
   "ability_emp": {
     "type": "aimed", "range": 80, "needs_los": false, "cooldown": 2,

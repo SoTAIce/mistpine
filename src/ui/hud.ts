@@ -69,6 +69,16 @@ export class Hud {
     this.subTimer = sec;
   }
 
+  /** 清掉临时提示（toast、字幕、字卡、白屏）：段落跳转/新游戏时用，避免上一段的提示残留 */
+  clearTransient(): void {
+    this.toasts.replaceChildren();
+    this.el.querySelectorAll('.hud-film').forEach((e) => e.remove());
+    this.sub.classList.add('hidden');
+    this.subTimer = 0;
+    this.card(null);
+    this.whiteout(false);
+  }
+
   whiteout(on: boolean): void { this.flashEl.classList.toggle('on', on); }
 
   /** 全屏字卡（标题卡、章节结束）。text=null 收起 */

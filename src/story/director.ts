@@ -30,6 +30,8 @@ export class Director {
   private flag(f: string): boolean { return this.st.hasFlag(f); }
   private get mapId(): string { return this.s.world?.id ?? ''; }
   get isBusy(): boolean { return this.busy > 0; }
+  /** 每次 reset 加 1：旧过场的 Promise 续上时据此判断已经作废 */
+  private epoch = 0;
 
   /** 一次性事件标记（存进 vars，被抓回滚也保留） */
   private once(key: string): boolean {
@@ -42,9 +44,10 @@ export class Director {
   /** 过场：锁操作，跑完解锁；同一时间只跑一个，后来的排队 */
   private cut(fn: () => Promise<void>): void {
     const run = async () => {
+      const ep = this.epoch;
       this.busy++; this.s.cutscene++;
       try { await fn(); } catch (e) { console.error('[director] 过场出错', e); }
-      finally { this.busy--; this.s.cutscene = Math.max(0, this.s.cutscene - 1); }
+      finally { if (ep === this.epoch) { this.busy--; this.s.cutscene = Math.max(0, this.s.cutscene - 1); } }
     };
     if (this.busy > 0) this.pending.push(run); else void run();
   }
@@ -55,7 +58,12 @@ export class Director {
    */
   private async dlg(...ids: string[]): Promise<boolean> {
     const order = [...ids.filter((i) => DATA.dialogues[i] && !isPlaceholderDialogue(i)), ...ids.filter((i) => DATA.dialogues[i] && isPlaceholderDialogue(i))];
-    for (const id of order) if (await this.s.playDialogue(id)) return true;
+    const ep = this.epoch;
+    for (const id of order) {
+      const ok = await this.s.playDialogue(id);
+      if (ep !== this.epoch) return new Promise<boolean>(() => {}); // 跳段后旧过场停在这里，不再往下走
+      if (ok) return true;
+    }
     return false;
   }
 
@@ -450,8 +458,6 @@ export class Director {
     }
   }
 
-  autoCheckpointOnCross(_o: WObj, _to: LayerId): boolean { return true; }
-
   onGateCrossed(o: WObj, to: LayerId): void {
     const s = this.s;
     if (o.def.id === 'gate_school_darkroom') {
@@ -463,7 +469,13 @@ export class Director {
         s.world!.setObj('gate_school_darkroom', { state: 'closed' }, s.viewLayer); // 红灯熄灭
         s.todOverride = null;
         this.st.setFlag('flag_saw_afterimage');
-        this.cut(async () => { await this.dlg('dlg_ch1_school_back', 'dlg_ch1_school_return'); this.st.setFlag('flag_school_dark_done'); this.st.addObjective('obj_develop'); });
+        this.cut(async () => {
+          await this.dlg('dlg_ch1_school_back', 'dlg_ch1_school_return');
+          this.st.setFlag('flag_school_dark_done');
+          this.st.addObjective('obj_develop');
+          // 4.4 逃回现实层：返回对白结束、叠影已回到巡逻之后再存（slice_flow §4.1、GDD §11 #43）
+          s.setCheckpoint('cp_school_darkroom_back');
+        });
       }
     }
     if (o.def.id === 'gate_forest_cabin') {
@@ -872,5 +884,10 @@ export class Director {
   }
 
   /** 调试/段落跳转后：重置导演的运行时状态 */
-  reset(): void { this.pending = []; this.busy = 0; this.s.cutscene = 0; this.hideDemo = null; this.stunHintShown = false; }
+  /** 跳段/新游戏：清空过场队列，并清掉上一段排好的定时器、相机效果和 HUD 提示（GameScene.clearTransient） */
+  reset(): void {
+    this.epoch++;
+    this.pending = []; this.busy = 0; this.s.cutscene = 0; this.hideDemo = null; this.stunHintShown = false;
+    this.s.clearTransient();
+  }
 }

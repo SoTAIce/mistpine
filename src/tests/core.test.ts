@@ -222,7 +222,8 @@ describe('save', () => {
   });
 });
 
-import { mapCheckpointId } from '../core/checkpoints';
+import { CH1_CHECKPOINT_IDS, checkpointWarning, isCh1Map, mapCheckpointId } from '../core/checkpoints';
+import directorSrc from '../story/director.ts?raw';
 describe('进图检查点（slice_flow §4）', () => {
   it('按表取 ID，照相馆/五金店/暗面松林不设', () => {
     expect(mapCheckpointId('map_backroom')).toBe('cp_backroom');
@@ -232,5 +233,25 @@ describe('进图检查点（slice_flow §4）', () => {
     expect(mapCheckpointId('map_photo_shop')).toBeNull();
     expect(mapCheckpointId('map_hardware_store')).toBeNull();
     expect(mapCheckpointId('map_test_real')).toBe('cp_test_real');
+  });
+});
+
+describe('第一章检查点 ID 只用 slice_flow §4 的表（GDD §11 #35、#43）', () => {
+  it('进图检查点、地图里的检查点触发区、导演里写死的 ID 都在表里', () => {
+    const used = new Set<string>();
+    for (const [id, raw] of Object.entries(DATA.maps)) {
+      if (!isCh1Map(id)) continue;
+      for (const l of ['layer_real', 'layer_dark'] as const) { const c = mapCheckpointId(id, l); if (c) used.add(c); }
+      for (const t of parseTiledMap(raw, id).triggers) if (t.type === 'checkpoint') used.add(t.id);
+    }
+    for (const m of directorSrc.matchAll(/setCheckpoint\('([a-z0-9_]+)'\)/g)) used.add(m[1]);
+    expect(used.size).toBeGreaterThan(10);
+    for (const id of used) expect(CH1_CHECKPOINT_IDS).toContain(id);
+    expect(used).toContain('cp_school_darkroom_back');
+  });
+  it('表外 ID 在第一章地图里给警告，测试地图不管', () => {
+    expect(checkpointWarning('map_school', 'cp_gate_school_darkroom_real')).toMatch(/表外/);
+    expect(checkpointWarning('map_school', 'cp_school_darkroom_back')).toBeNull();
+    expect(checkpointWarning('map_test_real', 'cp_whatever')).toBeNull();
   });
 });

@@ -5,6 +5,21 @@ import type { GameState } from '../core/state';
 import type { MapObject, ParsedMap } from '../world/tiled';
 import { nearestPassable, type Pt } from '../world/pathfinding';
 import { DATA } from '../data';
+import type { Manifest } from '../assets/manifest';
+
+/**
+ * 不能放进 16×16 瓦片层的高对象（例如 16×32 的晾挂底片），由程序当对象精灵画在对应地图对象的位置，
+ * 代替通用的"调查"标记。idle = 调查过之后的动画，active = 还没调查时的高亮动画（"可贴近查看"）。
+ * 精灵底边对齐对象所在格的底边，深度按底边排序，角色走到它前面/后面会正确遮挡。
+ */
+const OBJECT_SPRITES: Record<string, { key: string; idle: string; active: string; doneAlpha?: number }> = {
+  inspect_school_dark_hanging_film: {
+    key: 'tiles_dark_hanging_film',
+    idle: 'tiles_dark_hanging_film_sway',
+    active: 'tiles_dark_hanging_film_sway_highlight',
+    doneAlpha: 0.85,
+  },
+};
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
 const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned'];
@@ -14,6 +29,10 @@ export interface WObj {
   s: Record<string, unknown>;
   defaults: Record<string, unknown>;
   sprite?: Phaser.GameObjects.Image;
+  /** 对象精灵（OBJECT_SPRITES）：有它时不画通用标记 */
+  deco?: Phaser.GameObjects.Sprite;
+  /** 对象精灵的微光副本：画在黑暗遮罩上面，还没调查时在暗处也隐约看得见 */
+  decoGlow?: Phaser.GameObjects.Sprite;
   /** 运行时：闪烁剩余秒数、下一次闪的计时 */
   flicker: number;
   flickerPulse: number;
@@ -113,6 +132,16 @@ export class WorldMap {
     if (!['spawn', 'monster', 'npc'].includes(def.type)) {
       o.sprite = this.scene.add.image(def.x, def.y, 'obj_inspect').setOrigin(0.5, 0.5);
     }
+    const ds = OBJECT_SPRITES[def.id];
+    if (ds && this.scene.textures.exists(ds.key)) {
+      const m = this.scene.registry.get('manifest') as Manifest | null;
+      const [ox, oy] = m?.byKey.get(ds.key)?.origin ?? [0.5, 0];
+      const fh = this.scene.textures.getFrame(ds.key, 0)?.height ?? 32;
+      const bottom = Math.floor(def.y / 16) * 16 + 16;
+      o.deco = this.scene.add.sprite(def.x, bottom - fh * (1 - oy), ds.key, 0).setOrigin(ox, oy).setDepth(bottom - 1);
+      o.decoGlow = this.scene.add.sprite(o.deco.x, o.deco.y, ds.key, 0).setOrigin(ox, oy).setDepth(10000.5)
+        .setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.28);
+    }
     if (def.type === 'npc') {
       const npcId = String(p.npc ?? def.id);
       const cand = [`spr_${npcId}`, DATA.characters[npcId]?.sprite, `spr_${npcId.replace(/^(npc|char)_/, '')}`].filter(Boolean) as string[];
@@ -135,6 +164,7 @@ export class WorldMap {
     for (const k of SAVED_KEYS) if (k in o.s && o.s[k] !== o.defaults[k]) diff[k] = o.s[k];
     this.state.setObjectDiff(this.id, id, diff);
     if (view) this.refreshSprite(o, view);
+    else if (o.deco) this.refreshDeco(o, this.lastView);
   }
 
   existsIn(o: WObj, layer: LayerId): boolean {
@@ -150,6 +180,7 @@ export class WorldMap {
   }
 
   refreshSprite(o: WObj, view: LayerId): void {
+    if (o.deco) this.refreshDeco(o, view);
     const sp = o.sprite;
     if (!sp) return;
     const t = o.def.type;
@@ -175,8 +206,27 @@ export class WorldMap {
       default: visible = false;
     }
     if (t !== 'npc' && sp.texture.key !== tex) sp.setTexture(tex);
+    if (o.deco) visible = false;
     sp.setVisible(visible);
     sp.setDepth(t === 'door' ? 2 : sp.y + (t === 'npc' ? 0 : -8));
+  }
+
+  private lastView: LayerId = 'layer_real';
+  private refreshDeco(o: WObj, view: LayerId): void {
+    this.lastView = view;
+    const d = o.deco!, ds = OBJECT_SPRITES[o.def.id];
+    const visible = this.existsIn(o, view) && this.isRevealed(o);
+    const done = !!o.s.done;
+    d.setVisible(visible);
+    o.decoGlow?.setVisible(visible && !done);
+    if (!visible) { d.anims.pause(); o.decoGlow?.anims.pause(); return; }
+    const anim = done ? ds.idle : ds.active;
+    for (const sp of [d, done ? null : o.decoGlow]) {
+      if (!sp || !this.scene.anims.exists(anim)) continue;
+      if (sp.anims.currentAnim?.key !== anim) sp.play(anim);
+      else if (sp.anims.isPaused) sp.anims.resume();
+    }
+    d.setAlpha(done ? ds.doneAlpha ?? 1 : 1);
   }
 
   // ───────── 碰撞 ─────────
@@ -331,6 +381,8 @@ export class WorldMap {
   removeObject(id: string): void {
     const o = this.objects.get(id);
     o?.sprite?.destroy();
+    o?.deco?.destroy();
+    o?.decoGlow?.destroy();
     this.objects.delete(id);
   }
 
@@ -342,7 +394,7 @@ export class WorldMap {
   }
 
   destroy(): void {
-    for (const o of this.objects.values()) o.sprite?.destroy();
+    for (const o of this.objects.values()) { o.sprite?.destroy(); o.deco?.destroy(); o.decoGlow?.destroy(); }
     this.tilemap.destroy();
     this.tilemapDark.destroy();
   }
