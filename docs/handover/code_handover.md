@@ -110,3 +110,28 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 调试用的段落跳转不会取消上一段的 `time.delayedCall`。在追逐中跳段，旧的 `scriptedChase` 可能在新地图上触发。只影响调试，不影响正常游玩。
 - 6.3 打坏路灯时，偶尔只引来一只叠影，或者石子没打中，要再打一次。
 - 跳段时，上一段的 toast（如"主街很长：按 B 骑车"）会残留到新场景。只影响调试。
+
+## 第五轮（暂停）· 第一章打磨（2026-11-29，云端程序会话，分支 `claude/code-ch1-polish`）
+
+> 总控通知用量接近上限，按要求暂停。已合并 `origin/claude/p0-ch1-wrapup`（GDD #43、#44）。还没开 PR。
+
+### 已完成（`npm run build`、`npm test` 30 项都通过，生产构建 + `?testkit` 实测过）
+1. **晾挂底片对象精灵**（`src/game/world.ts` 的 `OBJECT_SPRITES`）：`tiles_dark_hanging_film` 当对象精灵画在 `inspect_school_dark_hanging_film` 处，底边对齐所在格底边、按底边排深度，只在暗面层显示，代替通用"调查"标记。未调查：播 `_sway_highlight`，另有一层 ADD 混合、28% 透明的副本画在黑暗遮罩上面，暗处也隐约看得见。调查后：换 `_sway`、透明度 0.85，微光去掉（`setObj` 不带 view 时也会刷新）。实测提示"E 调查"、对白、追逐都正常。
+2. **跳段残留**：`Director.reset()` 现在调用 `GameScene.clearTransient()`：`time.removeAllEvents()`、`tweens.killAll()`、相机 `resetFX` 并移除 FADE 回调、取消穿越过场、清 `crossing/catching/transitioning`、清对讲机排队、`hud.clearTransient()`（toast、字幕、字卡、白屏）。导演加了 `epoch`：旧过场的 Promise 被续上时不再往下执行，也不会错减 busy。实测：4.4 调查底片后 600 ms 内跳到 6.3，旧的 scriptedChase 没触发；toast 和字幕跳段后清空。
+3. **#43 检查点**：`crossGate` 不再生成 `cp_<gate>_<layer>`，只 `updateTriggers()`；删了 `director.autoCheckpointOnCross`；4.4 逃回、返回对白结束后设 `cp_school_darkroom_back`。`src/core/checkpoints.ts` 导出 `CH1_CHECKPOINT_IDS`（15 个）和 `checkpointWarning`，第一章地图里设表外 ID 时（开发模式或 `?testkit`）控制台警告；单测核对进图表、地图触发区、director 里写死的 ID。实测 4.2→4.4 逃回依次是 school_yard → school_dark_entry → school_classroom → school_darkroom_back；小屋往返是 dark_forest_entry → forest_cabin。
+4. **#44**：`abilities.json` 弹弓 `faulty_lamp_flicker` 14；`useAbility` 进入弹弓瞄准时自动锁定朝向 ±45°、射程内最近的灯/坏灯/开关/noise_target（`slingshotAutoLock`）；`updateProjectiles` 改成按本帧线段检测命中。验收：6.3 分头后等 0/5/10/15 s 再打灯，四次都是第一发命中、两只都到灯下、`radio_felix_lamp_lured` 都播了。
+5. **穿越过场"底片曝光"**（`src/game/layer_fx.ts`，曲线在 `src/systems/layer_curve.ts`，有单测）：WebGL PostFX 只在穿越期间挂在主相机上。前半程画面反相成带橙色片基的底片、起颗粒和划痕、片门跳一下；中点整屏"曝光"（进暗面暗红、回现实偏白），此刻换层；后半程新的一层从曝光色里显影出来。总时长仍是 `gate.cross_time`（1.5 s），回调时机（中点换层、结束时 updateTriggers/onGateCrossed）不变。Canvas 渲染时退回原来的淡入淡出。截图检查过两个方向。
+6. **顺手修的 bug**：`beamAt` 的遮挡起点是手的高度，贴着北墙站时手落在墙格里，整条光线被判成被挡（4.3 苔藓走廊上沿照不开苔藓）。现在手所在格是墙时改从脚下算遮挡。
+
+### 进行到一半：最终完整通关
+- 修复后从标题重跑，关无敌，**跑到第 4 段结束（4.4 逃回现实暗房）被抓 0 次，游戏时间 202 s**，第 5、6 段和尾声还没跑。
+- 修复前的第一次完整通关（只有 1、2、4 项改动，#43/#44 之前）：通关到"第一章 完"，**被抓 1 次，游戏时间 8 分 25 秒**（脚本中途有等待和调试，计时偏长）。被抓发生在 6.3：我在两只叠影到灯下后又多等了 10 s 才派西奥去池下，叠影已回到 SEARCH 在池子附近。当时没装抓捕记录，不知道被抓的是谁；之后用同样的时机重放 5 次都没复现。#44 之后窗口变长，可以在下一轮完整通关时重点看。
+- **继续的方法**：`tools/playthrough/`（不参与构建）。`npm run build` → `npx vite preview --port 4173 --host 127.0.0.1` → `NODE_PATH=$(npm root -g) node tools/playthrough/driver.cjs &`（Playwright，开 HTTP 9555）→ `./e.sh "$(cat helpers.js) $(cat full.js) return 1"` → 依次 `./e.sh 'return await full.title()'`、`prologue`、`seg1` … `seg6`。`catchLog` 记录每次被抓的人、位置和叠影状态。`seg63.js`、`lure.js` 是 6.3 的单独测试。跑之前先 `localStorage.clear()` 再 reload。
+
+### 没验证过
+- 过场在真机 GPU 上的观感和性能（只在 headless SwiftShader 截图看过）；Canvas 退回分支没实际跑。
+- 修复后的第 5、6 段和尾声的完整通关；6.3 修复后的被抓情况。
+- 4.4 聚光解法在这一轮没重测（这一轮的冲刺解法 0 次被抓）。
+
+### 待主会话裁决
+- 晾挂底片的"遮罩上微光"是我加的提示（暗面的规则是只有光区、红光点、声波、叠影头部始终可见）。如果觉得破坏规则，把 `world.ts` 里 `decoGlow` 去掉即可。

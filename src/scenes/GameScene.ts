@@ -710,10 +710,15 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       if (Math.abs(diff) > (F.half_angle_deg * Math.PI) / 180) return 'none';
     }
-    const n = Math.ceil(d / 4);
+    // 遮挡检测的起点：一般是手的高度；贴着北墙站时手的高度落在墙格里，整条光线都会被判成被墙挡住，
+    // 这时改从脚下算（俯视角下墙挡的是地面上的光路）
+    const handTileSolid = this.world!.tileSolid(layer, Math.floor(a.x / 16), Math.floor(oy / 16));
+    const sy = handTileSolid ? a.y : oy;
+    const sdy = y - sy;
+    const n = Math.ceil(Math.hypot(dx, sdy) / 4);
     const ttx = Math.floor(x / 16), tty = Math.floor(y / 16);
     for (let i = 1; i < n; i++) {
-      const px = a.x + (dx * i) / n, py = oy + (dy * i) / n;
+      const px = a.x + (dx * i) / n, py = sy + (sdy * i) / n;
       const tx = Math.floor(px / 16), ty = Math.floor(py / 16);
       if (ignoreTargetTile && tx === ttx && ty === tty) continue;
       if (this.world!.tileSolid(layer, tx, ty)) return 'none';
