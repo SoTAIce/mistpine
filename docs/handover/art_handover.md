@@ -32,3 +32,39 @@ NPC 精灵、各场景专属瓦片 / 道具、照片、对话头像、标题卡�
 - 给关卡会话：missing_tiles.md 的 P0 全部有了，P1 大部分有了。都是新图集（tiles_common_wall、tiles_forest、tiles_school、tiles_noise_floor、tiles_furniture、tiles_fence、tiles_backroom、tiles_main_street、tiles_forest_edge、tiles_northridge），各带 _dark 版，已有图集帧号没动。需求 → key / 帧名的对照表在 art/style_guide.md 7.1 节；帧号查 manifest 的 frame_names。
 - 给程序会话：新增 NPC 精灵 spr_ruth / spr_sheriff_caldwell / spr_dr_fenn / spr_lydia_chen / spr_harvey_pike / spr_gus_albright / spr_otis_miller / spr_marlene（24×40，只有现实层）；对话头像 portrait_*（48×48，帧名 = 表情，新目录 public/assets/portraits/）；照片 photo_*（48×36，新目录 public/assets/photos/）；spr_guardian_silhouette；ui_camera_viewfinder / ui_stealth_hide_hint / ui_chapter_end。manifest 结构没变，新条目都追加在末尾。
 - 还缺：ui_layer_transition（建议着色器）、地面转角过渡、室内门瓦片、躲柜过场、手指发灰特写。
+
+## 2026-11-29 更新：第一章打磨（云端美术会话，分支 `claude/art-ch1-polish`）
+
+新脚本 `art/scripts/gen_polish.py`，`build_all.py` 已接上。全部新 key 追加在清单末尾，已有条目帧号没动。详细规格（帧名、动画、自动铺规则）在 `art/style_guide.md` 7.2 节；预览 `art/preview_polish.png`、`art/preview_title_card.png`。
+
+| 新 key | 尺寸 | 帧名 |
+|---|---|---|
+| `tiles_ground_trans` / `_dark` | 16×16 × 72，12 列 | `<高>_<低>_{edge_n/s/w/e, out_nw/ne/sw/se, in_nw/ne/sw/se}`，组合：grass_dirt、grass_sidewalk、grass_asphalt、dirt_sidewalk、dirt_asphalt、sidewalk_asphalt |
+| `spr_door_interior` / `_dark` | 16×32 × 8 | `wood_closed/ajar/open/locked`、`school_*` 同；动画 `*_opening`、`*_closing` |
+| `spr_locker_hide` / `_dark` | 16×32 × 8 | `closed, ajar, open, open_step, open_in, ajar_in, closed_in, closed_in_eyes`；动画 `enter`、`exit`、`hidden_idle` |
+| `fx_closeup_finger_theo` | 128×72 × 4 | `normal, gray_1..3`；动画 `fade`、`recover` |
+| `fx_closeup_finger_ezra` | 128×72 × 2（暗面） | `film_0, film_1`；动画 `film` |
+| `ui_title_logo` | 138×80 × 2 | `real, dark`；动画 `glitch` |
+
+改图（尺寸、帧号不变）：`ui_title_card` 重画并改用原创标题字，清单条目新增可选字段 `text_area` / `text_color`；`tiles_furniture_dark`、`tiles_school_dark`（柜子、课桌、暗房设备）、`tiles_backroom_dark`（台球桌、街机、箱子）提亮一级，让家具在暗面里从地板上浮出来（style_guide 7.2 节有明度表）。
+
+另外：`gen_ui.py` 不再读 `C:/Windows/Fonts`，云端和本地生成结果一致。注意云端 Pillow 版本和本地不同，重跑 `build_all.py` 会把所有 PNG 重新编码（像素一致），提交前可以只提交像素真正变化的文件。
+
+### 给关卡会话
+1. **地面转角**：在 `src/tools/levels/lib.mjs` 的 `SET_KEYS` **末尾**追加 `'tiles_ground_trans'`（放末尾，已有图集的 firstgid 不变）。地面层生成时，对草地 `. , ' ;`、土路 `: d`、人行道 `_ x`、柏油 `= a` 这些字符按 style_guide 7.2 节的规则选帧（Python 参考实现 `art/scripts/gen_polish.py` 的 `pick_trans`，照着翻成 JS 即可）。`c`（curb_top）、`- i`（路面标线）和吵地面字符不参与。一格只能表现一种高材质，同一格挨着两种不同高材质时请隔开一格；一格宽的低材质会退化成单边。
+2. **门**不用改地图：门对象格下面的 `doorframe_*` 瓦片保留，门精灵盖在上面。
+
+### 给程序会话
+1. **室内门**：`world.ts` 里 `door` / `door_locked` 的贴图从 `obj_door_open/closed` 换成 `spr_door_interior`（暗面层用 `spr_door_interior_dark`）的帧：学校地图（`map_school`）用 `school_*`，其他用 `wood_*`；`door_locked` 未开时用 `*_locked`。精灵 16×32，放在对象坐标（格中心），`setOrigin(0.5, 0.75)`，上半盖住上一格的门框。开关门时可播 `<key>_wood_opening` / `_closing`。
+2. **躲柜过场**：躲进 `hide_school_locker_*` 时，在柜子位置（同门：格中心 + origin `[0.5, 0.75]`）放 `spr_locker_hide`（暗面 `_dark`），播 `enter`；播到第 3 帧（`open_step`）时把角色精灵淡出 / 隐藏；结束后循环 `hidden_idle`。出来时播 `exit`，第 4 帧（`open_step`）让角色出现在柜前，播完移除精灵。剪影是通用的，不分角色。其他躲藏点（灌木、课桌）不用这套。
+3. **手指特写**：seg4_school `n2` 旁白时在屏幕上方居中显示 `fx_closeup_finger_theo`，播 `fade` → 停约 2 秒 → 播 `recover`；seg6_outskirts 以斯拉那句旁白时显示 `fx_closeup_finger_ezra` 循环 `film`。两张都是 128×72，留在对话框上方。
+4. **标题**：`showTitle()` 里的 `<h1>雾 松 镇</h1>` 可以换成 `ui_title_logo` 的 `real` 帧（2 倍整数缩放、`image-rendering: pixelated`），或者整张 `ui_title_card` 做背景，副标题写在它的 `text_area`。序章开头 `titleCard('雾 松 镇…')` 同理。
+5. `obj_door_*` 占位图可以留作 `?noart` 的兜底。
+
+### 需要用户在本地出的概念图（可选）
+- **标题字**：现在的字形是脚本笔画拼的，能用但偏朴素。想要更有设计感的话，请用 Gemini 出 3 到 4 版"雾松镇"像素标题字概念（提示词里写明：不要衬线、不要红色霓虹、不要模仿任何影视片头字体），放进 `art/concepts/title/`，我再按概念重做 `GLYPHS`。
+- 其余这批不需要概念图。
+
+### 还缺
+- 一格宽的地面窄条、两种高材质同时相邻的组合瓦片。
+- 北岭货车司机剪影（P2）、双层切换过场（建议着色器）。
