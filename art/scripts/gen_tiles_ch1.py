@@ -38,6 +38,30 @@ def under(base: Image.Image, top: Image.Image):
     return out
 
 
+# 暗面可读性（2026-11-29，GDD #26 范围内的微调）：家具和可交互物的木色在负片里和地板映射到同一组灰，
+# 只靠描边区分。这些瓦片的暗面版整体沿下表提亮一级（只用暗面调色板里已有的颜色，专用色不动），
+# 让它们比地板（平均明度约 0.53）亮出一截。帧尺寸、帧号、帧名都不变。
+_LIFT = {
+    "deep": "ink", "ink": "slate_dk", "slate_dk": "slate", "slate": "gray_dk", "gray_dk": "gray",
+    "gray": "gray_lt", "gray_lt": "pale", "pale": "ash", "ash": "ash_lt",
+    "cbrown_dk": "cbrown", "cbrown": "cbrown_lt", "cbrown_lt": "sand", "sand": "pale",
+    "teal_dk": "teal", "teal": "teal_lt",
+}
+LIFT_DARK = {D[k]: D[v] for k, v in _LIFT.items()}
+LIFT_NAMES = {
+    "tiles_furniture": None,  # 整个图集
+    "tiles_school": {"locker_top", "locker_bottom", "locker_open_top", "locker_open_bottom", "school_desk",
+                     "darkroom_sink", "darkroom_enlarger", "darkroom_tray_dev", "darkroom_tray_stop",
+                     "darkroom_tray_fix"},
+    "tiles_backroom": {"crate"} | {f"pool_table_{r}_{c}" for r in range(2) for c in range(4)}
+                      | {"arcade_rocket_0_0", "arcade_rocket_1_0", "arcade_mole_0_0", "arcade_mole_1_0"},
+}
+
+
+def lift_dark(img):
+    return remap_image(img, LIFT_DARK, default=lambda h: h)
+
+
 class Set:
     """一个图集：按顺序加瓦片；每个瓦片可以带一个暗面重画版。"""
 
@@ -52,6 +76,8 @@ class Set:
         if dark is None:
             dark = remap_image(img, dark_map or ENV_DARK_MAP)
             dark = grain(dark, zlib.crc32((self.key + name).encode()) % 997, amount=0.05)
+        if self.key in LIFT_NAMES and (LIFT_NAMES[self.key] is None or name in LIFT_NAMES[self.key]):
+            dark = lift_dark(dark)
         self.dark.add(dark, name)
 
     def add_obj(self, name, img, dark=None, dark_map=None):

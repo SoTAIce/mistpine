@@ -6,7 +6,7 @@ import math
 import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 from pixlib import (REAL as R, DARK as D, Fig, SheetBuilder, hex2rgb, image_entry, from_ascii)
 from gen_tiles import Tile, symbol_mask, SYMBOL_ORDER, periodic_noise
@@ -356,66 +356,61 @@ def whiteout(k):
     return t.img
 
 
-FONT_DIR = Path("C:/Windows/Fonts")
-
-
 def title_card():
-    """标题卡占位：系统黑体栅格化后加像素描边。字形需要后期手绘替换（见 style_guide 待改进）。"""
+    """标题卡：夜空、北岭剪影（观测站天线）、松林、雾带，标题字用 gen_polish 的原创像素字形。
+
+    不再依赖系统字体。副标题（章节名、年份）由程序用字体渲染在 text_area 里。
+    """
+    import gen_polish
     W, H = 320, 180
     rnd = random.Random(1)
     t = Tile(W, H, fill=R["navy"])
-    n = periodic_noise(64, 16, 2)
-    for y in range(H):
+    # 夜空：上深下浅，靠横向抖动带过渡（不做渐变）
+    bayer = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+    for y in range(60, H):
         for x in range(W):
-            v = n(x % 64, y % 64) * (y / H)
-            if v > 0.35:
-                t.p(x, y, R["slate"] if v > 0.5 else R["asphalt"])
-    # 松树剪影
-    for i in range(22):
-        cx = rnd.randrange(-8, W + 8)
-        h = rnd.randrange(30, 70)
-        for k in range(h):
-            half = int((k / h) * h * 0.28) + 1
-            y = H - h + k - 4
-            t.rect(max(0, cx - half), y, min(W - 1, cx + half), y, R["pine"] if i % 3 else R["ink"])
-    t.rect(0, H - 6, W - 1, H - 1, R["ink"])
+            if bayer[y % 4][x % 4] < (y - 60) / 40 * 16 * 0.55:
+                t.p(x, y, R["denim"])
+    for _ in range(46):  # 星星
+        x, y = rnd.randrange(W), rnd.randrange(0, 90)
+        t.p(x, y, R["fog"] if rnd.random() < 0.7 else R["white"])
+    # 远山：北岭，右侧山顶上是观测站和细天线（红灯一颗）
+    ridge = [round(118 - 18 * math.sin(x * 0.012 + 0.6) - 6 * math.sin(x * 0.05) - (14 if x > 220 else 0) * min(1, (x - 220) / 30 if x > 220 else 0)) for x in range(W)]
+    for x in range(W):
+        t.rect(x, ridge[x], x, H - 1, R["asphalt"])
+    mx = 262
+    my = ridge[mx]
+    t.rect(mx - 6, my - 8, mx + 6, my, R["asphalt"])           # 观测站方楼
+    t.rect(mx - 3, my - 12, mx + 3, my - 8, R["asphalt"])      # 圆顶
+    t.rect(mx - 2, my - 13, mx + 2, my - 13, R["asphalt"])
+    t.rect(mx + 9, my - 34, mx + 9, my, R["slate"])            # 天线
+    for k in range(4):
+        t.p(mx + 8 - (k % 2) * 0, my - 30 + k * 8, R["slate"]); t.p(mx + 10, my - 26 + k * 8, R["slate"])
+    t.p(mx + 9, my - 35, R["red"])
+    t.p(mx - 2, my - 5, R["amber"]); t.p(mx + 2, my - 5, R["amber"])  # 两扇亮窗
+    # 雾带：贴着山脚的一层，隔点过渡
+    for y in range(118, 150):
+        for x in range(W):
+            band = 132 + round(3 * math.sin(x * 0.04) + 2 * math.sin(x * 0.11 + 2))
+            if abs(y - band) < 6 or (abs(y - band) < 9 and (x + y) % 2 == 0):
+                t.p(x, y, R["fog"] if abs(y - band) < 3 else R["slate"])
+    # 前景松林：两层剪影
+    for layer, col, hmin, hmax, n in ((0, R["pine"], 34, 62, 26), (1, R["ink"], 26, 48, 18)):
+        r2 = random.Random(10 + layer)
+        for i in range(n):
+            cx = r2.randrange(-8, W + 8)
+            if layer == 1 and 70 < cx < 250:
+                continue  # 中间留空，看得见雾和远山
+            h = r2.randrange(hmin, hmax)
+            base = H - 4 + layer * 2
+            for k in range(h):
+                half = int(k * 0.3) + 1 - (1 if k % 6 == 5 else 0)  # 一层一层的枝
+                y = base - h + k
+                t.rect(max(0, cx - half), y, min(W - 1, cx + half), y, col)
+    t.rect(0, H - 4, W - 1, H - 1, R["ink"])
     img = t.img
-    # 主标题
-    try:
-        font = ImageFont.truetype(str(FONT_DIR / "simhei.ttf"), 40)
-        mask = Image.new("L", (W, 60))
-        dr = ImageDraw.Draw(mask)
-        dr.fontmode = "1"
-        dr.text((W // 2, 30), "雾松镇", font=font, fill=255, anchor="mm")
-        title = Image.new("RGBA", (W, 60))
-        mp, tp = mask.load(), title.load()
-        for y in range(60):
-            for x in range(W):
-                if mp[x, y]:
-                    # 从上到下：奶油 → 琥珀，像被路灯照着
-                    tp[x, y] = rgba(R["cream"] if y < 26 else R["amber"] if y < 38 else R["orange"])
-        out = Image.new("RGBA", (W, 60))
-        for dx, dy in ((2, 2), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
-            sh = Image.new("RGBA", (W, 60))
-            col = rgba(R["ink"] if (dx, dy) != (2, 2) else R["maroon"])
-            sp = sh.load()
-            for y in range(60):
-                for x in range(W):
-                    if mp[x, y]:
-                        xx, yy = x + dx, y + dy
-                        if 0 <= xx < W and 0 <= yy < 60:
-                            sp[xx, yy] = col
-            out.alpha_composite(sh)
-        out.alpha_composite(title)
-        img.alpha_composite(out, (0, 38))
-        sub = ImageFont.truetype(str(FONT_DIR / "simsun.ttc"), 12)
-        dr2 = ImageDraw.Draw(img)
-        dr2.fontmode = "1"
-        dr2.text((W // 2 + 1, 113), "第一章：没有主持人的周六", font=sub, fill=rgba(R["ink"]), anchor="mm")
-        dr2.text((W // 2, 112), "第一章：没有主持人的周六", font=sub, fill=rgba(R["fog"]), anchor="mm")
-        dr2.text((W // 2, 126), "1984 · 秋", font=sub, fill=rgba(R["slate"]), anchor="mm")
-    except OSError:
-        pass
+    logo = gen_polish.title_logo(False)
+    img.alpha_composite(logo, ((W - logo.width) // 2, 14))
     return img
 
 
@@ -499,5 +494,7 @@ def build(sprite_frames):
     sb.anim("flicker", [sb.add(whiteout(k)) for k in range(3)], 12)
     E.append(sb.write("ui"))
     E.append(image_entry("ui_title_card", title_card(), "ui/ui_title_card.png", layer="ui",
-                         note="占位：标题字由系统黑体栅格化，正式版需手绘原创字形"))
+                         text_area={"x": 60, "y": 96, "w": 200, "h": 16}, text_color=R["cream"],
+                         note="标题字是原创像素字形（gen_polish.py 的 GLYPHS），不再用系统字体。"
+                              "副标题（章节名、年份）由程序在 text_area 里用字体渲染；单独的标题字见 ui_title_logo"))
     return E

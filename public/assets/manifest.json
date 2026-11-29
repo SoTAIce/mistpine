@@ -4250,7 +4250,14 @@
    "width": 320,
    "height": 180,
    "layer": "ui",
-   "note": "占位：标题字由系统黑体栅格化，正式版需手绘原创字形"
+   "text_area": {
+    "x": 60,
+    "y": 96,
+    "w": 200,
+    "h": 16
+   },
+   "text_color": "#f3e2c0",
+   "note": "标题字是原创像素字形（gen_polish.py 的 GLYPHS），不再用系统字体。副标题（章节名、年份）由程序在 text_area 里用字体渲染；单独的标题字见 ui_title_logo"
   },
   {
    "key": "tiles_common_wall",
@@ -6535,6 +6542,586 @@
     "h": 60
    },
    "text_color": "#f3e2c0"
+  },
+  {
+   "key": "tiles_ground_trans",
+   "type": "spritesheet",
+   "file": "tiles/tiles_ground_trans.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 72,
+   "columns": 12,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "grass_dirt_edge_n": 0,
+    "grass_dirt_edge_s": 1,
+    "grass_dirt_edge_w": 2,
+    "grass_dirt_edge_e": 3,
+    "grass_dirt_out_nw": 4,
+    "grass_dirt_out_ne": 5,
+    "grass_dirt_out_sw": 6,
+    "grass_dirt_out_se": 7,
+    "grass_dirt_in_nw": 8,
+    "grass_dirt_in_ne": 9,
+    "grass_dirt_in_sw": 10,
+    "grass_dirt_in_se": 11,
+    "grass_sidewalk_edge_n": 12,
+    "grass_sidewalk_edge_s": 13,
+    "grass_sidewalk_edge_w": 14,
+    "grass_sidewalk_edge_e": 15,
+    "grass_sidewalk_out_nw": 16,
+    "grass_sidewalk_out_ne": 17,
+    "grass_sidewalk_out_sw": 18,
+    "grass_sidewalk_out_se": 19,
+    "grass_sidewalk_in_nw": 20,
+    "grass_sidewalk_in_ne": 21,
+    "grass_sidewalk_in_sw": 22,
+    "grass_sidewalk_in_se": 23,
+    "grass_asphalt_edge_n": 24,
+    "grass_asphalt_edge_s": 25,
+    "grass_asphalt_edge_w": 26,
+    "grass_asphalt_edge_e": 27,
+    "grass_asphalt_out_nw": 28,
+    "grass_asphalt_out_ne": 29,
+    "grass_asphalt_out_sw": 30,
+    "grass_asphalt_out_se": 31,
+    "grass_asphalt_in_nw": 32,
+    "grass_asphalt_in_ne": 33,
+    "grass_asphalt_in_sw": 34,
+    "grass_asphalt_in_se": 35,
+    "dirt_sidewalk_edge_n": 36,
+    "dirt_sidewalk_edge_s": 37,
+    "dirt_sidewalk_edge_w": 38,
+    "dirt_sidewalk_edge_e": 39,
+    "dirt_sidewalk_out_nw": 40,
+    "dirt_sidewalk_out_ne": 41,
+    "dirt_sidewalk_out_sw": 42,
+    "dirt_sidewalk_out_se": 43,
+    "dirt_sidewalk_in_nw": 44,
+    "dirt_sidewalk_in_ne": 45,
+    "dirt_sidewalk_in_sw": 46,
+    "dirt_sidewalk_in_se": 47,
+    "dirt_asphalt_edge_n": 48,
+    "dirt_asphalt_edge_s": 49,
+    "dirt_asphalt_edge_w": 50,
+    "dirt_asphalt_edge_e": 51,
+    "dirt_asphalt_out_nw": 52,
+    "dirt_asphalt_out_ne": 53,
+    "dirt_asphalt_out_sw": 54,
+    "dirt_asphalt_out_se": 55,
+    "dirt_asphalt_in_nw": 56,
+    "dirt_asphalt_in_ne": 57,
+    "dirt_asphalt_in_sw": 58,
+    "dirt_asphalt_in_se": 59,
+    "sidewalk_asphalt_edge_n": 60,
+    "sidewalk_asphalt_edge_s": 61,
+    "sidewalk_asphalt_edge_w": 62,
+    "sidewalk_asphalt_edge_e": 63,
+    "sidewalk_asphalt_out_nw": 64,
+    "sidewalk_asphalt_out_ne": 65,
+    "sidewalk_asphalt_out_sw": 66,
+    "sidewalk_asphalt_out_se": 67,
+    "sidewalk_asphalt_in_nw": 68,
+    "sidewalk_asphalt_in_ne": 69,
+    "sidewalk_asphalt_in_sw": 70,
+    "sidewalk_asphalt_in_se": 71
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 12
+   },
+   "note": "地面过渡：<高>_<低>_<形状>，画在'低'材质的格子里。优先级 grass > dirt > sidewalk > asphalt。edge_n = 北邻是高材质；out_nw = 北、西邻都是高材质（低材质的外角）；in_nw = 北、西邻都是低材质、只有西北斜角是高材质（低材质的内角）。自动铺规则见 style_guide 7.2"
+  },
+  {
+   "key": "tiles_ground_trans_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_ground_trans_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 72,
+   "columns": 12,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "grass_dirt_edge_n": 0,
+    "grass_dirt_edge_s": 1,
+    "grass_dirt_edge_w": 2,
+    "grass_dirt_edge_e": 3,
+    "grass_dirt_out_nw": 4,
+    "grass_dirt_out_ne": 5,
+    "grass_dirt_out_sw": 6,
+    "grass_dirt_out_se": 7,
+    "grass_dirt_in_nw": 8,
+    "grass_dirt_in_ne": 9,
+    "grass_dirt_in_sw": 10,
+    "grass_dirt_in_se": 11,
+    "grass_sidewalk_edge_n": 12,
+    "grass_sidewalk_edge_s": 13,
+    "grass_sidewalk_edge_w": 14,
+    "grass_sidewalk_edge_e": 15,
+    "grass_sidewalk_out_nw": 16,
+    "grass_sidewalk_out_ne": 17,
+    "grass_sidewalk_out_sw": 18,
+    "grass_sidewalk_out_se": 19,
+    "grass_sidewalk_in_nw": 20,
+    "grass_sidewalk_in_ne": 21,
+    "grass_sidewalk_in_sw": 22,
+    "grass_sidewalk_in_se": 23,
+    "grass_asphalt_edge_n": 24,
+    "grass_asphalt_edge_s": 25,
+    "grass_asphalt_edge_w": 26,
+    "grass_asphalt_edge_e": 27,
+    "grass_asphalt_out_nw": 28,
+    "grass_asphalt_out_ne": 29,
+    "grass_asphalt_out_sw": 30,
+    "grass_asphalt_out_se": 31,
+    "grass_asphalt_in_nw": 32,
+    "grass_asphalt_in_ne": 33,
+    "grass_asphalt_in_sw": 34,
+    "grass_asphalt_in_se": 35,
+    "dirt_sidewalk_edge_n": 36,
+    "dirt_sidewalk_edge_s": 37,
+    "dirt_sidewalk_edge_w": 38,
+    "dirt_sidewalk_edge_e": 39,
+    "dirt_sidewalk_out_nw": 40,
+    "dirt_sidewalk_out_ne": 41,
+    "dirt_sidewalk_out_sw": 42,
+    "dirt_sidewalk_out_se": 43,
+    "dirt_sidewalk_in_nw": 44,
+    "dirt_sidewalk_in_ne": 45,
+    "dirt_sidewalk_in_sw": 46,
+    "dirt_sidewalk_in_se": 47,
+    "dirt_asphalt_edge_n": 48,
+    "dirt_asphalt_edge_s": 49,
+    "dirt_asphalt_edge_w": 50,
+    "dirt_asphalt_edge_e": 51,
+    "dirt_asphalt_out_nw": 52,
+    "dirt_asphalt_out_ne": 53,
+    "dirt_asphalt_out_sw": 54,
+    "dirt_asphalt_out_se": 55,
+    "dirt_asphalt_in_nw": 56,
+    "dirt_asphalt_in_ne": 57,
+    "dirt_asphalt_in_sw": 58,
+    "dirt_asphalt_in_se": 59,
+    "sidewalk_asphalt_edge_n": 60,
+    "sidewalk_asphalt_edge_s": 61,
+    "sidewalk_asphalt_edge_w": 62,
+    "sidewalk_asphalt_edge_e": 63,
+    "sidewalk_asphalt_out_nw": 64,
+    "sidewalk_asphalt_out_ne": 65,
+    "sidewalk_asphalt_out_sw": 66,
+    "sidewalk_asphalt_out_se": 67,
+    "sidewalk_asphalt_in_nw": 68,
+    "sidewalk_asphalt_in_ne": 69,
+    "sidewalk_asphalt_in_sw": 70,
+    "sidewalk_asphalt_in_se": 71
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 12
+   },
+   "dark_of": "tiles_ground_trans",
+   "note": "地面过渡：<高>_<低>_<形状>，画在'低'材质的格子里。优先级 grass > dirt > sidewalk > asphalt。edge_n = 北邻是高材质；out_nw = 北、西邻都是高材质（低材质的外角）；in_nw = 北、西邻都是低材质、只有西北斜角是高材质（低材质的内角）。自动铺规则见 style_guide 7.2"
+  },
+  {
+   "key": "spr_door_interior",
+   "type": "spritesheet",
+   "file": "sprites/spr_door_interior.png",
+   "frame_width": 16,
+   "frame_height": 32,
+   "frame_count": 8,
+   "columns": 4,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_door_interior_wood_opening",
+     "name": "wood_opening",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 12,
+     "repeat": 0
+    },
+    {
+     "key": "spr_door_interior_wood_closing",
+     "name": "wood_closing",
+     "frames": [
+      2,
+      1,
+      0
+     ],
+     "frame_rate": 12,
+     "repeat": 0
+    },
+    {
+     "key": "spr_door_interior_school_opening",
+     "name": "school_opening",
+     "frames": [
+      4,
+      5,
+      6
+     ],
+     "frame_rate": 12,
+     "repeat": 0
+    },
+    {
+     "key": "spr_door_interior_school_closing",
+     "name": "school_closing",
+     "frames": [
+      6,
+      5,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "wood_closed": 0,
+    "wood_ajar": 1,
+    "wood_open": 2,
+    "wood_locked": 3,
+    "school_closed": 4,
+    "school_ajar": 5,
+    "school_open": 6,
+    "school_locked": 7
+   },
+   "origin": [
+    0.5,
+    0.75
+   ],
+   "note": "门对象精灵，16×32。放在门对象所在格（U）的格中心，origin [0.5, 0.75]，上半盖住上面那格的 doorframe_*_top。框外透明，露出墙。学校地图用 school_*，其余用 wood_*；door_locked 未开时用 *_locked"
+  },
+  {
+   "key": "spr_door_interior_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_door_interior_dark.png",
+   "frame_width": 16,
+   "frame_height": 32,
+   "frame_count": 8,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_door_interior_dark_wood_opening",
+     "name": "wood_opening",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 12,
+     "repeat": 0
+    },
+    {
+     "key": "spr_door_interior_dark_wood_closing",
+     "name": "wood_closing",
+     "frames": [
+      2,
+      1,
+      0
+     ],
+     "frame_rate": 12,
+     "repeat": 0
+    },
+    {
+     "key": "spr_door_interior_dark_school_opening",
+     "name": "school_opening",
+     "frames": [
+      4,
+      5,
+      6
+     ],
+     "frame_rate": 12,
+     "repeat": 0
+    },
+    {
+     "key": "spr_door_interior_dark_school_closing",
+     "name": "school_closing",
+     "frames": [
+      6,
+      5,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "wood_closed": 0,
+    "wood_ajar": 1,
+    "wood_open": 2,
+    "wood_locked": 3,
+    "school_closed": 4,
+    "school_ajar": 5,
+    "school_open": 6,
+    "school_locked": 7
+   },
+   "origin": [
+    0.5,
+    0.75
+   ],
+   "note": "门对象精灵，16×32。放在门对象所在格（U）的格中心，origin [0.5, 0.75]，上半盖住上面那格的 doorframe_*_top。框外透明，露出墙。学校地图用 school_*，其余用 wood_*；door_locked 未开时用 *_locked",
+   "dark_of": "spr_door_interior"
+  },
+  {
+   "key": "spr_locker_hide",
+   "type": "spritesheet",
+   "file": "sprites/spr_locker_hide.png",
+   "frame_width": 16,
+   "frame_height": 32,
+   "frame_count": 8,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_locker_hide_enter",
+     "name": "enter",
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "frame_rate": 10,
+     "repeat": 0
+    },
+    {
+     "key": "spr_locker_hide_exit",
+     "name": "exit",
+     "frames": [
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+     ],
+     "frame_rate": 10,
+     "repeat": 0
+    },
+    {
+     "key": "spr_locker_hide_hidden_idle",
+     "name": "hidden_idle",
+     "frames": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      7,
+      7
+     ],
+     "frame_rate": 4,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "closed": 0,
+    "ajar": 1,
+    "open": 2,
+    "open_step": 3,
+    "open_in": 4,
+    "ajar_in": 5,
+    "closed_in": 6,
+    "closed_in_eyes": 7
+   },
+   "origin": [
+    0.5,
+    0.75
+   ],
+   "note": "躲柜过场，16×32，盖在 locker_top+locker_bottom 上播放（原点同门：格中心 + origin [0.5, 0.75]）。enter 7 帧 10fps：第 3 帧（open_step）开始时把角色精灵淡出 / 隐藏；exit 第 4 帧（open_step）时让角色出现在柜前。躲着时循环 hidden_idle（通风缝里偶尔一闪眼睛）。剪影是通用孩子背影，不分角色"
+  },
+  {
+   "key": "spr_locker_hide_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_locker_hide_dark.png",
+   "frame_width": 16,
+   "frame_height": 32,
+   "frame_count": 8,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_locker_hide_dark_enter",
+     "name": "enter",
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "frame_rate": 10,
+     "repeat": 0
+    },
+    {
+     "key": "spr_locker_hide_dark_exit",
+     "name": "exit",
+     "frames": [
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+     ],
+     "frame_rate": 10,
+     "repeat": 0
+    },
+    {
+     "key": "spr_locker_hide_dark_hidden_idle",
+     "name": "hidden_idle",
+     "frames": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      7,
+      7
+     ],
+     "frame_rate": 4,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "closed": 0,
+    "ajar": 1,
+    "open": 2,
+    "open_step": 3,
+    "open_in": 4,
+    "ajar_in": 5,
+    "closed_in": 6,
+    "closed_in_eyes": 7
+   },
+   "origin": [
+    0.5,
+    0.75
+   ],
+   "note": "躲柜过场，16×32，盖在 locker_top+locker_bottom 上播放（原点同门：格中心 + origin [0.5, 0.75]）。enter 7 帧 10fps：第 3 帧（open_step）开始时把角色精灵淡出 / 隐藏；exit 第 4 帧（open_step）时让角色出现在柜前。躲着时循环 hidden_idle（通风缝里偶尔一闪眼睛）。剪影是通用孩子背影，不分角色",
+   "dark_of": "spr_locker_hide"
+  },
+  {
+   "key": "fx_closeup_finger_theo",
+   "type": "spritesheet",
+   "file": "fx/fx_closeup_finger_theo.png",
+   "frame_width": 128,
+   "frame_height": 72,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "fx_closeup_finger_theo_fade",
+     "name": "fade",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 3,
+     "repeat": 0
+    },
+    {
+     "key": "fx_closeup_finger_theo_recover",
+     "name": "recover",
+     "frames": [
+      3,
+      2,
+      1,
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "normal": 0,
+    "gray_1": 1,
+    "gray_2": 2,
+    "gray_3": 3
+   },
+   "note": "第 4.3 节结尾（seg4_school n2 旁白）：西奥的指尖发灰几秒后恢复。建议放在屏幕上方居中（对话框之上），先播 fade，停 2 秒，再播 recover"
+  },
+  {
+   "key": "fx_closeup_finger_ezra",
+   "type": "spritesheet",
+   "file": "fx/fx_closeup_finger_ezra.png",
+   "frame_width": 128,
+   "frame_height": 72,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "fx_closeup_finger_ezra_film",
+     "name": "film",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "film_0": 0,
+    "film_1": 1
+   },
+   "note": "第 6 段倒挂显影池（seg6_outskirts）：以斯拉的手指已经褪成灰色，裹在胶片薄膜里。循环 film"
+  },
+  {
+   "key": "ui_title_logo",
+   "type": "spritesheet",
+   "file": "ui/ui_title_logo.png",
+   "frame_width": 138,
+   "frame_height": 80,
+   "frame_count": 2,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_title_logo_glitch",
+     "name": "glitch",
+     "frames": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "real": 0,
+    "dark": 1
+   },
+   "note": "标题字\"雾松镇\"，原创像素字形（art/scripts/gen_polish.py 的 GLYPHS，用笔画拼成，不依赖字体文件）。real 为正常版，dark 为底片版；glitch 动画偶尔闪一下底片版。倒影已画在图里。建议在标题菜单用 2 倍整数缩放显示"
   }
  ],
  "named_frames": {

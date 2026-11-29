@@ -18,6 +18,7 @@ import gen_extras  # noqa: E402
 import gen_icons  # noqa: E402
 import gen_monster  # noqa: E402
 import gen_npcs  # noqa: E402
+import gen_polish  # noqa: E402
 import gen_portraits  # noqa: E402
 import gen_tiles  # noqa: E402
 import gen_tiles_ch1  # noqa: E402
@@ -59,6 +60,7 @@ def main():
     entries += gen_npcs.build()
     entries += gen_portraits.build()
     entries += gen_extras.build()
+    entries += gen_polish.build()
     by = {e["key"]: e for e in entries}
 
     named = {}
@@ -84,6 +86,7 @@ def main():
     preview_lineup(by, ["spr_" + n for n in gen_npcs.NPCS], "preview_npcs.png")
     preview_portraits(by, list(gen_portraits.CHARS), "preview_portraits.png")
     preview_extras(by)
+    preview_polish(by)
     print(f"{len(entries)} assets, {sum(e.get('frame_count', 1) for e in entries)} frames")
 
 
@@ -306,6 +309,32 @@ def preview_extras(by):
              label(bgv.resize((160, 90), Image.NEAREST), "ui_camera_viewfinder"),
              label(load(by["ui_chapter_end"]).resize((160, 90), Image.NEAREST), "ui_chapter_end")]
     upscale(stack(parts, (30, 28, 32, 255)), 3).save(ART / "preview_extras.png")
+
+
+def preview_polish(by):
+    """2026-11-29 打磨批次：地面过渡（图集 + 自动铺示例）、室内门、躲柜过场、手指特写、标题字。"""
+    warm = (120, 108, 96, 255)
+    cold = hex2rgb(D["slate_dk"]) + (255,)
+    parts = [sheet_img(by, "tiles_ground_trans", warm), sheet_img(by, "tiles_ground_trans_dark", cold)]
+    demo = Image.new("RGBA", (gen_polish.autotile_demo().width * 2 + 8, gen_polish.autotile_demo().height), (30, 28, 32, 255))
+    demo.alpha_composite(gen_polish.autotile_demo(False), (0, 0))
+    demo.alpha_composite(gen_polish.autotile_demo(True), (demo.width // 2 + 4, 0))
+    parts.append(label(demo, "autotile demo (gen_polish.pick_trans): real | dark"))
+    wall = hex2rgb(R["cream"]) + (255,)
+    for k, bg in (("spr_door_interior", wall), ("spr_door_interior_dark", hex2rgb(D["slate_dk"]) + (255,)),
+                  ("spr_locker_hide", wall), ("spr_locker_hide_dark", hex2rgb(D["slate_dk"]) + (255,))):
+        e = by[k]
+        fr = [frame(e, i) for i in range(e["frame_count"])]
+        parts.append(label(board(fr, len(fr), pad=2, bg=bg), k + ": " + " ".join(e["frame_names"])))
+    for k in ("fx_closeup_finger_theo", "fx_closeup_finger_ezra"):
+        e = by[k]
+        parts.append(label(board([frame(e, i) for i in range(e["frame_count"])], 4, pad=2), k))
+    lg = by["ui_title_logo"]
+    parts.append(label(board([frame(lg, 0), frame(lg, 1)], 2, pad=2, bg=hex2rgb(R["navy"]) + (255,)),
+                       "ui_title_logo: real | dark"))
+    upscale(stack(parts, (30, 28, 32, 255)), 3).save(ART / "preview_polish.png")
+    # 标题卡单独一张（3 倍）
+    upscale(load(by["ui_title_card"]), 3).save(ART / "preview_title_card.png")
 
 
 def preview_group(by, keys, filename, scale=2):
