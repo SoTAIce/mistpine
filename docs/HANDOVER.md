@@ -121,3 +121,22 @@ python art/scripts/build_all.py   # 重新生成全部美术（需要 Python + P
 - 用自动化工具测试时，标题菜单偶尔会漏掉按键（可能只是合成按键太快），真人试玩时留意一下。
 - 跟随间距 20 px 小于角色宽 24 px，队伍走路时会轻微重叠，看起来像排队，暂时没改。
 - `art/concepts/out/` 是概念图转换的中间草稿，不参与构建。
+
+## 8. 用量约束和暂停状态（2026-11-29）
+
+**用户规定**：5 小时用量达到约 50% 时，总控要暂停所有会话。各会话先提交、推送，并在自己的交接文档里记下工作状态，然后等待。总控可以用 `list_events`（kinds: `rate_limit_event`）读到 `five_hour.utilization`。
+
+**这次暂停时（用量约 92%，用户说明规则时已经超过 50%）的状态：**
+
+| 会话 | session | 分支 / PR | 状态 |
+|---|---|---|---|
+| 总控 | session_01YKb66iK4dFTeSBAQtTHR1G | `claude/p0-ch1-wrapup` / #1 | P0 第 1–3 项完成；GDD 新增 #41–44。等用户合并 #1 |
+| 剧情 | session_01YKb66gnDx9W1yxm4xgsRca | `claude/story-ch1-polish` / #2 | 本轮完成 |
+| 机制 | session_01YKb66hyvwXiozPe55os9fP | `claude/mechanics-ch1-polish` / #3 | 本轮完成；`docs/mechanics/audio.md` 是音效需求草稿 |
+| 美术 | session_01YKb66fqLCrSM2p3kLx5eCv | `claude/art-ch1-polish` / #4 | 本轮完成 |
+| 程序 | session_01YKb66fBnzLkfm5RvpsRT7C | `claude/code-ch1-polish` | 已叫停，见 code_handover"第五轮（暂停）"。任务：晾挂底片精灵、清理调试残留、层切换过场，以及机制转来的四项（#43、#44 检查点、坏路灯 14 s、弹弓锁定、被抓痕迹记在被抓的人身上） |
+| 关卡 | session_01YKb66iyMEg2LDRa6ywsVsR | `claude/level-ch1-polish`（基于 #4） | 已叫停，见 level_handover"暂停记录"。任务：接入地面过渡瓦片、修正窥视备注的按键、加坏路灯盲区自检 |
+
+**恢复后的顺序**：用户合并 #1 → 总控依次验收 #2、#3、#4 → 程序和关卡把暂停的工作做完并开 PR → 程序下一轮接入美术的门、躲柜过场、手指特写、标题 Logo → 用户试玩。
+
+**等用户决定**：音效要不要现在做、由谁做（总控建议用 Web Audio 代码合成）；标题字概念图要不要在本地用 Gemini 出（可选）。
