@@ -1,0 +1,35 @@
+{
+  "monster_afterimage": {
+    "name": "叠影",
+    "sprite": "spr_afterimage",
+    "size": { "w": 32, "h": 48 },
+    "layer": "layer_dark",
+    "senses": { "vision": false, "hearing": true, "breath_range": 24 },
+    "speed": { "patrol": 32, "alert": 40, "chase": 80, "edge_wait": 24, "search": 32, "retreat": 64 },
+    "timers": {
+      "patrol_node_pause": 2,
+      "alert_focus": 1.0,
+      "alert_focus_after_retreat": 2.0,
+      "alert_focus_after_retreat_window": 5,
+      "alert_linger": 4,
+      "chase_arrive_wait": 1,
+      "edge_wait": 6,
+      "search": 5,
+      "search_points": 3,
+      "search_radius_tiles": 3,
+      "stun": 3,
+      "retreat": 6
+    },
+    "light": {
+      "avoid_safe_zones": true,
+      "normal_beam_speed_mul": 0.7,
+      "focus_stun_time": 1.0,
+      "lamp_on_feet_retreat": true,
+      "attracted_by_flicker": true,
+      "flicker_linger": 6
+    },
+    "catch_radius": 12,
+    "can_cross_gates": false,
+    "states": ["PATROL", "ALERT", "CHASE", "EDGE_WAIT", "SEARCH", "STUNNED", "RETREAT", "SCRIPTED_CHASE"]
+  }
+}

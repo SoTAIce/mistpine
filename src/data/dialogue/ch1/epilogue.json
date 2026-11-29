@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "穿黄雨衣的女孩",
+      "portrait": "portrait_wren"
+    }
+  },
+  "dialogues": {
+    "dlg_ch1_epilogue": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "周六，深夜十一点。火箭街机厅后屋。三个人坐在台球桌边，谁都没说话。主持人的椅子还空着。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "西奥。那天晚上你本来要去暗房的，对吧？",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……他让我陪他冲照片。我说好。然后我妹妹发烧，我妈加班，我就没去。我连个电话都没打。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "我一直在列清单，好像只要清单够长，就能把那天晚上补回来。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "我不知道该怎么办。……你们说。",
+          "emotion": "scared",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_june",
+          "text": "那就照规矩来。主持人不在，玩家投票。",
+          "emotion": "neutral",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_felix",
+          "text": "我投\"去救他\"。全票通过。我替以斯拉也投了。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_epilogue_photo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "门缝底下塞进来一个纸袋。哈维的字：\"最后一格。我不知道这是什么。\"",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "是西奥在那边慌的时候按到快门了……这是……",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "照片上是这间后屋。负片的颜色。三个人坐在台球桌边，和现在一模一样。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "西奥的身后，站着一个高高的、糊掉的重影。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "三个人同时回头。身后什么都没有。只有吊灯，轻轻地晃了一下。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_epilogue_knock": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "咚。咚。咚。后门响了三下。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "门外站着一个女孩，浑身湿透，穿着一件大得过分的黄色雨衣。光着脚，套着一双不合脚的白胶鞋。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "她手里拿着一台相机。学校摄影社的相机。本该锁在警局证物室里的那一台。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "晚上好。打扰了，非常抱歉。请问，你们是在找以斯拉·格雷吗？",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "……他画给你们的那座桥，不是桥。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_met_wren",
+            "flag_ch1_complete"
+          ],
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "system",
+          "text": "第一章　完",
+          "next": null
+        }
+      }
+    }
+  }
+}

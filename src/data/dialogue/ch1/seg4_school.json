@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": { "name": "", "portrait": null },
+    "system": { "name": "", "portrait": null },
+    "char_theo": { "name": "西奥", "portrait": "portrait_theo" },
+    "char_june": { "name": "琼", "portrait": "portrait_june" },
+    "char_felix": { "name": "菲利克斯", "portrait": "portrait_felix" },
+    "npc_otis_miller": { "name": "奥蒂斯", "portrait": "portrait_otis" }
+  },
+  "dialogues": {
+    "dlg_ch1_otis_block": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "（老校工拄着拖把挡在门口，手里捏着一枚硬币来回翻。）回家去，孩子们。警察说了，谁都不准进。", "next": "n2" },
+        "n2": { "speaker": "npc_otis_miller", "text": "干了三十年，我还没丢过一个孩子。……现在丢了一个。", "next": "n3" },
+        "n3": { "speaker": "char_theo", "text": "（小声）我们知道的还不够。先去以斯拉家看看。", "emotion": "worried", "next": null }
+      }
+    },
+
+    "dlg_ch1_otis": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "又是你们。周六不开门，谁都不准进。", "next": "n2" },
+        "n2": {
+          "speaker": "npc_otis_miller",
+          "text": "……还有什么？",
+          "choices": [
+            { "text": "（拿出以斯拉的灰斑照片）米勒先生，您看这块灰斑。就在暗房门口。", "next": "photos", "require_flags": ["flag_has_gray_spot_photos"] },
+            { "text": "我们就看一眼暗房。一眼就走。", "next": "refuse" },
+            { "text": "没事。", "next": null }
+          ]
+        },
+        "refuse": { "speaker": "npc_otis_miller", "text": "一眼也不行。", "next": "refuse_2" },
+        "refuse_2": { "speaker": "char_felix", "text": "（小声）体育馆侧面挂着个铁铃，老头耳朵可灵了。……我就是说说。", "emotion": "neutral", "next": null },
+        "photos": { "speaker": "npc_otis_miller", "text": "（他盯着照片，硬币停在指缝里。）……那天晚上，暗房的红灯闪了一整夜。一下长，一下短。像有人在里面打信号。", "next": "photos_2" },
+        "photos_2": { "speaker": "npc_otis_miller", "text": "我在走廊里站了二十分钟，就是没敢开那扇门。", "next": "photos_3" },
+        "photos_3": { "speaker": "npc_otis_miller", "text": "（他叹了口气，往旁边让了一步。）十分钟。别碰警戒线。要是警长问起来，我在厕所里拖地。", "set_flags": ["flag_otis_let_in"], "next": null }
+      }
+    },
+
+    "dlg_ch1_otis_spotted": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "嘿！你们几个小鬼！回那边去，别让我再看见！", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_otis_zone": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "他每隔几秒就转一次头。地上那片是他看得见的范围。", "emotion": "neutral", "next": "n2" },
+        "n2": { "speaker": "system", "text": "别让奥蒂斯看见你。可以和他谈谈，也可以绕到体育馆侧面想办法。", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_darkroom_enter": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "暗房门口拉着黄色警戒线。门锁被撬掉了，留下一个难看的窟窿。屋里很冷，比走廊冷得多。", "next": "n2" },
+        "n2": { "speaker": "char_june", "text": "温度不对。这里没有窗户，暖气也开着，不该这么冷。", "emotion": "worried", "next": "n3" },
+        "n3": { "speaker": "narrator", "text": "啪。整栋楼的灯同时灭了。水槽上方那盏红色安全灯闪了两下，也暗了下去。", "next": "n4" },
+        "n4": { "speaker": "char_june", "text": "保险丝没断，是灯座里的线松了。我能修。……那天晚上这盏灯亮了一整夜。我想看看它亮着是什么样子。", "emotion": "neutral", "next": "n5" },
+        "n5": { "speaker": "char_theo", "text": "警察拿走了相机。可它摔下来的地方，总该留下点什么。", "emotion": "neutral", "next": "n6" },
+        "n6": { "speaker": "system", "text": "西奥按 [R] 能标记看起来不对劲的东西。安全灯要切换到琼，按住 [E] 修理。", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_echo_glance": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "……这不是串台。这个频率上什么都没有。他的声音是从这间屋子里出来的。", "emotion": "scared", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "西奥僵在原地。菲利克斯看了他很久，什么都没说。", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_echo_plain": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "……这不是串台。这个频率上什么都没有。他的声音是从这间屋子里出来的。", "emotion": "scared", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "西奥僵在原地。", "next": "n3" },
+        "n3": { "speaker": "char_felix", "text": "活着的人才会抱怨别人不来。对吧？……对吧。", "emotion": "worried", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_reflection": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "红光重新亮起来。水槽里的水面倒映着天花板——可那不是这间暗房的天花板。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "倒影里的房间是灰白的，明暗反了过来，空荡荡的，晾相纸的绳子上挂满了一条一条的底片。", "next": "n3" },
+        "n3": { "speaker": "char_felix", "text": "我数到三，咱们一起假装没看见，然后回家看动画片。一，二——", "emotion": "scared", "next": "n4" },
+        "n4": { "speaker": "char_theo", "text": "他在那边。", "emotion": "worried", "next": "n5" },
+        "n5": { "speaker": "narrator", "text": "西奥伸手碰了碰水面。水是干的。", "set_flags": ["flag_first_cross"], "next": null }
+      }
+    },
+
+    "dlg_ch1_school_dark_arrive": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "颜色全翻过来了。亮的地方发黑，暗的地方发白。走廊被拉得很长，储物柜门全开着，灰絮在空中漂。", "next": "n2" },
+        "n2": { "speaker": "char_june", "text": "我的手表停了。不对……它在走，只是走得很慢。", "emotion": "scared", "next": "n3" },
+        "n3": { "speaker": "char_theo", "text": "这是暗房的……背面。像底片那样。以斯拉一直在拍的，就是这个。", "emotion": "worried", "next": "n4" },
+        "n4": { "speaker": "char_felix", "text": "我宣布，从现在起这个地方叫\"底片那边\"。反对无效。", "emotion": "scared", "next": "n5" },
+        "n5": { "speaker": "system", "text": "按 [F] 打开手电。手电很费电，注意电量。", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_can_kick": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_felix", "text": "哎——", "emotion": "scared", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "当啷。一圈淡淡的波纹从罐子边上荡开，慢慢地往走廊深处扩散。走廊尽头，传来一阵胶片在片轴上转动的声音。然后停了。", "next": "n3" },
+        "n3": { "speaker": "char_felix", "text": "……声音看得见。为什么这里的声音看得见？", "emotion": "scared", "next": "n4" },
+        "n4": { "speaker": "system", "text": "走路几乎没有声音，按住 [Shift] 跑步会发出很大的声波。远处有什么东西在\"听\"。", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_moss": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "苔藓把路封死了。……等等，手电照到的那块缩回去了。它们怕光。", "emotion": "neutral", "next": "n2" },
+        "n2": { "speaker": "system", "text": "用手电照苔藓，它会缩回去几秒。按住 [F] 聚光缩得更快，但更费电。", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_hide_now": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "走廊尽头站着一个很高的东西。好几层重影叠在一起，每一层都慢半拍地跟着前一层走。", "next": "n2" },
+        "n2": { "speaker": "char_theo", "text": "柜子。进柜子。别出声。", "emotion": "scared", "next": "n3" },
+        "n3": { "speaker": "system", "text": "靠近储物柜按 [E] 躲进去。躲着的时候切换角色也是安全的。", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_hall_plan": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "它离我只有一扇柜门……它没看见我。它根本没有脸，它看不见。", "emotion": "scared", "next": "n2" },
+        "n2": { "speaker": "char_felix", "text": "叠影。以斯拉跑团里讲过：\"灰塔地窖里的守夜人，由许多个影子叠成，只听得见，看不见。\"我一直以为是他编的。", "emotion": "scared", "next": "n3" },
+        "n3": { "speaker": "char_theo", "text": "它在长走廊上来回走，一条直线，到头停一下再掉头。教室在走廊另一头。", "emotion": "neutral", "next": "n4" },
+        "n4": { "speaker": "char_felix", "text": "北边死胡同那排柜门我打得到。弄出点响动，它就会过去看。", "emotion": "neutral", "next": "n5" },
+        "n5": { "speaker": "char_theo", "text": "或者跟着它的节奏走，钻进教室门洞。中间那段碎玻璃别踩。", "emotion": "neutral", "set_flags": ["flag_saw_afterimage"], "next": null }
+      }
+    },
+
+    "dlg_ch1_school_dark_blackboard": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "黑板上用粉笔画着一个符号：一座塔，塔顶有一面小旗。旁边的粉笔头还是温的。", "next": "n2" },
+        "n2": { "speaker": "char_theo", "text": "这是《灰塔编年史》的图例。\"塔\"，目的地。每次开场，他都先在地图上画这个。", "emotion": "worried", "next": "n3" },
+        "n3": { "speaker": "char_june", "text": "粉笔是温的。他刚刚还在这儿。", "emotion": "scared", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_chase_start": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "天花板垂下一条底片。贴近看，里面有画面：是周五晚上的暗房，以斯拉站在显影盘前。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "他身后的重影伸出很长很长的手，按住他的肩膀，把他慢慢地按进了显影盘的水面里。水面没有溅起一点水花。", "next": "n3" },
+        "n3": { "speaker": "char_felix", "text": "他被……冲洗掉了。", "emotion": "scared", "next": "n4" },
+        "n4": { "speaker": "narrator", "text": "身后，所有的重影一起\"对焦\"了。", "next": "n5" },
+        "n5": { "speaker": "char_theo", "text": "跑！回暗房！", "emotion": "scared", "next": "n6" },
+        "n6": { "speaker": "system", "text": "跑回暗房的红光点！它挡路时，按住 [F] 用聚光照它，能让它僵住一会儿。", "next": null }
+      }
+    },
+
+    "dlg_ch1_school_back": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "现实的暗房。红灯熄了。三个人跪在地上大口喘气，浑身发冷。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "西奥的指尖发灰，像褪了色的照片。他盯着看了几秒，颜色慢慢回来了。", "next": "n3" },
+        "n3": { "speaker": "char_june", "text": "那不是幻觉。我不接受那是幻觉。我需要……我需要证据。", "emotion": "angry", "next": "n4" },
+        "n4": { "speaker": "char_felix", "text": "你手里就有。相机，胶卷。以斯拉拍灰斑是有原因的：照片能拍到那边。", "emotion": "neutral", "next": "n5" },
+        "n5": { "speaker": "char_theo", "text": "去派克照相馆。把胶卷交给哈维。", "emotion": "neutral", "set_flags": ["flag_school_dark_done"], "next": null }
+      }
+    }
+  }
+}

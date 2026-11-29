@@ -1,0 +1,185 @@
+{
+  "_note": "程序会话的占位目标（slice_flow §5 + 补充的小目标）。text/hints 由剧情会话润色后放进 src/data/objectives.json，同 ID 覆盖这里。complete_when 是结构，由程序定。",
+  "obj_prologue": {
+    "text": "看看暗房里的东西",
+    "complete_when": {
+      "flag": "flag_prologue_done"
+    },
+    "hints": [
+      "放大机在暗房北边，显影盘在南边。",
+      "先去放大机，再去显影盘。",
+      "看完显影盘，去试试门。"
+    ]
+  },
+  "obj_leave_backroom": {
+    "text": "从后门出去",
+    "complete_when": {
+      "any_flags": [
+        "flag_backroom_door_open",
+        "flag_backroom_door_opened"
+      ]
+    },
+    "hints": [
+      "后门的插销卡住了。",
+      "西奥说插销只听琼的。",
+      "按 Tab 切到琼，再去后门按 E。"
+    ]
+  },
+  "obj_find_out": {
+    "text": "弄清以斯拉出了什么事",
+    "complete_when": {
+      "any_flags": [
+        "flag_sheriff_check_pass",
+        "flag_sheriff_check_fail"
+      ]
+    },
+    "hints": [
+      "警长就在主街东边的警局门口。",
+      "先去照相馆拿照片，再让西奥标记她的文件夹（R）。",
+      "让口才最好的菲利克斯出面说服警长。"
+    ]
+  },
+  "obj_visit_gray_house": {
+    "text": "去以斯拉家",
+    "complete_when": {
+      "flag": "flag_has_camera"
+    },
+    "hints": [
+      "格雷家在主街西头。",
+      "看看以斯拉的卧室，再和露丝聊聊。",
+      "卧室里的东西都看过之后，再找露丝说话；相机要琼来修。"
+    ]
+  },
+  "obj_photo_ezra_room": {
+    "text": "在以斯拉的卧室拍一张照片",
+    "complete_when": {
+      "flag": "flag_photo_ezra_room"
+    },
+    "hints": [
+      "按 Q 举起相机。",
+      "对着书桌那面墙，让取景框中间对准发亮的点。",
+      "站在书桌下面，朝上，按 Q 再按 E。"
+    ]
+  },
+  "obj_enter_school": {
+    "text": "进学校看看暗房",
+    "complete_when": {
+      "flag": "flag_entered_school"
+    },
+    "hints": [
+      "学校在主街东头，奥蒂斯守着正门。",
+      "给他看看灰斑照片，或者从体育馆侧门溜进去。",
+      "菲利克斯可以用弹弓打响体育馆的铃（R），把奥蒂斯引开。"
+    ]
+  },
+  "obj_school_darkroom": {
+    "text": "查看暗房",
+    "complete_when": {
+      "flag": "flag_first_cross"
+    },
+    "hints": [
+      "暗房在南走廊。",
+      "安全灯坏了，琼能修（切到琼，按住 E）。",
+      "修好红灯后，到水槽旁的红光点按 E。"
+    ]
+  },
+  "obj_school_dark": {
+    "text": "找到以斯拉留下的痕迹",
+    "complete_when": {
+      "flag": "flag_school_dark_done"
+    },
+    "hints": [
+      "暗面的学校……教室在长走廊另一头。",
+      "那只东西只听声音。用弹弓在远处弄出点动静？",
+      "菲利克斯打走廊北边死胡同的柜门，或者走教室穿堂绕过去。"
+    ]
+  },
+  "obj_develop": {
+    "text": "把胶卷交给哈维冲洗",
+    "complete_when": {
+      "flag": "flag_film_collected"
+    },
+    "hints": [
+      "照相馆在主街。",
+      "把胶卷交给哈维，然后去后屋等。",
+      "交完胶卷后换个场景，照片就洗好了，去后屋拿。"
+    ]
+  },
+  "obj_decode": {
+    "text": "读懂以斯拉的符号",
+    "complete_when": {
+      "flag": "flag_deduced_tower"
+    },
+    "hints": [
+      "以斯拉的笔记里有图例。",
+      "把三个符号和主持人笔记连在一起（C 打开线索板）。",
+      "塔 + 水滴 + 向下 + 笔记；然后把推论和丹尼尔的工作证连起来。"
+    ]
+  },
+  "obj_go_northridge": {
+    "text": "今晚去北岭",
+    "complete_when": {
+      "flag": "flag_forest_arrived"
+    },
+    "hints": [
+      "主街东北角有条土路。",
+      "骑车更快（B）。",
+      "从主街东北的土路一直往北走。"
+    ]
+  },
+  "obj_red_gate": {
+    "text": "在伐木小屋造一个红光门",
+    "complete_when": {
+      "flag": "flag_made_red_gate"
+    },
+    "hints": [
+      "铁丝网过不去，去小屋看看。",
+      "红色玻璃纸蒙住手电，就是一盏安全灯。",
+      "切到琼，在小屋吊钩下面按 E。"
+    ]
+  },
+  "obj_reply": {
+    "text": "回答以斯拉",
+    "complete_when": {
+      "flag": "flag_reply_key_sent"
+    },
+    "hints": [
+      "他说\"我在塔下的水里\"，我们要告诉他什么？",
+      "图例里哪个符号是\"营救\"？在背包里把它挡到手电前（I）。",
+      "钥匙。按 I 选法术卡挡上钥匙，按住 F 照倒下的岗亭墙 3 秒。"
+    ]
+  },
+  "obj_find_ezra": {
+    "text": "到水塔下面去",
+    "complete_when": {
+      "flag": "flag_found_ezra"
+    },
+    "hints": [
+      "两只叠影在池子下交叉巡逻。",
+      "菲利克斯去灌木那边，用弹弓打闪坏路灯。",
+      "灯闪时两只都会被吸过去，西奥趁机走到池子正下方。"
+    ]
+  },
+  "obj_escape": {
+    "text": "回到小屋！",
+    "complete_when": {
+      "flag": "flag_ch1_escape_done"
+    },
+    "hints": [
+      "往南跑！",
+      "跑到小屋的红光门。",
+      "冲进小屋，在红光点按 E。"
+    ]
+  },
+  "obj_retake_photos": {
+    "text": "补拍缺的照片，再交给哈维冲洗",
+    "complete_when": {
+      "flag": "flag_all_photos_developed"
+    },
+    "hints": [
+      "以斯拉卧室书桌那面墙、主街汽水招牌下面，各要一张。",
+      "在主街汽水招牌下按 Q 举起相机拍一张。",
+      "拍完把胶卷交给哈维，再回后屋。"
+    ]
+  }
+}

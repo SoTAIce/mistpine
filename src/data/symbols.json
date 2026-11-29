@@ -1,0 +1,10 @@
+{
+  "sym_tower": { "name": "塔", "meaning": "目的地、高处", "chalk_sprite": "chalk_tower", "card_sprite": "card_tower" },
+  "sym_drop": { "name": "水滴", "meaning": "水、池、陷阱", "chalk_sprite": "chalk_drop", "card_sprite": "card_drop" },
+  "sym_arrow_down": { "name": "向下箭头", "meaning": "下方、地下", "chalk_sprite": "chalk_arrow_down", "card_sprite": "card_arrow_down" },
+  "sym_key": { "name": "钥匙", "meaning": "开门、营救", "chalk_sprite": "chalk_key", "card_sprite": "card_key" },
+  "sym_eye": { "name": "眼睛", "meaning": "守卫、被监视", "chalk_sprite": "chalk_eye", "card_sprite": "card_eye" },
+  "sym_broken_bridge": { "name": "断桥", "meaning": "不能通过、危险的路", "chalk_sprite": "chalk_broken_bridge", "card_sprite": "card_broken_bridge" },
+  "sym_lamp": { "name": "灯", "meaning": "安全、休息处", "chalk_sprite": "chalk_lamp", "card_sprite": "card_lamp" },
+  "sym_hand": { "name": "手", "meaning": "帮助、同伴", "chalk_sprite": "chalk_hand", "card_sprite": "card_hand" }
+}

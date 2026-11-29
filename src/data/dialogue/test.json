@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "_note": "程序会话的测试对白，只用于测试地图，正式内容以剧情会话的对白文件为准。",
+  "speakers": {
+    "npc_test_guide": { "name": "测试向导", "portrait": null }
+  },
+  "dialogues": {
+    "dlg_test_guide": {
+      "start": "guide_001",
+      "nodes": {
+        "guide_001": {
+          "speaker": "npc_test_guide",
+          "text": "我是测试向导。每个系统都能在这张地图上试。要什么？",
+          "next": "guide_menu"
+        },
+        "guide_menu": {
+          "speaker": "npc_test_guide",
+          "text": "说吧。",
+          "choices": [
+            { "text": "给我一节电池。", "next": "guide_battery" },
+            { "text": "以斯拉怎么了？（解锁警长）", "next": "guide_ezra", "set_flags": ["flag_ezra_missing_known"] },
+            { "text": "我带着灰斑照片。（警长检定 +2）", "next": "guide_photos", "set_flags": ["flag_showed_gray_spot_photos"], "give": ["clue_gray_spot_photos"] },
+            { "text": "（秘密）你知道调试面板吗？", "next": "guide_secret", "require_flags": ["flag_test_secret"] },
+            { "text": "没事了。", "next": null }
+          ]
+        },
+        "guide_battery": {
+          "speaker": "npc_test_guide",
+          "text": "拿好。背包里电池最多装 4 节。",
+          "give": ["item_battery"],
+          "next": "guide_menu"
+        },
+        "guide_ezra": {
+          "speaker": "npc_test_guide",
+          "text": "格雷家的孩子失踪了。警长就在北边那栋房子门口，去问问她。",
+          "give": ["clue_ezra_missing"],
+          "next": "guide_menu"
+        },
+        "guide_photos": {
+          "speaker": "npc_test_guide",
+          "text": "好。说服警长时这能帮上忙。再让西奥标记她的文件夹，然后换别人出面。",
+          "next": "guide_menu"
+        },
+        "guide_secret": {
+          "speaker": "npc_test_guide",
+          "text": "你在调试面板里打开了 flag_test_secret，所以才看得到这个选项。",
+          "set_flags": ["flag_test_done"],
+          "next": "guide_menu"
+        }
+      }
+    },
+    "dlg_test_board": {
+      "start": "board_001",
+      "nodes": {
+        "board_001": {
+          "speaker": "narrator",
+          "text": "告示牌：南边的楼里，红光点坏了。只有琼能修（切到琼，按住 E）。暗面里叠影只听声音。",
+          "next": null
+        }
+      }
+    }
+  }
+}

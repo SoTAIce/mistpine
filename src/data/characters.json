@@ -1,0 +1,30 @@
+{
+  "char_theo": {
+    "name": "西奥", "playable": true, "sprite": "spr_theo", "portrait": "portrait_theo",
+    "stats": { "stat_nerve": 2, "stat_speech": 3, "stat_wits": 4, "stat_agility": 2 },
+    "ability": "ability_mark", "can_repair": false, "has_flashlight": true
+  },
+  "char_june": {
+    "name": "琼", "playable": true, "sprite": "spr_june", "portrait": "portrait_june",
+    "stats": { "stat_nerve": 3, "stat_speech": 1, "stat_wits": 5, "stat_agility": 2 },
+    "ability": "ability_tune", "can_repair": true, "has_flashlight": true,
+    "passives": ["passive_gate_listen"]
+  },
+  "char_felix": {
+    "name": "菲利克斯", "playable": true, "sprite": "spr_felix", "portrait": "portrait_felix",
+    "stats": { "stat_nerve": 3, "stat_speech": 4, "stat_wits": 2, "stat_agility": 5 },
+    "ability": "ability_slingshot", "can_repair": false, "has_flashlight": true
+  },
+  "char_ezra": {
+    "name": "以斯拉", "playable": true, "sprite": "spr_ezra", "portrait": "portrait_ezra",
+    "stats": { "stat_nerve": 2, "stat_speech": 2, "stat_wits": 4, "stat_agility": 2 },
+    "ability": null, "can_repair": false, "has_flashlight": false,
+    "note": "仅序章：只能移动和交互"
+  },
+  "char_wren": {
+    "name": "雷恩", "playable": false, "sprite": "spr_wren", "portrait": "portrait_wren",
+    "stats": { "stat_nerve": 2, "stat_speech": 3, "stat_wits": 4, "stat_agility": 3 },
+    "ability": "ability_emp", "can_repair": false, "has_flashlight": true,
+    "resources": ["strain"], "note": "第二章起可操作"
+  }
+}

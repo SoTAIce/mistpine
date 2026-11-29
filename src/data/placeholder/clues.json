@@ -1,0 +1,9 @@
+{
+  "_note": "程序会话的占位线索：src/data/clues.json（剧情负责）里没有的 ID 才用这里。剧情交付后这些自动被覆盖。",
+  "clue_fenn_visit": { "type": "testimony", "title": "费恩主任的\"慰问\"（占位）", "summary": "北岭的人来过以斯拉家，要露丝有消息先告诉他们。" },
+  "clue_red_bulbs": { "type": "testimony", "title": "成箱的红灯泡（占位）", "summary": "北岭的人每周三来五金店买一整箱红灯泡。" },
+  "clue_yellow_figure": { "type": "photo", "title": "黄雨衣的小人影（占位）", "summary": "暗房照片里，水槽边站着一个穿黄雨衣的模糊人影。" },
+  "clue_lydia_warning": { "type": "testimony", "title": "莉迪亚的警告（占位）", "summary": "\"别靠近水塔。\"" },
+  "clue_keycard_exists": { "type": "evidence", "title": "门禁卡（占位）", "summary": "莉迪亚下意识摸了摸胸前的门禁卡。" },
+  "clue_ezra_warning": { "type": "symbol", "title": "以斯拉的警告（占位）", "summary": "眼睛 + 断桥：守卫在桥上，不要过来。" }
+}

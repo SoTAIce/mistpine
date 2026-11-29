@@ -1,0 +1,96 @@
+// 存档（systems §10，data_schema §8）。localStorage 键名 mistpine_save_<slot>。
+import type { Facing, LayerId, PartyMode } from '../types/data';
+import type { StateData } from './state';
+
+export const SAVE_VERSION = 1;
+export type SaveSlot = 'auto' | '1' | '2' | '3';
+export const SAVE_SLOTS: SaveSlot[] = ['auto', '1', '2', '3'];
+
+export interface MemberSave {
+  id: string;
+  layer: LayerId;
+  x: number;
+  y: number;
+  facing: Facing;
+  mode: PartyMode;
+  battery: number;
+  ability_cooldown: number;
+  strain: number;
+  hidden: boolean;
+  hide_spot_id: string | null;
+}
+
+export interface SaveData {
+  save_version: number;
+  saved_at: string;
+  play_time_sec: number;
+  chapter: number;
+  checkpoint: string | null;
+  map: string;
+  room: string | null;
+  active_char: string;
+  party: MemberSave[];
+  inventory: StateData['inventory'];
+  film: StateData['film'];
+  flags: StateData['flags'];
+  vars: StateData['vars'];
+  clues: string[];
+  deductions: string[];
+  objectives: StateData['objectives'];
+  hints: StateData['hints'];
+  unlocked_maps: string[];
+  world: StateData['world'];
+  assist: Record<string, number>;
+  settings: { auto_assist: boolean; easy_stealth: boolean; rumble: boolean };
+  /** 程序扩展：怪物位置/状态（检查点快照用，读档时可选） */
+  monsters?: Record<string, Record<string, unknown>>;
+}
+
+const key = (slot: SaveSlot) => `mistpine_save_${slot}`;
+
+/** 版本迁移表：migrations[n] 把 n 版升到 n+1 版 */
+const migrations: Record<number, (s: Record<string, unknown>) => Record<string, unknown>> = {};
+
+export function migrate(raw: Record<string, unknown>): SaveData {
+  let v = Number(raw.save_version ?? 0);
+  let s = raw;
+  while (v < SAVE_VERSION) {
+    const m = migrations[v];
+    if (!m) throw new Error(`存档版本不兼容（v${v}）`);
+    s = m(s);
+    v++;
+  }
+  return s as unknown as SaveData;
+}
+
+export function writeSave(slot: SaveSlot, data: SaveData, storage: Storage = localStorage): void {
+  storage.setItem(key(slot), JSON.stringify(data));
+}
+
+export function readSave(slot: SaveSlot, storage: Storage = localStorage): SaveData | null {
+  const s = storage.getItem(key(slot));
+  if (!s) return null;
+  return migrate(JSON.parse(s));
+}
+
+export function deleteSave(slot: SaveSlot, storage: Storage = localStorage): void {
+  storage.removeItem(key(slot));
+}
+
+export function stateToSave(state: StateData): Pick<SaveData, 'inventory' | 'flags' | 'vars' | 'clues' | 'deductions' | 'objectives' | 'unlocked_maps' | 'world' | 'assist' | 'film' | 'hints'> {
+  const s = JSON.parse(JSON.stringify(state)) as StateData;
+  return {
+    inventory: s.inventory, flags: s.flags, vars: s.vars, clues: s.clues, deductions: s.deductions,
+    objectives: s.objectives, unlocked_maps: s.unlocked_maps, world: s.world, assist: s.assist, film: s.film, hints: s.hints,
+  };
+}
+
+export function saveToState(save: SaveData): StateData {
+  return JSON.parse(JSON.stringify({
+    flags: save.flags, vars: save.vars, inventory: save.inventory, clues: save.clues, deductions: save.deductions,
+    objectives: save.objectives, unlocked_maps: save.unlocked_maps, world: save.world, assist: save.assist ?? {},
+    film: save.film && 'shots' in save.film ? save.film : { state: 'none', exposures: [], requested_at_transition: null, shots: 0 },
+    hints: save.hints ?? {},
+    roster: save.party.map((m) => m.id),
+  }));
+}

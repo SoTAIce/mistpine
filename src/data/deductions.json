@@ -1,0 +1,40 @@
+{
+  "deduce_ezra_message_1": {
+    "title": "我在塔下的水里",
+    "inputs": ["clue_symbol_tower", "clue_symbol_drop", "clue_symbol_arrow_down", "item_gm_notebook"],
+    "effects": [
+      { "type": "set_flag", "flag": "flag_deduced_message_1" },
+      { "type": "add_objective", "id": "obj_decode" }
+    ],
+    "hints": [
+      "以斯拉的笔记里有图例。",
+      "把三个符号和主持人笔记连在一起。",
+      "塔 + 水滴 + 向下 + 笔记。"
+    ]
+  },
+  "deduce_northridge_tower": {
+    "title": "塔 = 北岭观测站的水塔",
+    "inputs": ["deduce_ezra_message_1", "clue_father_badge"],
+    "effects": [
+      { "type": "set_flag", "flag": "flag_deduced_tower" },
+      { "type": "complete_objective", "id": "obj_decode" },
+      { "type": "start_dialogue", "id": "dlg_ch1_argument" }
+    ],
+    "hints": [
+      "镇上哪里有塔？",
+      "以斯拉爸爸的照片背景里有一座水塔。",
+      "\"我在塔下的水里\" + 丹尼尔的工作证。"
+    ]
+  },
+  "deduce_red_light_gate": {
+    "title": "红光下可以过去",
+    "optional": true,
+    "inputs": ["clue_how_ezra_vanished", "clue_darkroom_locked"],
+    "effects": [{ "type": "set_flag", "flag": "flag_deduced_red_gate" }],
+    "hints": [
+      "以斯拉消失的那天晚上，暗房里亮着什么？",
+      "反锁的门 + 被按进水面的底片。",
+      "红灯亮了一整夜，他就是在红灯下面过去的。"
+    ]
+  }
+}

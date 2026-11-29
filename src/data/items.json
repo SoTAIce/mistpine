@@ -1,0 +1,41 @@
+{
+  "item_battery": {
+    "name": "电池", "desc": "两节一号电池，用胶带缠在一起。",
+    "category": "consumable", "stack_max": 4, "icon": "icon_item_battery",
+    "use": { "type": "swap_battery" }
+  },
+  "item_pebble": {
+    "name": "石子", "desc": "菲利克斯从河边捡的，大小刚好。",
+    "category": "consumable", "stack_max": 15, "icon": "icon_pebble"
+  },
+  "item_dad_camera": {
+    "name": "丹尼尔的旧相机", "desc": "快门修好了。按 Q 举起相机。",
+    "category": "key", "icon": "icon_item_dad_camera",
+    "grants_action": "camera", "sets_flag": "flag_has_camera"
+  },
+  "item_film_roll": {
+    "name": "未冲洗的胶卷", "desc": "交给派克照相馆冲洗。",
+    "category": "key", "icon": "icon_item_film_roll"
+  },
+  "item_gm_notebook": {
+    "name": "主持人笔记", "desc": "《灰塔编年史》的图例符号表。",
+    "category": "key", "icon": "icon_item_gm_notebook",
+    "clue_card": { "type": "reference", "image": "card_gm_legend" }
+  },
+  "item_spell_cards": {
+    "name": "法术卡", "desc": "镂空的模板卡。挡在手电前，聚光时能投出符号。",
+    "category": "spell_card", "icon": "icon_item_spell_cards",
+    "sub_cards": ["sym_key", "sym_eye", "sym_tower", "sym_lamp", "sym_hand"]
+  },
+  "item_red_cellophane": {
+    "name": "红色玻璃纸", "desc": "安全灯用的滤片。",
+    "category": "key", "icon": "icon_item_red_cellophane",
+    "use_on": ["obj_cabin_hook"]
+  },
+  "item_walkie_talkie": { "name": "对讲机", "desc": "琼改装的，天线很长。", "category": "key", "icon": "icon_item_walkie_talkie" },
+  "item_clipboard": { "name": "西奥的写字板", "desc": "线索都记在这里。按 C 打开。", "category": "key", "icon": "icon_item_clipboard" },
+  "item_soda": {
+    "name": "汽水", "desc": "第二章起：雷恩头痛 −30。", "category": "consumable", "stack_max": 3,
+    "use": { "type": "reduce_strain", "amount": 30, "target": "char_wren" }
+  }
+}

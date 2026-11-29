@@ -1,0 +1,8 @@
+{
+ "hair": "#8a5a3b",
+ "skin": "#8a5a3b",
+ "pants": "#5f6a73",
+ "shoes": "#8a5a3b",
+ "source": "lineup.png",
+ "note": "自动取色，可以手改成 art/style_guide.md 现实层调色板里的任意 hex；填 null 表示沿用骨架默认色"
+}

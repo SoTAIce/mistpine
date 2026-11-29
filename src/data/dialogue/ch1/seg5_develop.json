@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    }
+  },
+  "dialogues": {
+    "dlg_ch1_photos_ready": {
+      "start": "ph_001",
+      "nodes": {
+        "ph_001": {
+          "speaker": "narrator",
+          "text": "照相馆的人把一个牛皮纸袋送到后屋。没人敢第一个打开。最后是琼把照片一张一张摊在台球桌上。",
+          "next": "ph_002"
+        },
+        "ph_002": {
+          "speaker": "char_june",
+          "text": "以斯拉的房间。……可颜色是反的，跟我们在暗房那边看到的一样。墙上有个粉笔画——一滴水。",
+          "emotion": "scared",
+          "next": "ph_003"
+        },
+        "ph_003": {
+          "speaker": "char_felix",
+          "text": "汽水招牌底下这张，地上画着箭头，朝下。他不光在学校画。他在整个镇子的背面到处画。",
+          "emotion": "worried",
+          "next": "ph_004"
+        },
+        "ph_004": {
+          "speaker": "narrator",
+          "text": "还有一张暗房的照片。",
+          "choices": [
+            {
+              "text": "（凑近看暗房那张）",
+              "next": "ph_yellow",
+              "require_flags": [
+                "flag_photo_darkroom"
+              ]
+            },
+            {
+              "text": "（把照片钉到线索板上）",
+              "next": "ph_005"
+            }
+          ]
+        },
+        "ph_yellow": {
+          "speaker": "char_theo",
+          "text": "水槽边上……站着一个小人影。黄色的，像穿着雨衣。比我们都矮。……这不是以斯拉。",
+          "emotion": "scared",
+          "next": "ph_005"
+        },
+        "ph_005": {
+          "speaker": "char_theo",
+          "text": "塔、水滴、箭头。他在跟我们说话。用跑团的图例说话。",
+          "emotion": "neutral",
+          "next": "ph_006"
+        },
+        "ph_006": {
+          "speaker": "char_june",
+          "text": "主持人笔记里有完整的图例表。把它们连起来。",
+          "emotion": "neutral",
+          "next": "ph_007"
+        },
+        "ph_007": {
+          "speaker": "system",
+          "text": "按 [C] 打开线索板，选中几张卡片把它们连起来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_photos_missing": {
+      "start": "miss_001",
+      "nodes": {
+        "miss_001": {
+          "speaker": "char_june",
+          "text": "我们还差照片。以斯拉房间书桌那面墙，还有主街汽水招牌底下，他走过的地方都得拍。哈维说他随时能再洗。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_argument": {
+      "start": "arg_001",
+      "nodes": {
+        "arg_001": {
+          "speaker": "char_theo",
+          "text": "北岭的水塔。他爸照片里那座。\"我在塔下的水里\"——他被困在北岭。",
+          "emotion": "worried",
+          "next": "arg_002"
+        },
+        "arg_002": {
+          "speaker": "char_june",
+          "text": "那我们现在就去警局。把照片拍在警长桌上，让大人去处理。这是政府设施，西奥，我们是三个初一学生。",
+          "emotion": "angry",
+          "next": "arg_003"
+        },
+        "arg_003": {
+          "speaker": "char_theo",
+          "text": "你觉得她会信？\"三个小孩说照片里有个背面世界\"？今天早上北岭的车就停在警局门口！",
+          "emotion": "angry",
+          "next": "arg_004"
+        },
+        "arg_004": {
+          "speaker": "char_june",
+          "text": "那是猜测。你没有证据说警长跟他们是一伙的。",
+          "emotion": "angry",
+          "next": "arg_005"
+        },
+        "arg_005": {
+          "speaker": "char_felix",
+          "text": "……你们俩吵架的样子跟跑团时抢地图一模一样。以斯拉在的话会让我们掷骰子。",
+          "emotion": "worried",
+          "next": "arg_006"
+        },
+        "arg_006": {
+          "speaker": "narrator",
+          "text": "两个人都看向菲利克斯。菲利克斯看向你。",
+          "choices": [
+            {
+              "text": "\"琼说得对。明天一早，我们把照片交给警长。\"",
+              "next": "arg_trust",
+              "set_flags": [
+                "flag_ch1_trust_adults"
+              ]
+            },
+            {
+              "text": "\"西奥说得对。在弄清楚北岭之前，谁都不告诉。\"",
+              "next": "arg_secret",
+              "set_flags": [
+                "flag_ch1_keep_secret"
+              ]
+            }
+          ]
+        },
+        "arg_trust": {
+          "speaker": "char_theo",
+          "text": "……好。明天。可是以斯拉已经在那边待了一天多了。今晚我们先去看一眼。就一眼。",
+          "emotion": "worried",
+          "next": "arg_007"
+        },
+        "arg_secret": {
+          "speaker": "char_june",
+          "text": "……好。可是如果出了事，我第一个告诉我爸。你记住了，西奥。",
+          "emotion": "angry",
+          "next": "arg_007"
+        },
+        "arg_007": {
+          "speaker": "char_felix",
+          "text": "今晚。松林那边的土路能骑到北岭的铁丝网。带上电池。所有的电池。",
+          "emotion": "neutral",
+          "next": "arg_008"
+        },
+        "arg_008": {
+          "speaker": "system",
+          "text": "松林边缘已解锁。从主街东北角的土路出发。",
+          "next": null
+        }
+      }
+    }
+  }
+}

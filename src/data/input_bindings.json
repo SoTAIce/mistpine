@@ -1,0 +1,20 @@
+{
+  "keyboard": {
+    "move_up": ["W", "UP"], "move_down": ["S", "DOWN"],
+    "move_left": ["A", "LEFT"], "move_right": ["D", "RIGHT"],
+    "interact": ["E", "SPACE"], "cancel": ["ESC", "BACKSPACE"],
+    "run": ["SHIFT"], "camera": ["Q"], "flashlight": ["F"], "ability": ["R"],
+    "peek": ["X"], "switch_next": ["TAB"], "switch_1": ["ONE"],
+    "switch_2": ["TWO"], "switch_3": ["THREE"], "party_wait": ["G"],
+    "bike": ["B"], "radio": ["V"], "clue_board": ["C"],
+    "inventory": ["I"], "pause": ["P"]
+  },
+  "gamepad": {
+    "interact": "A", "cancel": "B", "ability": "X", "flashlight": "Y",
+    "run": "LT", "camera": "R3", "peek": "RT", "switch_prev": "LB", "switch_next": "RB",
+    "party_wait": "DPAD_DOWN", "bike": "DPAD_UP", "radio": "DPAD_RIGHT",
+    "inventory": "DPAD_LEFT", "clue_board": "BACK", "pause": "START"
+  },
+  "hold_threshold_ms": { "flashlight": 300 },
+  "stick_deadzone": 0.25
+}

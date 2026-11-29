@@ -1,0 +1,122 @@
+// map_gray_house · 格雷家（第 3 段）。40×26。纯收集段，没有危险。
+// 院门 → 费恩来访过场（窗下偷听）→ 客厅（露丝）→ 以斯拉卧室（笔记、法术卡、父亲照片、拍照点）→ 厨房 → 车库冲洗间（红玻璃纸、电池）。
+// 西侧后院：晾衣绳、灌木。暗面层第一章不进入（只出现在 photo_ezra_room 冲洗出的照片里），布局一致，卧室墙上有粉笔"水滴"。
+import { Grid, gid, chalkGid } from '../lib.mjs';
+
+const FU = 'tiles_furniture', FE = 'tiles_fence';
+
+const W = 40, H = 26;
+const real = new Grid(W, H, ' ');
+real.rect(0, 0, 39, 25, '.');
+real.rect(0, 0, 39, 1, 'Y');                 // 屋后树篱
+real.rect(0, 0, 0, 18, 'F');                 // 后院西侧栅栏
+// 房子（x8..38, y2..17）
+real.rect(8, 2, 38, 17, '#');
+real.rect(8, 2, 38, 2, '^');
+real.rect(8, 17, 31, 17, 'S');               // 正立面
+for (const x of [10, 12, 14, 24, 27]) real.set(x, 17, 'W');
+real.set(19, 17, 'U');                       // 前门
+real.rect(31, 17, 38, 17, 'D');              // 车库立面
+for (let x = 33; x <= 36; x++) real.put(x, 17, gid(FE, 'garage_door_bottom'), true); // 车库卷帘门（关）
+// 以斯拉卧室 x9..17 y3..8
+real.rect(9, 3, 17, 8, 'o');
+real.rect(9, 3, 17, 3, '%');                 // 北墙墙面
+real.piece(10, 4, FU, 'table', 1, 2);        // 书桌
+real.put(12, 4, gid(FU, 'crate'), true);     // 抽屉柜
+real.piece(16, 5, FU, 'bed', 2, 1);          // 床
+real.put(17, 5, gid(FU, 'chair'), true);
+real.rect(12, 6, 14, 7, 'R');
+real.set(13, 9, 'E');                        // 卧室门洞
+// 露丝的房间 x19..24 y3..8（锁着）
+real.rect(19, 3, 24, 8, 'o');
+real.set(19, 9, 'U');
+// 客厅 x9..20 y10..16
+real.rect(9, 10, 20, 16, 'o');
+real.rect(11, 13, 17, 15, 'R');
+real.rect(12, 14, 16, 14, 'r');
+real.piece(10, 11, FU, 'sofa', 1, 2);        // 沙发
+real.put(14, 14, gid(FU, 'table_0_0'), true); // 茶几（寻人启事）
+real.put(15, 14, gid(FU, 'table_0_1'), true);
+real.put(9, 10, gid(FU, 'chair'), true);     // 电话桌
+// 厨房 x22..30 y10..16，门洞 (21,13)
+real.rect(22, 10, 30, 16, 'O');
+real.set(21, 13, 'E');
+real.piece(22, 10, FU, 'counter', 1, 3);     // 灶台
+real.piece(25, 10, FU, 'counter', 1, 2);
+real.piece(27, 13, FU, 'table', 1, 2);       // 餐桌
+real.piece(27, 14, FU, 'table', 1, 2);
+// 车库 x32..37 y9..16，门洞 (31,12)
+real.rect(32, 9, 37, 16, 'O');
+real.set(31, 12, 'E');
+real.put(32, 9, gid(FU, 'crate'), true).put(33, 9, gid(FU, 'crate'), true); // 架子（电池藏在这）
+real.piece(36, 9, FU, 'table', 1, 2);        // 冲洗台（小暗房）
+real.piece(36, 10, FU, 'table', 1, 2);
+real.put(36, 9, gid('tiles_school', 'darkroom_enlarger'), true);   // 家用放大机
+real.put(37, 10, gid('tiles_school', 'darkroom_tray_dev'), true);
+real.put(37, 8, gid('tiles_school', 'darkroom_safelight_off'));     // 墙上的小安全灯
+real.put(32, 15, gid(FU, 'crate'), true).put(33, 15, gid(FU, 'crate'), true); // 杂物
+// 后门 (8,13)，后院
+real.set(8, 13, 'U');
+real.put(3, 6, gid(FE, 'clothesline_post'), true).put(3, 12, gid(FE, 'clothesline_post'), true); // 晾衣绳两根柱子
+for (const y of [7, 9, 11]) real.put(3, y, gid(FE, 'clothesline_shirt'));
+for (const y of [8, 10]) real.put(3, y, gid(FE, 'clothesline_sheet'));
+real.rect(1, 2, 7, 2, ';');
+// 前院、栅栏、人行道、马路
+real.rect(1, 19, 38, 19, '.');
+for (let x = 1; x <= 38; x++) if (x < 18 || x > 21) real.put(x, 19, gid(FE, 'picket_fence'), true); // 尖桩栅栏
+real.rect(18, 19, 21, 19, '_');              // 院门
+real.rect(18, 18, 21, 18, '_');
+real.rect(0, 20, 39, 20, '_');
+real.rect(0, 21, 39, 23, '=');
+for (let x = 0; x < W; x += 2) real.set(x, 22, '-');
+real.rect(0, 24, 39, 25, 'Y');
+real.put(2, 15, gid('tiles_forest', 'bush')); // 后院灌木（躲藏点）
+for (const [x, y] of [[2, 4], [5, 3], [6, 16], [39, 5], [39, 12]]) real.pine(x, y);
+real.piece(5, 21, 'tiles_forest_edge', 'black_sedan', 1, 3); // 门口的黑色轿车
+
+const dark = real.clone();
+dark.put(11, 3, chalkGid('sym_drop')); // 书桌那面墙：粉笔"水滴"（photo_ezra_room → clue_symbol_drop）
+
+const objects = [
+  { type: 'spawn', spawn_id: 'spawn_from_main_street', x: 37, y: 21 },
+  { type: 'spawn', spawn_id: 'spawn_gray_window_listen', layer: 'real', x: 14, y: 18, note: '费恩来访过场：小队躲在客厅窗下' },
+  { type: 'spawn', spawn_id: 'spawn_gray_fenn', layer: 'real', x: 15, y: 12, note: '过场里费恩的位置，过场后从前门离开' },
+  { type: 'spawn', spawn_id: 'spawn_gray_porch', layer: 'real', x: 19, y: 18 },
+  { type: 'npc', id: 'npc_ruth_gray', npc: 'npc_ruth_gray', dialogue: 'dlg_ch1_ruth', body: 'adult', x: 17, y: 11 },
+  { type: 'door', id: 'door_gray_front', open: false, x: 19, y: 17 },
+  { type: 'door', id: 'door_gray_back', open: false, x: 8, y: 13 },
+  { type: 'door_locked', id: 'door_gray_ruth_room', layer: 'real', sync: 'layer_only', open: false, text: '露丝的房间。门关着，还是别进去了。', x: 19, y: 9 },
+  // 以斯拉卧室
+  { type: 'inspect', id: 'inspect_ezra_desk', text: '书桌上摊着《灰塔编年史》主持人笔记。', on_interact: [{ type: 'give_item', item: 'item_gm_notebook' }], x: 10, y: 4 },
+  { type: 'inspect', id: 'inspect_ezra_drawer', text: '抽屉里是一叠镂空的法术卡。', on_interact: [{ type: 'give_item', item: 'item_spell_cards' }], x: 12, y: 4 },
+  { type: 'inspect', id: 'inspect_ezra_wall_photo', text: '墙上是以斯拉父亲的照片：他戴着北岭观测站的工作证，背后是一座水塔。', on_interact: [{ type: 'give_clue', clue: 'clue_father_badge' }], x: 14, y: 3 },
+  { type: 'inspect', id: 'inspect_ezra_bed', text: '床铺得很整齐，枕头底下压着一张跑团角色卡。', x: 16, y: 6 },
+  { type: 'photo_spot', id: 'photo_spot_ezra_room', photo_id: 'photo_ezra_room', requires_flag: 'flag_has_camera', x: 11, y: 4, note: '拍照教学：对准书桌那面墙' },
+  // 客厅、厨房
+  { type: 'inspect', id: 'inspect_gray_flyers', text: '茶几上一沓寻人启事，照片上是以斯拉。', x: 14, y: 14 },
+  { type: 'inspect', id: 'inspect_gray_phone', text: '电话旁边记满了号码，都被划掉了。', x: 9, y: 10 },
+  { type: 'inspect', id: 'inspect_gray_kitchen_table', text: '桌上摆着三副碗筷，有一副没动过。', x: 27, y: 13 },
+  // 车库冲洗间
+  { type: 'inspect', id: 'inspect_gray_garage_cellophane', text: '冲洗台上有一卷红色玻璃纸，安全灯用的滤片。', on_interact: [{ type: 'give_item', item: 'item_red_cellophane' }], x: 37, y: 10 },
+  { type: 'pickup', id: 'pickup_gray_garage_battery', item: 'item_battery', count: 1, x: 33, y: 10, note: '架子边上；西奥标记会高亮，不标记也能直接捡' },
+  { type: 'inspect', id: 'inspect_gray_garage_enlarger', text: '一台家用放大机，罩着防尘布。', x: 36, y: 9 },
+  // 后院
+  { type: 'inspect', id: 'inspect_gray_clothesline', text: '晾衣绳上夹着几张晾干的相纸，全是雾。', x: 3, y: 9 },
+  { type: 'hide_spot', id: 'hide_gray_backyard_bush', layer: 'real', sync: 'layer_only', capacity: 2, x: 2, y: 15 },
+  { type: 'inspect', id: 'inspect_gray_black_sedan', text: '一辆黑色轿车，车窗贴着膜。', x: 6, y: 21 },
+];
+
+const triggers = [
+  { type: 'exit', id: 'exit_gray_house_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_gray_house', x: 39, y: 21, w: 1, h: 3 },
+  { type: 'checkpoint', cp_id: 'cp_gray_house', id: 'cp_gray_house', x: 18, y: 18, w: 4, h: 2 },
+  { type: 'trigger', id: 'trg_gray_fenn_cutscene', x: 18, y: 18, w: 4, h: 2, note: '第 3 段：进院门自动播放费恩来访过场（一次）' },
+  { type: 'trigger', id: 'trg_gray_bedroom', x: 9, y: 4, w: 9, h: 5, note: '露丝让孩子们进卧室后的提示；拍照教学' },
+];
+
+export default {
+  id: 'map_gray_house', w: W, h: H,
+  wallFace: 'wall_face_base',
+  props: { outdoor: false, time_of_day: 'noon', display_name: '格雷家', music_real: 'bgm_gray_house', music_dark: 'bgm_dark_house' },
+  real, dark, objects, paths: [], triggers,
+  check: { played: ['real'], starts: { real: ['spawn_from_main_street'] }, spawnCheck: { real: ['spawn_gray_window_listen', 'spawn_gray_porch'] } },
+};

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": { "name": "", "portrait": null },
+    "system": { "name": "", "portrait": null },
+    "char_theo": { "name": "西奥", "portrait": "portrait_theo" },
+    "char_june": { "name": "琼", "portrait": "portrait_june" },
+    "char_felix": { "name": "菲利克斯", "portrait": "portrait_felix" },
+    "npc_ruth_gray": { "name": "露丝", "portrait": "portrait_ruth" },
+    "npc_dr_fenn": { "name": "穿开衫的男人", "portrait": "portrait_dr_fenn" }
+  },
+  "dialogues": {
+    "dlg_ch1_fenn_overheard": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "格雷家门口停着一辆黑色轿车，车窗贴着膜。客厅的窗户开着一条缝，里面有人在说话。", "next": "n2" },
+        "n2": { "speaker": "char_felix", "text": "（小声）蹲下。蹲下！", "emotion": "scared", "next": "n3" },
+        "n3": { "speaker": "npc_dr_fenn", "text": "……丹尼尔的事，我们一直很遗憾，格雷太太。真的。他是我见过最好的摄影师。", "next": "n4" },
+        "n4": { "speaker": "npc_dr_fenn", "text": "如果以斯拉回来的时候说了什么……奇怪的话，请您第一时间告诉我们。我们有很好的医生。", "next": "n5" },
+        "n5": { "speaker": "npc_ruth_gray", "text": "他会回来的。你们走吧。", "next": "n6" },
+        "n6": { "speaker": "narrator", "text": "穿开衫的男人从前门出来。他看见窗下的三个孩子，没有一点惊讶，只是温和地点了点头，像一位来查房的老医生。", "next": "n7" },
+        "n7": { "speaker": "char_june", "text": "\"奇怪的话\"。他为什么觉得以斯拉会说奇怪的话？", "emotion": "angry", "give": ["clue_fenn_visit"], "next": "n8" },
+        "n8": { "speaker": "npc_ruth_gray", "text": "（露丝站在门口，手里攥着一叠寻人启事。）西奥。进来吧，别蹲在我的花坛里。", "next": null }
+      }
+    },
+
+    "dlg_ch1_ruth": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_ruth_gray", "text": "（她没有哭。眼睛下面的阴影很重，但声音很稳。）我知道你们为什么来。所以我让你们进来了。", "next": "n2" },
+        "n2": { "speaker": "npc_ruth_gray", "text": "（她递给西奥一张纸，上面是密密麻麻的时间线。）周五下午三点十分，他出门。晚上九点我上夜班前给学校打电话，没人接。周六早上六点，校工发现暗房空了。", "next": "n3" },
+        "n3": { "speaker": "npc_ruth_gray", "text": "你们是他最好的朋友。告诉我我漏了什么。", "next": "n4" },
+        "n4": { "speaker": "char_theo", "text": "（西奥盯着\"晚上九点\"那一行，喉咙发紧。）……我们会找到的。", "emotion": "worried", "next": "n5" },
+        "n5": { "speaker": "npc_ruth_gray", "text": "他的房间在楼上左手边。什么都可以碰。看完了再来找我。", "set_flags": ["flag_met_ruth"], "next": null }
+      }
+    },
+
+    "dlg_ch1_ruth_wait": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_ruth_gray", "text": "他房间里的东西，你们随便看。书桌、抽屉、墙上……他什么都留着。", "next": null }
+      }
+    },
+
+    "dlg_ch1_ruth_camera": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_ruth_gray", "text": "（她从柜子里拿出一台黑色的老单反，红色的背带。）这是他爸的。他从来不离身。", "next": "n2" },
+        "n2": { "speaker": "npc_ruth_gray", "text": "可那天他带的是学校的相机，因为这台快门坏了。……我想他会希望你们拿着它。", "next": "n3" },
+        "n3": { "speaker": "char_june", "text": "我认得它。快门帘卡住了，上次就是我修的。……给我三秒钟。", "emotion": "neutral", "set_flags": ["flag_ruth_camera_offered"], "next": "n4" },
+        "n4": { "speaker": "system", "text": "切换到琼，对桌上的相机按住 [E] 修理。", "next": null }
+      }
+    },
+
+    "dlg_ch1_ruth_camera_wait": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_ruth_gray", "text": "（露丝把相机放在桌上，没有再碰它。）琼，你看看还能不能修。他爸要是知道是你修的，会很高兴。", "next": null }
+      }
+    },
+
+    "dlg_ch1_camera_fixed": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "咔嚓。快门帘清脆地落下。", "next": "n2" },
+        "n2": { "speaker": "char_june", "text": "好了。快门、光圈都正常，里面还剩大半卷胶卷。别摔它，我没有第二套零件。", "emotion": "happy", "next": "n3" },
+        "n3": { "speaker": "char_felix", "text": "以斯拉拍灰斑，是因为灰斑只在照片里出现。那我们……也拍？", "emotion": "neutral", "next": "n4" },
+        "n4": { "speaker": "char_theo", "text": "拍他待过的地方。他的房间，主街，学校。一张都别漏。", "emotion": "neutral", "next": "n5" },
+        "n5": { "speaker": "system", "text": "获得相机。按 [Q] 举起相机，让取景框中间对准发亮的地方，按 [E] 拍照。", "next": null }
+      }
+    },
+
+    "dlg_ch1_ruth_idle": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_ruth_gray",
+          "text": "把他带回来。",
+          "choices": [
+            { "text": "刚才那个穿开衫的人是谁？", "next": "fenn" },
+            { "text": "您还好吗？", "next": "okay" },
+            { "text": "（点点头，离开）", "next": null }
+          ]
+        },
+        "fenn": { "speaker": "npc_ruth_gray", "text": "费恩博士，北岭观测站的主任。丹尼尔死后，他们寄来一笔数目大得不正常的钱，还附了一份保密协议，要我保证\"不对外讨论丹尼尔的工作内容\"。", "next": "fenn_2" },
+        "fenn_2": { "speaker": "npc_ruth_gray", "text": "我不信鬼，西奥。可我也不信一个死于车祸的人，需要他老板签保密协议。", "next": null },
+        "okay": { "speaker": "npc_ruth_gray", "text": "我是护士。我见过很多家属在走廊里崩溃。还轮不到我。……等他回来，我会的。", "next": null }
+      }
+    },
+
+    "dlg_ch1_gray_bedroom": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "以斯拉的房间。墙上贴满了跑团地图和他自己拍的照片：雾里的水塔、铁轨、学校走廊的那块灰斑。", "next": "n2" },
+        "n2": { "speaker": "char_felix", "text": "他把我那个\"会说话的门把手\"的笑话贴在墙上了。……他居然觉得那个好笑。", "emotion": "worried", "next": "n3" },
+        "n3": { "speaker": "char_theo", "text": "书桌、抽屉、墙上的照片。以斯拉做什么都有记录，主持人笔记一定在这儿。", "emotion": "neutral", "next": null }
+      }
+    }
+  }
+}

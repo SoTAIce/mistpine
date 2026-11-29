@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    }
+  },
+  "dialogues": {
+    "dlg_ch1_outskirts_split": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "北岭。水塔在现实里应该立在空地中央。这里，它倒挂在天上：一口巨大的池子，池底朝下，像一滴悬着不肯落下的水。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "两个。下面有两个叠影。一个东西走，一个南北走，正好在池子底下交叉。",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "那盏一闪一闪的路灯……它们喜欢快灭的光，对吧？我去把它打闪，打完躲进旁边的灌木，一动不动。你从另一边去池子底下。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "不行。太危险了，应该我——",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "这次我去，西奥。你每次都说\"应该我\"。……我准头比你好，这不是笑话。",
+          "emotion": "neutral",
+          "choices": [
+            {
+              "text": "\"……好。我听你的。\"",
+              "next": "n6"
+            },
+            {
+              "text": "\"躲好。别出声。我会一直盯着你那边。\"",
+              "next": "n6"
+            }
+          ]
+        },
+        "n6": {
+          "speaker": "char_felix",
+          "text": "我从来不出声。好吧，我经常出声。今晚不会。",
+          "emotion": "happy",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "system",
+          "text": "切换到菲利克斯，到坏路灯附近用弹弓（[R]）打它，然后躲进灌木。等叠影都被引过去，再切回西奥（[1]）走到池子下面。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_under_pool": {
+      "start": "pool_001",
+      "nodes": {
+        "pool_001": {
+          "speaker": "narrator",
+          "text": "西奥站到池子正下方，抬起头。",
+          "next": "pool_002"
+        },
+        "pool_002": {
+          "speaker": "narrator",
+          "text": "以斯拉悬在池里，裹在一层半透明的、像胶片一样的薄膜中。他的眼睛睁着。他的手指已经褪成了灰色。",
+          "next": "pool_003"
+        },
+        "pool_003": {
+          "speaker": "char_theo",
+          "text": "以斯拉！以斯拉，是我！……对不起。那天晚上我应该来的。对不起。",
+          "emotion": "scared",
+          "next": "pool_004"
+        },
+        "pool_004": {
+          "speaker": "narrator",
+          "text": "以斯拉听不见。但他看见了——看见了远处墙上那把发着微光的钥匙。他的嘴角动了一下。",
+          "next": "pool_005"
+        },
+        "pool_005": {
+          "speaker": "narrator",
+          "text": "他很慢、很慢地抬起手，用粉笔头在薄膜内侧画了两个符号。一只眼睛。一座断掉的桥。",
+          "give": [
+            "clue_ezra_warning"
+          ],
+          "next": "pool_006"
+        },
+        "pool_006": {
+          "speaker": "char_theo",
+          "text": "（西奥翻开主持人笔记）眼睛，加断桥……\"守卫在桥上，不要过来。\"",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_found_ezra"
+          ],
+          "next": "pool_007"
+        },
+        "pool_007": {
+          "speaker": "char_theo",
+          "text": "什么桥？这里没有桥——",
+          "emotion": "scared",
+          "next": "pool_008"
+        },
+        "pool_008": {
+          "speaker": "narrator",
+          "text": "池子上方的雾里，有什么东西慢慢转了过来。它比叠影大得多，大到西奥一开始以为那是雾本身。",
+          "next": "pool_009"
+        },
+        "pool_009": {
+          "speaker": "narrator",
+          "text": "灯下的两只叠影同时停住，所有的重影在同一瞬间对齐。它们一起转向了西奥。",
+          "set_flags": [
+            "flag_saw_guardian"
+          ],
+          "next": "pool_011"
+        },
+        "pool_011": {
+          "speaker": "char_theo",
+          "text": "我会回来的，以斯拉。我保证。这次是真的。",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_escape_go": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "西奥！这边！跑！",
+          "emotion": "scared",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "system",
+          "text": "往南跑！回到松林小屋的红光门。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_escape_back": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "红光一暗，小屋的木地板回来了。两个人摔在地上。琼的手电只剩最后一格电，还亮着。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "……你们回来了。你们回来了。我一直在数秒。",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "我没出声。你们听见没？我一声都没出。",
+          "emotion": "scared",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "我们找到他了。……回街机厅。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    }
+  }
+}

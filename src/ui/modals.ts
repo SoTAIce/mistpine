@@ -1,0 +1,288 @@
+// 模态界面：对白、d20 检定、通用列表菜单。打开时暂停游戏逻辑（controls §7）。
+import type { InputMap } from '../core/input';
+import type { DialogueRunner, DialogueView } from '../core/dialogue';
+import type { CheckPreview, CheckResult } from '../core/d20';
+import type { DialogueCheck, DialogueChoice } from '../types/data';
+import { h, uiRoot } from './dom';
+
+export interface Modal {
+  el: HTMLElement;
+  update(inp: InputMap, dt: number): void;
+  /** 被关闭时 */
+  onClose?(): void;
+}
+
+export class ModalStack {
+  stack: Modal[] = [];
+  get top(): Modal | undefined { return this.stack[this.stack.length - 1]; }
+  get open(): boolean { return this.stack.length > 0; }
+  push(m: Modal): void { this.stack.push(m); uiRoot().append(m.el); }
+  close(m: Modal): void {
+    const i = this.stack.indexOf(m);
+    if (i < 0) return;
+    this.stack.splice(i, 1);
+    m.el.remove();
+    m.onClose?.();
+  }
+  closeAll(): void { [...this.stack].reverse().forEach((m) => this.close(m)); }
+  update(inp: InputMap, dt: number): void { this.top?.update(inp, dt); }
+}
+
+// ───────────────────────── 对白 ─────────────────────────
+export interface DialogueHooks {
+  speakerName(id: string): string;
+  portraitColor(id: string): string;
+  onCheck(check: DialogueCheck, done: (r: 'success' | 'fail' | 'crit') => void): void;
+  onEnd(): void;
+}
+
+export class DialogueModal implements Modal {
+  el: HTMLElement;
+  private nameEl: HTMLElement;
+  private textEl: HTMLElement;
+  private portraitEl: HTMLElement;
+  private choicesEl: HTMLElement;
+  private moreEl: HTMLElement;
+  private view: DialogueView;
+  private shown = 0;
+  private full = '';
+  private sel = 0;
+  private waitingCheck = false;
+  private shownChoices: DialogueChoice[] = [];
+  static CPS = 40;
+
+  constructor(private stack: ModalStack, private runner: DialogueRunner, private hooks: DialogueHooks) {
+    this.portraitEl = h('div', { class: 'portrait' });
+    this.nameEl = h('div', { class: 'name' });
+    this.textEl = h('div', { class: 'text' });
+    this.choicesEl = h('div', { class: 'choices' });
+    this.moreEl = h('div', { class: 'more' }, '▼ E');
+    this.el = h('div', { class: 'panel dlg' }, this.portraitEl, h('div', { class: 'body' }, this.nameEl, this.textEl, this.choicesEl), this.moreEl);
+    this.view = runner.view();
+    this.render();
+  }
+
+  private render(): void {
+    const v = this.view;
+    if (v.kind === 'end') { this.stack.close(this); this.hooks.onEnd(); return; }
+    const sp = v.node.speaker;
+    const name = this.hooks.speakerName(sp);
+    this.nameEl.textContent = name;
+    this.portraitEl.classList.toggle('hidden', sp === 'narrator' || sp === 'system');
+    this.portraitEl.style.background = this.hooks.portraitColor(sp);
+    this.textEl.style.color = sp === 'system' ? '#9fd0ff' : sp === 'narrator' ? '#c8c2b4' : '';
+    this.full = v.node.text;
+    this.shown = 0;
+    this.sel = 0;
+    this.choicesEl.innerHTML = '';
+    this.renderText();
+  }
+
+  private renderText(): void {
+    this.textEl.textContent = this.full.slice(0, Math.floor(this.shown));
+    const typing = this.shown < this.full.length;
+    const v = this.view;
+    this.moreEl.classList.toggle('hidden', typing || v.kind !== 'line');
+    if (!typing && v.kind === 'choices' && !this.choicesEl.childElementCount) {
+      this.shownChoices = v.choices;
+      v.choices.forEach((c, i) => {
+        const el = h('div', { class: 'choice' }, c.text);
+        el.addEventListener('click', () => { this.sel = i; this.pick(); });
+        el.addEventListener('mouseenter', () => { this.sel = i; this.renderSel(); });
+        this.choicesEl.append(el);
+      });
+      this.renderSel();
+    }
+    if (!typing && v.kind === 'check' && !this.waitingCheck) {
+      this.waitingCheck = true;
+      this.hooks.onCheck(v.check, (r) => { this.waitingCheck = false; this.view = this.runner.resolveCheck(r); this.render(); });
+    }
+  }
+
+  private renderSel(): void {
+    [...this.choicesEl.children].forEach((c, i) => c.classList.toggle('sel', i === this.sel));
+  }
+
+  private pick(): void {
+    if (this.view.kind !== 'choices') return;
+    this.view = this.runner.chooseChoice(this.shownChoices[this.sel]);
+    this.render();
+  }
+
+  update(inp: InputMap, dt: number): void {
+    if (this.waitingCheck) return;
+    if (this.shown < this.full.length) {
+      this.shown = Math.min(this.full.length, this.shown + DialogueModal.CPS * dt);
+      this.renderText();
+      if (inp.justDown('interact') || inp.justDown('cancel')) { this.shown = this.full.length; this.renderText(); }
+      return;
+    }
+    const v = this.view;
+    if (v.kind === 'line' && inp.justDown('interact')) { this.view = this.runner.advance(); this.render(); }
+    else if (v.kind === 'choices') {
+      const n = this.shownChoices.length;
+      if (inp.justDown('move_down')) { this.sel = (this.sel + 1) % n; this.renderSel(); }
+      if (inp.justDown('move_up')) { this.sel = (this.sel + n - 1) % n; this.renderSel(); }
+      if (inp.justDown('interact')) this.pick();
+    }
+  }
+}
+
+// ───────────────────────── d20 检定 ─────────────────────────
+export interface CheckHooks {
+  title: string;
+  candidates: { id: string; name: string; preview: CheckPreview }[];
+  defaultIndex: number;
+  roll(speaker: string): CheckResult;
+  animTime: number;
+  labelOf(bonusLabel: string): string;
+  onDone(r: CheckResult): void;
+}
+
+export class CheckModal implements Modal {
+  el: HTMLElement;
+  private rows: HTMLElement[] = [];
+  private detail: HTMLElement;
+  private die: HTMLElement;
+  private res: HTMLElement;
+  private sel: number;
+  private phase: 'pick' | 'roll' | 'result' = 'pick';
+  private t = 0;
+  private result: CheckResult | null = null;
+
+  constructor(private stack: ModalStack, private hk: CheckHooks) {
+    this.sel = hk.defaultIndex;
+    this.detail = h('div', { class: 'detail' });
+    this.die = h('div', { class: 'die hidden' }, '20');
+    this.res = h('div', { class: 'res hidden' });
+    const list = h('div', {});
+    hk.candidates.forEach((c, i) => {
+      const r = h('div', { class: 'row' }, h('span', {}, c.name), h('span', {}, `${Math.round(c.preview.chance * 100)}%`));
+      r.addEventListener('click', () => { this.sel = i; this.renderSel(); if (this.phase === 'pick') this.startRoll(); });
+      r.addEventListener('mouseenter', () => { if (this.phase === 'pick') { this.sel = i; this.renderSel(); } });
+      this.rows.push(r);
+      list.append(r);
+    });
+    this.el = h('div', { class: 'panel chk' }, h('h3', {}, hk.title), h('div', { class: 'px' }, '选谁出面？（↑↓ 选择，E 掷骰）'), list, this.detail, this.die, this.res);
+    this.renderSel();
+  }
+
+  private renderSel(): void {
+    this.rows.forEach((r, i) => r.classList.toggle('sel', i === this.sel));
+    const p = this.hk.candidates[this.sel].preview;
+    const sign = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
+    const parts = [`d20 ${sign(p.mod)}（属性 ${p.stat_value}）`, ...p.bonuses.map((b) => `${sign(b.value)} ${this.hk.labelOf(b.label)}`)];
+    const capped = p.bonuses.reduce((s, b) => s + b.value, 0) > p.bonus_total ? `（加值封顶 ${sign(p.bonus_total)}）` : '';
+    this.detail.textContent = `${parts.join('  ')}${capped}\nDC ${p.dc}，需要掷出 ${p.need} 以上，成功率 ${Math.round(p.chance * 100)}%`;
+    this.detail.style.whiteSpace = 'pre-wrap';
+  }
+
+  private startRoll(): void {
+    this.phase = 'roll';
+    this.t = 0;
+    this.result = this.hk.roll(this.hk.candidates[this.sel].id);
+    this.die.classList.remove('hidden');
+  }
+
+  private showResult(): void {
+    const r = this.result!;
+    this.phase = 'result';
+    this.die.textContent = String(r.roll);
+    const txt = r.result === 'crit' ? '天然 20！大成功' : r.result === 'success' ? '成功' : r.roll === 1 ? '天然 1……失败' : '失败';
+    this.res.textContent = `${r.roll} ${r.mod + r.bonus_total >= 0 ? '+' : ''}${r.mod + r.bonus_total} = ${r.total}（DC ${r.dc}）  ${txt}　[E] 继续`;
+    this.res.className = `res ${r.result === 'crit' ? 'crit' : r.result === 'success' ? 'ok' : 'bad'}`;
+  }
+
+  update(inp: InputMap, dt: number): void {
+    if (this.phase === 'pick') {
+      const n = this.rows.length;
+      if (inp.justDown('move_down')) { this.sel = (this.sel + 1) % n; this.renderSel(); }
+      if (inp.justDown('move_up')) { this.sel = (this.sel + n - 1) % n; this.renderSel(); }
+      if (inp.justDown('interact')) this.startRoll();
+    } else if (this.phase === 'roll') {
+      this.t += dt;
+      this.die.textContent = String(1 + Math.floor(Math.random() * 20));
+      if (this.t >= this.hk.animTime || inp.justDown('interact')) this.showResult();
+    } else if (inp.justDown('interact')) {
+      this.stack.close(this);
+      this.hk.onDone(this.result!);
+    }
+  }
+}
+
+// ───────────────────────── 通用列表菜单 ─────────────────────────
+export interface MenuItem {
+  label: string;
+  right?: string;
+  desc?: string;
+  disabled?: boolean;
+  picked?: boolean;
+  action?: () => void;
+}
+
+export interface MenuOpts {
+  title: string;
+  foot?: string;
+  cls?: string;
+  /** 返回 true 表示按键已处理 */
+  onKey?(inp: InputMap, sel: number): boolean;
+  cancelable?: boolean;
+  onCancel?(): void;
+}
+
+export class ListMenu implements Modal {
+  el: HTMLElement;
+  private listEl: HTMLElement;
+  private descEl: HTMLElement;
+  private footEl: HTMLElement;
+  sel = 0;
+  private items: MenuItem[] = [];
+
+  constructor(private stack: ModalStack, private getItems: () => MenuItem[], private opts: MenuOpts) {
+    this.listEl = h('div', { class: 'list' });
+    this.descEl = h('div', { class: 'desc' });
+    this.footEl = h('div', { class: 'foot' }, opts.foot ?? '↑↓ 选择　E 确定　Esc 关闭');
+    this.el = h('div', { class: `panel menu ${opts.cls ?? ''}` }, h('h2', {}, opts.title), this.listEl, this.descEl, this.footEl);
+    this.refresh();
+  }
+
+  setFoot(s: string): void { this.footEl.textContent = s; }
+
+  refresh(): void {
+    this.items = this.getItems();
+    this.sel = Math.min(this.sel, Math.max(0, this.items.length - 1));
+    this.listEl.innerHTML = '';
+    this.items.forEach((it, i) => {
+      const cls = ['item', i === this.sel ? 'sel' : '', it.disabled ? 'disabled' : '', it.picked ? 'picked' : ''].join(' ');
+      const el = h('div', { class: cls }, h('span', {}, it.label), it.right ? h('span', {}, it.right) : null);
+      el.addEventListener('click', () => { this.sel = i; this.activate(); });
+      el.addEventListener('mouseenter', () => { this.sel = i; this.renderSel(); });
+      this.listEl.append(el);
+    });
+    this.renderSel();
+  }
+
+  private renderSel(): void {
+    [...this.listEl.children].forEach((c, i) => c.classList.toggle('sel', i === this.sel));
+    const it = this.items[this.sel];
+    this.descEl.textContent = it?.desc ?? '';
+    this.descEl.classList.toggle('hidden', !this.items.some((i) => i.desc));
+    (this.listEl.children[this.sel] as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
+  }
+
+  private activate(): void {
+    const it = this.items[this.sel];
+    if (it && !it.disabled && it.action) { it.action(); if (this.stack.stack.includes(this)) this.refresh(); }
+  }
+
+  close(): void { this.stack.close(this); }
+
+  update(inp: InputMap): void {
+    if (this.opts.onKey?.(inp, this.sel)) return;
+    const n = this.items.length;
+    if (n && inp.justDown('move_down')) { this.sel = (this.sel + 1) % n; this.renderSel(); }
+    if (n && inp.justDown('move_up')) { this.sel = (this.sel + n - 1) % n; this.renderSel(); }
+    if (inp.justDown('interact')) this.activate();
+    if (this.opts.cancelable !== false && (inp.justDown('cancel') || inp.justDown('pause'))) { this.close(); this.opts.onCancel?.(); }
+  }
+}

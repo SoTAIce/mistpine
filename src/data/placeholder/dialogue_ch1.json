@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "_note": "程序会话的占位对白：只为把第一章流程跑通。剧情会话在 src/data/dialogue/ch1/ 交付同 ID 的对白后，这里的会被自动覆盖。台词以 chapter1.md 的大纲为准，措辞是临时的。",
+  "speakers": {
+    "char_ezra": { "name": "以斯拉", "portrait": "portrait_ezra" },
+    "char_wren": { "name": "穿黄雨衣的女孩", "portrait": "portrait_wren" },
+    "char_marlene": { "name": "玛琳", "portrait": "portrait_marlene" },
+    "npc_harvey_pike": { "name": "哈维·派克", "portrait": "portrait_harvey_pike" },
+    "npc_ruth_gray": { "name": "露丝", "portrait": "portrait_ruth" },
+    "npc_dr_fenn": { "name": "费恩主任", "portrait": "portrait_dr_fenn" },
+    "npc_otis_miller": { "name": "奥蒂斯", "portrait": "portrait_otis" },
+    "npc_lydia_chen": { "name": "莉迪亚", "portrait": "portrait_lydia" }
+  },
+  "dialogues": {
+    "dlg_ch1_prologue_intro": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "周五夜。雾松镇初中，暗房。只有一盏红色安全灯亮着。", "next": "n2" },
+        "n2": { "speaker": "char_ezra", "text": "\"主持人独自留在灰塔的地窖里，冲洗最后一张地图……\"", "next": "n3" },
+        "n3": { "speaker": "system", "text": "WASD 移动，E 交互。去放大机那里看看。", "next": null }
+      }
+    },
+    "dlg_ch1_prologue_enlarger": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_ezra", "text": "曝光十二秒。……好了。现在去显影盘。", "next": null }
+      }
+    },
+    "dlg_ch1_prologue_trays": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "相纸在药水里慢慢浮出图像：就是这间暗房，和以斯拉自己的背影。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "他背后站着一个糊掉的高个人影，像好几张底片叠在一起。", "next": "n3" },
+        "n3": { "speaker": "char_ezra", "text": "……？", "next": "n4" },
+        "n4": { "speaker": "narrator", "text": "他回头。身后什么都没有。红灯开始闪。相纸上的人影，一张比一张近。", "next": null }
+      }
+    },
+    "dlg_ch1_prologue_door": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "门把手冰得发白。", "next": "n2" },
+        "n2": { "speaker": "system", "text": "门打不开。", "next": null }
+      }
+    },
+    "dlg_ch1_gus": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_gus_albright", "text": "（占位）前门有客人。走后门。", "next": null }
+      }
+    },
+    "dlg_ch1_clueboard_tutorial": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "system", "text": "这是线索板（C）。得到的线索都钉在这里，以后把几条连起来就能想通一件事。", "next": null }
+      }
+    },
+    "dlg_ch1_backroom_door_not_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_theo", "text": "（占位）插销卡死了。琼，你来。（按 Tab 切换到琼）", "next": null }
+      }
+    },
+    "dlg_ch1_backroom_door_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "（占位）先往上提，再往左拧。看，开了。", "next": null }
+      }
+    },
+    "dlg_ch1_main_street_van": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "警局门口，警长正和一个开白色货车的人说话。那人看见三个孩子，把车门一关，开走了。", "next": null }
+      }
+    },
+    "dlg_ch1_sheriff_done": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_sheriff_caldwell", "text": "（占位）我说了，回家去。", "next": null }
+      }
+    },
+    "dlg_ch1_after_sheriff": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_theo", "text": "（占位）先去问以斯拉妈妈。格雷家在主街西头。", "next": null }
+      }
+    },
+    "dlg_ch1_pike": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_harvey_pike", "text": "（占位）以斯拉周四来过，洗了一卷学校走廊的照片。每张都有一块灰斑，他说是故意拍的。", "next": "n2" },
+        "n2": { "speaker": "npc_harvey_pike", "text": "（占位）拿去吧。这孩子跟他爸一样，拍照不看人，看光。", "set_flags": ["flag_met_pike"], "give": ["clue_gray_spot_photos"], "next": null }
+      }
+    },
+    "dlg_ch1_pike_idle": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_harvey_pike", "text": "（占位）有胶卷要洗就拿过来。", "next": null }
+      }
+    },
+    "dlg_ch1_pike_develop": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_harvey_pike", "text": "（占位）他看了一眼你们的脸色，什么都没问，接过胶卷。", "next": "n2" },
+        "n2": { "speaker": "npc_harvey_pike", "text": "（占位）底片怕光，可它也只记得光。去后屋等吧，洗好了我让人送过去。", "set_flags": ["flag_film_handed"], "next": null }
+      }
+    },
+    "dlg_ch1_pike_waiting": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_harvey_pike", "text": "（占位）还在冲。去后屋等着吧。", "next": null }
+      }
+    },
+    "dlg_ch1_marlene": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_marlene", "text": "（占位）买电池？两节。别在店里玩侦探游戏。", "give": ["item_battery", "item_battery"], "set_flags": ["flag_met_marlene"], "next": "n2" },
+        "n2": {
+          "speaker": "char_marlene", "text": "（占位）还有事？",
+          "choices": [
+            { "text": "（菲利克斯）这店里什么卖得最好？", "next": "n3" },
+            { "text": "没事了。", "next": null }
+          ]
+        },
+        "n3": { "speaker": "char_marlene", "text": "（占位）红灯泡。北岭的人每周三来搬一整箱。谁家要那么多红灯泡？", "give": ["clue_red_bulbs"], "next": null }
+      }
+    },
+    "dlg_ch1_marlene_idle": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_marlene", "text": "（占位）电池卖完了。", "next": null }
+      }
+    },
+    "dlg_ch1_fenn_overheard": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "门口停着一辆黑色轿车。客厅的窗户半开着。", "next": "n2" },
+        "n2": { "speaker": "npc_dr_fenn", "text": "（占位）……丹尼尔的事，我们一直很遗憾。如果以斯拉回来时说了什么奇怪的话，请第一时间告诉我们。", "next": "n3" },
+        "n3": { "speaker": "npc_ruth_gray", "text": "（占位）他会回来的。你们走吧。", "next": "n4" },
+        "n4": { "speaker": "narrator", "text": "费恩主任出门时和孩子们擦肩而过，温和地点了点头。", "give": ["clue_fenn_visit"], "next": null }
+      }
+    },
+    "dlg_ch1_ruth": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_ruth_gray", "text": "（占位）你们是他最好的朋友。这是我写的时间线，告诉我我漏了什么。", "next": "n2" },
+        "n2": { "speaker": "npc_ruth_gray", "text": "（占位）他的房间在楼上左手边。去看吧。", "set_flags": ["flag_met_ruth"], "next": null }
+      }
+    },
+    "dlg_ch1_ruth_wait": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_ruth_gray", "text": "（占位）他房间里的东西，你们随便看。", "next": null }
+      }
+    },
+    "dlg_ch1_ruth_camera": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_ruth_gray", "text": "（占位）这是他爸的相机。他从不离身，可那天带的是学校的，因为这台快门坏了。", "next": "n2" },
+        "n2": { "speaker": "char_june", "text": "（占位）……这台我修过。给我三秒。", "set_flags": ["flag_ruth_camera_offered"], "next": "n3" },
+        "n3": { "speaker": "system", "text": "切换到琼，对桌上的相机按住 E 修理。", "next": null }
+      }
+    },
+    "dlg_ch1_camera_fixed": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "（占位）好了。快门能用了。", "next": "n2" },
+        "n2": { "speaker": "system", "text": "获得相机。按 Q 举起相机，取景框中间对准要拍的地方，按 E 拍照。", "next": null }
+      }
+    },
+    "dlg_ch1_ruth_idle": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_ruth_gray", "text": "（占位）把他带回来。", "next": null }
+      }
+    },
+    "dlg_ch1_otis_block": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "（占位）回家去，孩子们。警察说了，谁都不准进。", "next": null }
+      }
+    },
+    "dlg_ch1_otis": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "（占位）回家去。谁都不准进。", "next": "n2" },
+        "n2": {
+          "speaker": "npc_otis_miller", "text": "（占位）……还有什么？",
+          "choices": [
+            { "text": "给他看灰斑照片。", "next": "n3", "require_flags": ["flag_has_gray_spot_photos"] },
+            { "text": "没事。", "next": null }
+          ]
+        },
+        "n3": { "speaker": "npc_otis_miller", "text": "（占位）……那晚暗房的红灯闪了一整夜，像有人在里面打信号。", "next": "n4" },
+        "n4": { "speaker": "npc_otis_miller", "text": "（占位）他叹了口气，往旁边让了一步。\"十分钟。别碰警戒线。\"", "set_flags": ["flag_otis_let_in"], "next": null }
+      }
+    },
+    "dlg_ch1_otis_spotted": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "（占位）嘿！小孩，回家去！", "next": null }
+      }
+    },
+    "dlg_ch1_school_darkroom_enter": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "暗房门口拉着警戒线，门锁已经被撬掉了。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "灯闪了两下，灭了。停电了。墙上那盏红色安全灯也跟着暗了下去。", "next": "n3" },
+        "n3": { "speaker": "char_june", "text": "（占位）安全灯的接线松了。我能修。", "next": null }
+      }
+    },
+    "dlg_ch1_school_echo_glance": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "西奥僵住了。菲利克斯看了他一眼，没说话。", "next": null }
+      }
+    },
+    "dlg_ch1_school_echo_plain": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "西奥僵住了。", "next": null }
+      }
+    },
+    "dlg_ch1_school_reflection": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "红光亮起。水槽里的水面倒映出另一间暗房：灰白、倒置、空荡荡的。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "西奥伸手碰了碰水面。", "next": null }
+      }
+    },
+    "dlg_ch1_school_dark_arrive": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "颜色全部翻转了。走廊被拉得很长，储物柜门全开着，灰絮在空中漂。", "next": "n2" },
+        "n2": { "speaker": "system", "text": "按 F 打开手电。手电很费电，注意右上的电量。", "next": null }
+      }
+    },
+    "dlg_ch1_school_can_kick": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_felix", "text": "（占位）哎——", "next": "n2" },
+        "n2": { "speaker": "system", "text": "这里的声音看得见。走路很轻，跑步（Shift）的声波会传得很远。远处有什么东西在\"听\"。", "next": null }
+      }
+    },
+    "dlg_ch1_school_moss": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "system", "text": "苔藓怕光。用手电照它，它会缩回去几秒；按住 F 聚光缩得更快，但更费电。", "next": null }
+      }
+    },
+    "dlg_ch1_school_hide_now": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_theo", "text": "（占位）那是什么……快，躲进柜子！", "next": "n2" },
+        "n2": { "speaker": "system", "text": "储物柜按 E 躲进去。它是瞎的，只听声音。躲着的时候切换角色也安全。", "next": null }
+      }
+    },
+    "dlg_ch1_school_hall_plan": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_theo", "text": "（占位）它就在那条走廊里来回走。一条直线。教室在走廊另一头。", "next": null }
+      }
+    },
+    "dlg_ch1_school_chase_start": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "底片里是周五夜的暗房：以斯拉背后的重影伸出手，把他按进了显影盘的水面里。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "身后，所有的重影一起\"对焦\"了。", "next": "n3" },
+        "n3": { "speaker": "char_felix", "text": "（占位）跑！回暗房！", "next": "n4" },
+        "n4": { "speaker": "system", "text": "跑回暗房的红光点！挡路时按住 F 用聚光照它。", "next": null }
+      }
+    },
+    "dlg_ch1_school_back": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "现实的暗房。红灯熄灭了。三个人浑身发冷。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "西奥的指尖有一点发灰。几秒后，颜色又回来了。", "next": "n3" },
+        "n3": { "speaker": "char_june", "text": "（占位）胶卷。先把胶卷拿去给哈维。", "next": null }
+      }
+    },
+    "dlg_ch1_photos_ready": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "照相馆的人把一个牛皮纸袋送到后屋。照片洗好了。", "next": null }
+      }
+    },
+    "dlg_ch1_photos_missing": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "（占位）我们还差照片。以斯拉卧室那面墙、汽水招牌下面，都得拍一张。哈维说再拿来就能洗。", "next": null }
+      }
+    },
+    "dlg_ch1_argument": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "（占位）这事得告诉警长。我们三个初一学生，搞不定北岭。", "next": "n2" },
+        "n2": { "speaker": "char_theo", "text": "（占位）大人不会信。而且北岭的人和警长是一伙的，你今天没看见那辆货车吗？", "next": "n3" },
+        "n3": {
+          "speaker": "char_felix", "text": "（占位）……你们俩看我干嘛？",
+          "choices": [
+            { "text": "（菲利克斯）琼说得对，该找大人。", "next": "n4", "set_flags": ["flag_ch1_trust_adults"] },
+            { "text": "（菲利克斯）西奥说得对，先别告诉任何人。", "next": "n4", "set_flags": ["flag_ch1_keep_secret"] }
+          ]
+        },
+        "n4": { "speaker": "char_theo", "text": "（占位）……不管怎样，今晚就去北岭。他等不了。", "next": null }
+      }
+    },
+    "dlg_ch1_forest_arrive": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "林间土路到头了。雾很大。远处停着一辆黑色轿车，车里的人影一动不动。", "next": null }
+      }
+    },
+    "dlg_ch1_lydia": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_lydia_chen", "text": "（占位）这里是联邦设施。小孩子回家去。", "next": "menu" },
+        "menu": {
+          "speaker": "npc_lydia_chen", "text": "（占位）……还不走？",
+          "choices": [
+            { "text": "我们在找以斯拉·格雷。", "next": "n_ezra" },
+            { "text": "（出示丹尼尔戴工作证的照片）", "next": "n_badge", "require_flags": ["flag_has_father_badge"] },
+            { "text": "丹尼尔·格雷是他爸爸。您认识他，对吧？", "next": "n_daniel", "require_flags": ["flag_lydia_badge_shown"] },
+            { "text": "走了。", "next": null }
+          ]
+        },
+        "n_ezra": { "speaker": "npc_lydia_chen", "text": "（占位）不认识。回家去。", "next": "menu" },
+        "n_badge": { "speaker": "npc_lydia_chen", "text": "（占位）她看着照片，很久没说话。", "set_flags": ["flag_lydia_badge_shown"], "next": "menu" },
+        "n_daniel": { "speaker": "npc_lydia_chen", "text": "（占位）……他不该被卷进来。水塔……别靠近水塔。", "give": ["clue_lydia_warning", "clue_keycard_exists"], "next": "n_end" },
+        "n_end": { "speaker": "narrator", "text": "她下意识地摸了摸胸前的门禁卡，转身走回岗亭后面。", "next": null }
+      }
+    },
+    "dlg_ch1_forest_fence": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_theo", "text": "（占位）铁丝网过不去。……那边有个废弃的伐木小屋。", "next": null }
+      }
+    },
+    "dlg_ch1_cabin_not_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "（占位）用我的手电。我的灯头最亮，而且得有人守着这扇门。我来。（切换到琼）", "next": null }
+      }
+    },
+    "dlg_ch1_cabin_need_red": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_june", "text": "（占位）要一盏安全灯……得有红色的东西蒙住手电。以斯拉家车库里好像有。", "next": null }
+      }
+    },
+    "dlg_ch1_cabin_gate": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "琼把红色玻璃纸蒙在手电上，挂上房梁的吊钩。小屋里亮起一团暗红的光。", "next": "n2" },
+        "n2": { "speaker": "char_june", "text": "（占位）我守着门。手电的电撑不了多久，你们快去快回。有什么我在对讲机里说。", "next": "n3" },
+        "n3": { "speaker": "system", "text": "琼留在小屋守门（她现在没有手电）。西奥和菲利克斯穿过红光去暗面。屏幕上方是门的电量。", "next": null }
+      }
+    },
+    "dlg_ch1_dark_forest_arrive": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "松树倒着长，树根伸向灰白的天。暗面里，铁丝网不存在。", "next": "n2" },
+        "n2": { "speaker": "system", "text": "琼在守门：屏幕边缘的箭头指向附近的叠影。", "next": null }
+      }
+    },
+    "dlg_ch1_burn_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_theo", "text": "（占位）这面墙平得像黑板。用法术卡挡在手电前，就能把符号烧上去。他说\"我在塔下的水里\"……", "next": "n2" },
+        "n2": { "speaker": "system", "text": "按 I 打开背包，选法术卡切换挡在手电前的卡，然后按住 F 聚光照墙 3 秒。", "next": null }
+      }
+    },
+    "dlg_ch1_burn_wrong": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "符号烧进了墙面。等了一会儿，什么都没发生。他好像没看懂。", "next": null }
+      }
+    },
+    "dlg_ch1_burn_right": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "钥匙的形状烧进墙面，发出暗白的光。北边的雾里，像有什么东西回应了一下。", "next": "n2" },
+        "n2": { "speaker": "char_theo", "text": "（占位）他看到了。去水塔。往北。", "next": null }
+      }
+    },
+    "dlg_ch1_outskirts_split": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "水塔在暗面里是一口倒挂在空中的巨大池子，池底朝下，像一滴悬着的水。下面有两只叠影交叉巡逻。", "next": "n2" },
+        "n2": { "speaker": "char_felix", "text": "（占位）这次我去。那边有盏坏路灯，我把它打闪，把它们都引过去。你待在这儿，等灯闪了再走。", "next": "n3" },
+        "n3": { "speaker": "system", "text": "现在操作菲利克斯：躲进路灯旁的灌木，用弹弓（R）打闪坏路灯。西奥在原地待命；灯闪的时候切回西奥（1），走到池子正下方。", "next": null }
+      }
+    },
+    "dlg_ch1_under_pool": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "西奥抬起头。以斯拉被包在一层胶片一样的半透明薄膜里，悬在池中。他的眼睛睁着，手指已经褪成了灰色。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "他看到了地上烧出的钥匙，用力抬起手，在薄膜内侧画了两个符号：眼睛，断桥。", "give": ["clue_ezra_warning"], "next": "n3" },
+        "n3": { "speaker": "char_theo", "text": "（占位）眼睛加断桥……\"守卫在桥上，不要过来。\"", "next": "n4" },
+        "n4": { "speaker": "narrator", "text": "池子上方的雾里，一个比叠影大得多的轮廓慢慢转了过来。所有的叠影同时\"对焦\"。", "set_flags": ["flag_found_ezra", "flag_saw_guardian"], "next": null }
+      }
+    },
+    "dlg_ch1_escape_go": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "system", "text": "跑！回到松林的小屋红光门（往南）。", "next": null }
+      }
+    },
+    "dlg_ch1_escape_back": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "红光一暗，小屋的木地板回来了。琼的手电只剩最后一格电，还亮着。", "next": "n2" },
+        "n2": { "speaker": "char_june", "text": "（占位）……你们回来了。你们回来了。", "next": null }
+      }
+    },
+    "dlg_ch1_epilogue": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "周六深夜。街机厅后屋。三个人坐在台球桌边，谁都不说话。主持人的位置还空着。", "next": "n2" },
+        "n2": { "speaker": "char_felix", "text": "（占位）那天晚上，你本来要去暗房的，对吧？", "next": "n3" },
+        "n3": { "speaker": "char_theo", "text": "（占位）……对。我说好了陪他冲洗。我没去。", "next": "n4" },
+        "n4": { "speaker": "char_theo", "text": "（占位）……我不知道该怎么办。你们说。", "next": "n5" },
+        "n5": { "speaker": "char_june", "text": "（占位）那就照规矩来。主持人不在，玩家投票。", "next": null }
+      }
+    },
+    "dlg_ch1_epilogue_photo": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "哈维派人送来了最后一张照片：胶卷的最后一格，西奥在暗面里慌乱中按下的快门。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "照片里是暗面版的后屋：三个人坐在台球桌边，和现在一模一样。西奥身后站着一个高高的、糊掉的重影。", "next": "n3" },
+        "n3": { "speaker": "narrator", "text": "三人同时回头。身后什么都没有。", "next": null }
+      }
+    },
+    "dlg_ch1_epilogue_knock": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "后门响起三下敲门声。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "门外站着一个浑身湿透、穿着过大黄色雨衣的女孩，手里拿着以斯拉那台学校相机。", "next": "n3" },
+        "n3": { "speaker": "char_wren", "text": "（占位）晚上好。请问，你们是在找以斯拉·格雷吗？……他画给你们的那座桥，不是桥。", "set_flags": ["flag_met_wren"], "next": null }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+// map_hardware_store · 赫斯五金店（第 2.3 段，可选：玛琳、电池 ×2、clue_red_bulbs）。20×12。
+import { Grid } from '../lib.mjs';
+
+const W = 20, H = 12;
+const real = new Grid(W, H, ' ');
+real.room(0, 0, 19, 11, '#', 'o');
+real.rect(1, 1, 18, 1, 'b');
+for (const x of [3, 4, 8, 9]) { real.piece(x, 3, 'tiles_furniture', 'shelf', 2, 1); real.piece(x, 5, 'tiles_furniture', 'shelf', 2, 1); } // 两排货架
+real.piece(12, 3, 'tiles_furniture', 'counter', 1, 3);  // 柜台（玛琳站在 x15 的缺口）
+real.piece(16, 3, 'tiles_furniture', 'counter', 1, 2);
+real.set(9, 11, 'U');                  // 前门
+const dark = real.clone();
+
+const objects = [
+  { type: 'spawn', spawn_id: 'spawn_from_main_street', x: 9, y: 9 },
+  { type: 'npc', id: 'npc_marlene', npc: 'char_marlene', dialogue: 'dlg_ch1_marlene', body: 'adult', x: 15, y: 3, note: '玛琳第一章是 NPC（第二章可操作），npc 字段用角色 ID' },
+  { type: 'inspect', id: 'inspect_hardware_counter', text: '柜台上摆着一盒电池。', x: 14, y: 3, note: '对话后自动给 item_battery ×2（slice 第 2 段）' },
+  { type: 'inspect', id: 'inspect_hardware_bulbs', text: '货架上一排红灯泡全空了，只剩价签。', x: 9, y: 5, note: '呼应 clue_red_bulbs' },
+  { type: 'inspect', id: 'inspect_hardware_shelf', text: '螺丝、铁丝、胶带。', x: 4, y: 5 },
+  { type: 'lamp', id: 'lamp_hardware', state: 'on', radius: 64, x: 11, y: 6 },
+];
+const triggers = [
+  { type: 'exit', id: 'exit_hardware_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_hardware', x: 9, y: 11, w: 1, h: 1 },
+];
+
+export default {
+  id: 'map_hardware_store', w: W, h: H,
+  props: { outdoor: false, time_of_day: 'morning', display_name: '赫斯五金店', music_real: 'bgm_main_street' },
+  real, dark, objects, paths: [], triggers,
+  check: { played: ['real'], starts: { real: ['spawn_from_main_street'] } },
+};

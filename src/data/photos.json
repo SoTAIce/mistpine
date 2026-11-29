@@ -1,0 +1,15 @@
+{
+  "photo_ezra_room": {
+    "map": "map_gray_house", "required": true,
+    "result": { "give_clue": "clue_symbol_drop", "image": "photo_dark_ezra_room" }
+  },
+  "photo_soda_sign": {
+    "map": "map_main_street", "required": true,
+    "result": { "give_clue": "clue_symbol_arrow_down", "image": "photo_dark_soda_sign" }
+  },
+  "photo_darkroom": {
+    "map": "map_school", "required": false,
+    "result": { "give_clue": "clue_yellow_figure", "image": "photo_dark_darkroom" }
+  },
+  "photo_none": { "result": { "give_clue": null, "image": "photo_fog_generic" } }
+}

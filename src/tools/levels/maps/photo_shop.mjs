@@ -1,0 +1,37 @@
+// map_photo_shop · 派克照相馆（第 2.2 段拿灰斑照片、第 5.1 段交胶卷冲洗）。20×12。
+// 前店：柜台、橱窗相框、照片样品墙；柜台后是哈维的暗房门（玩家不进，冲洗是"换场景即完成"）。
+import { Grid, gid } from '../lib.mjs';
+
+const W = 20, H = 12;
+const real = new Grid(W, H, ' ');
+real.room(0, 0, 19, 11, '#', 'O');
+real.rect(1, 1, 18, 1, '%');
+// 柜台 3×1 ×4（哈维站在 x9 的柜台缺口处，玩家在柜台前对话）
+for (const x0 of [3, 6, 10, 13]) real.piece(x0, 4, 'tiles_furniture', 'counter', 1, 3);
+real.piece(1, 2, 'tiles_furniture', 'shelf', 2, 1);  // 相框展示柜
+real.piece(18, 6, 'tiles_furniture', 'shelf', 2, 1); // 照片样品架
+real.piece(18, 8, 'tiles_furniture', 'shelf', 2, 1);
+real.rect(6, 7, 13, 9, 'R');           // 门口地垫
+real.set(12, 0, 'u').set(12, 1, 'U');  // 暗房门（北墙）
+real.set(9, 11, 'U');                  // 前门
+const dark = real.clone();
+
+const objects = [
+  { type: 'spawn', spawn_id: 'spawn_from_main_street', x: 9, y: 9 },
+  { type: 'npc', id: 'npc_harvey_pike', npc: 'npc_harvey_pike', dialogue: 'dlg_ch1_pike', body: 'adult', x: 9, y: 4 },
+  { type: 'door_locked', id: 'door_photo_shop_darkroom', layer: 'real', sync: 'layer_only', open: false, text: '"暗房，请勿开门"', x: 12, y: 1, unreachable_ok: true },
+  { type: 'inspect', id: 'inspect_photo_shop_counter', text: '柜台上放着一沓待取的照片袋。', x: 5, y: 4, note: '第 5.1 段交胶卷也可以对柜台交互' },
+  { type: 'inspect', id: 'inspect_photo_shop_frames', text: '橱窗里摆着旧相框。最旧的一张是镇子 1950 年的大雾。', x: 1, y: 3 },
+  { type: 'inspect', id: 'inspect_photo_shop_samples', text: '样品墙。其中一张照片右下角有块莫名的灰斑。', x: 18, y: 7 },
+  { type: 'lamp', id: 'lamp_photo_shop', state: 'on', radius: 64, x: 9, y: 6 },
+];
+const triggers = [
+  { type: 'exit', id: 'exit_photo_shop_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_photo_shop', x: 9, y: 11, w: 1, h: 1 },
+];
+
+export default {
+  id: 'map_photo_shop', w: W, h: H,
+  props: { outdoor: false, time_of_day: 'morning', display_name: '派克照相馆', music_real: 'bgm_main_street' },
+  real, dark, objects, paths: [], triggers,
+  check: { played: ['real'], starts: { real: ['spawn_from_main_street'] } },
+};

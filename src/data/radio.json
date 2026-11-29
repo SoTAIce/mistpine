@@ -1,0 +1,100 @@
+{
+  "_note": "文本由剧情会话负责（GDD §11 数据文件归属）。",
+  "radio_ezra_echo_darkroom": {
+    "speaker": "char_ezra",
+    "lines": [
+      "……西奥……你说过……会来的……",
+      "……好冷……红灯……别关……"
+    ],
+    "channel": "echo",
+    "garble": "always",
+    "give": []
+  },
+  "radio_forest_direction": {
+    "speaker": "char_june",
+    "lines": [
+      "我听见了，像胶片在转……它在北边空地上绕圈。",
+      "从东边绕过去，别走它圈子的下沿。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_june_gate_ok": {
+    "speaker": "char_june",
+    "lines": [
+      "门我守着。能听见吗？",
+      "手电撑不了一整晚。你们快去快回。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_june_scream": {
+    "speaker": "char_june",
+    "lines": [
+      "西奥！它们动了！两个都朝你过去了！",
+      "快回来！快！"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_gate_low": {
+    "speaker": "char_june",
+    "lines": [
+      "手电快没电了，门撑不了多久，你们抓紧！"
+    ],
+    "channel": "whisper",
+    "garble": "auto"
+  },
+  "radio_felix_lamp_lured": {
+    "speaker": "char_felix",
+    "lines": [
+      "它们都过来了……两个都是。我不动，我是一丛灌木。",
+      "西奥，现在！"
+    ],
+    "channel": "whisper",
+    "garble": "auto"
+  },
+  "radio_ezra_echo_forest": {
+    "speaker": "char_ezra",
+    "lines": [
+      "……主持人不能慌……",
+      "……灯……别让灯灭……"
+    ],
+    "channel": "echo",
+    "garble": "always",
+    "give": []
+  },
+  "radio_test_hello": {
+    "speaker": "char_june",
+    "lines": [
+      "（测试）能听见吗？暗面里我的声音会变成乱码。"
+    ],
+    "channel": "normal",
+    "garble": "auto"
+  },
+  "radio_june_guard_start": {
+    "speaker": "char_june",
+    "lines": [
+      "我在门这边。能听见吗？",
+      "那东西在北边空地上绕圈。我听得见它，像胶片在转。"
+    ],
+    "channel": "whisper",
+    "garble": "auto"
+  },
+  "radio_june_afterimage_near": {
+    "speaker": "char_june",
+    "lines": [
+      "停。别动。它就在你们附近。"
+    ],
+    "channel": "whisper",
+    "garble": "auto"
+  },
+  "radio_june_escape": {
+    "speaker": "char_june",
+    "lines": [
+      "往南！一直往南跑！我看得见红光，门还开着！"
+    ],
+    "channel": "normal",
+    "garble": "auto"
+  }
+}

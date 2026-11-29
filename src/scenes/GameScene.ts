@@ -1,0 +1,2051 @@
+// 主场景：把各系统串起来。纯逻辑在 core/ 与 systems/，这里负责输入、渲染和系统之间的联动。
+import Phaser from 'phaser';
+import { DATA } from '../data';
+import { GameState, type EffectHost } from '../core/state';
+import { InputMap } from '../core/input';
+import { DialogueRunner } from '../core/dialogue';
+import { eligibleSpeakers, previewCheck, rollCheck, type CheckContext } from '../core/d20';
+import { rngFromUrl, type Rng } from '../core/rng';
+import { readSave, SAVE_SLOTS, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
+import { NoiseField, ringAlpha } from '../systems/noise';
+import type { BrainEnv } from '../systems/afterimage';
+import { findPath, nearestPassable, type Pt } from '../world/pathfinding';
+import { parseTiledMap } from '../world/tiled';
+import { WorldMap, otherLayer, type WObj } from '../game/world';
+import { Member } from '../game/member';
+import { Monster, STATE_COLOR, STATE_LABEL } from '../game/monster';
+import { Lighting, conePolygon, type LightShape } from '../game/lighting';
+import { Hud } from '../ui/hud';
+import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '../ui/modals';
+import { DebugPanel } from '../ui/debug';
+import { Watcher } from '../game/watcher';
+import { Director } from '../story/director';
+import { mapCheckpointId } from '../core/checkpoints';
+export { mapCheckpointId };
+import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
+
+const TU = DATA.tuning;
+/** 自动检查点：slice_flow §4 的 ID（GDD §11 #35）；slice 没有的用 cp_<地图短名> */
+const PORTRAIT: Record<string, string> = {
+  char_theo: '#4f7d3f', char_june: '#d27a2c', char_felix: '#3a63b5', char_ezra: '#8b4f8f',
+  npc_sheriff_caldwell: '#6b5a2a', npc_gus_albright: '#8a5a3a', npc_test_guide: '#2e8fbf', npc_harvey_pike: '#6a6a8a',
+  char_marlene: '#7a2a3a', npc_ruth_gray: '#5a7a8a', npc_dr_fenn: '#c8c0a8', npc_otis_miller: '#5a5a3a', npc_lydia_chen: '#e8e8f0', char_wren: '#e0c020',
+};
+
+type Mark = { kind: 'object' | 'monster' | 'ground'; id: string; x: number; y: number };
+type Aim = { ability: 'ability_mark' | 'ability_slingshot'; x: number; y: number; snap: { kind: 'object' | 'monster'; id: string; x: number; y: number } | null };
+type Projectile = { x: number; y: number; vx: number; vy: number; dist: number; max: number; layer: LayerId };
+
+export class GameScene extends Phaser.Scene implements EffectHost {
+  state!: GameState;
+  inp!: InputMap;
+  hud!: Hud;
+  modals!: ModalStack;
+  debug!: DebugPanel;
+  rng: Rng = rngFromUrl();
+  noise = new NoiseField(TU.noise.ring_speed);
+  world: WorldMap | null = null;
+  members: Member[] = [];
+  activeIdx = 0;
+  monsters: Monster[] = [];
+  lighting!: Lighting;
+  private gRings!: Phaser.GameObjects.Graphics;
+  private gOver!: Phaser.GameObjects.Graphics;
+  private gHud!: Phaser.GameObjects.Graphics;
+
+  now = 0;
+  playTime = 0;
+  private trail: Pt[] = [];
+  private footTimer = 0;
+  private switchCooldown = 0;
+  private lastSwitchedAway: string | null = null;
+  private marks: Mark[] = [];
+  /** 被标记、带 mark_bonus 的目标（下一次相关 d20 用掉） */
+  markedTargets = new Set<string>();
+  private aim: Aim | null = null;
+  private projectiles: Projectile[] = [];
+  private channel: { t: number; total: number } | null = null;
+  private hold: { id: string; t: number; need: number; noiseT: number } | null = null;
+  private crossing = false;
+  private catching = false;
+  private peek: { t: number } | null = null;
+  private peekCooldown = 0;
+  private insideTriggers = new Set<string>();
+  checkpoint: { id: string; snap: SaveData } | null = null;
+  private viewKey = '';
+  candidate: { o: WObj; verb: string } | null = null;
+  private hideExitLock = 0;
+  /** 剧情导演（第一章事件） */
+  director!: Director;
+  /** 最近一次通关的统计（标题画面/报告用） */
+  lastRun: { sec: number; caught: number } | null = null;
+  get crossingNow(): boolean { return this.crossing; }
+  /** >0 时锁住玩家操作（过场） */
+  cutscene = 0;
+  /** 所有创建过的角色（队伍 roster 是其中一部分） */
+  private allMembers = new Map<string, Member>();
+  watchers: Watcher[] = [];
+  actors = new Map<string, Phaser.GameObjects.Sprite>();
+  /** 相机举起（拍照） */
+  cameraUp = false;
+  private shutterFlash = 0;
+  burnProgress = new Map<string, number>();
+  transitioning = false;
+  radioMuted = false;
+  private radioQueue: string[] = [];
+  private radioHoldT = 0;
+  /** 剧情覆盖：时间段（影响画面明暗） */
+  todOverride: string | null = null;
+  /** 剧情额外光源（序章暗房的红灯等） */
+  extraLights: { x: number; y: number; r: number; red?: boolean }[] = [];
+  /** 小屋红光门电量锁定（6.3 追逐演出：见底但不熄灭） */
+  gatePowerLocked = false;
+  private gateLowWarned = false;
+  private gateFlickerT = 0;
+  // 调试
+  godMode = false;
+  showCollision = false;
+  timeScale = 1;
+  easyStealth = false;
+
+  constructor() { super('game'); }
+
+  get active(): Member { return this.members[this.activeIdx]; }
+  get viewLayer(): LayerId { return this.peek ? otherLayer(this.active.layer) : this.active.layer; }
+
+  // ═════════════════════════════ 启动 ═════════════════════════════
+  create(): void {
+    this.state = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
+    this.state.host = this;
+    this.inp = new InputMap(this.input.keyboard!, DATA.bindings);
+    this.hud = new Hud();
+    this.modals = new ModalStack();
+    this.lighting = new Lighting(this, this.scale.width, this.scale.height);
+    this.gRings = this.add.graphics().setDepth(20000);
+    this.gOver = this.add.graphics().setDepth(20020);
+    this.gHud = this.add.graphics().setDepth(30000).setScrollFactor(0);
+    this.director = new Director(this);
+    this.setRoster(this.state.d.roster);
+    this.debug = new DebugPanel(this);
+    if (this.input.gamepad) this.inp.attachGamepad(this.input.gamepad);
+
+    const ev = this.state.events;
+    ev.on('clue', ({ id }) => this.hud.toast(`📌 已钉到线索板：${DATA.clues[id]?.title ?? id}`));
+    ev.on('item', ({ id, delta }) => { if (delta > 0 && id !== 'item_pebble') this.hud.toast(`获得 ${DATA.items[id]?.name ?? id}${delta > 1 ? ` ×${delta}` : ''}`); });
+    ev.on('objective', ({ id, status }) => this.hud.toast(`${status === 'done' ? '✔ 完成' : '◆ 新目标'}：${DATA.objectives[id]?.text ?? id}`));
+    ev.on('toast', ({ text }) => this.hud.toast(text));
+    ev.on('flag', (e) => { this.debug.dirty(); this.director.onFlag(e.id, e.value); });
+    ev.on('clue', ({ id }) => this.director.onClue(id));
+
+    this.input.keyboard!.on('keydown-TAB', (e: KeyboardEvent) => e.preventDefault());
+    this.showTitle();
+  }
+
+  // ═════════════════════════════ 新游戏 / 地图 ═════════════════════════════
+  /** 新游戏：从序章开始（第一章） */
+  newGame(): void {
+    this.modals.closeAll();
+    this.hud.setVisible(true);
+    this.director.startNewGame();
+  }
+
+  /** 状态清零（新游戏/段落跳转用） */
+  resetState(): void {
+    this.state.load({ ...this.state.serialize(), flags: {}, vars: {}, inventory: { items: {}, equipped_spell_card: null }, clues: [], deductions: [], objectives: { active: [], done: [] }, unlocked_maps: [], world: {}, assist: {}, film: { state: 'none', exposures: [], requested_at_transition: null, shots: 0 }, hints: {}, roster: this.state.d.roster });
+    this.markedTargets.clear(); this.marks = [];
+    this.playTime = 0; this.gatePower = null; this.gatePowerLocked = false; this.gateLowWarned = false;
+    this.todOverride = null; this.extraLights = []; this.cutscene = 0; this.cameraUp = false;
+    this.burnProgress.clear();
+    this.clearActors();
+    this.checkpoint = null;
+    this.allMembers.forEach((m) => { m.battery = 100; m.mode = 'follow'; m.hidden = false; m.hide_spot_id = null; m.ability_cooldown = 0; m.flashlightLent = false; m.onBike = false; m.orderPath = []; });
+  }
+
+  /** 调试入口：测试地图 */
+  newTestGame(): void {
+    this.modals.closeAll();
+    this.hud.setVisible(true);
+    this.resetState();
+    this.setRoster(['char_theo', 'char_june', 'char_felix']);
+    this.state.load({ ...this.state.serialize(), flags: {}, vars: {}, inventory: { items: {}, equipped_spell_card: null }, clues: [], deductions: [], objectives: { active: [], done: [] }, unlocked_maps: [], world: {}, assist: {} });
+    this.state.giveItem('item_pebble', 15);
+    this.state.giveItem('item_walkie_talkie');
+    this.state.giveItem('item_clipboard');
+    this.state.giveItem('item_battery', 1);
+    this.state.setFlag('flag_clueboard_unlocked');
+    this.state.unlockMap('map_test_town');
+    this.state.unlockMap('map_test_room');
+    this.state.addObjective('obj_test_explore');
+    this.members.forEach((m) => { m.battery = 100; m.mode = 'follow'; m.hidden = false; m.hide_spot_id = null; m.ability_cooldown = 0; });
+    this.activeIdx = 0;
+    this.active.mode = 'active';
+    this.markedTargets.clear();
+    this.marks = [];
+    this.playTime = 0;
+    this.loadMap('map_test_town', 'spawn_start', 'layer_real');
+    this.hud.subtitle('测试地图：WASD 移动，E 交互，Tab 换人，F 手电，R 能力，B 自行车，C 线索板，I 背包，P 暂停，F1 调试面板', 8);
+  }
+
+  // ═════════════════════════════ 队伍 roster ═════════════════════════════
+  memberById(id: string): Member | undefined { return this.members.find((m) => m.id === id); }
+
+  /** 设置当前队伍（序章只有以斯拉；第 6 段外围只有西奥和菲利克斯） */
+  setRoster(ids: string[], activeId?: string): void {
+    const want = activeId ?? this.members[this.activeIdx]?.id;
+    for (const m of this.allMembers.values()) if (!ids.includes(m.id)) m.syncSprite(false, false, false);
+    this.members = ids.map((id) => {
+      let m = this.allMembers.get(id);
+      if (!m) { m = new Member(this, id, DATA.characters[id]); this.allMembers.set(id, m); }
+      return m;
+    });
+    this.state.d.roster = [...ids];
+    this.activeIdx = Math.max(0, ids.indexOf(want ?? ''));
+    this.members.forEach((m, i) => { if (i === this.activeIdx) m.mode = 'active'; else if (m.mode === 'active') m.mode = 'follow'; });
+    if (this.world) { this.follow(this.active, 0.2); this.trail = [{ x: this.active.x, y: this.active.y }]; }
+  }
+
+  /** 把某个角色放到出生点/坐标，设定模式（剧情站位） */
+  placeMember(id: string, at: string | Pt, mode?: PartyMode, layer?: LayerId): void {
+    const m = this.memberById(id);
+    if (!m || !this.world) return;
+    const p = typeof at === 'string' ? this.world.spawn(at) : at;
+    if (!p) return;
+    if (layer) m.layer = layer;
+    const q = this.world.nearestFree(m.layer, p, 3);
+    m.x = q.x; m.y = q.y;
+    if (mode && m !== this.active) m.mode = mode;
+    if (m === this.active) this.trail = [{ x: m.x, y: m.y }];
+  }
+
+  /** 载入地图。spawn 为出生点 ID；party=null 时全队排在出生点 */
+  loadMap(mapId: string, spawn: string | null, layer: LayerId, party?: SaveData['party'], monsters?: SaveData['monsters']): void {
+    const isTransition = !party; // 读档/回滚不算"切换地图"（冲洗计数用）
+    const raw = DATA.maps[mapId];
+    if (!raw) { this.hud.toast(`没有地图 ${mapId}`); return; }
+    this.world?.destroy();
+    this.monsters.forEach((m) => m.destroy());
+    this.noise.clear();
+    this.projectiles = [];
+    this.aim = null; this.channel = null; this.hold = null; this.peek = null;
+    const parsed = parseTiledMap(raw, mapId);
+    this.world = new WorldMap(this, parsed, this.state);
+    const w = this.world;
+
+    // 叠影：带 requires_flag 的在 flag 满足时才生成（关卡 README §4-2）
+    this.monsters = [];
+    for (const o of parsed.objects) {
+      if (o.type !== 'monster') continue;
+      if (o.props.requires_flag && !this.state.hasFlag(String(o.props.requires_flag))) continue;
+      this.spawnMapMonster(o.id);
+    }
+    if (monsters) for (const m of this.monsters) if (monsters[m.id]) m.brain.restore(monsters[m.id]);
+    // 现实层看守（奥蒂斯）
+    this.watchers = [...w.objects.values()].filter((o) => o.def.type === 'npc' && o.def.props.watcher).map((o) => new Watcher(o));
+    this.clearActors();
+
+    if (party) {
+      this.setRoster(party.map((s) => s.id));
+      for (const s of party) this.members.find((m) => m.id === s.id)?.fromSave(s);
+      for (const m of this.members) if (m.hidden && m.hide_spot_id) w.obj(m.hide_spot_id)?.occupants.push(m.id);
+    } else {
+      const p = (spawn && w.spawn(spawn)) || { x: 40, y: 40 };
+      this.members.forEach((m, i) => {
+        m.layer = layer; m.hidden = false; m.hide_spot_id = null; m.onBike = false; m.orderPath = [];
+        const q = w.nearestFree(layer, { x: p.x - i * 6, y: p.y }, 2);
+        m.x = q.x; m.y = q.y;
+        if (m.mode === 'wait' || m.mode === 'guard') m.mode = 'follow';
+      });
+      this.active.mode = 'active';
+    }
+    this.trail = [{ x: this.active.x, y: this.active.y }];
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, w.w * 16, w.h * 16);
+    this.follow(this.active, 0.2);
+    cam.setRoundPixels(true);
+    this.viewKey = '';
+    this.insideTriggers = new Set(parsed.triggers.filter((t) => this.inRect(this.active, t)).map((t) => t.id));
+    if (isTransition) this.state.incVar('var_map_transitions');
+    this.debug.dirty();
+    this.director.onMapLoaded(mapId, isTransition);
+    const cp = party ? null : mapCheckpointId(mapId, this.active.layer);
+    // 不设新检查点的地图：如果还一个都没有（直接读档/跳段进来），仍设一个保底，免得被抓无处可回
+    if (cp) this.setCheckpoint(cp);
+    else if (!party && !this.checkpoint) this.setCheckpoint(`cp_${mapId.replace(/^map_/, '')}`);
+  }
+
+  /** 生成地图里定义的某只叠影（忽略 requires_flag，剧情脚本用） */
+  spawnMapMonster(id: string): Monster | null {
+    const w = this.world;
+    const o = w?.parsed.objects.find((x) => x.id === id && x.type === 'monster');
+    if (!w || !o) return null;
+    const exist = this.monsters.find((m) => m.id === id);
+    if (exist) return exist;
+    const path = w.parsed.paths[String(o.props.patrol_path)]?.pts ?? [];
+    const def = DATA.monsters[String(o.props.monster ?? 'monster_afterimage')];
+    const mo = new Monster(this, o.id, def, { x: o.x, y: o.y }, path, String(o.props.start_state ?? 'PATROL') as never);
+    this.monsters.push(mo);
+    return mo;
+  }
+
+  /** 换地图（出入口）：淡出 → 载入 → 淡入（转场效果） */
+  transitionTo(mapId: string, spawn: string | null, layer: LayerId, color = 0, ms = 300): Promise<void> {
+    if (this.transitioning) return Promise.resolve();
+    this.transitioning = true;
+    this.setBike(false);
+    this.cameraUp = false;
+    const cam = this.cameras.main;
+    const [r, g, b] = [(color >> 16) & 255, (color >> 8) & 255, color & 255];
+    return new Promise((resolve) => {
+      cam.fadeOut(ms, r, g, b);
+      cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        this.loadMap(mapId, spawn, layer);
+        cam.fadeIn(ms, r, g, b);
+        this.hud.toast(`— ${this.world?.displayName ?? mapId} —`);
+        cam.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => { this.transitioning = false; resolve(); });
+      });
+    });
+  }
+
+  // ═════════════════════════════ 主循环 ═════════════════════════════
+  update(time: number, delta: number): void {
+    this.inp.menuOpen = this.modals.open;
+    this.inp.update(time);
+    const dt = Math.min(delta, 50) / 1000 * this.timeScale;
+    if (this.inp.justDown('debug')) this.debug.toggle();
+    this.hud.update(dt);
+    this.debug.update(dt);
+    if (this.modals.open) { this.modals.update(this.inp, dt); this.render(); return; }
+    if (!this.world) return;
+    if (!this.crossing && !this.catching && !this.transitioning) this.step(dt);
+    if (!this.modals.open) this.director.update(dt);
+    this.render();
+  }
+
+  private step(dt: number): void {
+    const w = this.world!;
+    const a = this.active;
+    this.now += dt;
+    this.playTime += dt;
+    this.switchCooldown = Math.max(0, this.switchCooldown - dt);
+    this.peekCooldown = Math.max(0, this.peekCooldown - dt);
+    this.hideExitLock = Math.max(0, this.hideExitLock - dt);
+    this.members.forEach((m) => (m.ability_cooldown = Math.max(0, m.ability_cooldown - dt)));
+
+    // ── 菜单类按键 ──
+    const ctl = this.cutscene <= 0;
+    // 举相机/瞄准时 Esc 是"取消"，不是暂停
+    if (ctl && this.inp.justDown('pause') && (this.cameraUp || this.aim)) { this.cameraUp = false; this.aim = null; return; }
+    if (ctl && this.inp.justDown('pause')) { this.openPause(); return; }
+    if (ctl && this.inp.justDown('clue_board')) { this.openClueBoard(); return; }
+    if (ctl && this.inp.justDown('inventory')) { this.openInventory(); return; }
+    if (ctl) this.updateRadioKey(dt);
+    if (ctl && this.inp.justDown('camera')) this.toggleCamera();
+
+    if (!ctl) { this.candidate = null; this.hold = null; this.aim = null; }
+    else if (this.cameraUp) this.updateCamera();
+    else if (this.aim) this.updateAim(dt);
+    else {
+      if (this.inp.justDown('switch_next')) this.trySwitch((this.activeIdx + 1) % this.members.length);
+      if (this.inp.justDown('switch_prev')) this.trySwitch((this.activeIdx + this.members.length - 1) % this.members.length);
+      (['switch_1', 'switch_2', 'switch_3'] as const).forEach((k, i) => { if (this.inp.justDown(k)) this.trySwitch(i); });
+      if (this.inp.justDown('party_wait')) this.toggleWait();
+      if (this.inp.justDown('bike')) this.toggleBike();
+      if (this.inp.justDown('ability')) this.useAbility();
+      this.updatePeek(dt);
+      this.updateInteract(dt);
+    }
+    if (ctl) this.updateFlashlight(dt);
+    if (this.channel) {
+      this.channel.t += dt;
+      if (this.channel.t >= this.channel.total) { this.channel = null; this.finishTune(); }
+    }
+
+    // ── 移动 ──
+    const locked = !ctl || !!this.aim || !!this.channel || !!this.hold || !!this.peek || a.hidden || a.swapping > 0;
+    this.moveActive(dt, locked);
+    this.updateFollowers(dt);
+    this.updateGuard();
+
+    // ── 世界 ──
+    w.update(dt, this.viewLayer, (o) => {
+      for (const l of ['layer_dark'] as LayerId[]) if (w.existsIn(o, l) || o.def.sync === 'real_to_dark') this.noise.emit(o.def.x, o.def.y, l, TU.noise.lure_pulse, o.def.id, true);
+    });
+    w.updateMoss(dt, (x, y) => this.beamAt(x, y, 'layer_dark', true),
+      (tx, ty) => this.members.some((m) => m.layer === 'layer_dark' && Math.floor(m.x / 16) === tx && Math.floor(m.y / 16) === ty),
+      (tx, ty) => this.members.forEach((m) => {
+        if (m.layer === 'layer_dark' && Math.floor(m.x / 16) === tx && Math.floor(m.y / 16) === ty) { const q = w.nearestFree('layer_dark', { x: m.x, y: m.y + 16 }, 3); m.x = q.x; m.y = q.y; }
+      }));
+    this.updateLampFaultyFocus(dt);
+    this.updateProjectiles(dt);
+    this.updateBurn(dt);
+    this.updateEchoSpots();
+    this.updateGatePower(dt);
+    this.updateWatchers(dt);
+    this.shutterFlash = Math.max(0, this.shutterFlash - dt);
+
+    // ── 声音与叠影 ──
+    const assist = this.assistMul();
+    this.noise.speedMul = assist.ring;
+    const heard = this.noise.update(dt, this.monsters.map((m) => ({ id: m.id, x: m.x, y: m.y, layer: 'layer_dark' as LayerId })));
+    const env = this.brainEnv();
+    for (const hd of heard) { const mo = this.monsters.find((m) => m.id === hd.listener); if (mo && !mo.harmless) mo.brain.hear({ x: hd.ring.x, y: hd.ring.y }, hd.ring.lure, env); }
+    this.updateMonsters(dt, env, assist.speed);
+
+    w.clearJustLit();
+
+    // ── 触发区 ──
+    this.updateTriggers();
+    this.updateHud();
+  }
+
+  // ═════════════════════════════ 移动 ═════════════════════════════
+  private moveActive(dt: number, locked: boolean): void {
+    const a = this.active, w = this.world!;
+    const ax = locked ? { x: 0, y: 0 } : this.inp.axis();
+    const moving = ax.x !== 0 || ax.y !== 0;
+    let speed: number;
+    const running = !a.onBike && this.inp.isDown('run') && moving;
+    if (a.onBike) {
+      const M = TU.move;
+      if (moving) a.bikeSpeed = Math.min(M.bike_max, a.bikeSpeed + (M.bike_max / M.bike_accel_time) * dt);
+      else a.bikeSpeed = Math.max(0, a.bikeSpeed - (M.bike_max / M.bike_decel_time) * dt);
+      speed = a.bikeSpeed;
+    } else speed = running ? TU.move.run : TU.move.walk;
+    let vx = ax.x, vy = ax.y;
+    if (a.onBike && !moving && a.bikeSpeed > 0) { vx = Math.cos(a.dir); vy = Math.sin(a.dir); } // 松手滑行
+    if (moving) a.setFacingFromVec(vx, vy);
+    const before = { x: a.x, y: a.y };
+    const blocked = this.tryMove(a, vx * speed * dt, vy * speed * dt);
+    if (blocked && a.onBike) a.bikeSpeed = 0; // 撞墙立即停
+    const moved = Math.hypot(a.x - before.x, a.y - before.y) > 0.01;
+    a.moving = moved; a.running = running;
+    if (moved) {
+      const last = this.trail[this.trail.length - 1];
+      if (!last || Math.hypot(last.x - a.x, last.y - a.y) >= 2) { this.trail.push({ x: a.x, y: a.y }); if (this.trail.length > 300) this.trail.shift(); }
+    }
+    // 脚步声（只在暗面有意义，systems §4.2）
+    if (moved && a.layer === 'layer_dark' && !a.onBike) {
+      this.footTimer -= dt;
+      if (this.footTimer <= 0) {
+        const N = TU.noise;
+        const noisy = w.noisyAt(a.x, a.y);
+        const r = running ? (noisy ? N.run_noisy : N.run.radius) : (noisy ? N.walk_noisy : N.walk.radius);
+        this.noise.emit(a.x, a.y, 'layer_dark', r, `step_${a.id}`);
+        this.footTimer = running ? N.run.interval : N.walk.interval;
+      }
+    } else if (!moved) this.footTimer = Math.min(this.footTimer, 0.05);
+  }
+
+  /** 先 x 后 y 分轴移动；返回是否被挡 */
+  private tryMove(m: Member, dx: number, dy: number): boolean {
+    const w = this.world!;
+    let blocked = false;
+    const B = (x: number, y: number) => w.boxBlocked(m.layer, x, y, m.hw, m.hh);
+    if (dx) { if (!B(m.x + dx, m.y)) m.x += dx; else { blocked = true; if (!dy) this.slide(m, dx, 'x', B); } }
+    if (dy) { if (!B(m.x, m.y + dy)) m.y += dy; else { blocked = true; if (!dx) this.slide(m, dy, 'y', B); } }
+    return blocked;
+  }
+
+  /** 撞到门框/墙角时，沿垂直方向轻推（最多 6 px），让 12 px 宽的脚部碰撞盒能对准 1 格宽的门和走廊 */
+  private slide(m: Member, d: number, axis: 'x' | 'y', B: (x: number, y: number) => boolean): void {
+    const step = Math.min(Math.abs(d), 1.5);
+    for (let off = 1; off <= 6; off++) {
+      for (const sgn of [-1, 1]) {
+        const ox = axis === 'y' ? sgn * off : 0, oy = axis === 'x' ? sgn * off : 0;
+        const ax = axis === 'x' ? d : 0, ay = axis === 'y' ? d : 0;
+        if (!B(m.x + ox, m.y + oy) && !B(m.x + ox + ax, m.y + oy + ay)) {
+          if (axis === 'x') m.y += sgn * step; else m.x += sgn * step;
+          return;
+        }
+      }
+    }
+  }
+
+  /** 相机对准角色身体中部（精灵锚点在脚底，所以向上偏半个身高） */
+  private follow(m: Member, lerp: number): void {
+    this.cameras.main.startFollow(m.sprite, true, lerp, lerp, 0, Math.round(m.height / 2));
+  }
+
+  private trailPoint(dist: number): Pt {
+    let acc = 0;
+    let prev = { x: this.active.x, y: this.active.y };
+    for (let i = this.trail.length - 1; i >= 0; i--) {
+      const p = this.trail[i];
+      const d = Math.hypot(p.x - prev.x, p.y - prev.y);
+      if (acc + d >= dist) { const t = (dist - acc) / d; return { x: prev.x + (p.x - prev.x) * t, y: prev.y + (p.y - prev.y) * t }; }
+      acc += d; prev = p;
+    }
+    return prev;
+  }
+
+  private updateFollowers(dt: number): void {
+    const a = this.active, w = this.world!, M = TU.move;
+    let k = 0;
+    for (const m of this.members) {
+      if (m === a) continue;
+      m.moving = m.orderPath.length > 0; m.running = false;
+      // 标记地面下令：走到位置后待命（行走声按步行计算）
+      if (m.orderPath.length) {
+        const n = m.orderPath[0];
+        const d = Math.hypot(n.x - m.x, n.y - m.y);
+        const step = M.walk * dt;
+        if (d <= step) { m.x = n.x; m.y = n.y; m.orderPath.shift(); if (!m.orderPath.length) { m.mode = 'wait'; this.hud.toast(`${m.name}：到位了，我在这儿等。`); } }
+        else { m.setFacingFromVec(n.x - m.x, n.y - m.y); m.x += ((n.x - m.x) / d) * step; m.y += ((n.y - m.y) / d) * step; }
+        if (m.layer === 'layer_dark') { m.stuckTimer -= dt; if (m.stuckTimer <= 0) { this.noise.emit(m.x, m.y, 'layer_dark', TU.noise.walk.radius, `step_${m.id}`); m.stuckTimer = TU.noise.walk.interval; } }
+        continue;
+      }
+      if (m.mode !== 'follow' || m.hidden) { m.onBike = false; continue; }
+      k++;
+      m.onBike = a.onBike;
+      const target = this.trailPoint(k * M.follow_gap);
+      const dist = Math.hypot(target.x - m.x, target.y - m.y);
+      const far = Math.hypot(a.x - m.x, a.y - m.y);
+      if (m.layer !== a.layer || far > M.follow_teleport_tiles * 16 || (m.stuckTimer > 1.5 && far > 48)) {
+        const q = w.nearestFree(a.layer, target, 3);
+        m.layer = a.layer; m.x = q.x; m.y = q.y; m.stuckTimer = 0;
+        continue;
+      }
+      if (dist < 1.5) { m.stuckTimer = 0; continue; }
+      const sp = a.onBike ? M.bike_max : far > 48 ? M.follow_catch_up : Math.max(M.walk, Math.min(M.run, dist * 6));
+      const step = Math.min(dist, sp * dt);
+      const bx = m.x, by = m.y;
+      this.tryMove(m, ((target.x - m.x) / dist) * step, ((target.y - m.y) / dist) * step);
+      m.setFacingFromVec(target.x - m.x, target.y - m.y);
+      if (Math.hypot(m.x - bx, m.y - by) < step * 0.3) m.stuckTimer += dt; else m.stuckTimer = 0;
+      m.moving = Math.hypot(m.x - bx, m.y - by) > 0.05; m.running = sp > M.walk + 1;
+    }
+  }
+
+  // ═════════════════════════════ 小队 ═════════════════════════════
+  /** 切换限制（controls §5，systems §1.3）。返回 null 表示允许 */
+  switchBlockReason(i: number): string | null {
+    const a = this.active, t = this.members[i];
+    if (!t || t === a) return '已经是他了';
+    if (this.switchCooldown > 0) return '切换冷却中';
+    if (this.aim || this.channel || this.hold) return '正在用能力';
+    if (a.onBike) return '骑车时不能换人';
+    // controls §5：当前角色正被追（CHASE 且目标是他）时不能换人；躲着的人不算
+    const chasedMe = (m: Monster) => m.state === 'SCRIPTED_CHASE' || (m.state === 'CHASE' && !!m.brain.target && Math.hypot(m.brain.target.x - a.x, m.brain.target.y - a.y) < 40);
+    if (!a.hidden && a.layer === 'layer_dark' && this.monsters.some((m) => chasedMe(m) && Math.hypot(m.x - a.x, m.y - a.y) < 160)) return '正被追着！';
+    if (t.layer !== a.layer && !this.nearSameGate(a, t)) return '太远了，对讲机里只有杂音';
+    return null;
+  }
+
+  private nearSameGate(a: Member, b: Member): boolean {
+    const r = TU.party.cross_layer_switch_radius_tiles * 16;
+    for (const o of this.world!.objects.values()) {
+      if (o.def.type !== 'gate' || o.s.state === 'closed') continue;
+      if (Math.hypot(o.def.x - a.x, o.def.y - a.y) <= r && Math.hypot(o.def.x - b.x, o.def.y - b.y) <= r) return true;
+    }
+    return false;
+  }
+
+  trySwitch(i: number, force = false): boolean {
+    const reason = force ? null : this.switchBlockReason(i);
+    if (reason) { if (reason !== '已经是他了') this.hud.toast(`🚫 ${reason}`); return false; }
+    const prev = this.active, next = this.members[i];
+    prev.flashlightOn = false; prev.focus = false;
+    prev.mode = prev.hidden || prev.layer !== next.layer ? 'wait' : 'follow';
+    prev.autoHidden = false;
+    next.mode = 'active';
+    next.orderPath = [];
+    this.activeIdx = i;
+    this.lastSwitchedAway = prev.id;
+    this.trail = [{ x: next.x, y: next.y }];
+    this.switchCooldown = TU.party.switch_cooldown;
+    this.follow(next, 0.12);
+    this.state.incVar('var_switch_count');
+    this.viewKey = '';
+    return true;
+  }
+
+  private toggleWait(): void {
+    const a = this.active;
+    let t = this.members.find((m) => m.id === this.lastSwitchedAway && m !== a);
+    if (!t) t = [...this.members].reverse().find((m) => m !== a && m.mode === 'follow');
+    if (!t) return;
+    if (t.mode === 'follow') { t.mode = 'wait'; this.hud.toast(`${t.name}：好，我在这儿等。`); }
+    else if (t.layer !== a.layer) this.hud.toast(`🚫 ${t.name}不在这一层`);
+    else if (t.hidden) this.hud.toast(`${t.name}还躲着`);
+    else if (this.director.recallBlock(t.id)) this.hud.toast(this.director.recallBlock(t.id)!);
+    else { t.mode = 'follow'; t.orderPath = []; this.hud.toast(`${t.name}：来了。`); }
+  }
+
+  /** 琼待命在现实层、红光点 2 格内 → 守门（systems §2.3） */
+  private updateGuard(): void {
+    const P = DATA.abilities.passive_gate_listen;
+    for (const m of this.members) {
+      if (!m.def.passives?.includes('passive_gate_listen') || (m.mode !== 'wait' && m.mode !== 'guard')) continue;
+      const near = m.layer === 'layer_real' && [...this.world!.objects.values()].some((o) => o.def.type === 'gate' && o.s.state === 'open' && Math.hypot(o.def.x - m.x, o.def.y - m.y) <= P.gate_radius_tiles * 16 + 8);
+      m.mode = near ? 'guard' : 'wait';
+    }
+  }
+
+  private toggleBike(): void {
+    const a = this.active;
+    if (a.onBike) { this.setBike(false); return; }
+    if (a.layer !== 'layer_real' || !this.world!.outdoor) { this.hud.toast('这里不能骑车'); return; }
+    if (a.hidden) return;
+    this.setBike(true);
+  }
+
+  private setBike(on: boolean): void {
+    for (const m of this.members) if (m === this.active || m.mode === 'follow') { m.onBike = on; m.bikeSpeed = 0; }
+    if (!on) this.members.forEach((m) => (m.onBike = false));
+  }
+
+  // ═════════════════════════════ 手电（systems §3） ═════════════════════════════
+  private updateFlashlight(dt: number): void {
+    const a = this.active, F = TU.flashlight;
+    if (a.swapping > 0) {
+      a.swapping -= dt;
+      if (a.swapping <= 0) {
+        if (this.state.removeItem('item_battery')) { a.battery = F.battery_max; this.hud.toast('换上新电池'); }
+        if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', TU.noise.battery_swap, 'battery_swap');
+      }
+      return;
+    }
+    if (!a.def.has_flashlight || a.flashlightLent) { a.flashlightOn = false; return; }
+    if (!this.aim) {
+      if (this.inp.justDown('flashlight') && a.battery <= 0) this.startBatterySwap();
+      // 手电已经亮着：按下立刻聚光（不等 300 ms，GDD §11 #37 的拐角时间按"看见就照"算）；300 ms 内松开仍算轻按 → 关灯。
+      // 手电关着：按住满 300 ms 才直接进聚光，轻按 = 开灯。
+      else if (this.inp.isDown('flashlight') && a.battery > 0 && (a.flashlightOn || this.inp.heldMs('flashlight') >= F.hold_threshold_ms)) { a.flashlightOn = true; a.focus = true; }
+      if (this.inp.justUp('flashlight')) {
+        if (this.inp.releasedAfterMs('flashlight') < F.hold_threshold_ms && a.battery > 0) a.flashlightOn = !a.flashlightOn;
+        a.focus = false;
+      }
+    }
+    if (a.flashlightOn && a.focus) this.focusAimAssist();
+    if (a.flashlightOn) {
+      a.battery -= (a.focus ? F.focus.drain_per_sec : F.normal.drain_per_sec) * dt;
+      if (a.battery <= 0) { a.battery = 0; a.flashlightOn = false; a.focus = false; this.hud.toast('手电没电了（按 F 换电池）'); }
+      // 低电量闪烁 → 在玩家位置产生引诱脉冲（systems §3.2 / §4.5）
+      if (a.battery <= F.low_battery && a.battery > 0) {
+        a.lowFlickerTimer -= dt;
+        if (a.lowFlickerTimer <= 0) {
+          a.lowFlickerTimer = F.low_flicker_interval;
+          if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', TU.noise.lure_pulse, `flicker_${a.id}`, true);
+        }
+      }
+    }
+  }
+
+  /**
+   * 聚光吸附：聚光锥只有 ±12°，键盘朝向只有 8 个方向（相隔 45°），斜着靠近的叠影根本照不到。
+   * 聚光时，把光束轻轻吸到朝向 ±25° 内最近的叠影 / 烧印点 / 坏灯上（程序补充的手感规则，记在交接文档里）。
+   */
+  private focusAimAssist(): void {
+    const a = this.active, w = this.world!;
+    const R = TU.flashlight.focus.range;
+    const cands: Pt[] = [];
+    // 叠影 48 px 高，身体中部可能和上面一排墙重叠（贴着墙走时）：瞄第一个不在墙里的点（身体中部 → 脚 → 头）
+    const open = (p: Pt) => !w.solid(a.layer, Math.floor(p.x / 16), Math.floor(p.y / 16));
+    if (a.layer === 'layer_dark') for (const m of this.monsters) {
+      const pt = [{ x: m.x, y: m.midY }, { x: m.x, y: m.y - 4 }, { x: m.x, y: m.topY + 8 }].find(open);
+      if (pt) cands.push(pt);
+    }
+    for (const o of w.objects.values()) if ((o.def.type === 'burn_spot' || o.def.type === 'lamp_faulty') && w.existsIn(o, a.layer)) cands.push({ x: o.def.x, y: o.def.y });
+    let best: number | null = null, bd = Infinity;
+    for (const c of cands) {
+      const dx = c.x - a.x, dy = c.y - a.handY, d = Math.hypot(dx, dy);
+      if (d > R || d < 4) continue;
+      const ang = Math.atan2(dy, dx);
+      let diff = ang - a.dir; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      if (Math.abs(diff) <= (25 * Math.PI) / 180 && d < bd) { bd = d; best = ang; }
+    }
+    if (best !== null) a.dir = best;
+  }
+
+  startBatterySwap(): void {
+    const a = this.active;
+    if (!a.def.has_flashlight) return;
+    if (this.state.itemCount('item_battery') <= 0) { this.hud.toast('没有备用电池了'); return; }
+    a.flashlightOn = false; a.focus = false;
+    a.swapping = TU.flashlight.swap_time;
+    this.hud.toast('换电池……');
+  }
+
+  /** 手电闪烁的"灭"相位（低电量） */
+  private flashlightBlinkOff(m: Member): boolean {
+    return m.battery <= TU.flashlight.low_battery && m.lowFlickerTimer > TU.flashlight.low_flicker_interval - 0.15;
+  }
+
+  /** 某点是否被当前角色的手电照到。ignoreTargetTile：目标格自身是墙（感光苔）时不算遮挡 */
+  beamAt(x: number, y: number, layer: LayerId, ignoreTargetTile = false): 'none' | 'normal' | 'focus' {
+    const a = this.active;
+    if (!a.flashlightOn || a.battery <= 0 || a.layer !== layer || a.hidden || this.flashlightBlinkOff(a)) return 'none';
+    const F = a.focus ? TU.flashlight.focus : TU.flashlight.normal;
+    const oy = a.handY; // 与画出来的光锥同一个原点
+    const dx = x - a.x, dy = y - oy;
+    const d = Math.hypot(dx, dy);
+    if (d > F.range) return 'none';
+    if (d > 6) {
+      let diff = Math.atan2(dy, dx) - a.dir;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      if (Math.abs(diff) > (F.half_angle_deg * Math.PI) / 180) return 'none';
+    }
+    const n = Math.ceil(d / 4);
+    const ttx = Math.floor(x / 16), tty = Math.floor(y / 16);
+    for (let i = 1; i < n; i++) {
+      const px = a.x + (dx * i) / n, py = oy + (dy * i) / n;
+      const tx = Math.floor(px / 16), ty = Math.floor(py / 16);
+      if (ignoreTargetTile && tx === ttx && ty === tty) continue;
+      if (this.world!.tileSolid(layer, tx, ty)) return 'none';
+    }
+    return a.focus ? 'focus' : 'normal';
+  }
+
+  /** 聚光照暗面坏灯 1 s → 闪烁 8 s（systems §3.1） */
+  private faultyLit = new Map<string, number>();
+  private updateLampFaultyFocus(dt: number): void {
+    for (const o of this.world!.objects.values()) {
+      if (o.def.type !== 'lamp_faulty' || o.flicker > 0) continue;
+      const lit = this.beamAt(o.def.x, o.def.y, 'layer_dark') === 'focus' && this.world!.existsIn(o, 'layer_dark');
+      const t = lit ? (this.faultyLit.get(o.def.id) ?? 0) + dt : 0;
+      this.faultyLit.set(o.def.id, t);
+      if (t >= TU.flashlight.focus.faulty_lamp_time) { o.flicker = TU.flashlight.focus.faulty_lamp_flicker; o.flickerPulse = 0; this.faultyLit.set(o.def.id, 0); this.hud.toast('坏灯闪起来了'); }
+    }
+  }
+
+  // ═════════════════════════════ 叠影 ═════════════════════════════
+  private safeCache: { t: number; zones: ReturnType<WorldMap['safeZones']> } = { t: -1, zones: [] };
+  private darkZones() {
+    if (this.safeCache.t !== this.now) this.safeCache = { t: this.now, zones: this.world!.safeZones('layer_dark') };
+    return this.safeCache.zones;
+  }
+
+  brainEnv(): BrainEnv {
+    const w = this.world!;
+    const zones = this.darkZones();
+    const safeTile = (tx: number, ty: number) => w.isSafe('layer_dark', tx * 16 + 8, ty * 16 + 8, zones);
+    const pass = (tx: number, ty: number) => !w.solid('layer_dark', tx, ty) && !safeTile(tx, ty);
+    const T = (p: Pt) => ({ x: Math.floor(p.x / 16), y: Math.floor(p.y / 16) });
+    return {
+      findPath: (from, to) => {
+        // 起点已经在光里（脚下突然亮灯）：只按墙寻路，好让它走出去
+        const startLit = w.isSafe('layer_dark', from.x, from.y, zones);
+        const fn = startLit ? (tx: number, ty: number) => !w.solid('layer_dark', tx, ty) : pass;
+        // 声源在墙/柜子上：走到旁边最近的可通行格
+        const goal = nearestPassable(w.w, w.h, fn, T(to), 2) ?? T(to);
+        const p = findPath(w.w, w.h, fn, T(from), goal);
+        return p ? p.map((q) => ({ x: q.x * 16 + 8, y: q.y * 16 + 8 })) : null;
+      },
+      isSafe: (x, y) => w.isSafe('layer_dark', x, y, zones),
+      nearestOutsideSafe: (p) => {
+        const s = T(p);
+        let best: Pt | null = null, bd = Infinity;
+        for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
+          const x = s.x + dx, y = s.y + dy;
+          if (!w.inBounds(x, y) || !pass(x, y)) continue;
+          const d = Math.hypot(dx, dy);
+          if (d < bd) { bd = d; best = { x: x * 16 + 8, y: y * 16 + 8 }; }
+        }
+        return best;
+      },
+      randomNear: (p, r) => {
+        for (let i = 0; i < 10; i++) {
+          const a = this.rng() * Math.PI * 2, d = this.rng() * r;
+          const q = T({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d });
+          if (w.inBounds(q.x, q.y) && pass(q.x, q.y)) return { x: q.x * 16 + 8, y: q.y * 16 + 8 };
+        }
+        return null;
+      },
+      rng: this.rng,
+    };
+  }
+
+  private updateMonsters(dt: number, env: BrainEnv, speedMul: number): void {
+    const w = this.world!;
+    const zones = this.darkZones();
+    const justLit = [...w.objects.values()].filter((o) => o.justLit);
+    for (const mo of this.monsters) {
+      // 叠影有 48 px 高：光锥照到脚、身体中部或头部任何一处都算照到
+      const hits = [mo.y - 4, mo.midY, mo.topY + 8].map((yy) => this.beamAt(mo.x, yy, 'layer_dark'));
+      const beam = hits.includes('focus') ? 'focus' : hits.includes('normal') ? 'normal' : 'none';
+      const onFeet = justLit.some((o) => Math.hypot(o.def.x - mo.x, o.def.y - mo.y) <= Number(o.def.props.radius ?? 48));
+      mo.brain.update(dt, { beam, lamp_on_feet: onFeet, player: { x: this.active.x, y: this.active.y }, speed_mul: speedMul * (beam === 'normal' ? mo.brain.def.light.normal_beam_speed_mul : 1) }, env);
+      if (mo.state === 'CHASE' && this.aim && this.active.layer === 'layer_dark') { this.aim = null; this.hud.toast('被发现了！取消瞄准'); }
+      // 呼吸：任意队员距叠影 ≤ 24 px，每 1 s 自动被听到
+      mo.breathTimer -= dt;
+      if (mo.harmless) continue;
+      for (const m of this.members) {
+        if (m.layer !== 'layer_dark' || m.hidden) continue;
+        const d = Math.hypot(m.x - mo.x, m.y - mo.y);
+        if (d <= TU.noise.breath_range && mo.breathTimer <= 0) { mo.brain.hear({ x: m.x, y: m.y }, false, env); mo.breathTimer = 1; }
+        if (d <= mo.brain.def.catch_radius && mo.state !== 'STUNNED' && !w.isSafe('layer_dark', m.x, m.y, zones) && !this.godMode) { this.caught(m); return; }
+      }
+    }
+  }
+
+  private assistMul(): { speed: number; ring: number } {
+    const C = TU.catch;
+    const n = this.checkpoint ? this.state.d.assist[this.checkpoint.id] ?? 0 : 0;
+    if (this.easyStealth || n >= C.assist_after) return { speed: C.assist_speed_mul, ring: C.assist_ring_speed_mul };
+    return { speed: 1, ring: 1 };
+  }
+
+  // ═════════════════════════════ 被抓 / 检查点 / 存档（systems §4.7 §10） ═════════════════════════════
+  private caught(m: Member): void {
+    if (this.catching) return;
+    this.catching = true;
+    this.cameras.main.shake(200, 0.004);
+    this.hud.whiteout(true);
+    this.time.delayedCall(TU.catch.whiteout_time * 1000, () => {
+      this.restoreCheckpoint(this.active.id);
+      this.hud.whiteout(false);
+      this.catching = false;
+      void m;
+    });
+  }
+
+  setCheckpoint(id: string): void {
+    const snap = this.buildSave(id);
+    this.checkpoint = { id, snap };
+    try { writeSave('auto', snap); } catch (e) { console.warn('[save] 自动存档失败', e); }
+    this.hud.film();
+    this.debug.dirty();
+  }
+
+  /** 回滚到检查点；线索、推论、关键道具、flag 保留（systems §4.7） */
+  restoreCheckpoint(caughtId: string | null): void {
+    if (!this.checkpoint) return;
+    const cur = this.state.serialize();
+    const snap = this.checkpoint.snap;
+    this.applySave(snap);
+    const d = this.state.d;
+    d.clues = cur.clues;
+    d.deductions = cur.deductions;
+    d.flags = { ...d.flags, ...cur.flags };
+    d.objectives = cur.objectives;
+    const gp = d.vars.var_gate_power;
+    d.vars = { ...cur.vars };
+    if (gp !== undefined) d.vars.var_gate_power = gp;
+    d.film = cur.film;
+    for (const [id, n] of Object.entries(cur.inventory.items)) if (DATA.items[id]?.category !== 'consumable') d.inventory.items[id] = n;
+    if (caughtId) {
+      this.active.battery = Math.max(this.active.battery, TU.catch.battery_floor);
+      this.state.setFlag(`flag_faded_${caughtId}`);
+      this.state.incVar('var_catch_count');
+      d.assist[this.checkpoint.id] = (d.assist[this.checkpoint.id] ?? 0) + 1;
+      this.checkpoint.snap.assist = { ...d.assist };
+      if (d.assist[this.checkpoint.id] === TU.catch.assist_after) this.hud.toast('（辅助已开启：叠影变慢了）');
+    }
+    this.hud.subtitle('……画面过曝了。你们回到了刚才的地方。', 3);
+    this.director.onCheckpointRestored();
+  }
+
+  buildSave(checkpoint: string | null): SaveData {
+    return {
+      save_version: SAVE_VERSION,
+      saved_at: new Date().toISOString(),
+      play_time_sec: Math.round(this.playTime),
+      chapter: 1,
+      checkpoint,
+      map: this.world?.id ?? 'map_test_town',
+      room: null,
+      active_char: this.active.id,
+      party: this.members.map((m) => m.toSave()),
+      ...stateToSave(this.state.d),
+      settings: { auto_assist: true, easy_stealth: this.easyStealth, rumble: true },
+      monsters: Object.fromEntries(this.monsters.map((m) => [m.id, m.brain.snapshot()])),
+    };
+  }
+
+  applySave(s: SaveData): void {
+    this.modals.closeAll();
+    this.state.load(saveToState(s));
+    this.activeIdx = Math.max(0, this.members.findIndex((m) => m.id === s.active_char));
+    this.easyStealth = !!s.settings?.easy_stealth;
+    this.playTime = s.play_time_sec ?? 0;
+    this.markedTargets.clear(); this.marks = [];
+    this.loadMap(s.map, null, s.party[0]?.layer ?? 'layer_real', s.party, s.monsters);
+    this.checkpoint = { id: s.checkpoint ?? `cp_${s.map}`, snap: s };
+  }
+
+  canManualSave(): string | null {
+    if (this.active.layer === 'layer_dark' || this.members.some((m) => m.layer === 'layer_dark')) return '在底片那边停不下来';
+    if (this.monsters.some((m) => m.state === 'SCRIPTED_CHASE')) return '正在被追';
+    return null;
+  }
+
+  // ═════════════════════════════ 触发区 ═════════════════════════════
+  private inRect(m: Member, t: { left: number; top: number; w: number; h: number }): boolean {
+    return m.x >= t.left && m.x < t.left + t.w && m.y >= t.top && m.y < t.top + t.h;
+  }
+
+  /** 触发区按层过滤（关卡 README §4-1）：带 layer: real/dark 的只对当前角色所在层生效 */
+  private triggerActive(t: { props: Record<string, unknown> }): boolean {
+    const l = t.props.layer;
+    return !l || l === 'both' || (l === 'real' ? 'layer_real' : 'layer_dark') === this.active.layer;
+  }
+
+  updateTriggers(): void {
+    const w = this.world!;
+    if (this.cutscene > 0) return;
+    for (const t of w.parsed.triggers) {
+      const inside = this.inRect(this.active, t) && this.triggerActive(t);
+      const was = this.insideTriggers.has(t.id);
+      if (inside && !was) {
+        this.insideTriggers.add(t.id);
+        if (t.props.requires_flag && !this.state.hasFlag(String(t.props.requires_flag))) {
+          const why = this.director.lockedExitText(t.id);
+          this.hud.toast(why ?? '现在还不能去那里');
+          continue;
+        }
+        if (t.type === 'checkpoint') {
+          // 剧情强制追逐中不换检查点：被抓要回追逐开始处（systems §4.7）
+          const chasing = this.director.inForcedChase() || this.monsters.some((m) => m.state === 'SCRIPTED_CHASE');
+          if (this.checkpoint?.id !== t.id && !chasing) this.setCheckpoint(t.id);
+          this.director.onTrigger(t.id, t.type);
+        }
+        else if (t.type === 'exit') {
+          if (this.director.beforeExit(t.id)) { void this.transitionTo(String(t.props.to_map), String(t.props.to_spawn), this.active.layer); return; }
+        } else {
+          if (t.props.on_enter) this.state.applyEffects(t.props.on_enter as Effect[]);
+          this.director.onTrigger(t.id, t.type);
+        }
+      } else if (!inside && was) this.insideTriggers.delete(t.id);
+    }
+  }
+
+  // ═════════════════════════════ 交互 ═════════════════════════════
+  private findCandidate(): { o: WObj; verb: string } | null {
+    const a = this.active, w = this.world!;
+    if (a.hidden) {
+      const o = a.hide_spot_id ? w.obj(a.hide_spot_id) : undefined;
+      return o ? { o, verb: '出来' } : null;
+    }
+    let best: { o: WObj; verb: string } | null = null, bd = Infinity;
+    const fx = a.x + Math.cos(a.dir) * 12, fy = a.y + Math.sin(a.dir) * 12;
+    for (const o of w.objects.values()) {
+      if (!w.existsIn(o, a.layer) || !w.isRevealed(o)) continue;
+      const t = o.def.type;
+      const verb = this.verbFor(o);
+      if (!verb) continue;
+      const d = Math.min(Math.hypot(o.def.x - a.x, o.def.y - a.y), Math.hypot(o.def.x - fx, o.def.y - fy));
+      const reach = t === 'gate' ? TU.gate.radius : 14;
+      if (d > reach) continue;
+      if (a.onBike && t !== 'npc') continue; // 骑车时只能对话
+      if (d < bd) { bd = d; best = { o, verb }; }
+    }
+    return best;
+  }
+
+  private verbFor(o: WObj): string | null {
+    const t = o.def.type, s = o.s;
+    switch (t) {
+      case 'npc': return '对话';
+      case 'inspect': return '调查';
+      case 'pickup': return s.taken ? null : '拾取';
+      case 'pebble_pile': return '捡石子';
+      case 'door': return s.open ? '关门' : '开门';
+      case 'switch': return '拉开关';
+      case 'hide_spot': return '躲藏';
+      case 'gate': return s.state === 'open' ? '穿过' : s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : '查看';
+      case 'lamp': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : null;
+      case 'door_locked': return s.open ? null : '查看';
+      case 'device': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : null;
+      case 'burn_spot': return '查看';
+      default: return null;
+    }
+  }
+
+  private updateInteract(dt: number): void {
+    const a = this.active;
+    this.candidate = this.findCandidate();
+    if (this.hold) {
+      const o = this.world!.obj(this.hold.id);
+      if (!this.inp.isDown('interact') || !o) { this.hold = null; }
+      else {
+        this.hold.t += dt;
+        this.hold.noiseT -= dt;
+        if (a.layer === 'layer_dark' && this.hold.noiseT <= 0) { this.noise.emit(a.x, a.y, 'layer_dark', DATA.abilities.ability_tune.repair.noise_per_sec_in_dark, 'repair'); this.hold.noiseT = 1; }
+        if (this.hold.t >= this.hold.need) {
+          const st = String(o.def.props.repaired_state ?? (o.def.type === 'gate' ? 'open' : 'on'));
+          this.world!.setObj(o.def.id, { state: st }, this.viewLayer);
+          this.hud.toast(`${a.name}修好了${o.def.type === 'gate' ? '红光点' : o.def.type === 'device' ? '它' : '灯'}`);
+          this.hold = null;
+          this.director.onRepaired(o);
+        }
+      }
+      return;
+    }
+    if (!this.inp.justDown('interact')) return;
+    if (!this.candidate) { if (a.onBike) this.setBike(false); return; }
+    this.interact(this.candidate.o);
+  }
+
+  private interact(o: WObj): void {
+    const a = this.active, w = this.world!, p = o.def.props, v = this.viewLayer;
+    if (a.hidden) { if (this.hideExitLock <= 0) this.exitHide(a); return; }
+    if (o.def.type !== 'npc') this.setBike(false);
+    if (this.director.onInteract(o)) return;
+    switch (o.def.type) {
+      case 'npc': {
+        this.setBike(false);
+        const id = String(p.dialogue ?? '');
+        if (!this.startDialogue(id)) this.say(String(p.locked_text ?? '……'));
+        break;
+      }
+      case 'inspect': {
+        // 带 dialogue 的调查点：对白已看过、或条件不满足时，显示 text
+        const dlg = p.dialogue ? String(p.dialogue) : null;
+        const seen = dlg && this.state.getVar(`seen_${dlg}`);
+        if (dlg && !seen && this.startDialogue(dlg)) { /* 播放对白 */ }
+        else if (p.text) this.say(String(p.text));
+        if (!o.s.done) { this.state.applyEffects(p.on_interact as Effect[] | undefined); w.setObj(o.def.id, { done: true }); }
+        break;
+      }
+      case 'door_locked': this.say(String(p.text ?? '锁着。')); break;
+      case 'device': if (o.s.state === 'broken') this.startRepair(o); break;
+      case 'burn_spot': this.say(String(p.text ?? '平整的墙面。')); break;
+      case 'pickup':
+        if (this.state.giveItem(String(p.item), Number(p.count ?? 1)) > 0) w.setObj(o.def.id, { taken: true }, v);
+        break;
+      case 'pebble_pile': {
+        const n = DATA.items.item_pebble.stack_max! - this.state.itemCount('item_pebble');
+        if (n > 0) { this.state.giveItem('item_pebble', n); this.hud.toast(`石子补满了（${DATA.items.item_pebble.stack_max}）`); } else this.hud.toast('石子已经满了');
+        break;
+      }
+      case 'door': {
+        w.setObj(o.def.id, { open: !o.s.open }, v);
+        // shared 对象的动作在两层同时产生声波（systems §4.1）
+        if (w.existsIn(o, 'layer_dark')) this.noise.emit(o.def.x, o.def.y, 'layer_dark', TU.noise.door, o.def.id);
+        if (!o.s.open && w.boxBlocked(a.layer, a.x, a.y)) { const q = w.nearestFree(a.layer, a); a.x = q.x; a.y = q.y; }
+        break;
+      }
+      case 'switch': {
+        const on = !o.s.on;
+        w.setObj(o.def.id, { on }, v);
+        w.setCircuit(String(p.circuit), on, v);
+        this.hud.toast(on ? '啪——灯亮了' : '灯灭了');
+        break;
+      }
+      case 'hide_spot': this.enterHide(a, o); break;
+      case 'gate': this.interactGate(o); break;
+      case 'lamp':
+        if (o.s.state === 'broken') this.startRepair(o);
+        break;
+    }
+  }
+
+  private startRepair(o: WObj): void {
+    const a = this.active;
+    if (!a.def.can_repair) { this.hud.toast('坏了。也许琼能修好。'); return; }
+    const marked = o.markedUntil > this.now;
+    this.hold = { id: o.def.id, t: 0, need: DATA.abilities.ability_tune.repair.hold_time * (marked ? DATA.abilities.ability_mark.repair_time_mul : 1), noiseT: 0 };
+  }
+
+  private interactGate(o: WObj): void {
+    switch (o.s.state) {
+      case 'open': this.crossGate(o); break;
+      case 'broken': this.startRepair(o); break;
+      case 'unstable': this.hud.toast('红光不稳……过不去，只能在这里拍照。'); break;
+      case 'covered': this.hud.toast('好像需要红色的东西蒙住灯。'); break;
+      default: this.hud.toast('红光熄灭了。');
+    }
+  }
+
+  /** 穿过红光点（systems §1.1）：1.5 s 转场；跟随且 6 格内的队员一起过 */
+  crossGate(o: WObj): void {
+    if (this.crossing) return;
+    const a = this.active, w = this.world!, G = TU.gate;
+    const from = a.layer, to = otherLayer(from);
+    const goers = this.members.filter((m) => m === a || (m.mode === 'follow' && !m.hidden && m.layer === from && Math.hypot(m.x - a.x, m.y - a.y) <= G.follow_radius_tiles * 16));
+    this.crossing = true;
+    this.setBike(false);
+    a.flashlightOn = false;
+    if (from === 'layer_dark') this.noise.emit(o.def.x, o.def.y, 'layer_dark', G.noise, 'gate');
+    const cam = this.cameras.main;
+    const half = (G.cross_time * 1000) / 2;
+    cam.fadeOut(half, from === 'layer_real' ? 20 : 255, from === 'layer_real' ? 0 : 255, from === 'layer_real' ? 0 : 255);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      goers.forEach((m, i) => {
+        m.layer = to;
+        const q = w.nearestFree(to, { x: m.x + (i === 0 ? 0 : (i % 2 ? 1 : -1) * 10), y: m.y + (i === 0 ? 0 : 8) }, 3);
+        m.x = q.x; m.y = q.y;
+      });
+      this.trail = [{ x: a.x, y: a.y }];
+      if (to === 'layer_dark') this.noise.emit(o.def.x, o.def.y, 'layer_dark', G.noise, 'gate');
+      else for (const mo of this.monsters) if (mo.state === 'CHASE') mo.brain.hear({ x: o.def.x, y: o.def.y }, false); // 目标设为红光点 → 到达后 SEARCH
+      if (to === 'layer_dark' && !this.state.hasFlag('flag_first_cross')) this.state.setFlag('flag_first_cross');
+      this.viewKey = '';
+      cam.fadeIn(half);
+      cam.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => {
+        this.crossing = false;
+        // 落点有检查点触发区（如 cp_school_dark_entry）就用它；没有才用通用 ID
+        const before = this.checkpoint?.id;
+        this.updateTriggers();
+        if (this.checkpoint?.id === before && this.director.autoCheckpointOnCross(o, to)) this.setCheckpoint(`cp_${o.def.id}_${to === 'layer_dark' ? 'dark' : 'real'}`);
+        this.director.onGateCrossed(o, to);
+      });
+    });
+  }
+
+  // ── 躲藏（systems §4.6） ──
+  private enterHide(m: Member, o: WObj): void {
+    const cap = Number(o.def.props.capacity ?? 1);
+    if (o.occupants.length >= cap) { this.hud.toast('里面没地方了'); return; }
+    this.hideMember(m, o);
+    this.hideExitLock = 0.5;
+    if (m.layer === 'layer_dark') this.noise.emit(o.def.x, o.def.y, 'layer_dark', TU.noise.hide, 'hide');
+    // 跟随者自动躲进 3 格内的其他空位；没空位原地待命
+    for (const f of this.members) {
+      if (f === m || f.mode !== 'follow' || f.layer !== m.layer) continue;
+      const spot = [...this.world!.objects.values()].find((s) => s.def.type === 'hide_spot' && this.world!.existsIn(s, m.layer)
+        && s.occupants.length < Number(s.def.props.capacity ?? 1) && Math.hypot(s.def.x - o.def.x, s.def.y - o.def.y) <= 48);
+      if (spot) { this.hideMember(f, spot); f.autoHidden = true; }
+      else { f.mode = 'wait'; this.hud.toast(`⚠ ${f.name}没地方躲！`); }
+    }
+  }
+
+  private hideMember(m: Member, o: WObj): void {
+    m.hidden = true; m.hide_spot_id = o.def.id; m.flashlightOn = false; m.onBike = false;
+    o.occupants.push(m.id);
+    if (m !== this.active) m.mode = 'wait';
+  }
+
+  private exitHide(m: Member): void {
+    const w = this.world!;
+    const release = (x: Member) => {
+      const o = x.hide_spot_id ? w.obj(x.hide_spot_id) : undefined;
+      if (o) o.occupants = o.occupants.filter((id) => id !== x.id);
+      x.hidden = false; x.hide_spot_id = null;
+    };
+    release(m);
+    if (m.layer === 'layer_dark') this.noise.emit(m.x, m.y, 'layer_dark', TU.noise.hide, 'hide');
+    for (const f of this.members) if (f.autoHidden) { release(f); f.autoHidden = false; f.mode = 'follow'; }
+  }
+
+  // ── 窥视（systems §1.4） ──
+  private updatePeek(dt: number): void {
+    const a = this.active, P = TU.peek;
+    if (this.peek) {
+      this.peek.t += dt;
+      const chased = this.monsters.some((m) => m.state === 'CHASE' && a.layer === 'layer_dark');
+      if (!this.inp.isDown('peek') || this.peek.t >= P.max_duration || chased) { this.peek = null; this.peekCooldown = P.cooldown; this.viewKey = ''; }
+      return;
+    }
+    if (!this.inp.justDown('peek') || this.peekCooldown > 0 || a.onBike) return;
+    const near = [...this.world!.objects.values()].some((o) => o.def.type === 'gate' && o.s.state !== 'closed' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= P.radius_tiles * 16);
+    if (!near) { this.hud.toast('离红光点太远，看不到另一边'); return; }
+    this.peek = { t: 0 };
+    this.viewKey = '';
+  }
+
+  // ═════════════════════════════ 能力（systems §2.3） ═════════════════════════════
+  private useAbility(): void {
+    const a = this.active;
+    const ab = a.def.ability;
+    if (!ab) return;
+    if (a.onBike) { this.hud.toast('骑车时不能用能力'); return; }
+    if (a.hidden) return;
+    if (a.ability_cooldown > 0) { this.hud.toast(`能力冷却中（${Math.ceil(a.ability_cooldown)}s）`); return; }
+    if (ab === 'ability_mark' || ab === 'ability_slingshot') {
+      if (ab === 'ability_slingshot' && this.state.itemCount('item_pebble') <= 0) { this.hud.toast('没有石子了'); return; }
+      const start = this.markedDeviceNearby() ?? { x: a.x + Math.cos(a.dir) * 32, y: a.y + Math.sin(a.dir) * 32 };
+      this.aim = { ability: ab, x: start.x, y: start.y, snap: null };
+      this.flashAim();
+    } else if (ab === 'ability_tune') {
+      const T = DATA.abilities.ability_tune;
+      this.channel = { t: 0, total: T.channel_time };
+      a.ability_cooldown = T.cooldown;
+      if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', T.noise_in_dark, 'tune');
+      this.hud.toast('琼在调频……');
+    }
+  }
+
+  /** 被标记的设备：进入瞄准时准星直接落在它身上（controls §1 瞄准） */
+  private markedDeviceNearby(): Pt | null {
+    for (const o of this.world!.objects.values()) {
+      if (o.markedUntil > this.now && Math.hypot(o.def.x - this.active.x, o.def.y - this.active.y) <= 128) return { x: o.def.x, y: o.def.y };
+    }
+    return null;
+  }
+
+  private aimTargets(): { kind: 'object' | 'monster'; id: string; x: number; y: number }[] {
+    const a = this.active, w = this.world!;
+    const out: { kind: 'object' | 'monster'; id: string; x: number; y: number }[] = [];
+    const types = this.aim?.ability === 'ability_mark'
+      ? ['lamp', 'lamp_faulty', 'switch', 'noise_target', 'gate', 'door', 'inspect', 'npc']
+      : ['lamp', 'lamp_faulty', 'switch', 'noise_target'];
+    for (const o of w.objects.values()) {
+      if (!types.includes(o.def.type) || !w.existsIn(o, a.layer)) continue;
+      if (o.def.type === 'inspect' && !o.def.props.mark_bonus && !o.def.props.hidden) continue;
+      if (o.def.type === 'npc' && !o.def.props.mark_bonus) continue;
+      if (!w.isRevealed(o) && this.aim?.ability !== 'ability_mark') continue;
+      out.push({ kind: 'object', id: o.def.id, x: o.def.x, y: o.def.y });
+    }
+    if (a.layer === 'layer_dark') for (const m of this.monsters) out.push({ kind: 'monster', id: m.id, x: m.x, y: m.midY });
+    return out;
+  }
+
+  private flashAim(): void { /* 预留：瞄准开始的音效/提示 */ }
+
+  private updateAim(dt: number): void {
+    const a = this.active, aim = this.aim!;
+    if (this.inp.justDown('cancel') || this.inp.justDown('pause')) { this.aim = null; return; }
+    const ax = this.inp.axis();
+    aim.x += ax.x * 160 * dt; aim.y += ax.y * 160 * dt;
+    const range = aim.ability === 'ability_mark' ? DATA.abilities.ability_mark.range : DATA.abilities.ability_slingshot.range;
+    const d = Math.hypot(aim.x - a.x, aim.y - a.y);
+    if (d > range) { aim.x = a.x + ((aim.x - a.x) / d) * range; aim.y = a.y + ((aim.y - a.y) / d) * range; }
+    aim.snap = null;
+    let bd = 12;
+    for (const t of this.aimTargets()) {
+      const dd = Math.hypot(t.x - aim.x, t.y - aim.y);
+      if (dd <= bd && Math.hypot(t.x - a.x, t.y - a.y) <= range) { bd = dd; aim.snap = t; }
+    }
+    if (Math.abs(aim.x - a.x) + Math.abs(aim.y - a.y) > 1) a.setFacingFromVec(aim.x - a.x, aim.y - a.y);
+    if (this.inp.justDown('ability') || this.inp.justDown('interact')) this.fireAim();
+  }
+
+  private fireAim(): void {
+    const a = this.active, aim = this.aim!, w = this.world!;
+    const tx = aim.snap?.x ?? aim.x, ty = aim.snap?.y ?? aim.y;
+    if (aim.ability === 'ability_mark') {
+      const M = DATA.abilities.ability_mark;
+      if (M.needs_los && !w.lineClear(a.layer, a, { x: tx, y: ty })) { this.hud.toast('看不到那里'); return; }
+      if (aim.snap?.kind === 'monster') {
+        const mo = this.monsters.find((m) => m.id === aim.snap!.id)!;
+        mo.revealUntil = this.now + M.monster_reveal_time;
+        this.addMark({ kind: 'monster', id: mo.id, x: tx, y: ty });
+        this.hud.toast('标记了叠影：20 秒内看得见它');
+      } else if (aim.snap?.kind === 'object') {
+        const o = w.obj(aim.snap.id)!;
+        if (o.def.props.mark_bonus) { this.markedTargets.add(o.def.id); this.hud.toast('标记了！队友下次相关检定 +2'); }
+        if (o.def.props.hidden && !o.s.revealed) { w.setObj(o.def.id, { revealed: true }, this.viewLayer); this.hud.toast('发现了不对劲的地方'); }
+        if (!o.def.props.mark_bonus && !o.def.props.hidden) { o.markedUntil = this.now + M.device_mark_time; this.hud.toast('标记了设备：30 秒内弹弓自动瞄准，修理更快'); }
+        this.addMark({ kind: 'object', id: o.def.id, x: tx, y: ty });
+      } else {
+        // 标记地面 = 下令：跟随队列里第一个人走过去待命
+        const f = this.members.find((m) => m !== a && m.mode === 'follow' && m.layer === a.layer && !m.hidden);
+        if (!f) { this.hud.toast('没有可以下令的队友'); return; }
+        const pass = (x: number, y: number) => !w.solid(a.layer, x, y);
+        const p = findPath(w.w, w.h, pass, { x: Math.floor(f.x / 16), y: Math.floor(f.y / 16) }, { x: Math.floor(tx / 16), y: Math.floor(ty / 16) });
+        if (!p) { this.hud.toast('那里过不去'); this.aim = null; return; } // 路径不存在：失败、不进冷却
+        f.orderPath = p.map((q) => ({ x: q.x * 16 + 8, y: q.y * 16 + 8 }));
+        f.mode = 'wait';
+        this.addMark({ kind: 'ground', id: `ground_${Date.now()}`, x: tx, y: ty });
+        this.hud.toast(`${f.name}：收到，我过去。`);
+      }
+      a.ability_cooldown = M.cooldown;
+    } else {
+      const S = DATA.abilities.ability_slingshot;
+      this.state.removeItem('item_pebble');
+      const d = Math.hypot(tx - a.x, ty - a.handY) || 1;
+      this.projectiles.push({ x: a.x, y: a.handY, vx: ((tx - a.x) / d) * S.projectile_speed, vy: ((ty - a.handY) / d) * S.projectile_speed, dist: 0, max: S.range, layer: a.layer });
+      if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', TU.noise.pebble_fire, 'sling');
+      a.ability_cooldown = S.cooldown;
+    }
+    this.aim = null;
+  }
+
+  private addMark(m: Mark): void {
+    this.marks.push(m);
+    while (this.marks.length > DATA.abilities.ability_mark.max_active) this.marks.shift();
+  }
+
+  private updateProjectiles(dt: number): void {
+    const w = this.world!, N = TU.noise;
+    for (const p of [...this.projectiles]) {
+      const step = Math.hypot(p.vx, p.vy) * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.dist += step;
+      const done = (x: number, y: number, r: number) => {
+        if (p.layer === 'layer_dark' && r > 0) this.noise.emit(x, y, 'layer_dark', r, 'pebble');
+        this.projectiles.splice(this.projectiles.indexOf(p), 1);
+      };
+      // 打到物件
+      const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, p.layer) && Math.hypot(o.def.x - p.x, o.def.y - p.y) <= 7);
+      if (hit) {
+        const t = hit.def.type;
+        if (t === 'lamp' && hit.s.state === 'on') { w.setObj(hit.def.id, { state: 'broken' }, this.viewLayer); this.hud.toast('啪！灯被打灭了'); done(p.x, p.y, N.pebble_wall); }
+        else if (t === 'lamp_faulty') { hit.flicker = DATA.abilities.ability_slingshot.faulty_lamp_flicker; hit.flickerPulse = 0; this.hud.toast('坏灯开始闪了'); done(p.x, p.y, N.pebble_wall); }
+        else if (t === 'switch') { const on = !hit.s.on; w.setObj(hit.def.id, { on }, this.viewLayer); w.setCircuit(String(hit.def.props.circuit), on, this.viewLayer); done(p.x, p.y, N.pebble_wall); }
+        else if (t === 'noise_target') {
+          done(hit.def.x, hit.def.y, Number(hit.def.props.radius ?? N.pebble_target));
+          this.hud.toast('哐——！');
+          if (p.layer === 'layer_real') {
+            // systems §4.8：看守对被击中的 noise_target 有反应（不限距离）
+            for (const wt of this.watchers) if (wt.enabled) { wt.hear({ x: hit.def.x, y: hit.def.y }, this.world!); this.director.onWatcherHear(wt); }
+          }
+        }
+        else done(p.x, p.y, N.pebble_wall);
+        continue;
+      }
+      const mo = p.layer === 'layer_dark' ? this.monsters.find((m) => Math.hypot(m.x - p.x, m.midY - p.y) <= 10) : undefined;
+      if (mo) { done(mo.x, mo.y, N.pebble_monster); continue; } // 石子穿过重影，无效果
+      if (w.tileSolid(p.layer, Math.floor(p.x / 16), Math.floor(p.y / 16)) || p.dist >= p.max) done(p.x, p.y, N.pebble_wall);
+    }
+  }
+
+  private finishTune(): void {
+    const a = this.active, T = DATA.abilities.ability_tune;
+    let n = 0;
+    for (const m of this.monsters) {
+      if (Math.hypot(m.x - a.x, m.y - a.y) > T.radius_tiles * 16) continue;
+      n++;
+      if (a.layer === 'layer_real') m.ghostUntil = this.now + T.reveal_time;
+      else m.revealUntil = this.now + T.reveal_time;
+    }
+    let e = 0;
+    for (const o of this.world!.objects.values()) if (o.def.type === 'echo_spot' && !o.s.done && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= T.radius_tiles * 16) { o.markedUntil = this.now + 30; e++; }
+    this.hud.toast(n || e ? `调频：收到 ${n} 个叠影的回声${e ? `，${e} 处人声回声` : ''}` : '调频：只有杂音');
+  }
+
+  // ═════════════════════════════ 对白 / d20 ═════════════════════════════
+  startDialogue(id: string, onEnd?: () => void): boolean {
+    const def = DATA.dialogues[id];
+    if (!def) { console.warn(`[dialogue] 没有对白 ${id}`); return false; }
+    if (!DialogueRunner.canStart(def, this.state)) return false;
+    this.setBike(false);
+    this.cameraUp = false;
+    const runner = new DialogueRunner(id, def, this.state);
+    this.modals.push(new DialogueModal(this.modals, runner, {
+      speakerName: (sp) => (sp === 'narrator' || sp === 'system' ? '' : DATA.speakers[sp]?.name ?? DATA.characters[sp]?.name ?? sp),
+      portraitColor: (sp) => PORTRAIT[sp] ?? '#555',
+      onCheck: (check, done) => this.openCheck(check, done),
+      onEnd: () => {
+        this.state.setVar(`seen_${id}`, 1);
+        this.debug.dirty();
+        onEnd?.();
+        this.director.onDialogueEnd(id);
+      },
+    }));
+    return true;
+  }
+
+  /** 播放对白并等它结束；不存在或条件不满足时立即返回 false */
+  playDialogue(id: string): Promise<boolean> {
+    return new Promise((resolve) => { if (!this.startDialogue(id, () => resolve(true))) resolve(false); });
+  }
+
+  /** 播放单句旁白并等它结束 */
+  sayAsync(text: string, speaker = 'narrator'): Promise<void> {
+    return new Promise((resolve) => this.say(text, speaker, resolve));
+  }
+
+  /** 单句旁白（调查对象的 text） */
+  say(text: string, speaker = 'narrator', onEnd?: () => void): void {
+    const def: DialogueDef = { start: 'n', nodes: { n: { speaker, text, next: null } } };
+    this.modals.push(new DialogueModal(this.modals, new DialogueRunner('dlg_inline', def, this.state), {
+      speakerName: (sp) => DATA.characters[sp]?.name ?? '', portraitColor: (sp) => PORTRAIT[sp] ?? '#555',
+      onCheck: () => undefined, onEnd: () => onEnd?.(),
+    }));
+  }
+
+  checkContext(): CheckContext {
+    return {
+      stats: Object.fromEntries(Object.entries(DATA.characters).map(([k, c]) => [k, c.stats])) as Record<string, Record<StatId, number>>,
+      names: Object.fromEntries(Object.entries(DATA.characters).map(([k, c]) => [k, c.name])),
+      hasFlag: (f) => this.state.hasFlag(f),
+      itemCount: (i) => this.state.itemCount(i),
+      marked: this.markedTargets,
+      marker: 'char_theo',
+      bonus_cap: TU.d20.bonus_cap,
+      stat_offset: TU.d20.stat_offset,
+      mark_bonus: DATA.abilities.ability_mark.dc_bonus_for_teammate,
+    };
+  }
+
+  private openCheck(check: DialogueCheck, done: (r: 'success' | 'fail' | 'crit') => void): void {
+    const ctx = this.checkContext();
+    const ids = eligibleSpeakers(check, this.members.map((m) => m.id));
+    const statName: Record<string, string> = { stat_nerve: '胆量', stat_speech: '口才', stat_wits: '机灵', stat_agility: '身手' };
+    this.modals.push(new CheckModal(this.modals, {
+      title: `d20 检定 · ${statName[check.stat] ?? check.stat} · DC ${check.dc}`,
+      candidates: ids.map((id) => ({ id, name: DATA.characters[id]?.name ?? id, preview: previewCheck(check, id, ctx) })),
+      defaultIndex: Math.max(0, ids.indexOf(this.active.id)),
+      roll: (sp) => rollCheck(check, sp, ctx, this.rng),
+      animTime: TU.d20.roll_anim_time,
+      labelOf: (l) => (l.startsWith('mark:') ? '西奥标记过' : DATA.flags[l]?.desc ?? DATA.items[l]?.name ?? l),
+      onDone: (r) => {
+        const cid = check.id ?? 'check_unnamed';
+        this.state.setVar(`${cid}_result`, r.result);
+        if (check.mark_target && r.bonuses.some((b) => b.label.startsWith('mark:'))) this.markedTargets.delete(check.mark_target); // 用掉即消失
+        done(r.result);
+      },
+    }));
+  }
+
+  // ═════════════════════════════ EffectHost ═════════════════════════════
+  setObjectState(map: string | undefined, object: string, st: string): void {
+    if (!map || map === this.world?.id) this.world?.setObj(object, { state: st }, this.viewLayer);
+    else this.state.setObjectDiff(map, object, { ...(this.state.objectDiff(map, object) ?? {}), state: st });
+  }
+  setPartyMode(char: string, mode: string): void {
+    const m = this.members.find((x) => x.id === char);
+    if (m && m !== this.active) m.mode = mode as PartyMode;
+  }
+  radio(id: string): void {
+    const r = DATA.radio[id];
+    if (!r) { console.warn(`[radio] 没有消息 ${id}`); return; }
+    if (this.radioMuted && r.channel !== 'echo') { this.radioQueue.push(id); this.hud.toast('🔇 对讲机有新消息'); return; }
+    const a = this.active;
+    const nearGate = [...(this.world?.objects.values() ?? [])].some((o) => o.def.type === 'gate' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= TU.radio.clear_radius_tiles * 16);
+    const garble = r.garble === 'always' || (r.garble === 'auto' && a.layer === 'layer_dark' && !nearGate);
+    const text = r.lines.map((l) => (garble ? [...l].map((c) => (this.rng() < TU.radio.garble_ratio ? '▒' : c)).join('') : l)).join(' ');
+    this.hud.subtitle(`📻 ${DATA.characters[r.speaker]?.name ?? r.speaker}：${text}`, TU.radio.sec_per_line * r.lines.length);
+    if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
+    r.give?.forEach((g) => this.state.give(g));
+  }
+  scriptedChase(ids: string[]): void {
+    const retry = (this.checkpoint && (this.state.d.assist[this.checkpoint.id] ?? 0) > 0);
+    for (const m of this.monsters) if (ids.includes(m.id)) m.brain.startScriptedChase(retry ? TU.scripted_chase.retry_speed : TU.scripted_chase.speed);
+  }
+  checkpointEffect(id: string): void { this.setCheckpoint(id); }
+
+  // ═════════════════════════════ 菜单 ═════════════════════════════
+  showTitle(): void {
+    this.hud.setVisible(false);
+    const m = new ListMenu(this.modals, () => {
+      const items: MenuItem[] = [{ label: '新游戏', action: () => this.newGame() }];
+      for (const slot of SAVE_SLOTS) {
+        const s = this.safeRead(slot);
+        items.push({ label: slot === 'auto' ? '继续（自动存档）' : `读档 ${slot}`, right: s ? `${s.map} · ${new Date(s.saved_at).toLocaleTimeString()}` : '空', disabled: !s, action: () => { this.hud.setVisible(true); this.applySave(s!); } });
+      }
+      return items;
+    }, { title: '', cls: 'title', foot: '↑↓ 选择　E 确定', cancelable: false });
+    m.el.querySelector('h2')!.replaceWith(Object.assign(document.createElement('h1'), { textContent: '雾 松 镇' }), Object.assign(document.createElement('div'), { className: 'sub', textContent: '第一章：没有主持人的周六' }));
+    this.modals.push(m);
+  }
+
+  safeRead(slot: SaveSlot): SaveData | null {
+    try { return readSave(slot); } catch (e) { console.warn(e); return null; }
+  }
+
+  private openPause(): void {
+    const menu: ListMenu = new ListMenu(this.modals, () => {
+      const why = this.canManualSave();
+      const items: MenuItem[] = [{ label: '继续', action: () => menu.close() }];
+      for (const slot of ['1', '2', '3'] as SaveSlot[]) {
+        const s = this.safeRead(slot);
+        items.push({ label: `存档到 ${slot}`, right: s ? new Date(s.saved_at).toLocaleString() : '空', disabled: !!why, desc: why ?? '', action: () => { writeSave(slot, this.buildSave(this.checkpoint?.id ?? null)); this.hud.toast(`已存到槽位 ${slot}`); } });
+      }
+      for (const slot of SAVE_SLOTS) {
+        const s = this.safeRead(slot);
+        items.push({ label: `读取 ${slot === 'auto' ? '自动存档' : slot}`, right: s ? `${s.map}` : '空', disabled: !s, action: () => this.applySave(s!) });
+      }
+      items.push({ label: `轻松潜行：${this.easyStealth ? '开' : '关'}`, desc: '叠影速度 −20%，声波扩张 −25%', action: () => { this.easyStealth = !this.easyStealth; } });
+      items.push({ label: '回到标题', action: () => { this.modals.closeAll(); this.showTitle(); } });
+      return items;
+    }, { title: '暂停' });
+    this.modals.push(menu);
+  }
+
+  private openInventory(): void {
+    const menu = new ListMenu(this.modals, () => Object.entries(this.state.d.inventory.items).map(([id, n]) => {
+      const d = DATA.items[id];
+      const eq = this.state.d.inventory.equipped_spell_card;
+      return {
+        label: d?.name ?? id,
+        right: d?.category === 'spell_card' ? `挡在手电前：${eq ? DATA.symbols[eq]?.name ?? eq : '无'}` : d?.category === 'consumable' ? `×${n}` : '',
+        desc: d?.desc ?? '',
+        action: d?.use?.type === 'swap_battery' ? () => { menu.close(); this.startBatterySwap(); }
+          : d?.category === 'spell_card' ? () => {
+            const subs = d.sub_cards ?? [];
+            const i = eq ? subs.indexOf(eq) : -1;
+            this.state.d.inventory.equipped_spell_card = i + 1 < subs.length ? subs[i + 1] : null;
+          } : undefined,
+      } as MenuItem;
+    }), { title: '背包（全队共享）', foot: '↑↓ 选择　E 使用 / 装备　Esc 关闭' });
+    this.modals.push(menu);
+  }
+
+  openClueBoard(): void {
+    if (!this.state.hasFlag('flag_clueboard_unlocked')) { this.hud.toast('线索板还没解锁'); return; }
+    const picked = new Set<string>();
+    const cards = (): string[] => [
+      ...this.state.d.clues,
+      ...Object.keys(this.state.d.inventory.items).filter((i) => DATA.items[i]?.clue_card),
+      ...this.state.d.deductions,
+    ];
+    const menu: ListMenu = new ListMenu(this.modals, () => [
+      { label: `【连线】${picked.size ? `（已选 ${picked.size} 张）` : ''}`, desc: '依次选 2–4 张卡，再选这一项把它们连起来。', action: () => { this.tryDeduce([...picked]); picked.clear(); } },
+      ...cards().map((id) => {
+        const isDed = id.startsWith('deduce_');
+        const isItem = id.startsWith('item_');
+        const c = isDed ? { title: DATA.deductions[id]?.title ?? id, summary: '推论', detail: '' } : isItem ? { title: DATA.items[id].name, summary: '资料', detail: DATA.items[id].desc } : this.state.clueDetail(id);
+        const type = isDed ? '推论' : isItem ? '资料' : ({ testimony: '证词', evidence: '物证', photo: '照片', symbol: '符号', reference: '资料', deduction: '推论' } as Record<string, string>)[DATA.clues[id]?.type ?? ''] ?? '';
+        return { label: c.title, right: type, picked: picked.has(id), desc: [c.summary, c.detail].filter(Boolean).join('\n'), action: () => { if (picked.has(id)) picked.delete(id); else if (picked.size < 4) picked.add(id); } } as MenuItem;
+      }),
+    ], { title: '线索板', foot: '↑↓ 选择　E 选中/取消　选【连线】确认　Esc 关闭' });
+    this.modals.push(menu);
+  }
+
+  /** 推论匹配（systems §6.3）：输入集合完全相同才成功；真子集且 ≥2 → "还差点什么" */
+  tryDeduce(sel: string[]): void {
+    if (sel.length < 2) { this.hud.toast('至少选两张卡'); return; }
+    const set = new Set(sel);
+    for (const [id, d] of Object.entries(DATA.deductions)) {
+      if (d.inputs.length === set.size && d.inputs.every((i) => set.has(i))) {
+        if (this.state.d.deductions.includes(id)) { this.hud.toast('这个已经想通了。'); return; }
+        this.state.d.deductions.push(id);
+        this.state.events.emit('deduction', { id });
+        this.hud.toast(`💡 想通了：${d.title}`);
+        this.state.applyEffects(d.effects);
+        return;
+      }
+    }
+    if (Object.values(DATA.deductions).some((d) => sel.every((s) => d.inputs.includes(s)))) this.hud.toast('好像有关系……还差点什么。');
+    else { this.hud.toast('这几条好像连不上。'); this.state.incVar('var_wrong_links'); }
+  }
+
+  // ═════════════════════════════ HUD / 渲染 ═════════════════════════════
+  private updateHud(): void {
+    const a = this.active;
+    this.hud.setParty(this.members.map((m, i) => ({
+      id: m.id, name: `${i + 1} ${m.name}`, battery: m.battery, active: m === a, layer: m.layer,
+      mode: m === a ? (m.hidden ? '躲藏中' : m.onBike ? '骑车' : m.flashlightOn ? (m.focus ? '聚光' : '手电') : '') : ({ follow: '跟随', wait: '待命', guard: '守门', active: '' } as Record<string, string>)[m.mode] + (m.hidden ? '·躲藏' : ''),
+      grey: m !== a && !!this.switchBlockReason(i) && this.switchBlockReason(i) !== '切换冷却中',
+      cooldown: m.ability_cooldown,
+      extra: m === a && m.swapping > 0 ? '换电池…' : undefined,
+    })));
+    const objective = this.state.d.objectives.active.map((o) => DATA.objectives[o]?.text ?? o)[0] ?? '';
+    // 拍照/烧印的取景提示由 render 覆盖
+    this.hud.setTop(this.viewLayer === 'layer_dark', this.world!.displayName, objective, this.peek ? '窥视中' : '');
+    let prompt: string | null = null;
+    if (this.aim) prompt = `<b>方向键</b> 移动准星　<b>R/E</b> ${this.aim.ability === 'ability_mark' ? '标记' : '发射'}　<b>Esc</b> 取消${this.aim.snap ? '　→ 已锁定目标' : ''}`;
+    else if (this.hold) prompt = `修理中…… ${Math.floor((this.hold.t / this.hold.need) * 100)}%`;
+    else if (this.channel) prompt = `调频中…… ${Math.floor((this.channel.t / this.channel.total) * 100)}%`;
+    else if (this.candidate) prompt = `<b>E</b> ${this.candidate.verb}`;
+    this.hud.setPrompt(prompt);
+  }
+
+  private render(): void {
+    const w = this.world;
+    if (!w) return;
+    const view = this.viewLayer;
+    const key = `${view}|${!!this.peek}`;
+    if (key !== this.viewKey) { this.viewKey = key; w.setView(view, this.peek ? this.active.layer : null, TU.peek.overlay_alpha); }
+    this.members.forEach((m) => m.syncSprite(m.layer === view, m === this.active, view === 'layer_dark'));
+    const dark = view === 'layer_dark';
+    this.monsters.forEach((m) => m.sync(this.now, dark, this.active.layer === 'layer_real'));
+
+    // ── 灯光 ──
+    const tod = this.todOverride ?? w.timeOfDay;
+    const alpha = dark ? 0.93 : tod === 'night' ? 0.8 : tod === 'prologue' ? 0.9 : tod === 'dusk' || tod === 'evening' ? 0.45 : 0;
+    const shapes: LightShape[] = [];
+    const red: { x: number; y: number; r: number }[] = [];
+    for (const m of this.members) if (m.layer === view && !m.hidden) shapes.push({ kind: 'circle', x: m.x, y: m.y - Math.round(m.height * 0.35), r: TU.flashlight.ambient_radius, strength: 0.8 });
+    const a = this.active;
+    if (a.layer === view && a.flashlightOn && a.battery > 0 && !this.flashlightBlinkOff(a)) {
+      const F = a.focus ? TU.flashlight.focus : TU.flashlight.normal;
+      shapes.push({ kind: 'poly', x: a.x, y: a.y, pts: conePolygon(w, view, a.x, a.handY, a.dir, F.half_angle_deg, F.range) });
+    }
+    for (const o of w.objects.values()) {
+      const t = o.def.type, r = Number(o.def.props.radius ?? 48);
+      const exists = w.existsIn(o, view);
+      if ((t === 'lamp' || t === 'lamp_faulty') && o.s.state === 'on' && (exists || (dark && o.def.sync === 'real_to_dark'))) shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r });
+      if (t === 'lamp_faulty' && o.flicker > 0 && exists && Math.floor(this.now * 8) % 3 !== 0) shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r, strength: 0.7 });
+      if (t === 'gate' && exists && (o.s.state === 'open' || o.s.state === 'unstable')) { shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r: TU.gate.radius }); red.push({ x: o.def.x, y: o.def.y, r: TU.gate.radius + 6 }); }
+    }
+    for (const l of this.extraLights) { shapes.push({ kind: 'circle', x: l.x, y: l.y, r: l.r }); if (l.red) red.push({ x: l.x, y: l.y, r: l.r + 4 }); }
+    const pg = this.poweredGate();
+    if (pg && pg.s.state === 'open' && this.gatePower !== null && this.gatePower <= 0 && Math.floor(this.now * 6) % 2) {
+      const i = red.findIndex((c) => c.x === pg.def.x && c.y === pg.def.y);
+      if (i >= 0) red.splice(i, 1); // 没电：门在闪
+    }
+    this.lighting.draw(alpha, dark ? 0x05060c : 0x0a0a18, shapes, red);
+
+    // ── 声波（暗面可见；代码画，1 px 白线，透明度随半径 0.9 → 0） ──
+    const gr = this.gRings;
+    gr.clear();
+    if (dark) for (const r of this.noise.rings) {
+      if (r.layer !== 'layer_dark') continue;
+      gr.lineStyle(1, r.lure ? 0xff9a9a : 0xffffff, ringAlpha(r)).strokeCircle(r.x, r.y, Math.max(1, r.radius));
+    }
+
+    // ── 叠加层：标记、准星、进度、提示 ──
+    const g = this.gOver;
+    g.clear();
+    for (const mk of this.marks) {
+      let x = mk.x, y = mk.y;
+      if (mk.kind === 'monster') { const mo = this.monsters.find((m) => m.id === mk.id); if (!mo || this.now > mo.revealUntil) continue; x = mo.x; y = mo.topY - 6; }
+      g.lineStyle(1, 0xffd84a, 1).strokeRect(x - 3, y - 3, 6, 6);
+      g.fillStyle(0xffd84a, 1).fillRect(x - 0.5, y - 6, 1, 3);
+    }
+    for (const mo of this.monsters) {
+      if (this.now < mo.revealUntil && dark && mo.brain.patrol.length) {
+        // 标记叠影：显示接下来 3 个巡逻节点的虚线路线
+        const b = mo.brain;
+        let px = b.x, py = b.y;
+        for (let k = 0; k < 3; k++) {
+          const n = b.patrol[(b.patrolIdx + k) % b.patrol.length];
+          this.dashed(g, px, py, n.x, n.y, STATE_COLOR[mo.state]);
+          px = n.x; py = n.y;
+        }
+      }
+    }
+    if (this.aim) {
+      const t = this.aim.snap ?? this.aim;
+      g.lineStyle(1, this.aim.snap ? 0xffd84a : 0xffffff, 1).strokeCircle(t.x, t.y, this.aim.snap ? 6 : 4);
+      g.fillStyle(0xffffff, 1).fillRect(t.x - 0.5, t.y - 0.5, 1, 1);
+      g.lineStyle(1, 0xffffff, 0.25).lineBetween(a.x, a.handY, t.x, t.y);
+    }
+    for (const p of this.projectiles) if (p.layer === view) g.fillStyle(0xeeeeee, 1).fillRect(p.x - 1, p.y - 1, 2, 2);
+    const prog = this.hold ? this.hold.t / this.hold.need : this.channel ? this.channel.t / this.channel.total : a.swapping > 0 ? 1 - a.swapping / TU.flashlight.swap_time : 0;
+    if (prog > 0) {
+      g.lineStyle(2, 0x222222, 0.8).strokeCircle(a.x, a.y - a.height - 6, 5);
+      g.lineStyle(2, 0xffd84a, 1).beginPath().arc(a.x, a.y - a.height - 6, 5, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2).strokePath();
+    }
+    if (this.candidate && !this.aim && !a.hidden) {
+      const o = this.candidate.o;
+      g.fillStyle(0xffd84a, 1).fillTriangle(o.def.x - 2, o.def.y - 13, o.def.x + 2, o.def.y - 13, o.def.x, o.def.y - 10);
+    }
+    // 看守视野（地上那片是他看得见的范围）
+    if (view === 'layer_real') for (const wt of this.watchers) {
+      if (!wt.enabled) continue;
+      const pts = [new Phaser.Math.Vector2(wt.pos.x, wt.pos.y)];
+      for (let i = 0; i <= 8; i++) { const an = wt.dir - wt.fov / 2 + (wt.fov * i) / 8; pts.push(new Phaser.Math.Vector2(wt.pos.x + Math.cos(an) * wt.range, wt.pos.y + Math.sin(an) * wt.range)); }
+      g.fillStyle(wt.spot > 0 ? 0xff5040 : 0xffe080, wt.spot > 0 ? 0.28 : 0.14).fillPoints(pts, true);
+      if (wt.o.sprite) wt.o.sprite.setPosition(Math.round(wt.pos.x), Math.round(wt.pos.y + 8)).setDepth(wt.pos.y);
+    }
+    // 拍照点（相机举起时高亮）、回声点（调频后显示）、烧印进度
+    for (const o of w.objects.values()) {
+      if (o.def.type === 'photo_spot' && this.cameraUp && w.existsIn(o, view) && (!o.def.props.requires_flag || this.state.hasFlag(String(o.def.props.requires_flag)))) {
+        g.lineStyle(1, 0xffe080, 0.5 + 0.4 * Math.sin(this.now * 6)).strokeCircle(o.def.x, o.def.y, 6);
+      }
+      if (o.def.type === 'echo_spot' && !o.s.done && o.markedUntil > this.now && w.existsIn(o, view)) g.lineStyle(1, 0x9fd0ff, 0.8).strokeCircle(o.def.x, o.def.y, 4 + 2 * Math.sin(this.now * 5));
+      if (o.def.type === 'burn_spot' && w.existsIn(o, view)) {
+        const bp = this.burnProgress.get(o.def.id) ?? 0;
+        if (bp > 0) { g.lineStyle(2, 0xffd84a, 1).beginPath().arc(o.def.x, o.def.y - 18, 5, -Math.PI / 2, -Math.PI / 2 + (bp / TU.burn.time) * Math.PI * 2).strokePath(); }
+        this.ensureBurnMark(o, view);
+      }
+    }
+    if (this.showCollision) {
+      g.lineStyle(1, 0xff00ff, 0.5);
+      const cam = this.cameras.main.worldView;
+      for (let ty = Math.floor(cam.y / 16); ty <= (cam.bottom / 16); ty++) for (let tx = Math.floor(cam.x / 16); tx <= cam.right / 16; tx++) if (w.solid(a.layer, tx, ty)) g.strokeRect(tx * 16, ty * 16, 16, 16);
+      for (const c of w.safeZones('layer_dark')) if (dark) g.lineStyle(1, 0x00ff88, 0.6).strokeCircle(c.x, c.y, c.r);
+      for (const m of this.members) g.lineStyle(1, 0x00ffff, 1).strokeRect(m.x - m.hw, m.y - m.hh, m.hw * 2, m.hh * 2);
+    }
+
+    // ── 屏幕空间：守门监听箭头（琼守门时，暗面里的当前角色看到 16 格内叠影的方向） ──
+    const gh = this.gHud;
+    gh.clear();
+    if (this.cameraUp) {
+      const cam = this.cameras.main;
+      const aim = this.cameraAim();
+      const sx = aim.x - cam.worldView.x, sy = aim.y - cam.worldView.y;
+      const ok = !!this.photoSpotInView();
+      gh.lineStyle(1, ok ? 0xffe080 : 0xffffff, 0.9);
+      const W2 = 48, H2 = 32, c = 8;
+      for (const [x, y, dx, dy] of [[sx - W2, sy - H2, 1, 1], [sx + W2, sy - H2, -1, 1], [sx - W2, sy + H2, 1, -1], [sx + W2, sy + H2, -1, -1]]) {
+        gh.lineBetween(x, y, x + dx * c, y); gh.lineBetween(x, y, x, y + dy * c);
+      }
+      gh.lineBetween(sx - 3, sy, sx + 3, sy); gh.lineBetween(sx, sy - 3, sx, sy + 3);
+      gh.fillStyle(0x000000, 0.35).fillRect(0, 0, this.scale.width, sy - H2).fillRect(0, sy + H2, this.scale.width, this.scale.height).fillRect(0, sy - H2, sx - W2, H2 * 2).fillRect(sx + W2, sy - H2, this.scale.width, H2 * 2);
+      const film = this.state.d.film;
+      this.hud.setPrompt(`取景中　<b>E</b> 拍照　<b>Esc</b> 放下　（剩 ${TU.photo.roll_size - film.shots} 张）`);
+    }
+    if (this.shutterFlash > 0) gh.fillStyle(0xffffff, this.shutterFlash * 3).fillRect(0, 0, this.scale.width, this.scale.height);
+    const guard = this.members.some((m) => m.mode === 'guard');
+    if (guard && a.layer === 'layer_dark') {
+      const cam = this.cameras.main;
+      const cx = this.scale.width / 2, cy = this.scale.height / 2;
+      for (const mo of this.monsters) {
+        if (Math.hypot(mo.x - a.x, mo.y - a.y) > DATA.abilities.passive_gate_listen.monster_radius_tiles * 16) continue;
+        const sx = mo.x - cam.worldView.x, sy = mo.y - cam.worldView.y;
+        if (sx > 8 && sy > 8 && sx < this.scale.width - 8 && sy < this.scale.height - 8) continue;
+        const ang = Math.atan2(sy - cy, sx - cx);
+        const ex = Phaser.Math.Clamp(cx + Math.cos(ang) * 200, 6, this.scale.width - 6), ey = Phaser.Math.Clamp(cy + Math.sin(ang) * 200, 6, this.scale.height - 6);
+        const col = mo.state === 'CHASE' || mo.state === 'SCRIPTED_CHASE' ? 0xff4040 : mo.state === 'ALERT' || mo.state === 'SEARCH' ? 0xffd84a : 0x9aa0aa;
+        gh.fillStyle(col, 1).fillTriangle(ex + Math.cos(ang) * 4, ey + Math.sin(ang) * 4, ex + Math.cos(ang + 2.4) * 4, ey + Math.sin(ang + 2.4) * 4, ex + Math.cos(ang - 2.4) * 4, ey + Math.sin(ang - 2.4) * 4);
+      }
+    }
+  }
+
+  private burnMarks = new Map<string, Phaser.GameObjects.GameObject>();
+  /** 烧上去的符号：美术有 tiles_dark_burn_mark 的 <sym>_glow 帧就用它，否则画字 */
+  private ensureBurnMark(o: WObj, view: LayerId): void {
+    const sym = o.s.burned as string | undefined;
+    const key = `${this.world!.id}:${o.def.id}`;
+    const old = this.burnMarks.get(key) as (Phaser.GameObjects.GameObject & { symbol?: string; setVisible(v: boolean): unknown }) | undefined;
+    if (!sym) { if (old) { old.destroy(); this.burnMarks.delete(key); } return; }
+    if (old && old.symbol !== sym) { old.destroy(); this.burnMarks.delete(key); }
+    let mk = this.burnMarks.get(key) as (Phaser.GameObjects.GameObject & { symbol?: string; setVisible(v: boolean): unknown }) | undefined;
+    if (!mk) {
+      const m = this.registry.get('manifest') as import('../assets/manifest').Manifest | null;
+      const fi = m?.byKey.get('tiles_dark_burn_mark')?.frame_names?.[`${sym}_glow`];
+      if (fi !== undefined && this.textures.exists('tiles_dark_burn_mark')) mk = this.add.image(o.def.x, o.def.y - 8, 'tiles_dark_burn_mark', fi).setDepth(o.def.y + 1);
+      else mk = this.add.text(o.def.x, o.def.y - 8, DATA.symbols[sym]?.name ?? sym, { fontFamily: 'monospace', fontSize: '8px', color: '#fff3c0', resolution: 4 }).setOrigin(0.5).setDepth(o.def.y + 1);
+      (mk as { symbol?: string }).symbol = sym;
+      this.burnMarks.set(key, mk);
+    }
+    mk.setVisible(view === 'layer_dark');
+  }
+
+  private dashed(g: Phaser.GameObjects.Graphics, x0: number, y0: number, x1: number, y1: number, col: number): void {
+    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(d / 4);
+    g.lineStyle(1, col, 0.7);
+    for (let i = 0; i < n; i += 2) g.lineBetween(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, x0 + ((x1 - x0) * (i + 1)) / n, y0 + ((y1 - y0) * (i + 1)) / n);
+  }
+
+
+  // ═════════════════════════════ 拍照与冲洗（systems §8.1） ═════════════════════════════
+  private toggleCamera(): void {
+    if (this.cameraUp) { this.cameraUp = false; return; }
+    if (this.state.itemCount('item_dad_camera') <= 0) return;
+    if (this.active.layer !== 'layer_real') { this.hud.toast('这边拍不了照'); return; }
+    if (this.aim || this.active.hidden || this.active.onBike) return;
+    this.cameraUp = true;
+    this.hud.toast('举起相机：取景框中间对准要拍的地方，E 拍照，Esc/Q 放下');
+  }
+
+  /** 取景框中心（世界坐标）：角色前方 28 px、手的高度 */
+  cameraAim(): Pt {
+    const a = this.active;
+    return { x: a.x + Math.cos(a.dir) * 28, y: a.handY + Math.sin(a.dir) * 28 };
+  }
+
+  private updateCamera(): void {
+    if (this.inp.justDown('cancel') || this.inp.justDown('pause') || this.active.layer !== 'layer_real') { this.cameraUp = false; return; }
+    if (this.inp.justDown('interact')) this.shoot();
+  }
+
+  /** 当前取景框能拍到的拍照点（requires_flag 满足、在半径内） */
+  private photoSpotInView(): WObj | null {
+    const aim = this.cameraAim();
+    let best: WObj | null = null, bd = TU.photo.spot_radius;
+    for (const o of this.world!.objects.values()) {
+      if (o.def.type !== 'photo_spot' || !this.world!.existsIn(o, 'layer_real')) continue;
+      if (o.def.props.requires_flag && !this.state.hasFlag(String(o.def.props.requires_flag))) continue;
+      const d = Math.hypot(o.def.x - aim.x, o.def.y - aim.y);
+      if (d <= bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+
+  private shoot(): void {
+    const film = this.state.d.film;
+    if (film.shots >= TU.photo.roll_size) { this.hud.toast('这卷胶卷拍完了。交给哈维冲洗吧。'); return; }
+    const spot = this.photoSpotInView();
+    const photoId = spot ? String(spot.def.props.photo_id) : 'photo_none';
+    film.shots++;
+    film.exposures.push(photoId);
+    this.shutterFlash = 0.25;
+    if (this.state.itemCount('item_film_roll') <= 0) this.state.giveItem('item_film_roll');
+    if (spot) { this.state.setFlag(`flag_${photoId}`); this.hud.toast('咔嚓。（这张应该拍到了什么）'); }
+    else this.hud.toast('咔嚓。（只拍到一片雾）');
+    this.director.onPhoto(photoId);
+  }
+
+  // ═════════════════════════════ 烧印（systems §8.2） ═════════════════════════════
+  private updateBurn(dt: number): void {
+    const a = this.active, w = this.world!, B = TU.burn;
+    const card = this.state.d.inventory.equipped_spell_card;
+    for (const o of w.objects.values()) {
+      if (o.def.type !== 'burn_spot' || !w.existsIn(o, a.layer)) continue;
+      const lit = !!card && a.focus && this.beamAt(o.def.x, o.def.y, a.layer, true) === 'focus';
+      let t = this.burnProgress.get(o.def.id) ?? 0;
+      t = lit ? t + dt : Math.max(0, t - B.decay_per_sec * dt);
+      if (lit && t > 0 && t - dt <= 0) this.hud.toast(`把"${DATA.symbols[card!]?.name ?? card}"烧上去……别移开光`);
+      if (t >= B.time && card) {
+        t = 0;
+        w.setObj(o.def.id, { burned: card }, this.viewLayer);
+        this.state.setFlag(`flag_${o.def.id}_${card}`);
+        const correct = card === o.def.props.correct_symbol;
+        if (!this.director.onBurn(o, card, correct)) this.state.applyEffects((correct ? o.def.props.on_correct : o.def.props.on_wrong) as Effect[] | undefined);
+      }
+      this.burnProgress.set(o.def.id, t);
+    }
+  }
+
+  // ═════════════════════════════ 回声点（systems §9.1） ═════════════════════════════
+  private updateEchoSpots(): void {
+    const a = this.active, w = this.world!;
+    for (const o of w.objects.values()) {
+      if (o.def.type !== 'echo_spot' || o.s.done || !w.existsIn(o, a.layer)) continue;
+      if (Math.hypot(o.def.x - a.x, o.def.y - a.y) > 32) continue;
+      if (!this.director.allowEcho(o)) continue;
+      if (o.def.props.once !== false) w.setObj(o.def.id, { done: true });
+      this.radio(String(o.def.props.radio));
+      this.director.onEcho(o);
+    }
+  }
+
+  // ═════════════════════════════ 小屋红光门的电量（systems §1.5） ═════════════════════════════
+  get gatePower(): number | null { const v = this.state?.getVar('var_gate_power'); return v === undefined ? null : Number(v); }
+  set gatePower(v: number | null) { if (!this.state) return; if (v === null) delete this.state.d.vars.var_gate_power; else this.state.d.vars.var_gate_power = Math.round(v * 100) / 100; }
+
+  private poweredGate(): WObj | undefined {
+    return [...(this.world?.objects.values() ?? [])].find((o) => o.def.type === 'gate' && o.def.props.powered_by);
+  }
+
+  private updateGatePower(dt: number): void {
+    const p0 = this.gatePower;
+    if (p0 === null) { this.hud.setGateBar(null); return; }
+    const G = TU.gate;
+    const anyDark = this.members.some((m) => m.layer === 'layer_dark') || this.world?.id === 'map_northridge_outskirts';
+    let p = p0;
+    if (this.gatePowerLocked) p = Math.max(p, 2);
+    else if (anyDark && p > 0) p = Math.max(0, p - G.cabin_drain_per_sec * dt);
+    if (p <= G.cabin_low_warn && p > 0 && !this.gateLowWarned) { this.gateLowWarned = true; this.radio('radio_gate_low'); }
+    if (p <= 0 && !this.gatePowerLocked) {
+      if (this.state.removeItem('item_battery')) { p = TU.flashlight.battery_max; this.gateLowWarned = false; this.hud.toast('琼给红光门换上了一节电池'); }
+      else {
+        // 没有电池：门不关，但开始闪烁，在暗面一侧引诱叠影
+        this.gateFlickerT -= dt;
+        const g = this.poweredGate();
+        if (this.gateFlickerT <= 0 && g) { this.gateFlickerT = G.cabin_flicker_pulse_interval; this.noise.emit(g.def.x, g.def.y, 'layer_dark', TU.noise.lure_pulse, 'gate_flicker', true); }
+      }
+    }
+    this.gatePower = p;
+    const june = this.allMembers.get('char_june');
+    if (june) june.battery = p;
+    this.hud.setGateBar(anyDark ? `红光门（琼的手电）${Math.ceil(p)}%${p <= 0 ? ' · 闪烁！' : ''}` : null);
+  }
+
+  // ═════════════════════════════ 人类看守（systems §4.8） ═════════════════════════════
+  private updateWatchers(dt: number): void {
+    const w = this.world!;
+    for (const wt of this.watchers) {
+      wt.enabled = this.director.watcherEnabled(wt.o.def.id);
+      const targets = this.members.filter((m) => m.layer === 'layer_real' && !m.hidden).map((m) => ({ id: m.id, x: m.x, y: m.y }));
+      const spotted = wt.update(dt, w, targets, (t) => this.director.watcherExempt(wt.o.def.id, t));
+      wt.o.pos = { ...wt.pos };
+      if (spotted) this.director.onSpotted(wt, spotted.id);
+    }
+  }
+
+  // ═════════════════════════════ 对讲机：提示三级、静音（systems §9） ═════════════════════════════
+  private radioHeldFired = false;
+  private autoHintT = 0;
+  private updateRadioKey(dt: number): void {
+    const R = TU.radio;
+    if (this.inp.isDown('radio')) {
+      this.radioHoldT += dt;
+      if (this.radioHoldT * 1000 >= R.mute_hold_ms && !this.radioHeldFired) {
+        this.radioHeldFired = true;
+        this.radioMuted = !this.radioMuted;
+        this.hud.toast(this.radioMuted ? '🔇 对讲机静音' : '🔊 对讲机打开');
+        if (!this.radioMuted) this.flushRadioQueue();
+      }
+    } else if (this.radioHoldT > 0) {
+      if (!this.radioHeldFired) { if (this.waitingMembers().length) this.openRadioMenu(); else this.requestHint(false); }
+      this.radioHoldT = 0; this.radioHeldFired = false;
+    }
+    // 自动提示：同一目标 240 s 没推进
+    this.autoHintT += dt;
+    if (this.autoHintT >= 5) {
+      this.autoHintT = 0;
+      const obj = this.currentHintObjective();
+      if (obj) {
+        const h = this.hintState(obj);
+        if (this.playTime - Math.max(h.started_at, h.last_at) >= R.auto_hint_idle) this.requestHint(true);
+      }
+    }
+  }
+
+  // ───────────── 给待命队员下指令（systems §9.3） ─────────────
+  waitingMembers(): Member[] { return this.members.filter((m) => m !== this.active && (m.mode === 'wait' || m.mode === 'guard')); }
+
+  /** 轻按 V 且有待命队员：求提示 / 叫 XX：开灯 / 关灯 / 回来 */
+  openRadioMenu(): void {
+    const muted = '静音时不能下指令（长按 V 打开对讲机）';
+    const menu: ListMenu = new ListMenu(this.modals, () => {
+      const items: MenuItem[] = [{ label: '求提示', action: () => { menu.close(); this.requestHint(false); } }];
+      for (const m of this.waitingMembers()) {
+        const cmd = (label: string, fn: () => void, why: string | null = null): MenuItem => {
+          const reason = this.radioMuted ? muted : why;
+          return { label: `叫${m.name}：${label}`, disabled: !!reason, desc: reason ?? '', action: () => { menu.close(); this.radioCommand(m, fn); } };
+        };
+        items.push(cmd('开灯', () => this.commandLight(m, true)));
+        items.push(cmd('关灯', () => this.commandLight(m, false)));
+        items.push(cmd('回来', () => this.commandComeBack(m), m.layer !== this.active.layer ? `${m.name}不在这一层` : this.director.recallBlock(m.id)));
+      }
+      return items;
+    }, { title: '📻 对讲机', cls: 'radio-menu' });
+    this.modals.push(menu);
+  }
+
+  /** 下指令：在当前角色位置产生 64 px 声波 */
+  private radioCommand(m: Member, fn: () => void): void {
+    const a = this.active;
+    this.noise.emit(a.x, a.y, a.layer, TU.noise.radio_command, 'radio_cmd');
+    this.hud.subtitle(`📻 ${a.name}：${m.name}，听到吗？`, 2);
+    fn();
+  }
+
+  /** 待命者 2 格内的开关 / 灯：开关切电路，没接电路的灯直接开关 */
+  private commandLight(m: Member, on: boolean): void {
+    const w = this.world!, R = 2 * 16 + 8;
+    const near = [...w.objects.values()]
+      .filter((o) => (o.def.type === 'switch' || o.def.type === 'lamp') && w.existsIn(o, m.layer) && Math.hypot(o.def.x - m.x, o.def.y - m.y) <= R)
+      .sort((p, q) => (p.def.type === 'switch' ? 0 : 1) - (q.def.type === 'switch' ? 0 : 1) || Math.hypot(p.def.x - m.x, p.def.y - m.y) - Math.hypot(q.def.x - m.x, q.def.y - m.y));
+    const sw = near.find((o) => o.def.type === 'switch');
+    const lamp = near.find((o) => o.def.type === 'lamp' && !o.def.props.circuit);
+    const say = (t: string) => this.time.delayedCall(700, () => this.hud.subtitle(`📻 ${m.name}：${t}`, 3));
+    if (sw) {
+      if (!!sw.s.on === on) { say(on ? '已经开着了。' : '已经关了。'); return; }
+      w.setObj(sw.def.id, { on }, m.layer);
+      w.setCircuit(String(sw.def.props.circuit), on, m.layer);
+      if (m.layer === 'layer_dark' || w.existsIn(sw, 'layer_dark')) this.noise.emit(sw.def.x, sw.def.y, 'layer_dark', TU.noise.door, sw.def.id);
+      say(on ? '好，开了。' : '好，关了。');
+      this.director.onCommandLight(m.id, sw.def.id, on);
+      return;
+    }
+    if (lamp) {
+      if (lamp.s.state === 'broken') { say('这灯坏了。'); return; }
+      if ((lamp.s.state === 'on') === on) { say(on ? '已经开着了。' : '已经关了。'); return; }
+      w.setObj(lamp.def.id, { state: on ? 'on' : 'off' }, m.layer);
+      say(on ? '好，开了。' : '好，关了。');
+      this.director.onCommandLight(m.id, lamp.def.id, on);
+      return;
+    }
+    say('我这边没有开关。');
+  }
+
+  /** 回来：同层才可用；躲着的先出来，然后跟随 */
+  private commandComeBack(m: Member): void {
+    if (m.hidden) this.exitHide(m);
+    m.mode = 'follow'; m.orderPath = [];
+    if (this.lastSwitchedAway === m.id) this.lastSwitchedAway = null;
+    this.time.delayedCall(700, () => this.hud.subtitle(`📻 ${m.name}：来了。`, 2));
+  }
+
+  currentHintObjective(): string | null {
+    return this.state.d.objectives.active.find((o) => (DATA.objectives[o]?.hints?.length ?? 0) > 0) ?? null;
+  }
+
+  private hintState(obj: string): { tier: number; last_at: number; started_at: number } {
+    return (this.state.d.hints[obj] ??= { tier: 0, last_at: 0, started_at: this.playTime });
+  }
+
+  /** 按 V：给当前目标的提示。1 级随时可要；2 级在 1 级后 60 s；3 级再 60 s（auto=true 时给当前可用的最高一级） */
+  requestHint(auto: boolean): void {
+    const obj = this.currentHintObjective();
+    if (!obj) { if (!auto) this.hud.subtitle('📻 琼：……现在没什么要说的。', 3); return; }
+    const hints = DATA.objectives[obj].hints!;
+    const R = TU.radio;
+    const h = this.hintState(obj);
+    const since = this.playTime - h.last_at;
+    let tier = h.tier;
+    if (tier === 0) tier = 1;
+    else if (tier === 1 && since >= R.hint_tier2_delay) tier = 2;
+    else if (tier === 2 && since >= R.hint_tier3_delay) tier = 3;
+    else if (!auto) {
+      const wait = Math.ceil((tier === 1 ? R.hint_tier2_delay : R.hint_tier3_delay) - since);
+      this.speakHint(`再找找看。${tier < 3 ? `（${Math.max(1, wait)} 秒后可以问更具体的）` : ''}\n上一条：${hints[tier - 1]}`);
+      return;
+    } else if (auto && tier === h.tier) { h.last_at = this.playTime; return; }
+    tier = Math.min(tier, hints.length);
+    h.tier = tier; h.last_at = this.playTime;
+    this.speakHint(hints[tier - 1]);
+  }
+
+  /** 提示的说话人是琼：同层跟随 → 当面耳语；她是当前角色 → 自言自语；否则走对讲机（暗面会乱码、有声音） */
+  private speakHint(text: string): void {
+    const a = this.active, june = this.memberById('char_june');
+    if (june && (june === a || (june.layer === a.layer && june.mode === 'follow'))) { this.hud.subtitle(`${june === a ? '琼（自言自语）' : '琼（小声）'}：${text}`, 6); return; }
+    if (this.radioMuted) { this.hud.toast('🔇 对讲机静音中（长按 V 打开）'); return; }
+    this.hud.subtitle(`📻 琼：${text}`, 6);
+    if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', june?.mode === 'guard' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
+  }
+
+  private flushRadioQueue(): void {
+    const q = this.radioQueue.splice(0);
+    q.forEach((id, i) => this.time.delayedCall(i * 2500, () => this.radio(id)));
+  }
+
+  /** 剧情等对讲机消息排完再继续 */
+  radioAsync(id: string): Promise<void> {
+    this.radio(id);
+    const r = DATA.radio[id];
+    const sec = r ? TU.radio.sec_per_line * r.lines.length : 1;
+    return this.waitSec(Math.min(sec, 4));
+  }
+
+  // ═════════════════════════════ 过场工具 ═════════════════════════════
+  waitSec(sec: number): Promise<void> {
+    return new Promise((resolve) => this.time.delayedCall(sec * 1000, () => resolve()));
+  }
+
+  /** 白/黑屏 + 字卡（标题卡、章节结束） */
+  titleCard(text: string, sec: number, color = '#000'): Promise<void> {
+    this.hud.card(text, color);
+    return this.waitSec(sec).then(() => this.hud.card(null));
+  }
+
+  addActor(key: string, tex: string, at: Pt, opts: { frame?: number | string; anim?: string; alpha?: number; depth?: number; scale?: number; originY?: number } = {}): Phaser.GameObjects.Sprite {
+    this.actors.get(key)?.destroy();
+    const t = this.textures.exists(tex) ? tex : 'spr_npc_generic';
+    const sp = this.add.sprite(at.x, at.y, t, opts.frame ?? (this.textures.get(t).has('0') ? 0 : undefined)).setOrigin(0.5, opts.originY ?? 1);
+    sp.setAlpha(opts.alpha ?? 1).setDepth(opts.depth ?? at.y).setScale(opts.scale ?? 1);
+    if (opts.anim && this.anims.exists(opts.anim)) sp.play(opts.anim);
+    this.actors.set(key, sp);
+    return sp;
+  }
+
+  removeActor(key: string): void { this.actors.get(key)?.destroy(); this.actors.delete(key); }
+  clearActors(): void { this.actors.forEach((a) => a.destroy()); this.actors.clear(); }
+
+  /** 让一个演员走到某点（过场） */
+  moveActor(key: string, to: Pt, sec: number): Promise<void> {
+    const a = this.actors.get(key);
+    if (!a) return Promise.resolve();
+    const from = { x: a.x, y: a.y };
+    return this.animate(sec, (p) => { a.setPosition(from.x + (to.x - from.x) * p, from.y + (to.y - from.y) * p).setDepth(a.y); });
+  }
+
+  /** 按场景时钟（游戏时间）推进的插值动画；不用 Phaser tween（它按真实时间走，和游戏逻辑步长不同步） */
+  animate(sec: number, fn: (p: number) => void): Promise<void> {
+    const start = this.time.now;
+    return new Promise((resolve) => {
+      const ev = this.time.addEvent({
+        delay: 16, loop: true, callback: () => {
+          const p = Math.min(1, (this.time.now - start) / (sec * 1000));
+          fn(p);
+          if (p >= 1) { ev.remove(); resolve(); }
+        },
+      });
+    });
+  }
+
+  /** 剧情强制穿过红光点（带上全队跟随者），等转场结束 */
+  forceCross(gateId: string): Promise<void> {
+    const o = this.world?.obj(gateId);
+    if (!o) return Promise.resolve();
+    this.members.forEach((m) => { if (m !== this.active && m.layer === this.active.layer && !m.hidden && m.mode !== 'guard') { m.mode = 'follow'; const q = this.world!.nearestFree(m.layer, this.active, 2); m.x = q.x; m.y = q.y; } });
+    return new Promise((resolve) => {
+      this.crossGate(o);
+      const check = () => { if (!this.crossing) resolve(); else this.time.delayedCall(100, check); };
+      this.time.delayedCall(100, check);
+    });
+  }
+
+  /** 'say' effect（关卡数据里烧印错误的提示） */
+  sayEffect(text: string, speaker?: string): void { this.say(text, speaker ?? 'narrator'); }
+
+  // ═════════════════════════════ 调试接口 ═════════════════════════════
+  debugSwitchLayer(): void {
+    const a = this.active, to = otherLayer(a.layer);
+    for (const m of this.members) if (m === a || m.mode === 'follow') { m.layer = to; const q = this.world!.nearestFree(to, m, 4); m.x = q.x; m.y = q.y; }
+    this.setBike(false);
+    this.viewKey = '';
+  }
+  debugTeleport(map: string, spawn: string): void {
+    this.setBike(false);
+    if (map !== this.world?.id) this.loadMap(map, spawn, this.active.layer);
+    else {
+      const p = this.world.spawn(spawn); // 对象 ID 时已经落在对象下方一格
+      if (!p) return;
+      this.members.forEach((m, i) => { if (m === this.active || m.mode === 'follow') { const q = this.world!.nearestFree(m.layer, { x: p.x - i * 6, y: p.y }, 4); m.x = q.x; m.y = q.y; } });
+      this.trail = [{ x: this.active.x, y: this.active.y }];
+    }
+  }
+  debugInfo(): string {
+    const a = this.active;
+    const lines = [
+      `地图 ${this.world?.id ?? '-'}  视图 ${this.viewLayer}`,
+      `当前 ${a.id} (${a.x.toFixed(0)},${a.y.toFixed(0)}) 电量 ${a.battery.toFixed(1)} ${a.flashlightOn ? (a.focus ? '聚光' : '普通光') : '关'}`,
+      `检查点 ${this.checkpoint?.id ?? '-'}  被抓 ${this.state.getVar('var_catch_count') ?? 0}  声波 ${this.noise.rings.length}`,
+      `资源 ${String(this.registry.get('asset_source') ?? '')}  FPS ${this.game.loop.actualFps.toFixed(0)}`,
+      `段落 ${this.director.segmentLabel()}  队伍 ${this.state.d.roster.join(',')}  胶卷 ${this.state.d.film.state}/${this.state.d.film.exposures.join(',')}  门电量 ${this.gatePower ?? '-'}`,
+      ...this.monsters.map((m) => `${m.id}: ${STATE_LABEL[m.state]} (${m.x.toFixed(0)},${m.y.toFixed(0)})${m.harmless ? ' 示范' : ''}`),
+    ];
+    return lines.join('\n');
+  }
+}

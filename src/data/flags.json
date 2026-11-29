@@ -1,0 +1,287 @@
+{
+  "flag_prologue_done": {
+    "desc": "序章完成",
+    "owner": "story"
+  },
+  "flag_ezra_missing_known": {
+    "desc": "知道以斯拉失踪",
+    "owner": "story"
+  },
+  "flag_theo_resolve": {
+    "desc": "开场：西奥下决心",
+    "owner": "story"
+  },
+  "flag_theo_guilt_hint": {
+    "desc": "开场：西奥内疚暗示",
+    "owner": "story"
+  },
+  "flag_theo_mentions_school": {
+    "desc": "开场：西奥提到学校",
+    "owner": "story"
+  },
+  "flag_first_dest_main_street": {
+    "desc": "第一站选主街",
+    "owner": "story"
+  },
+  "flag_first_dest_gray_house": {
+    "desc": "第一站选格雷家",
+    "owner": "story"
+  },
+  "flag_backroom_open_done": {
+    "desc": "开场对白完成",
+    "owner": "story"
+  },
+  "flag_clueboard_unlocked": {
+    "desc": "线索板解锁",
+    "owner": "story"
+  },
+  "flag_showed_gray_spot_photos": {
+    "desc": "向警长出示了灰斑照片",
+    "owner": "story"
+  },
+  "flag_sheriff_check_pass": {
+    "desc": "警长检定成功",
+    "owner": "story"
+  },
+  "flag_sheriff_check_fail": {
+    "desc": "警长检定失败",
+    "owner": "story"
+  },
+  "flag_has_camera": {
+    "desc": "获得相机",
+    "owner": "story"
+  },
+  "flag_first_cross": {
+    "desc": "第一次进暗面",
+    "owner": "story"
+  },
+  "flag_saw_afterimage": {
+    "desc": "见过叠影",
+    "owner": "story"
+  },
+  "flag_school_dark_done": {
+    "desc": "暗面学校完成",
+    "owner": "story"
+  },
+  "flag_deduced_message_1": {
+    "desc": "推论：我在塔下的水里",
+    "owner": "mechanics"
+  },
+  "flag_deduced_tower": {
+    "desc": "推出北岭水塔",
+    "owner": "story"
+  },
+  "flag_deduced_red_gate": {
+    "desc": "推论：红光下能过去",
+    "owner": "mechanics"
+  },
+  "flag_faded_char_theo": {
+    "desc": "西奥刚被叠影抓过（读到后清除）",
+    "owner": "mechanics",
+    "transient": true
+  },
+  "flag_faded_char_june": {
+    "desc": "琼刚被叠影抓过（读到后清除）",
+    "owner": "mechanics",
+    "transient": true
+  },
+  "flag_faded_char_felix": {
+    "desc": "菲利克斯刚被叠影抓过（读到后清除）",
+    "owner": "mechanics",
+    "transient": true
+  },
+  "flag_faded_char_ezra": {
+    "desc": "以斯拉刚被叠影抓过",
+    "owner": "mechanics",
+    "transient": true
+  },
+  "flag_test_secret": {
+    "desc": "（测试）打开向导的秘密选项",
+    "owner": "code"
+  },
+  "flag_test_done": {
+    "desc": "（测试）测试目标完成",
+    "owner": "code"
+  },
+  "flag_test_hidden_found": {
+    "desc": "（测试）找到标记后显形的地砖",
+    "owner": "code"
+  },
+  "var_map_transitions": {
+    "desc": "地图/房间切换计数（冲洗用）",
+    "owner": "mechanics",
+    "type": "int"
+  },
+  "var_catch_count": {
+    "desc": "被抓次数",
+    "owner": "mechanics",
+    "type": "int"
+  },
+  "flag_backroom_door_open": {
+    "desc": "后屋后门被琼打开",
+    "owner": "code"
+  },
+  "flag_met_pike": {
+    "desc": "见过哈维·派克",
+    "owner": "story"
+  },
+  "flag_met_marlene": {
+    "desc": "见过玛琳",
+    "owner": "story"
+  },
+  "flag_met_ruth": {
+    "desc": "见过露丝",
+    "owner": "story"
+  },
+  "flag_gray_house_unlocked": {
+    "desc": "主街西口（格雷家）解锁；警长检定成功或失败都设",
+    "owner": "level"
+  },
+  "flag_has_gray_spot_photos": {
+    "desc": "持有灰斑照片（拿到 clue_gray_spot_photos 时程序自动设）",
+    "owner": "code"
+  },
+  "flag_has_father_badge": {
+    "desc": "持有丹尼尔工作证照片（拿到 clue_father_badge 时程序自动设）",
+    "owner": "code"
+  },
+  "flag_ruth_camera_offered": {
+    "desc": "露丝拿出了相机，等琼修",
+    "owner": "code"
+  },
+  "flag_photo_ezra_room": {
+    "desc": "拍到了以斯拉卧室的有效照片",
+    "owner": "code"
+  },
+  "flag_photo_soda_sign": {
+    "desc": "拍到了汽水招牌下的有效照片",
+    "owner": "code"
+  },
+  "flag_photo_darkroom": {
+    "desc": "拍到了暗房的有效照片",
+    "owner": "code"
+  },
+  "flag_otis_let_in": {
+    "desc": "奥蒂斯放行",
+    "owner": "story"
+  },
+  "flag_entered_school": {
+    "desc": "进入学校走廊（4.1 完成）",
+    "owner": "code"
+  },
+  "flag_darkroom_tile_found": {
+    "desc": "找到暗房水槽边的地砖",
+    "owner": "code"
+  },
+  "flag_school_chase_started": {
+    "desc": "4.4 强制追逐开始",
+    "owner": "level"
+  },
+  "flag_film_handed": {
+    "desc": "胶卷交给哈维",
+    "owner": "story"
+  },
+  "flag_photos_collected": {
+    "desc": "照片已取回",
+    "owner": "code"
+  },
+  "flag_ch1_trust_adults": {
+    "desc": "争执：支持琼（找大人）",
+    "owner": "story"
+  },
+  "flag_ch1_keep_secret": {
+    "desc": "争执：支持西奥（保密）",
+    "owner": "story"
+  },
+  "flag_forest_arrived": {
+    "desc": "到达松林边缘",
+    "owner": "code"
+  },
+  "flag_lydia_badge_shown": {
+    "desc": "给莉迪亚看了工作证照片",
+    "owner": "story"
+  },
+  "flag_made_red_gate": {
+    "desc": "自制红光门",
+    "owner": "story"
+  },
+  "flag_reply_key_sent": {
+    "desc": "烧印回话成功（钥匙）",
+    "owner": "story"
+  },
+  "flag_found_ezra": {
+    "desc": "找到以斯拉",
+    "owner": "story"
+  },
+  "flag_saw_guardian": {
+    "desc": "看到守卫轮廓",
+    "owner": "story"
+  },
+  "flag_ch1_escape_done": {
+    "desc": "逃回小屋",
+    "owner": "code"
+  },
+  "flag_ch1_complete": {
+    "desc": "第一章完成",
+    "owner": "story"
+  },
+  "flag_met_wren": {
+    "desc": "雷恩登场",
+    "owner": "story"
+  },
+  "flag_school_blackout": {
+    "desc": "4.2 暗房停电（程序设）",
+    "owner": "code"
+  },
+  "flag_school_gate_repaired": {
+    "desc": "4.2 琼修好暗房安全灯（程序设）",
+    "owner": "code"
+  },
+  "flag_film_collected": {
+    "desc": "照片已取回（与 flag_photos_collected 同时设）",
+    "owner": "code"
+  },
+  "flag_film_has_exposures": {
+    "desc": "相机里有拍过的胶卷（程序维护）",
+    "owner": "code"
+  },
+  "flag_developed_photo_ezra_room": {
+    "desc": "冲洗出以斯拉卧室的照片",
+    "owner": "code"
+  },
+  "flag_developed_photo_soda_sign": {
+    "desc": "冲洗出汽水招牌的照片",
+    "owner": "code"
+  },
+  "flag_developed_photo_darkroom": {
+    "desc": "冲洗出暗房的照片",
+    "owner": "code"
+  },
+  "flag_burn_tower_wall_sym_key": {
+    "desc": "在岗亭墙上烧了钥匙",
+    "owner": "code"
+  },
+  "flag_outskirts_chase_started": {
+    "desc": "6.3 追逐开始",
+    "owner": "code"
+  },
+  "var_gate_power": {
+    "desc": "小屋红光门（琼的手电）电量",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_switch_count": {
+    "desc": "切换角色次数",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_wrong_links": {
+    "desc": "线索板连错次数",
+    "owner": "code",
+    "type": "int"
+  },
+  "flag_all_photos_developed": {
+    "desc": "两张必需的照片都冲洗出来了",
+    "owner": "code"
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "npc_lydia_chen": {
+      "name": "穿实验服的女人",
+      "portrait": "portrait_lydia"
+    }
+  },
+  "dialogues": {
+    "dlg_ch1_forest_arrive": {
+      "start": "far_001",
+      "nodes": {
+        "far_001": {
+          "speaker": "narrator",
+          "text": "周六晚上八点。松林里的雾浓得能拧出水来，车灯照出去五米就没了。",
+          "next": "far_002"
+        },
+        "far_002": {
+          "speaker": "narrator",
+          "text": "土路尽头停着一辆黑色轿车，熄了火。车里有个人影，一动不动地坐着。",
+          "next": "far_003"
+        },
+        "far_003": {
+          "speaker": "char_felix",
+          "text": "格雷家门口那辆。他就……坐在那儿。看着我们。",
+          "emotion": "scared",
+          "next": "far_004"
+        },
+        "far_004": {
+          "speaker": "char_june",
+          "text": "别看他。往前走。我们只是三个骑车出来玩的小孩。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_forest_fence": {
+      "start": "fen_001",
+      "nodes": {
+        "fen_001": {
+          "speaker": "char_theo",
+          "text": "铁丝网太高了，顶上还有刺。……西边那间伐木小屋，以前猎人用的。去那儿想办法。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_lydia": {
+      "start": "lyd_001",
+      "nodes": {
+        "lyd_001": {
+          "speaker": "npc_lydia_chen",
+          "text": "（她躲在岗亭后面抽烟，看见你们，烟差点掉了。）……你们不该在这儿。这是联邦设施。回家去。",
+          "choices": [
+            {
+              "text": "我们在找以斯拉·格雷。",
+              "next": "lyd_deny"
+            },
+            {
+              "text": "（拿出丹尼尔戴着工作证的那张照片）",
+              "next": "lyd_photo",
+              "require_flags": [
+                "flag_has_father_badge"
+              ]
+            },
+            {
+              "text": "丹尼尔·格雷是他爸爸。您认识他，对吧？",
+              "next": "lyd_break",
+              "require_flags": [
+                "flag_lydia_badge_shown"
+              ]
+            },
+            {
+              "text": "（离开）",
+              "next": null
+            }
+          ]
+        },
+        "lyd_deny": {
+          "speaker": "npc_lydia_chen",
+          "text": "不认识。我只是在这儿抽根烟。……快走吧，巡逻的人十分钟一趟。",
+          "next": null
+        },
+        "lyd_photo": {
+          "speaker": "narrator",
+          "text": "她看着照片，嘴唇动了动。烟灰落在实验服上，她也没去拍。很长时间，她一个字都没说。",
+          "set_flags": [
+            "flag_lydia_badge_shown"
+          ],
+          "next": "lyd_001"
+        },
+        "lyd_break": {
+          "speaker": "npc_lydia_chen",
+          "text": "……我是他的助手。那天晚上我也在。他把我推出去，自己留在里面关阀门。",
+          "next": "lyd_break_2"
+        },
+        "lyd_break_2": {
+          "speaker": "npc_lydia_chen",
+          "text": "他儿子不该被卷进来。他不该……（她捂住嘴）水塔。别靠近水塔。如果你们一定要去，千万别让手电灭了。",
+          "give": [
+            "clue_lydia_warning"
+          ],
+          "next": "lyd_break_3"
+        },
+        "lyd_break_3": {
+          "speaker": "narrator",
+          "text": "她下意识地摸了摸挂在脖子上的门禁卡，然后飞快地把它塞进了领口。",
+          "give": [
+            "clue_keycard_exists"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_cabin_not_june": {
+      "start": "hook_001",
+      "nodes": {
+        "hook_001": {
+          "speaker": "char_june",
+          "text": "给我。我的手电是改过的，灯泡最亮，电池能撑最久。……而且总得有人守着门。",
+          "emotion": "neutral",
+          "next": "hook_002"
+        },
+        "hook_002": {
+          "speaker": "system",
+          "text": "按 [Tab] 切换到琼，再对吊钩按 [E]。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_cabin_need_red": {
+      "start": "red_001",
+      "nodes": {
+        "red_001": {
+          "speaker": "char_june",
+          "text": "要一盏安全灯。暗房的灯是红的，所以那扇门才开……得有红色的东西蒙住手电。",
+          "emotion": "neutral",
+          "next": "red_002"
+        },
+        "red_002": {
+          "speaker": "char_theo",
+          "text": "以斯拉家车库的冲洗台上有一卷红色玻璃纸。我们得回去拿。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_cabin_gate": {
+      "start": "cab_001",
+      "nodes": {
+        "cab_001": {
+          "speaker": "narrator",
+          "text": "红色玻璃纸蒙住手电，挂上吊钩。小屋里亮起一团暗红的光，和暗房的安全灯一模一样。",
+          "next": "cab_002"
+        },
+        "cab_002": {
+          "speaker": "char_theo",
+          "text": "红光。暗房的门开的时候，也是红光。",
+          "emotion": "neutral",
+          "choices": [
+            {
+              "text": "\"红光下面，那边离我们最近。就像相纸在安全灯下不会曝光。\"",
+              "next": "cab_red",
+              "require_flags": [
+                "flag_deduced_red_gate"
+              ]
+            },
+            {
+              "text": "\"……谁进去？\"",
+              "next": "cab_003"
+            }
+          ]
+        },
+        "cab_red": {
+          "speaker": "char_june",
+          "text": "所以北岭才买那么多红灯泡。他们一直在开这扇门。",
+          "emotion": "scared",
+          "next": "cab_003"
+        },
+        "cab_003": {
+          "speaker": "char_june",
+          "text": "我留下。手电一灭，门就关了，你们就回不来了。得有人看着它。对讲机我会一直开着。",
+          "emotion": "worried",
+          "next": "cab_004"
+        },
+        "cab_004": {
+          "speaker": "char_felix",
+          "text": "琼……",
+          "emotion": "worried",
+          "next": "cab_005"
+        },
+        "cab_005": {
+          "speaker": "char_june",
+          "text": "别用那种眼神看我，菲利克斯。这是最合理的分工。去把他带回来。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_made_red_gate"
+          ],
+          "next": "cab_006"
+        },
+        "cab_006": {
+          "speaker": "system",
+          "text": "琼留在小屋守门（她的手电挂在门上）。西奥和菲利克斯穿过红光去暗面。屏幕上方是门的电量。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_dark_forest_arrive": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "暗面的松林。每一棵树都倒着长，树根伸向灰白的天空。铁丝网不见了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "以斯拉还不知道我们看懂了。得先回答他。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "system",
+          "text": "琼在守门：屏幕边缘的箭头指向她听到的叠影。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_burn_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "这面墙平得像黑板。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "派克先生说\"底片只记得光\"。光能写进这边……法术卡挡在手电前面，照到墙上？",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "他说\"我在塔下的水里\"。我们得告诉他，我们要来做什么。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "system",
+          "text": "按 [I] 打开背包，选一张法术卡挡在手电前，然后按住 [F] 聚光照墙 3 秒。每次烧印耗 15 电量。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_burn_wrong": {
+      "start": "burn_ng_001",
+      "nodes": {
+        "burn_ng_001": {
+          "speaker": "char_felix",
+          "text": "……什么动静都没有。他好像没看懂。我们说错话了？",
+          "emotion": "worried",
+          "next": "burn_ng_002"
+        },
+        "burn_ng_002": {
+          "speaker": "char_theo",
+          "text": "他说\"我在塔下的水里\"。我们要告诉他的，是我们要来做什么。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_burn_right": {
+      "start": "burn_ok_001",
+      "nodes": {
+        "burn_ok_001": {
+          "speaker": "narrator",
+          "text": "钥匙的形状烧进墙面，发出一阵焦糊的、像胶片被点着的味道。焦痕发着微光，久久不灭。",
+          "next": "burn_ok_002"
+        },
+        "burn_ok_002": {
+          "speaker": "char_theo",
+          "text": "钥匙。\"开门，营救。\"——我们来救你了，以斯拉。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_reply_key_sent"
+          ],
+          "next": "burn_ok_003"
+        },
+        "burn_ok_003": {
+          "speaker": "system",
+          "text": "北边的路通了。去水塔。",
+          "next": null
+        }
+      }
+    }
+  }
+}

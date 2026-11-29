@@ -1,0 +1,152 @@
+// 数据加载层：所有 JSON 在构建时静态打包。以 "_" 开头的键视为注释，加载时剔除。
+import type {
+  Abilities, CharacterDef, ClueDef, DeductionDef, DialogueDef, DialogueFile, FlagDef, InputBindings,
+  ItemDef, MonsterDef, ObjectiveDef, PhotoDef, RadioDef, SymbolDef, Tuning,
+} from '../types/data';
+import tuningJson from './tuning.json';
+import bindingsJson from './input_bindings.json';
+import charactersJson from './characters.json';
+import abilitiesJson from './abilities.json';
+import itemsJson from './items.json';
+import cluesJson from './clues.json';
+import deductionsJson from './deductions.json';
+import symbolsJson from './symbols.json';
+import monstersJson from './monsters.json';
+import flagsJson from './flags.json';
+import objectivesJson from './objectives.json';
+import radioJson from './radio.json';
+import photosJson from './photos.json';
+
+function strip<T>(obj: Record<string, unknown>): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const [k, v] of Object.entries(obj)) if (!k.startsWith('_')) out[k] = v as T;
+  return out;
+}
+
+// 对白：dialogue/**（剧情的 ch1/ 在内）。程序的占位对白在 placeholder/，同 ID 时正式对白优先。
+const dialogueModules = import.meta.glob<DialogueFile>('./dialogue/**/*.json', { eager: true, import: 'default' });
+const placeholderDialogues = import.meta.glob<DialogueFile>('./placeholder/dialogue_*.json', { eager: true, import: 'default' });
+// 占位文本数据（剧情交付前先把流程跑通）：正式文件里没有的 ID 才用占位
+const placeholderData = import.meta.glob<Record<string, unknown>>('./placeholder/{clues,objectives,radio,photos}.json', { eager: true, import: 'default' });
+const ph = (name: string): Record<string, unknown> => placeholderData[`./placeholder/${name}.json`] ?? {};
+/** 正式数据覆盖占位数据（按顶层 ID） */
+const withFallback = (real: Record<string, unknown>, name: string): Record<string, unknown> => ({ ...ph(name), ...real });
+/** 哪些 ID 现在还在用占位（调试面板/报告用） */
+export const PLACEHOLDER_USED: Record<string, string[]> = {};
+// 递归：测试地图在 maps/ 根目录，正式关卡在 maps/ch1/ 等子目录（GDD §11 #27）
+const mapModules = import.meta.glob<unknown>('./maps/**/*.json', { eager: true, import: 'default' });
+
+const dialogues: Record<string, DialogueDef> = {};
+const speakers: Record<string, { name: string; portrait: string | null }> = {};
+// 先装占位，再装正式文件（覆盖）；正式文件之间：ch1/ 最后装，优先级最高
+const dlgEntries = Object.entries(dialogueModules).sort(([a], [b]) => (a.includes('/ch1/') ? 1 : 0) - (b.includes('/ch1/') ? 1 : 0) || a.localeCompare(b));
+const placeholderIds = new Set<string>();
+for (const file of Object.values(placeholderDialogues)) {
+  Object.assign(speakers, file.speakers ?? {});
+  for (const [id, d] of Object.entries(file.dialogues ?? {})) { dialogues[id] = d; placeholderIds.add(id); }
+}
+for (const [path, file] of dlgEntries) {
+  for (const [k, v] of Object.entries(file.speakers ?? {})) speakers[k] = v;
+  for (const [id, d] of Object.entries(file.dialogues ?? {})) {
+    if (dialogues[id] && !placeholderIds.has(id) && !path.includes('/ch1/')) console.warn(`[data] 对白 ID 重复：${id}（${path}）`);
+    placeholderIds.delete(id);
+    dialogues[id] = d;
+  }
+}
+PLACEHOLDER_USED.dialogues = [...placeholderIds];
+/** 这段对白现在用的是程序占位（剧情还没交付这个 ID） */
+export const isPlaceholderDialogue = (id: string): boolean => placeholderIds.has(id);
+
+export interface MapEntry { id: string; path: string; folder: string; raw: unknown }
+
+/** 把 glob 结果整理成 地图ID → Tiled JSON。ID 取地图属性 id，没有就用文件名；不是 Tiled 地图的 JSON 跳过。 */
+export function collectMaps(modules: Record<string, unknown>): { maps: Record<string, unknown>; entries: MapEntry[]; warnings: string[] } {
+  const maps: Record<string, unknown> = {};
+  const entries: MapEntry[] = [];
+  const warnings: string[] = [];
+  for (const [path, json] of Object.entries(modules).sort(([a], [b]) => a.localeCompare(b))) {
+    const j = json as { layers?: unknown; properties?: { name: string; value: unknown }[]; tilesets?: { source?: string; name?: string }[] };
+    if (!j || !Array.isArray(j.layers)) continue;
+    const file = path.split('/').pop()!.replace(/\.json$/, '');
+    const id = String(j.properties?.find((p) => p.name === 'id')?.value ?? file);
+    const folder = path.replace(/^\.\/maps\/?/, '').split('/').slice(0, -1).join('/');
+    if (maps[id]) warnings.push(`地图 ID 重复：${id}（${path}），后者被忽略`);
+    else { maps[id] = json; entries.push({ id, path, folder, raw: json }); }
+    for (const t of j.tilesets ?? []) {
+      if (t.source && !t.name) warnings.push(`地图 ${id} 引用了外部 tileset（${t.source}）：请在 Tiled 里把 tileset 嵌入地图（Embed Tileset）`);
+    }
+  }
+  return { maps, entries, warnings };
+}
+
+const mapCollect = collectMaps(mapModules);
+const maps = mapCollect.maps;
+
+export const DATA = {
+  tuning: tuningJson as unknown as Tuning,
+  bindings: bindingsJson as unknown as InputBindings,
+  characters: strip<CharacterDef>(charactersJson),
+  abilities: abilitiesJson as unknown as Abilities,
+  items: strip<ItemDef>(itemsJson),
+  clues: strip<ClueDef>(withFallback(cluesJson, 'clues')),
+  deductions: strip<DeductionDef>(deductionsJson),
+  symbols: strip<SymbolDef>(symbolsJson),
+  monsters: strip<MonsterDef>(monstersJson),
+  flags: strip<FlagDef>(flagsJson),
+  objectives: strip<ObjectiveDef>(withFallback(objectivesJson, 'objectives')),
+  radio: strip<RadioDef>(withFallback(radioJson, 'radio')),
+  photos: strip<PhotoDef>(withFallback(photosJson, 'photos')),
+  dialogues,
+  speakers,
+  maps,
+  map_entries: mapCollect.entries,
+};
+
+for (const name of ['clues', 'objectives', 'radio', 'photos'] as const) {
+  const real = { clues: cluesJson, objectives: objectivesJson, radio: radioJson, photos: photosJson }[name] as Record<string, unknown>;
+  PLACEHOLDER_USED[name] = Object.keys(ph(name)).filter((k) => !k.startsWith('_') && !(k in real));
+}
+
+export type GameData = typeof DATA;
+
+/** 启动时校验：引用的 flag 必须在注册表里，引用的道具/线索必须存在（data_schema §11）。 */
+export function validateData(data: GameData = DATA): string[] {
+  const warnings: string[] = [...mapCollect.warnings];
+  const flagOk = (f: string, where: string) => {
+    if (!data.flags[f]) warnings.push(`未注册的 flag：${f}（${where}）`);
+  };
+  const giveOk = (id: string, where: string) => {
+    if (id.startsWith('item_') && !data.items[id]) warnings.push(`未知道具：${id}（${where}）`);
+    else if (id.startsWith('clue_') && !data.clues[id]) warnings.push(`未知线索：${id}（${where}）`);
+  };
+  for (const [did, d] of Object.entries(data.dialogues)) {
+    d.require_flags?.forEach((f) => flagOk(f, did));
+    if (!d.nodes[d.start]) warnings.push(`对白 ${did} 的 start 节点不存在：${d.start}`);
+    for (const [nid, n] of Object.entries(d.nodes)) {
+      const where = `${did}.${nid}`;
+      n.set_flags?.forEach((f) => flagOk(f, where));
+      n.give?.forEach((g) => giveOk(g, where));
+      if (n.next && !d.nodes[n.next]) warnings.push(`节点 ${where} 的 next 不存在：${n.next}`);
+      for (const c of n.choices ?? []) {
+        c.set_flags?.forEach((f) => flagOk(f, where));
+        c.require_flags?.forEach((f) => flagOk(f, where));
+        c.give?.forEach((g) => giveOk(g, where));
+        if (c.next && !d.nodes[c.next]) warnings.push(`节点 ${where} 的选项 next 不存在：${c.next}`);
+      }
+      if (n.check) {
+        Object.keys(n.check.bonus_flags ?? {}).forEach((f) => flagOk(f, where));
+        for (const k of ['success', 'fail', 'crit'] as const) {
+          const t = n.check[k];
+          if (t && !d.nodes[t]) warnings.push(`节点 ${where} 的 check.${k} 不存在：${t}`);
+        }
+      }
+    }
+  }
+  for (const [id, d] of Object.entries(data.deductions)) {
+    for (const e of d.effects) if (e.type === 'set_flag') flagOk(e.flag, id);
+  }
+  for (const [id, c] of Object.entries(data.clues)) {
+    Object.keys(c.variants ?? {}).forEach((f) => flagOk(f, id));
+  }
+  return warnings;
+}

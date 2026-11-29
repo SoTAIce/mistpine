@@ -1,0 +1,193 @@
+{
+  "_note": "文本由剧情会话负责；complete_when 结构由程序会话定（与 placeholder/objectives.json 一致）。",
+  "obj_test_explore": {
+    "text": "（测试）在测试小镇里把各个系统都试一遍",
+    "complete_when": {
+      "flag": "flag_test_done"
+    },
+    "hints": [
+      "和穿蓝衣的测试 NPC 说话。",
+      "东边有个红光点，修好它就能去暗面。",
+      "暗面里叠影只听声音：走慢点，躲进柜子。"
+    ]
+  },
+  "obj_prologue": {
+    "text": "看看暗房里的东西",
+    "complete_when": {
+      "flag": "flag_prologue_done"
+    },
+    "hints": [
+      "放大机在暗房北边，显影盘在南边。",
+      "先去放大机，再去显影盘。",
+      "看完显影盘，去试试门。"
+    ]
+  },
+  "obj_leave_backroom": {
+    "text": "从后门出去",
+    "complete_when": {
+      "flag": "flag_backroom_door_open"
+    },
+    "hints": [
+      "前门有客人，古斯让我们走后门。",
+      "后门的插销卡住了。西奥说它只听琼的。",
+      "按 [Tab] 切到琼，再对后门按 [E]。"
+    ]
+  },
+  "obj_find_out": {
+    "text": "弄清以斯拉出了什么事",
+    "complete_when": {
+      "any_flags": [
+        "flag_sheriff_check_pass",
+        "flag_sheriff_check_fail"
+      ]
+    },
+    "hints": [
+      "警长就在主街的警局门口。",
+      "先去照相馆拿以斯拉的照片，再让西奥标记她攥着的文件夹（[R]）。",
+      "标记文件夹后，让口才最好的菲利克斯出面说服警长。"
+    ]
+  },
+  "obj_visit_gray_house": {
+    "text": "去以斯拉家",
+    "complete_when": {
+      "flag": "flag_has_camera"
+    },
+    "hints": [
+      "格雷家在主街西头。",
+      "先看看以斯拉的卧室，再和露丝聊聊。",
+      "卧室里的东西都看过之后再找露丝。相机要琼来修。"
+    ]
+  },
+  "obj_photo_ezra_room": {
+    "text": "在以斯拉的卧室拍一张照片",
+    "complete_when": {
+      "flag": "flag_photo_ezra_room"
+    },
+    "hints": [
+      "按 [Q] 举起相机。",
+      "对着书桌那面墙，让取景框中间对准发亮的点。",
+      "站在书桌前面朝上，按 [Q]，再按 [E]。"
+    ]
+  },
+  "obj_enter_school": {
+    "text": "进学校看看暗房",
+    "complete_when": {
+      "flag": "flag_entered_school"
+    },
+    "hints": [
+      "学校在主街东头，校工奥蒂斯守着正门。",
+      "给他看看以斯拉的灰斑照片，或者从体育馆侧门溜进去。",
+      "菲利克斯可以用弹弓（[R]）打响体育馆的铃，把奥蒂斯引开。"
+    ]
+  },
+  "obj_school_darkroom": {
+    "text": "查看暗房",
+    "complete_when": {
+      "flag": "flag_first_cross"
+    },
+    "hints": [
+      "暗房在南走廊。",
+      "安全灯坏了，琼能修：切到琼，按住 [E]。",
+      "修好红灯后，到水槽旁的红光点按 [E]。"
+    ]
+  },
+  "obj_school_dark": {
+    "text": "找到以斯拉留下的痕迹",
+    "complete_when": {
+      "flag": "flag_school_dark_done"
+    },
+    "hints": [
+      "暗面的学校……教室在长走廊另一头。",
+      "那东西只听声音。用弹弓在远处弄出点动静？",
+      "菲利克斯打走廊北边死胡同的柜门，或者走教室穿堂绕过去。"
+    ]
+  },
+  "obj_develop": {
+    "text": "把胶卷交给哈维冲洗",
+    "complete_when": {
+      "flag": "flag_photos_collected"
+    },
+    "hints": [
+      "派克照相馆在主街。",
+      "把胶卷交给哈维，然后去后屋等。",
+      "交完胶卷换个场景，照片就洗好了，去后屋拿。"
+    ]
+  },
+  "obj_retake_photos": {
+    "text": "补拍缺的照片，再交给哈维冲洗",
+    "complete_when": {
+      "flag": "flag_all_photos_developed"
+    },
+    "hints": [
+      "以斯拉卧室书桌那面墙、主街汽水招牌底下，各要一张。",
+      "按 [Q] 举起相机，让取景框中间对准发亮的地方，按 [E] 拍照。",
+      "补拍完把胶卷交给哈维，再回后屋等照片。"
+    ]
+  },
+  "obj_decode": {
+    "text": "读懂以斯拉的符号",
+    "complete_when": {
+      "flag": "flag_deduced_tower"
+    },
+    "hints": [
+      "以斯拉的主持人笔记里有图例。",
+      "按 [C] 打开线索板，把三个符号和主持人笔记连在一起。",
+      "塔 + 水滴 + 向下 + 笔记；再把得出的推论和丹尼尔的工作证连起来。"
+    ]
+  },
+  "obj_go_northridge": {
+    "text": "今晚去北岭",
+    "complete_when": {
+      "flag": "flag_forest_arrived"
+    },
+    "hints": [
+      "主街东北角有一条土路。",
+      "骑车更快（[B]）。",
+      "从主街东北的土路一直往北。"
+    ]
+  },
+  "obj_red_gate": {
+    "text": "在伐木小屋造一扇红光门",
+    "complete_when": {
+      "flag": "flag_made_red_gate"
+    },
+    "hints": [
+      "铁丝网过不去，去小屋看看。",
+      "红色玻璃纸蒙住手电，就是一盏安全灯。",
+      "切到琼，在小屋吊钩下面按 [E]。"
+    ]
+  },
+  "obj_reply": {
+    "text": "回答以斯拉",
+    "complete_when": {
+      "flag": "flag_reply_key_sent"
+    },
+    "hints": [
+      "他说\"我在塔下的水里\"。我们要告诉他什么？",
+      "图例里哪个符号是\"营救\"？按 [I] 在背包里把它挡到手电前。",
+      "钥匙。挡上钥匙卡，按住 [F] 照倒下的岗亭墙 3 秒。"
+    ]
+  },
+  "obj_find_ezra": {
+    "text": "到水塔下面去",
+    "complete_when": {
+      "flag": "flag_found_ezra"
+    },
+    "hints": [
+      "两只叠影在池子底下交叉巡逻。",
+      "菲利克斯去灌木那边，用弹弓打闪那盏坏路灯。",
+      "灯闪时两只都会被吸过去，西奥趁机走到池子正下方。"
+    ]
+  },
+  "obj_escape": {
+    "text": "回到小屋！",
+    "complete_when": {
+      "flag": "flag_ch1_escape_done"
+    },
+    "hints": [
+      "往南跑！",
+      "被追上之前，按住 [F] 聚光照它。",
+      "冲进小屋，在红光点按 [E]。"
+    ]
+  }
+}

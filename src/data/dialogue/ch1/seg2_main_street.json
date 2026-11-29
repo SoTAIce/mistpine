@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": { "name": "", "portrait": null },
+    "system": { "name": "", "portrait": null },
+    "char_theo": { "name": "西奥", "portrait": "portrait_theo" },
+    "char_june": { "name": "琼", "portrait": "portrait_june" },
+    "char_felix": { "name": "菲利克斯", "portrait": "portrait_felix" },
+    "npc_sheriff_caldwell": { "name": "考德威尔警长", "portrait": "portrait_sheriff_caldwell" },
+    "npc_harvey_pike": { "name": "哈维·派克", "portrait": "portrait_harvey_pike" },
+    "char_marlene": { "name": "玛琳", "portrait": "portrait_marlene" }
+  },
+  "dialogues": {
+    "dlg_ch1_main_street_van": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "警局门口停着一辆白色厢式货车，车身上一个字都没印。警长正弯腰和司机说话。", "next": "n2" },
+        "n2": { "speaker": "narrator", "text": "司机看见三个骑车的孩子，摇上车窗，把车开走了。", "next": "n3" },
+        "n3": { "speaker": "char_june", "text": "那是北岭的车。我爸给他们修过对讲机，他们付钱从来不开发票。", "emotion": "neutral", "next": "n4" },
+        "n4": { "speaker": "char_theo", "text": "清单：警长、照相馆、五金店。顺序……你们说了算，反正都在这条街上。", "emotion": "neutral", "next": "n5" },
+        "n5": { "speaker": "system", "text": "按 [B] 上下自行车。主街很长，骑车快得多。", "next": null }
+      }
+    },
+
+    "dlg_ch1_sheriff_check": {
+      "start": "sheriff_001",
+      "nodes": {
+        "sheriff_001": { "speaker": "npc_sheriff_caldwell", "text": "回家去，孩子们。这里没有你们能帮上忙的事。", "next": "sheriff_002" },
+        "sheriff_002": {
+          "speaker": "narrator",
+          "text": "她手里一直攥着一个牛皮纸文件夹。要说服她开口，得想清楚让谁来说、怎么说。如果手里有以斯拉的照片，现在就是拿出来的时候。",
+          "check": {
+            "id": "check_sheriff",
+            "stat": "stat_speech",
+            "dc": 12,
+            "bonus_flags": { "flag_showed_gray_spot_photos": 2 },
+            "mark_target": "obj_sheriff_folder",
+            "speaker_lock": null,
+            "success": "sheriff_pass",
+            "fail": "sheriff_fail"
+          }
+        },
+        "sheriff_pass": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "……门是从里面反锁的。红灯亮了一整夜。他的相机掉在水槽边，显影盘里泡着一张全黑的相纸。",
+          "set_flags": ["flag_sheriff_check_pass", "flag_gray_house_unlocked"],
+          "give": ["clue_darkroom_locked"],
+          "next": "sheriff_pass_2"
+        },
+        "sheriff_pass_2": { "speaker": "npc_sheriff_caldwell", "text": "别的你们不用知道。现在，回家。……还有，去看看露丝。她不会开口要人陪的。", "next": null },
+        "sheriff_fail": {
+          "speaker": "narrator",
+          "text": "警长摇摇头，转身进了警局。她的文件夹里滑出一张照片，落在台阶上。菲利克斯飞快地把它捡了起来。",
+          "set_flags": ["flag_sheriff_check_fail", "flag_gray_house_unlocked"],
+          "give": ["clue_darkroom_locked"],
+          "next": "sheriff_fail_2"
+        },
+        "sheriff_fail_2": { "speaker": "char_felix", "text": "（小声）现场照片。门闩从里面插着……水槽边上有块印子，像相机摔过的地方。", "emotion": "scared", "next": null }
+      }
+    },
+
+    "dlg_ch1_sheriff_done": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我说了，回家去。",
+          "choices": [
+            { "text": "您真的觉得他是离家出走吗？", "next": "n2" },
+            { "text": "（走开）", "next": null }
+          ]
+        },
+        "n2": { "speaker": "npc_sheriff_caldwell", "text": "我觉得的事不重要，孩子。重要的是我写进报告里的事。……天黑以前回家。最近的雾不对劲。", "next": null }
+      }
+    },
+
+    "dlg_ch1_after_sheriff": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_theo", "text": "反锁的门，从里面锁的。那他是怎么出去的？", "emotion": "worried", "next": "n2" },
+        "n2": { "speaker": "char_june", "text": "人不会从反锁的屋子里消失。除非门根本不是他出去的路。", "emotion": "neutral", "next": "n3" },
+        "n3": { "speaker": "char_theo", "text": "去以斯拉家。格雷家在主街西头。", "emotion": "neutral", "next": null }
+      }
+    },
+
+    "dlg_ch1_pike": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_harvey_pike", "text": "（老人从放大镜片后面抬起头）啊，跑团的小家伙们。大点声，我这只耳朵不中用了。", "next": "n2" },
+        "n2": { "speaker": "char_theo", "text": "派克先生，以斯拉最近来过吗？", "emotion": "worried", "next": "n3" },
+        "n3": { "speaker": "npc_harvey_pike", "text": "星期四来的。洗了一卷学校走廊。每一张上面都有一块灰斑，同一个位置，暗房门口。我说孩子，你的胶卷受潮了。", "next": "n4" },
+        "n4": { "speaker": "npc_harvey_pike", "text": "他说：\"不是受潮，派克先生，我是故意拍的。\"……照片他忘了拿。你们是他朋友，拿去吧。", "set_flags": ["flag_met_pike"], "give": ["clue_gray_spot_photos"], "next": "n5" },
+        "n5": { "speaker": "npc_harvey_pike", "text": "这孩子跟他爸一样。拍照不看人，看光。", "next": null }
+      }
+    },
+
+    "dlg_ch1_pike_idle": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "有胶卷要洗就拿过来。",
+          "choices": [
+            { "text": "您以前教过以斯拉的爸爸？", "next": "n2" },
+            { "text": "（下次再来）", "next": null }
+          ]
+        },
+        "n2": { "speaker": "npc_harvey_pike", "text": "丹尼尔？十六岁就在我这儿冲片子了，手比我稳。后来北岭的人请他去，工钱是我的三倍。我跟他说过，他们那儿拍的东西，不是给人看的。", "next": "n3" },
+        "n3": { "speaker": "npc_harvey_pike", "text": "两年前那场\"车祸\"，棺材是合上的。我给他拍过结婚照，最后连一张遗照都没轮到我拍。", "next": null }
+      }
+    },
+
+    "dlg_ch1_pike_develop": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "narrator", "text": "哈维接过胶卷，看了看你们的脸色，什么都没问。", "next": "n2" },
+        "n2": { "speaker": "npc_harvey_pike", "text": "底片怕光，可它也只记得光。", "next": "n3" },
+        "n3": { "speaker": "npc_harvey_pike", "text": "去后屋等着吧，我这就进暗房。洗好了我让人送过去。", "set_flags": ["flag_film_handed"], "next": null }
+      }
+    },
+
+    "dlg_ch1_pike_waiting": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_harvey_pike", "text": "（暗房门后传来他的声音）还在冲。急不得，孩子，药水有药水的脾气。去后屋等着吧。", "next": null }
+      }
+    },
+
+    "dlg_ch1_marlene": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "char_marlene", "text": "（她头都没抬）要买就买，不买别摸。", "next": "n2" },
+        "n2": { "speaker": "char_theo", "text": "我们要买电池。一号的，越多越好。", "emotion": "neutral", "next": "n3" },
+        "n3": { "speaker": "char_marlene", "text": "越多越好？玩侦探游戏呢？……行吧。两节，用胶带缠好了。手电别对着人眼睛照。", "give": ["item_battery", "item_battery"], "set_flags": ["flag_met_marlene"], "next": "n4" },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "还有事？",
+          "choices": [
+            { "text": "（菲利克斯）哎，你们店的红灯泡怎么全卖光了？", "next": "bulbs" },
+            { "text": "没事了。", "next": null }
+          ]
+        },
+        "bulbs": { "speaker": "char_marlene", "text": "北岭的人。每个星期三晚上来一趟，一整箱红灯泡，现金，不要收据。", "next": "bulbs_2" },
+        "bulbs_2": { "speaker": "char_marlene", "text": "谁家要那么多红灯泡？冲洗照片也用不了这么多。……别这么看我，我只管收钱。", "give": ["clue_red_bulbs"], "next": null }
+      }
+    },
+
+    "dlg_ch1_marlene_idle": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "电池卖完了。别在店里晃。",
+          "choices": [
+            { "text": "（菲利克斯）北岭那些红灯泡……", "next": "bulbs" },
+            { "text": "你认识以斯拉·格雷吗？", "next": "ezra" },
+            { "text": "（走开）", "next": null }
+          ]
+        },
+        "bulbs": { "speaker": "char_marlene", "text": "每个星期三，一整箱，现金。我说过了。你记性比我们店的收银机还差。", "give": ["clue_red_bulbs"], "next": null },
+        "ezra": { "speaker": "char_marlene", "text": "那个挂相机的小孩？上个月他给我拍了一张照片，说洗好了送我。我一直没去拿。", "next": "ezra_2" },
+        "ezra_2": { "speaker": "char_marlene", "text": "……他会回来的。小孩都会回来的。去，别在这儿碍事。", "next": null }
+      }
+    }
+  }
+}

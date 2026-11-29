@@ -1,0 +1,7 @@
+{
+  "_note": "程序会话的占位：src/data/photos.json 里没有的才用这里。",
+  "photo_darkroom": {
+    "map": "map_school", "required": false,
+    "result": { "give_clue": "clue_yellow_figure", "image": "photo_dark_darkroom" }
+  }
+}

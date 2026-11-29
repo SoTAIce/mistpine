@@ -1,0 +1,6690 @@
+{
+ "format_version": 1,
+ "generated_by": "art/scripts/build_all.py",
+ "base_path": "assets/",
+ "native_resolution": [
+  320,
+  180
+ ],
+ "tile_size": 16,
+ "assets": [
+  {
+   "key": "spr_theo",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 73,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_theo_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_mark_down",
+     "name": "mark_down",
+     "frames": [
+      68,
+      69
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_photo_down",
+     "name": "photo_down",
+     "frames": [
+      70,
+      71,
+      72
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_theo_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo_dark.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 73,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_theo_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_dark_mark_down",
+     "name": "mark_down",
+     "frames": [
+      68,
+      69
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_dark_photo_down",
+     "name": "photo_down",
+     "frames": [
+      70,
+      71,
+      72
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "dark_of": "spr_theo",
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_june",
+   "type": "spritesheet",
+   "file": "sprites/spr_june.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 74,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_june_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_tune_down",
+     "name": "tune_down",
+     "frames": [
+      68,
+      69,
+      70
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_repair_down",
+     "name": "repair_down",
+     "frames": [
+      71,
+      72,
+      73
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_june_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_june_dark.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 74,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_june_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_dark_tune_down",
+     "name": "tune_down",
+     "frames": [
+      68,
+      69,
+      70
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_dark_repair_down",
+     "name": "repair_down",
+     "frames": [
+      71,
+      72,
+      73
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "dark_of": "spr_june",
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_felix",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 80,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_felix_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_aim_down",
+     "name": "aim_down",
+     "frames": [
+      68,
+      69
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_shoot_down",
+     "name": "shoot_down",
+     "frames": [
+      70
+     ],
+     "frame_rate": 1,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_aim_left",
+     "name": "aim_left",
+     "frames": [
+      71,
+      72
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_shoot_left",
+     "name": "shoot_left",
+     "frames": [
+      73
+     ],
+     "frame_rate": 1,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_aim_right",
+     "name": "aim_right",
+     "frames": [
+      74,
+      75
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_shoot_right",
+     "name": "shoot_right",
+     "frames": [
+      76
+     ],
+     "frame_rate": 1,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_aim_up",
+     "name": "aim_up",
+     "frames": [
+      77,
+      78
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_shoot_up",
+     "name": "shoot_up",
+     "frames": [
+      79
+     ],
+     "frame_rate": 1,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_felix_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix_dark.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 80,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_felix_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_aim_down",
+     "name": "aim_down",
+     "frames": [
+      68,
+      69
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_shoot_down",
+     "name": "shoot_down",
+     "frames": [
+      70
+     ],
+     "frame_rate": 1,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_aim_left",
+     "name": "aim_left",
+     "frames": [
+      71,
+      72
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_shoot_left",
+     "name": "shoot_left",
+     "frames": [
+      73
+     ],
+     "frame_rate": 1,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_aim_right",
+     "name": "aim_right",
+     "frames": [
+      74,
+      75
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_shoot_right",
+     "name": "shoot_right",
+     "frames": [
+      76
+     ],
+     "frame_rate": 1,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_aim_up",
+     "name": "aim_up",
+     "frames": [
+      77,
+      78
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_dark_shoot_up",
+     "name": "shoot_up",
+     "frames": [
+      79
+     ],
+     "frame_rate": 1,
+     "repeat": 0
+    }
+   ],
+   "dark_of": "spr_felix",
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_ezra",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 70,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_ezra_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_chalk_down",
+     "name": "chalk_down",
+     "frames": [
+      68,
+      69
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_ezra_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_dark.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 70,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_ezra_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_dark_chalk_down",
+     "name": "chalk_down",
+     "frames": [
+      68,
+      69
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "dark_of": "spr_ezra",
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_wren",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 70,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_drip_down",
+     "name": "drip_down",
+     "frames": [
+      68,
+      69
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_wren_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_dark.png",
+   "frame_width": 24,
+   "frame_height": 32,
+   "frame_count": 70,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      32,
+      33,
+      34,
+      35
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      40,
+      41,
+      42,
+      43
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      44,
+      45,
+      46,
+      47
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      48,
+      49,
+      50,
+      51
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      52,
+      53,
+      54,
+      55
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      56,
+      57,
+      58
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      59,
+      60,
+      61
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      62,
+      63,
+      64
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      65,
+      66,
+      67
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_dark_drip_down",
+     "name": "drip_down",
+     "frames": [
+      68,
+      69
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "dark_of": "spr_wren",
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 25,
+    "w": 10,
+    "h": 6
+   }
+  },
+  {
+   "key": "spr_ezra_trapped",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_trapped.png",
+   "frame_width": 32,
+   "frame_height": 40,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_ezra_trapped_float",
+     "name": "float",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "spr_afterimage",
+   "type": "spritesheet",
+   "file": "sprites/spr_afterimage.png",
+   "frame_width": 32,
+   "frame_height": 48,
+   "frame_count": 72,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_afterimage_wander_down",
+     "name": "wander_down",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_wander_left",
+     "name": "wander_left",
+     "frames": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_wander_right",
+     "name": "wander_right",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_wander_up",
+     "name": "wander_up",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_chase_down",
+     "name": "chase_down",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_chase_left",
+     "name": "chase_left",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_chase_right",
+     "name": "chase_right",
+     "frames": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_chase_up",
+     "name": "chase_up",
+     "frames": [
+      28,
+      29,
+      30,
+      31
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_listen_down",
+     "name": "listen_down",
+     "frames": [
+      32,
+      33
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_focus_down",
+     "name": "focus_down",
+     "frames": [
+      34,
+      35,
+      36
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_recoil_down",
+     "name": "recoil_down",
+     "frames": [
+      37,
+      38,
+      39
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_stun_down",
+     "name": "stun_down",
+     "frames": [
+      40,
+      41
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_listen_left",
+     "name": "listen_left",
+     "frames": [
+      42,
+      43
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_focus_left",
+     "name": "focus_left",
+     "frames": [
+      44,
+      45,
+      46
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_recoil_left",
+     "name": "recoil_left",
+     "frames": [
+      47,
+      48,
+      49
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_stun_left",
+     "name": "stun_left",
+     "frames": [
+      50,
+      51
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_listen_right",
+     "name": "listen_right",
+     "frames": [
+      52,
+      53
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_focus_right",
+     "name": "focus_right",
+     "frames": [
+      54,
+      55,
+      56
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_recoil_right",
+     "name": "recoil_right",
+     "frames": [
+      57,
+      58,
+      59
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_stun_right",
+     "name": "stun_right",
+     "frames": [
+      60,
+      61
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_listen_up",
+     "name": "listen_up",
+     "frames": [
+      62,
+      63
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_focus_up",
+     "name": "focus_up",
+     "frames": [
+      64,
+      65,
+      66
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_recoil_up",
+     "name": "recoil_up",
+     "frames": [
+      67,
+      68,
+      69
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_stun_up",
+     "name": "stun_up",
+     "frames": [
+      70,
+      71
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 9,
+    "y": 39,
+    "w": 14,
+    "h": 8
+   },
+   "note": "暗面专属，没有现实版"
+  },
+  {
+   "key": "tiles_common_ground",
+   "type": "spritesheet",
+   "file": "tiles/tiles_common_ground.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 19,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "grass_a": 0,
+    "grass_b": 1,
+    "grass_c": 2,
+    "grass_leaves_a": 3,
+    "grass_leaves_b": 4,
+    "leaf_pile": 5,
+    "dirt_a": 6,
+    "dirt_b": 7,
+    "dirt_edge_grass_top": 8,
+    "dirt_edge_grass_bottom": 9,
+    "dirt_edge_grass_left": 10,
+    "dirt_edge_grass_right": 11,
+    "sidewalk_a": 12,
+    "sidewalk_crack": 13,
+    "asphalt_a": 14,
+    "asphalt_b": 15,
+    "asphalt_line_h": 16,
+    "asphalt_line_v": 17,
+    "curb_top": 18
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   }
+  },
+  {
+   "key": "tiles_common_ground_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_common_ground_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 19,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "grass_a": 0,
+    "grass_b": 1,
+    "grass_c": 2,
+    "grass_leaves_a": 3,
+    "grass_leaves_b": 4,
+    "leaf_pile": 5,
+    "dirt_a": 6,
+    "dirt_b": 7,
+    "dirt_edge_grass_top": 8,
+    "dirt_edge_grass_bottom": 9,
+    "dirt_edge_grass_left": 10,
+    "dirt_edge_grass_right": 11,
+    "sidewalk_a": 12,
+    "sidewalk_crack": 13,
+    "asphalt_a": 14,
+    "asphalt_b": 15,
+    "asphalt_line_h": 16,
+    "asphalt_line_v": 17,
+    "curb_top": 18
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_common_ground"
+  },
+  {
+   "key": "tiles_common_house",
+   "type": "spritesheet",
+   "file": "tiles/tiles_common_house.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 12,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "siding_cream": 0,
+    "siding_red": 1,
+    "siding_teal": 2,
+    "brick": 3,
+    "window": 4,
+    "window_lit": 5,
+    "door_top": 6,
+    "door_bottom": 7,
+    "roof": 8,
+    "roof_eave": 9,
+    "roof_ridge": 10,
+    "foundation": 11
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   }
+  },
+  {
+   "key": "tiles_common_house_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_common_house_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 12,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "siding_cream": 0,
+    "siding_red": 1,
+    "siding_teal": 2,
+    "brick": 3,
+    "window": 4,
+    "window_lit": 5,
+    "door_top": 6,
+    "door_bottom": 7,
+    "roof": 8,
+    "roof_eave": 9,
+    "roof_ridge": 10,
+    "foundation": 11
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_common_house"
+  },
+  {
+   "key": "tiles_common_interior",
+   "type": "spritesheet",
+   "file": "tiles/tiles_common_interior.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 11,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "floor_a": 0,
+    "floor_b": 1,
+    "rug_center": 2,
+    "rug_edge": 3,
+    "wallpaper_stripe": 4,
+    "wallpaper_floral": 5,
+    "wall_baseboard": 6,
+    "doorframe_closed_top": 7,
+    "doorframe_closed_bottom": 8,
+    "doorframe_open_top": 9,
+    "doorframe_open_bottom": 10
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   }
+  },
+  {
+   "key": "tiles_common_interior_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_common_interior_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 11,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "floor_a": 0,
+    "floor_b": 1,
+    "rug_center": 2,
+    "rug_edge": 3,
+    "wallpaper_stripe": 4,
+    "wallpaper_floral": 5,
+    "wall_baseboard": 6,
+    "doorframe_closed_top": 7,
+    "doorframe_closed_bottom": 8,
+    "doorframe_open_top": 9,
+    "doorframe_open_bottom": 10
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_common_interior"
+  },
+  {
+   "key": "tiles_common_fog",
+   "type": "image",
+   "file": "tiles/tiles_common_fog.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "scroll": true,
+   "note": "64×64 无缝循环，用 TileSprite 平铺并缓慢滚动"
+  },
+  {
+   "key": "tiles_common_fog_dark",
+   "type": "image",
+   "file": "tiles/tiles_common_fog_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "dark_of": "tiles_common_fog",
+   "scroll": true
+  },
+  {
+   "key": "tiles_dark_photomoss",
+   "type": "spritesheet",
+   "file": "tiles/tiles_dark_photomoss.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 12,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "tiles_dark_photomoss_ground_idle",
+     "name": "ground_idle",
+     "frames": [
+      0
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_photomoss_ground_retract",
+     "name": "ground_retract",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 10,
+     "repeat": 0
+    },
+    {
+     "key": "tiles_dark_photomoss_ground_regrow",
+     "name": "ground_regrow",
+     "frames": [
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": 0
+    },
+    {
+     "key": "tiles_dark_photomoss_wall_idle",
+     "name": "wall_idle",
+     "frames": [
+      6
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_photomoss_wall_retract",
+     "name": "wall_retract",
+     "frames": [
+      6,
+      7,
+      8
+     ],
+     "frame_rate": 10,
+     "repeat": 0
+    },
+    {
+     "key": "tiles_dark_photomoss_wall_regrow",
+     "name": "wall_regrow",
+     "frames": [
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 2,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "ground_0": 0,
+    "ground_1": 1,
+    "ground_2": 2,
+    "ground_3": 3,
+    "ground_4": 4,
+    "ground_5": 5,
+    "wall_0": 6,
+    "wall_1": 7,
+    "wall_2": 8,
+    "wall_3": 9,
+    "wall_4": 10,
+    "wall_5": 11
+   }
+  },
+  {
+   "key": "tiles_dark_hanging_film",
+   "type": "spritesheet",
+   "file": "tiles/tiles_dark_hanging_film.png",
+   "frame_width": 16,
+   "frame_height": 32,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "tiles_dark_hanging_film_sway",
+     "name": "sway",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_hanging_film_sway_highlight",
+     "name": "sway_highlight",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "key": "tiles_dark_white_hole",
+   "type": "spritesheet",
+   "file": "tiles/tiles_dark_white_hole.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "tiles_dark_white_hole_pulse",
+     "name": "pulse",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "tiles_dark_red_gate",
+   "type": "spritesheet",
+   "file": "tiles/tiles_dark_red_gate.png",
+   "frame_width": 32,
+   "frame_height": 32,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "tiles_dark_red_gate_swirl",
+     "name": "swirl",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "tiles_dark_chalk_symbols",
+   "type": "spritesheet",
+   "file": "tiles/tiles_dark_chalk_symbols.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 8,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "sym_tower": 0,
+    "sym_drop": 1,
+    "sym_arrow_down": 2,
+    "sym_key": 3,
+    "sym_eye": 4,
+    "sym_broken_bridge": 5,
+    "sym_lamp": 6,
+    "sym_hand": 7
+   },
+   "note": "透明底，可叠在墙面 / 地面 / 黑板任何瓦片上"
+  },
+  {
+   "key": "tiles_dark_burn_mark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_dark_burn_mark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 16,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "tiles_dark_burn_mark_tower_glow",
+     "name": "tower_glow",
+     "frames": [
+      1,
+      0
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_burn_mark_drop_glow",
+     "name": "drop_glow",
+     "frames": [
+      3,
+      2
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_burn_mark_arrow_down_glow",
+     "name": "arrow_down_glow",
+     "frames": [
+      5,
+      4
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_burn_mark_key_glow",
+     "name": "key_glow",
+     "frames": [
+      7,
+      6
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_burn_mark_eye_glow",
+     "name": "eye_glow",
+     "frames": [
+      9,
+      8
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_burn_mark_broken_bridge_glow",
+     "name": "broken_bridge_glow",
+     "frames": [
+      11,
+      10
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_burn_mark_lamp_glow",
+     "name": "lamp_glow",
+     "frames": [
+      13,
+      12
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_dark_burn_mark_hand_glow",
+     "name": "hand_glow",
+     "frames": [
+      15,
+      14
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "sym_tower": 0,
+    "sym_tower_glow": 1,
+    "sym_drop": 2,
+    "sym_drop_glow": 3,
+    "sym_arrow_down": 4,
+    "sym_arrow_down_glow": 5,
+    "sym_key": 6,
+    "sym_key_glow": 7,
+    "sym_eye": 8,
+    "sym_eye_glow": 9,
+    "sym_broken_bridge": 10,
+    "sym_broken_bridge_glow": 11,
+    "sym_lamp": 12,
+    "sym_lamp_glow": 13,
+    "sym_hand": 14,
+    "sym_hand_glow": 15
+   }
+  },
+  {
+   "key": "fx_ash_fluff",
+   "type": "spritesheet",
+   "file": "fx/fx_ash_fluff.png",
+   "frame_width": 8,
+   "frame_height": 8,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "fx_ash_fluff_size0",
+     "name": "size0",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "fx_ash_fluff_size1",
+     "name": "size1",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "fx_ash_fluff_size2",
+     "name": "size2",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "size0_0": 0,
+    "size0_1": 1,
+    "size1_0": 2,
+    "size1_1": 3,
+    "size2_0": 4,
+    "size2_1": 5
+   }
+  },
+  {
+   "key": "icons_items",
+   "type": "spritesheet",
+   "file": "icons/icons_items.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 17,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "icon_item_flashlight": 0,
+    "icon_item_battery": 1,
+    "icon_item_walkie_talkie": 2,
+    "icon_item_slingshot": 3,
+    "icon_item_dad_camera": 4,
+    "icon_item_film_roll": 5,
+    "icon_item_gm_notebook": 6,
+    "icon_item_spell_cards": 7,
+    "icon_item_red_cellophane": 8,
+    "icon_item_clipboard": 9,
+    "icon_item_chalk": 10,
+    "icon_item_pebble": 11,
+    "icon_card_key": 12,
+    "icon_card_eye": 13,
+    "icon_card_tower": 14,
+    "icon_card_lamp": 15,
+    "icon_card_hand": 16
+   }
+  },
+  {
+   "key": "ui_ability_icons",
+   "type": "spritesheet",
+   "file": "ui/ui_ability_icons.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 5,
+   "columns": 5,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "ability_mark": 0,
+    "ability_tune": 1,
+    "ability_slingshot": 2,
+    "ability_photo": 3,
+    "ability_burn": 4
+   }
+  },
+  {
+   "key": "ui_dialogue_box",
+   "type": "image",
+   "file": "ui/ui_dialogue_box.png",
+   "width": 312,
+   "height": 56,
+   "layer": "real",
+   "text_area": {
+    "x": 20,
+    "y": 5,
+    "w": 284,
+    "h": 46
+   },
+   "text_color": "#1a1421",
+   "line_height": 13
+  },
+  {
+   "key": "ui_dialogue_box_dark",
+   "type": "image",
+   "file": "ui/ui_dialogue_box_dark.png",
+   "width": 312,
+   "height": 56,
+   "layer": "dark",
+   "dark_of": "ui_dialogue_box",
+   "text_area": {
+    "x": 12,
+    "y": 9,
+    "w": 288,
+    "h": 38
+   },
+   "text_color": "#e1e5e3",
+   "line_height": 13
+  },
+  {
+   "key": "ui_name_plate",
+   "type": "image",
+   "file": "ui/ui_name_plate.png",
+   "width": 64,
+   "height": 13,
+   "layer": "real",
+   "text_area": {
+    "x": 4,
+    "y": 1,
+    "w": 56,
+    "h": 11
+   },
+   "text_color": "#1a1421"
+  },
+  {
+   "key": "ui_name_plate_dark",
+   "type": "image",
+   "file": "ui/ui_name_plate_dark.png",
+   "width": 64,
+   "height": 13,
+   "layer": "dark",
+   "dark_of": "ui_name_plate",
+   "text_area": {
+    "x": 4,
+    "y": 1,
+    "w": 56,
+    "h": 11
+   },
+   "text_color": "#e1e5e3"
+  },
+  {
+   "key": "ui_choice_cursor",
+   "type": "spritesheet",
+   "file": "ui/ui_choice_cursor.png",
+   "frame_width": 8,
+   "frame_height": 8,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_choice_cursor_bob",
+     "name": "bob",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ]
+  },
+  {
+   "key": "ui_flashlight_battery",
+   "type": "spritesheet",
+   "file": "ui/ui_flashlight_battery.png",
+   "frame_width": 40,
+   "frame_height": 12,
+   "frame_count": 8,
+   "columns": 8,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_flashlight_battery_low_blink",
+     "name": "low_blink",
+     "frames": [
+      1,
+      6
+     ],
+     "frame_rate": 4,
+     "repeat": -1
+    },
+    {
+     "key": "ui_flashlight_battery_empty_blink",
+     "name": "empty_blink",
+     "frames": [
+      0,
+      7
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "cells_0": 0,
+    "cells_1": 1,
+    "cells_2": 2,
+    "cells_3": 3,
+    "cells_4": 4,
+    "cells_5": 5,
+    "cells_1_alert": 6,
+    "cells_0_alert": 7
+   },
+   "note": "帧 0-5 = 剩余格数；电量 ≤20% 播 low_blink"
+  },
+  {
+   "key": "ui_party_portraits",
+   "type": "spritesheet",
+   "file": "ui/ui_party_portraits.png",
+   "frame_width": 20,
+   "frame_height": 20,
+   "frame_count": 7,
+   "columns": 7,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "slot": 0,
+    "slot_active": 1,
+    "head_theo": 2,
+    "head_june": 3,
+    "head_felix": 4,
+    "head_ezra": 5,
+    "head_wren": 6
+   },
+   "note": "先画 slot / slot_active，再叠 head_*；头像取自站立朝下帧"
+  },
+  {
+   "key": "ui_mark_indicator",
+   "type": "spritesheet",
+   "file": "ui/ui_mark_indicator.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_mark_indicator_wobble",
+     "name": "wobble",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "ui_interact_prompt",
+   "type": "spritesheet",
+   "file": "ui/ui_interact_prompt.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_interact_prompt_key_e",
+     "name": "key_e",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "ui_interact_prompt_pad_a",
+     "name": "pad_a",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "key_e": 0,
+    "key_e_down": 1,
+    "pad_a": 2,
+    "pad_a_down": 3
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "note": "动词文字由程序用字体画在气泡右侧"
+  },
+  {
+   "key": "ui_clueboard_bg",
+   "type": "image",
+   "file": "ui/ui_clueboard_bg.png",
+   "width": 320,
+   "height": 180,
+   "layer": "ui"
+  },
+  {
+   "key": "ui_clue_card",
+   "type": "image",
+   "file": "ui/ui_clue_card.png",
+   "width": 48,
+   "height": 32,
+   "layer": "ui",
+   "text_area": {
+    "x": 3,
+    "y": 8,
+    "w": 41,
+    "h": 21
+   },
+   "text_color": "#1a1421"
+  },
+  {
+   "key": "ui_clue_photo_frame",
+   "type": "image",
+   "file": "ui/ui_clue_photo_frame.png",
+   "width": 56,
+   "height": 50,
+   "layer": "ui",
+   "photo_area": {
+    "x": 4,
+    "y": 4,
+    "w": 48,
+    "h": 36
+   }
+  },
+  {
+   "key": "ui_deduction_card",
+   "type": "image",
+   "file": "ui/ui_deduction_card.png",
+   "width": 64,
+   "height": 40,
+   "layer": "ui",
+   "text_area": {
+    "x": 3,
+    "y": 9,
+    "w": 57,
+    "h": 27
+   },
+   "text_color": "#1a1421"
+  },
+  {
+   "key": "ui_clue_string",
+   "type": "spritesheet",
+   "file": "ui/ui_clue_string.png",
+   "frame_width": 8,
+   "frame_height": 3,
+   "frame_count": 3,
+   "columns": 3,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_clue_string_connect_flash",
+     "name": "connect_flash",
+     "frames": [
+      2,
+      1,
+      2,
+      1
+     ],
+     "frame_rate": 10,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "loose": 0,
+    "solid": 1,
+    "flash": 2
+   },
+   "note": "可平铺的毛线段：用 TileSprite 拉长并旋转"
+  },
+  {
+   "key": "ui_d20_roll",
+   "type": "spritesheet",
+   "file": "ui/ui_d20_roll.png",
+   "frame_width": 32,
+   "frame_height": 32,
+   "frame_count": 9,
+   "columns": 8,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_d20_roll_roll",
+     "name": "roll",
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "frame_rate": 14,
+     "repeat": 1
+    },
+    {
+     "key": "ui_d20_roll_rest",
+     "name": "rest",
+     "frames": [
+      8
+     ],
+     "frame_rate": 1,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "rest": 8
+   },
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "note": "rest 帧中央留空，数字用 ui_digits 叠上去"
+  },
+  {
+   "key": "ui_digits",
+   "type": "spritesheet",
+   "file": "ui/ui_digits.png",
+   "frame_width": 7,
+   "frame_height": 9,
+   "frame_count": 12,
+   "columns": 12,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "plus": 10,
+    "minus": 11
+   },
+   "note": "d20 点数 / DC / 加值用的像素数字，等宽 6 像素排列"
+  },
+  {
+   "key": "ui_legend_page",
+   "type": "image",
+   "file": "ui/ui_legend_page.png",
+   "width": 160,
+   "height": 120,
+   "layer": "ui",
+   "note": "8 个符号顺序同 tiles_dark_chalk_symbols；每个符号右侧横线上方写含义",
+   "symbol_slots": [
+    {
+     "symbol": "tower",
+     "x": 16,
+     "y": 16,
+     "label_x": 36,
+     "label_y": 18
+    },
+    {
+     "symbol": "drop",
+     "x": 88,
+     "y": 16,
+     "label_x": 108,
+     "label_y": 18
+    },
+    {
+     "symbol": "arrow_down",
+     "x": 16,
+     "y": 41,
+     "label_x": 36,
+     "label_y": 43
+    },
+    {
+     "symbol": "key",
+     "x": 88,
+     "y": 41,
+     "label_x": 108,
+     "label_y": 43
+    },
+    {
+     "symbol": "eye",
+     "x": 16,
+     "y": 66,
+     "label_x": 36,
+     "label_y": 68
+    },
+    {
+     "symbol": "broken_bridge",
+     "x": 88,
+     "y": 66,
+     "label_x": 108,
+     "label_y": 68
+    },
+    {
+     "symbol": "lamp",
+     "x": 16,
+     "y": 91,
+     "label_x": 36,
+     "label_y": 93
+    },
+    {
+     "symbol": "hand",
+     "x": 88,
+     "y": 91,
+     "label_x": 108,
+     "label_y": 93
+    }
+   ]
+  },
+  {
+   "key": "ui_walkie_talkie_overlay",
+   "type": "spritesheet",
+   "file": "ui/ui_walkie_talkie_overlay.png",
+   "frame_width": 312,
+   "frame_height": 56,
+   "frame_count": 3,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_walkie_talkie_overlay_static",
+     "name": "static",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    }
+   ],
+   "text_area": {
+    "x": 58,
+    "y": 6,
+    "w": 246,
+    "h": 44
+   },
+   "text_color": "#8f9c4c"
+  },
+  {
+   "key": "ui_caught_whiteout",
+   "type": "spritesheet",
+   "file": "ui/ui_caught_whiteout.png",
+   "frame_width": 320,
+   "frame_height": 180,
+   "frame_count": 3,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_caught_whiteout_flicker",
+     "name": "flicker",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    }
+   ]
+  },
+  {
+   "key": "ui_title_card",
+   "type": "image",
+   "file": "ui/ui_title_card.png",
+   "width": 320,
+   "height": 180,
+   "layer": "ui",
+   "note": "占位：标题字由系统黑体栅格化，正式版需手绘原创字形"
+  },
+  {
+   "key": "tiles_common_wall",
+   "type": "spritesheet",
+   "file": "tiles/tiles_common_wall.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 14,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "wall_top": 0,
+    "wall_top_n": 1,
+    "wall_top_s": 2,
+    "wall_top_w": 3,
+    "wall_top_e": 4,
+    "wall_top_nw": 5,
+    "wall_top_ne": 6,
+    "wall_top_sw": 7,
+    "wall_top_se": 8,
+    "wall_top_ns": 9,
+    "wall_top_we": 10,
+    "wall_face": 11,
+    "wall_face_base": 12,
+    "wall_face_school": 13
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "note": "墙顶 wall_top_* 放在墙体格；wall_face* 放在墙体最下面一行（朝向玩家的墙面）"
+  },
+  {
+   "key": "tiles_common_wall_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_common_wall_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 14,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "wall_top": 0,
+    "wall_top_n": 1,
+    "wall_top_s": 2,
+    "wall_top_w": 3,
+    "wall_top_e": 4,
+    "wall_top_nw": 5,
+    "wall_top_ne": 6,
+    "wall_top_sw": 7,
+    "wall_top_se": 8,
+    "wall_top_ns": 9,
+    "wall_top_we": 10,
+    "wall_face": 11,
+    "wall_face_base": 12,
+    "wall_face_school": 13
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_common_wall",
+   "note": "墙顶 wall_top_* 放在墙体格；wall_face* 放在墙体最下面一行（朝向玩家的墙面）"
+  },
+  {
+   "key": "tiles_forest",
+   "type": "spritesheet",
+   "file": "tiles/tiles_forest.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 5,
+   "columns": 5,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "pine_top": 0,
+    "pine_trunk": 1,
+    "bush": 2,
+    "stump": 3,
+    "forest_fill": 4
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 5
+   },
+   "note": "透明底，叠在地面层上。pine_top 在上、pine_trunk 在下拼成 16×32；暗面版是倒长的松树"
+  },
+  {
+   "key": "tiles_forest_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_forest_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 5,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "pine_top": 0,
+    "pine_trunk": 1,
+    "bush": 2,
+    "stump": 3,
+    "forest_fill": 4
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 5
+   },
+   "dark_of": "tiles_forest",
+   "note": "透明底，叠在地面层上。pine_top 在上、pine_trunk 在下拼成 16×32；暗面版是倒长的松树"
+  },
+  {
+   "key": "tiles_school",
+   "type": "spritesheet",
+   "file": "tiles/tiles_school.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 16,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "locker_top": 0,
+    "locker_bottom": 1,
+    "locker_open_top": 2,
+    "locker_open_bottom": 3,
+    "blackboard_left": 4,
+    "blackboard_mid": 5,
+    "blackboard_right": 6,
+    "school_desk": 7,
+    "darkroom_sink": 8,
+    "darkroom_enlarger": 9,
+    "darkroom_tray_dev": 10,
+    "darkroom_tray_stop": 11,
+    "darkroom_tray_fix": 12,
+    "darkroom_safelight": 13,
+    "darkroom_safelight_off": 14,
+    "caution_tape": 15
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "note": "储物柜 16×32 = _top + _bottom；黑板三格横拼，暗面中间那格有粉笔塔；安全灯暗面是暗红雾"
+  },
+  {
+   "key": "tiles_school_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_school_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 16,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "locker_top": 0,
+    "locker_bottom": 1,
+    "locker_open_top": 2,
+    "locker_open_bottom": 3,
+    "blackboard_left": 4,
+    "blackboard_mid": 5,
+    "blackboard_right": 6,
+    "school_desk": 7,
+    "darkroom_sink": 8,
+    "darkroom_enlarger": 9,
+    "darkroom_tray_dev": 10,
+    "darkroom_tray_stop": 11,
+    "darkroom_tray_fix": 12,
+    "darkroom_safelight": 13,
+    "darkroom_safelight_off": 14,
+    "caution_tape": 15
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_school",
+   "note": "储物柜 16×32 = _top + _bottom；黑板三格横拼，暗面中间那格有粉笔塔；安全灯暗面是暗红雾"
+  },
+  {
+   "key": "tiles_noise_floor",
+   "type": "spritesheet",
+   "file": "tiles/tiles_noise_floor.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "floor_glass": 0,
+    "floor_glass_tile": 1,
+    "ground_twigs": 2,
+    "ground_twigs_dirt": 3
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 4
+   },
+   "note": "吵地面：碎玻璃（木地板 / 瓷砖底）、枯枝（草地 / 土路底）。暗面版对比加强，一眼能看出"
+  },
+  {
+   "key": "tiles_noise_floor_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_noise_floor_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "floor_glass": 0,
+    "floor_glass_tile": 1,
+    "ground_twigs": 2,
+    "ground_twigs_dirt": 3
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 4
+   },
+   "dark_of": "tiles_noise_floor",
+   "note": "吵地面：碎玻璃（木地板 / 瓷砖底）、枯枝（草地 / 土路底）。暗面版对比加强，一眼能看出"
+  },
+  {
+   "key": "tiles_furniture",
+   "type": "spritesheet",
+   "file": "tiles/tiles_furniture.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 14,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "table_0_0": 0,
+    "table_0_1": 1,
+    "counter_0_0": 2,
+    "counter_0_1": 3,
+    "counter_0_2": 4,
+    "shelf_0_0": 5,
+    "shelf_1_0": 6,
+    "bed_0_0": 7,
+    "bed_1_0": 8,
+    "sofa_0_0": 9,
+    "sofa_0_1": 10,
+    "school_desk": 11,
+    "chair": 12,
+    "crate": 13
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "note": "透明底叠在地板上。table 2×1、counter 3×1、shelf 1×2、bed 1×2、sofa 2×1，帧名 <物件>_<行>_<列>"
+  },
+  {
+   "key": "tiles_furniture_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_furniture_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 14,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "table_0_0": 0,
+    "table_0_1": 1,
+    "counter_0_0": 2,
+    "counter_0_1": 3,
+    "counter_0_2": 4,
+    "shelf_0_0": 5,
+    "shelf_1_0": 6,
+    "bed_0_0": 7,
+    "bed_1_0": 8,
+    "sofa_0_0": 9,
+    "sofa_0_1": 10,
+    "school_desk": 11,
+    "chair": 12,
+    "crate": 13
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_furniture",
+   "note": "透明底叠在地板上。table 2×1、counter 3×1、shelf 1×2、bed 1×2、sofa 2×1，帧名 <物件>_<行>_<列>"
+  },
+  {
+   "key": "tiles_fence",
+   "type": "spritesheet",
+   "file": "tiles/tiles_fence.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 9,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "chain_fence": 0,
+    "chain_fence_post": 1,
+    "chain_fence_sign": 2,
+    "picket_fence": 3,
+    "clothesline_post": 4,
+    "clothesline_shirt": 5,
+    "clothesline_sheet": 6,
+    "garage_door_top": 7,
+    "garage_door_bottom": 8
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "note": "铁丝网横向可平铺；暗面版只剩淡淡残影（暗面里铁丝网不存在）。警告牌用图形，不写字"
+  },
+  {
+   "key": "tiles_fence_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_fence_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 9,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "chain_fence": 0,
+    "chain_fence_post": 1,
+    "chain_fence_sign": 2,
+    "picket_fence": 3,
+    "clothesline_post": 4,
+    "clothesline_shirt": 5,
+    "clothesline_sheet": 6,
+    "garage_door_top": 7,
+    "garage_door_bottom": 8
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_fence",
+   "note": "铁丝网横向可平铺；暗面版只剩淡淡残影（暗面里铁丝网不存在）。警告牌用图形，不写字"
+  },
+  {
+   "key": "tiles_backroom",
+   "type": "spritesheet",
+   "file": "tiles/tiles_backroom.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 16,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "pool_table_0_0": 0,
+    "pool_table_0_1": 1,
+    "pool_table_0_2": 2,
+    "pool_table_0_3": 3,
+    "pool_table_1_0": 4,
+    "pool_table_1_1": 5,
+    "pool_table_1_2": 6,
+    "pool_table_1_3": 7,
+    "arcade_rocket_0_0": 8,
+    "arcade_rocket_1_0": 9,
+    "arcade_mole_0_0": 10,
+    "arcade_mole_1_0": 11,
+    "clue_board_wall_0_0": 12,
+    "clue_board_wall_0_1": 13,
+    "crate": 14,
+    "hanging_lamp": 15
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "note": "台球桌 4×2、街机 1×2、墙上线索板 2×1。街机屏幕动画另见 fx_arcade_screens"
+  },
+  {
+   "key": "tiles_backroom_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_backroom_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 16,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "pool_table_0_0": 0,
+    "pool_table_0_1": 1,
+    "pool_table_0_2": 2,
+    "pool_table_0_3": 3,
+    "pool_table_1_0": 4,
+    "pool_table_1_1": 5,
+    "pool_table_1_2": 6,
+    "pool_table_1_3": 7,
+    "arcade_rocket_0_0": 8,
+    "arcade_rocket_1_0": 9,
+    "arcade_mole_0_0": 10,
+    "arcade_mole_1_0": 11,
+    "clue_board_wall_0_0": 12,
+    "clue_board_wall_0_1": 13,
+    "crate": 14,
+    "hanging_lamp": 15
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_backroom",
+   "note": "台球桌 4×2、街机 1×2、墙上线索板 2×1。街机屏幕动画另见 fx_arcade_screens"
+  },
+  {
+   "key": "tiles_main_street",
+   "type": "spritesheet",
+   "file": "tiles/tiles_main_street.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 29,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "tiles_main_street_sign_soda_0_0_flicker",
+     "name": "sign_soda_0_0_flicker",
+     "frames": [
+      11,
+      13
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_main_street_sign_soda_0_1_flicker",
+     "name": "sign_soda_0_1_flicker",
+     "frames": [
+      12,
+      14
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "sign_rocket_0_0": 0,
+    "sign_rocket_0_1": 1,
+    "sign_rocket_off_0_0": 2,
+    "sign_rocket_off_0_1": 3,
+    "sign_photo_0_0": 4,
+    "sign_photo_0_1": 5,
+    "sign_hardware_0_0": 6,
+    "sign_hardware_0_1": 7,
+    "sign_hardware_0_2": 8,
+    "sign_police_0_0": 9,
+    "sign_police_0_1": 10,
+    "sign_soda_0_0": 11,
+    "sign_soda_0_1": 12,
+    "sign_soda_flicker_0_0": 13,
+    "sign_soda_flicker_0_1": 14,
+    "window_photo_0_0": 15,
+    "window_photo_0_1": 16,
+    "window_shop_0_0": 17,
+    "window_shop_0_1": 18,
+    "phone_booth_0_0": 19,
+    "phone_booth_1_0": 20,
+    "bench_0_0": 21,
+    "bench_0_1": 22,
+    "mailbox": 23,
+    "street_lamp_0_0": 24,
+    "street_lamp_1_0": 25,
+    "police_steps": 26,
+    "flagpole_0_0": 27,
+    "flagpole_1_0": 28
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "note": "店招用图形不写字。汽水霓虹坏了一半：sign_soda 和 sign_soda_flicker 两帧交替（暗面是不稳定的暗红雾）；路灯暗面是白洞"
+  },
+  {
+   "key": "tiles_main_street_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_main_street_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 29,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "tiles_main_street_dark_sign_soda_0_0_flicker",
+     "name": "sign_soda_0_0_flicker",
+     "frames": [
+      11,
+      13
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    },
+    {
+     "key": "tiles_main_street_dark_sign_soda_0_1_flicker",
+     "name": "sign_soda_0_1_flicker",
+     "frames": [
+      12,
+      14
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "sign_rocket_0_0": 0,
+    "sign_rocket_0_1": 1,
+    "sign_rocket_off_0_0": 2,
+    "sign_rocket_off_0_1": 3,
+    "sign_photo_0_0": 4,
+    "sign_photo_0_1": 5,
+    "sign_hardware_0_0": 6,
+    "sign_hardware_0_1": 7,
+    "sign_hardware_0_2": 8,
+    "sign_police_0_0": 9,
+    "sign_police_0_1": 10,
+    "sign_soda_0_0": 11,
+    "sign_soda_0_1": 12,
+    "sign_soda_flicker_0_0": 13,
+    "sign_soda_flicker_0_1": 14,
+    "window_photo_0_0": 15,
+    "window_photo_0_1": 16,
+    "window_shop_0_0": 17,
+    "window_shop_0_1": 18,
+    "phone_booth_0_0": 19,
+    "phone_booth_1_0": 20,
+    "bench_0_0": 21,
+    "bench_0_1": 22,
+    "mailbox": 23,
+    "street_lamp_0_0": 24,
+    "street_lamp_1_0": 25,
+    "police_steps": 26,
+    "flagpole_0_0": 27,
+    "flagpole_1_0": 28
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_main_street",
+   "note": "店招用图形不写字。汽水霓虹坏了一半：sign_soda 和 sign_soda_flicker 两帧交替（暗面是不稳定的暗红雾）；路灯暗面是白洞"
+  },
+  {
+   "key": "tiles_forest_edge",
+   "type": "spritesheet",
+   "file": "tiles/tiles_forest_edge.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 12,
+   "columns": 8,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "guard_booth_0_0": 0,
+    "guard_booth_0_1": 1,
+    "guard_booth_0_2": 2,
+    "guard_booth_1_0": 3,
+    "guard_booth_1_1": 4,
+    "guard_booth_1_2": 5,
+    "cabin_wall": 6,
+    "cabin_window_broken": 7,
+    "cabin_hook": 8,
+    "black_sedan_0_0": 9,
+    "black_sedan_0_1": 10,
+    "black_sedan_0_2": 11
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "note": "岗亭 3×2（暗面是倒下的墙，烧印点）；黑色轿车 3×1"
+  },
+  {
+   "key": "tiles_forest_edge_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_forest_edge_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 12,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [],
+   "frame_names": {
+    "guard_booth_0_0": 0,
+    "guard_booth_0_1": 1,
+    "guard_booth_0_2": 2,
+    "guard_booth_1_0": 3,
+    "guard_booth_1_1": 4,
+    "guard_booth_1_2": 5,
+    "cabin_wall": 6,
+    "cabin_window_broken": 7,
+    "cabin_hook": 8,
+    "black_sedan_0_0": 9,
+    "black_sedan_0_1": 10,
+    "black_sedan_0_2": 11
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_forest_edge",
+   "note": "岗亭 3×2（暗面是倒下的墙，烧印点）；黑色轿车 3×1"
+  },
+  {
+   "key": "tiles_northridge",
+   "type": "spritesheet",
+   "file": "tiles/tiles_northridge.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 53,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "tiles_northridge_broken_lamp_0_0_flicker",
+     "name": "broken_lamp_0_0_flicker",
+     "frames": [
+      37,
+      39,
+      37,
+      37,
+      39
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "water_tower_leg_0_0": 0,
+    "water_tower_leg_1_0": 1,
+    "inverted_pool_0_0": 2,
+    "inverted_pool_0_1": 3,
+    "inverted_pool_0_2": 4,
+    "inverted_pool_0_3": 5,
+    "inverted_pool_0_4": 6,
+    "inverted_pool_0_5": 7,
+    "inverted_pool_0_6": 8,
+    "inverted_pool_1_0": 9,
+    "inverted_pool_1_1": 10,
+    "inverted_pool_1_2": 11,
+    "inverted_pool_1_3": 12,
+    "inverted_pool_1_4": 13,
+    "inverted_pool_1_5": 14,
+    "inverted_pool_1_6": 15,
+    "inverted_pool_2_0": 16,
+    "inverted_pool_2_1": 17,
+    "inverted_pool_2_2": 18,
+    "inverted_pool_2_3": 19,
+    "inverted_pool_2_4": 20,
+    "inverted_pool_2_5": 21,
+    "inverted_pool_2_6": 22,
+    "inverted_pool_3_0": 23,
+    "inverted_pool_3_1": 24,
+    "inverted_pool_3_2": 25,
+    "inverted_pool_3_3": 26,
+    "inverted_pool_3_4": 27,
+    "inverted_pool_3_5": 28,
+    "inverted_pool_3_6": 29,
+    "inverted_pool_4_0": 30,
+    "inverted_pool_4_1": 31,
+    "inverted_pool_4_2": 32,
+    "inverted_pool_4_3": 33,
+    "inverted_pool_4_4": 34,
+    "inverted_pool_4_5": 35,
+    "inverted_pool_4_6": 36,
+    "broken_lamp_0_0": 37,
+    "broken_lamp_1_0": 38,
+    "broken_lamp_off_0_0": 39,
+    "broken_lamp_off_1_0": 40,
+    "dock_edge": 41,
+    "dock_door": 42,
+    "pump_house_0_0": 43,
+    "pump_house_0_1": 44,
+    "pump_house_1_0": 45,
+    "pump_house_1_1": 46,
+    "white_van_0_0": 47,
+    "white_van_0_1": 48,
+    "white_van_0_2": 49,
+    "white_van_1_0": 50,
+    "white_van_1_1": 51,
+    "white_van_1_2": 52
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "note": "inverted_pool 7×5 只有暗面有图（现实版透明）；坏路灯 broken_lamp / broken_lamp_off 交替闪"
+  },
+  {
+   "key": "tiles_northridge_dark",
+   "type": "spritesheet",
+   "file": "tiles/tiles_northridge_dark.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 53,
+   "columns": 8,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "tiles_northridge_dark_broken_lamp_0_0_flicker",
+     "name": "broken_lamp_0_0_flicker",
+     "frames": [
+      37,
+      39,
+      37,
+      37,
+      39
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "water_tower_leg_0_0": 0,
+    "water_tower_leg_1_0": 1,
+    "inverted_pool_0_0": 2,
+    "inverted_pool_0_1": 3,
+    "inverted_pool_0_2": 4,
+    "inverted_pool_0_3": 5,
+    "inverted_pool_0_4": 6,
+    "inverted_pool_0_5": 7,
+    "inverted_pool_0_6": 8,
+    "inverted_pool_1_0": 9,
+    "inverted_pool_1_1": 10,
+    "inverted_pool_1_2": 11,
+    "inverted_pool_1_3": 12,
+    "inverted_pool_1_4": 13,
+    "inverted_pool_1_5": 14,
+    "inverted_pool_1_6": 15,
+    "inverted_pool_2_0": 16,
+    "inverted_pool_2_1": 17,
+    "inverted_pool_2_2": 18,
+    "inverted_pool_2_3": 19,
+    "inverted_pool_2_4": 20,
+    "inverted_pool_2_5": 21,
+    "inverted_pool_2_6": 22,
+    "inverted_pool_3_0": 23,
+    "inverted_pool_3_1": 24,
+    "inverted_pool_3_2": 25,
+    "inverted_pool_3_3": 26,
+    "inverted_pool_3_4": 27,
+    "inverted_pool_3_5": 28,
+    "inverted_pool_3_6": 29,
+    "inverted_pool_4_0": 30,
+    "inverted_pool_4_1": 31,
+    "inverted_pool_4_2": 32,
+    "inverted_pool_4_3": 33,
+    "inverted_pool_4_4": 34,
+    "inverted_pool_4_5": 35,
+    "inverted_pool_4_6": 36,
+    "broken_lamp_0_0": 37,
+    "broken_lamp_1_0": 38,
+    "broken_lamp_off_0_0": 39,
+    "broken_lamp_off_1_0": 40,
+    "dock_edge": 41,
+    "dock_door": 42,
+    "pump_house_0_0": 43,
+    "pump_house_0_1": 44,
+    "pump_house_1_0": 45,
+    "pump_house_1_1": 46,
+    "white_van_0_0": 47,
+    "white_van_0_1": 48,
+    "white_van_0_2": 49,
+    "white_van_1_0": 50,
+    "white_van_1_1": 51,
+    "white_van_1_2": 52
+   },
+   "tileset": {
+    "tile_width": 16,
+    "tile_height": 16,
+    "margin": 0,
+    "spacing": 0,
+    "columns": 8
+   },
+   "dark_of": "tiles_northridge",
+   "note": "inverted_pool 7×5 只有暗面有图（现实版透明）；坏路灯 broken_lamp / broken_lamp_off 交替闪"
+  },
+  {
+   "key": "fx_arcade_screens",
+   "type": "spritesheet",
+   "file": "fx/fx_arcade_screens.png",
+   "frame_width": 12,
+   "frame_height": 10,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "fx_arcade_screens_rocket",
+     "name": "rocket",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 4,
+     "repeat": -1
+    },
+    {
+     "key": "fx_arcade_screens_mole",
+     "name": "mole",
+     "frames": [
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 4,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "rocket_0": 0,
+    "rocket_1": 1,
+    "rocket_2": 2,
+    "mole_0": 3,
+    "mole_1": 4,
+    "mole_2": 5
+   },
+   "note": "叠在街机屏幕位置（街机瓦片左上 +2,+7）。火箭邮差 / 地鼠大夫，都是原创小游戏"
+  },
+  {
+   "key": "spr_ruth",
+   "type": "spritesheet",
+   "file": "sprites/spr_ruth.png",
+   "frame_width": 24,
+   "frame_height": 40,
+   "frame_count": 27,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_ruth_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ruth_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ruth_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ruth_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ruth_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ruth_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ruth_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ruth_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ruth_interact_down",
+     "name": "interact_down",
+     "frames": [
+      24,
+      25,
+      26
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 33,
+    "w": 10,
+    "h": 6
+   },
+   "source": "rig",
+   "note": "NPC 只在现实层"
+  },
+  {
+   "key": "spr_sheriff_caldwell",
+   "type": "spritesheet",
+   "file": "sprites/spr_sheriff_caldwell.png",
+   "frame_width": 24,
+   "frame_height": 40,
+   "frame_count": 29,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_sheriff_caldwell_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_sheriff_caldwell_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_sheriff_caldwell_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_sheriff_caldwell_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_sheriff_caldwell_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_sheriff_caldwell_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_sheriff_caldwell_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_sheriff_caldwell_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_sheriff_caldwell_interact_down",
+     "name": "interact_down",
+     "frames": [
+      24,
+      25,
+      26
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_sheriff_caldwell_folder_drop_down",
+     "name": "folder_drop_down",
+     "frames": [
+      27,
+      28
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 33,
+    "w": 10,
+    "h": 6
+   },
+   "source": "rig",
+   "note": "NPC 只在现实层"
+  },
+  {
+   "key": "spr_dr_fenn",
+   "type": "spritesheet",
+   "file": "sprites/spr_dr_fenn.png",
+   "frame_width": 24,
+   "frame_height": 40,
+   "frame_count": 27,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_dr_fenn_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_dr_fenn_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_dr_fenn_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_dr_fenn_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_dr_fenn_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_dr_fenn_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_dr_fenn_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_dr_fenn_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_dr_fenn_interact_down",
+     "name": "interact_down",
+     "frames": [
+      24,
+      25,
+      26
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 33,
+    "w": 10,
+    "h": 6
+   },
+   "source": "rig",
+   "note": "NPC 只在现实层"
+  },
+  {
+   "key": "spr_lydia_chen",
+   "type": "spritesheet",
+   "file": "sprites/spr_lydia_chen.png",
+   "frame_width": 24,
+   "frame_height": 40,
+   "frame_count": 29,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_lydia_chen_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_lydia_chen_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_lydia_chen_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_lydia_chen_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_lydia_chen_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_lydia_chen_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_lydia_chen_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_lydia_chen_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_lydia_chen_interact_down",
+     "name": "interact_down",
+     "frames": [
+      24,
+      25,
+      26
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_lydia_chen_smoke_down",
+     "name": "smoke_down",
+     "frames": [
+      27,
+      28
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 33,
+    "w": 10,
+    "h": 6
+   },
+   "source": "rig",
+   "note": "NPC 只在现实层"
+  },
+  {
+   "key": "spr_harvey_pike",
+   "type": "spritesheet",
+   "file": "sprites/spr_harvey_pike.png",
+   "frame_width": 24,
+   "frame_height": 40,
+   "frame_count": 27,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_harvey_pike_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_harvey_pike_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_harvey_pike_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_harvey_pike_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_harvey_pike_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_harvey_pike_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_harvey_pike_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_harvey_pike_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_harvey_pike_interact_down",
+     "name": "interact_down",
+     "frames": [
+      24,
+      25,
+      26
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 33,
+    "w": 10,
+    "h": 6
+   },
+   "source": "rig",
+   "note": "NPC 只在现实层"
+  },
+  {
+   "key": "spr_gus_albright",
+   "type": "spritesheet",
+   "file": "sprites/spr_gus_albright.png",
+   "frame_width": 24,
+   "frame_height": 40,
+   "frame_count": 29,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_gus_albright_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_gus_albright_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_gus_albright_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_gus_albright_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_gus_albright_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_gus_albright_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_gus_albright_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_gus_albright_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_gus_albright_interact_down",
+     "name": "interact_down",
+     "frames": [
+      24,
+      25,
+      26
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_gus_albright_wipe_down",
+     "name": "wipe_down",
+     "frames": [
+      27,
+      28
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 33,
+    "w": 10,
+    "h": 6
+   },
+   "source": "rig",
+   "note": "NPC 只在现实层"
+  },
+  {
+   "key": "spr_otis_miller",
+   "type": "spritesheet",
+   "file": "sprites/spr_otis_miller.png",
+   "frame_width": 24,
+   "frame_height": 40,
+   "frame_count": 27,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_otis_miller_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_otis_miller_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_otis_miller_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_otis_miller_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_otis_miller_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_otis_miller_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_otis_miller_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_otis_miller_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_otis_miller_interact_down",
+     "name": "interact_down",
+     "frames": [
+      24,
+      25,
+      26
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 33,
+    "w": 10,
+    "h": 6
+   },
+   "source": "rig",
+   "note": "NPC 只在现实层"
+  },
+  {
+   "key": "spr_marlene",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene.png",
+   "frame_width": 24,
+   "frame_height": 40,
+   "frame_count": 27,
+   "columns": 8,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_marlene_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_idle_left",
+     "name": "idle_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_idle_right",
+     "name": "idle_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_idle_up",
+     "name": "idle_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_walk_down",
+     "name": "walk_down",
+     "frames": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_walk_left",
+     "name": "walk_left",
+     "frames": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_walk_right",
+     "name": "walk_right",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_walk_up",
+     "name": "walk_up",
+     "frames": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_interact_down",
+     "name": "interact_down",
+     "frames": [
+      24,
+      25,
+      26
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 7,
+    "y": 33,
+    "w": 10,
+    "h": 6
+   },
+   "source": "rig",
+   "note": "NPC 只在现实层"
+  },
+  {
+   "key": "portrait_theo",
+   "type": "spritesheet",
+   "file": "portraits/portrait_theo.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0,
+    "worried": 1,
+    "scared": 2,
+    "happy": 3
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_june",
+   "type": "spritesheet",
+   "file": "portraits/portrait_june.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0,
+    "angry": 1,
+    "scared": 2,
+    "happy": 3
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_felix",
+   "type": "spritesheet",
+   "file": "portraits/portrait_felix.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0,
+    "happy": 1,
+    "worried": 2,
+    "scared": 3
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_ezra",
+   "type": "spritesheet",
+   "file": "portraits/portrait_ezra.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0,
+    "scared": 1
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_wren",
+   "type": "spritesheet",
+   "file": "portraits/portrait_wren.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_ruth",
+   "type": "spritesheet",
+   "file": "portraits/portrait_ruth.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_sheriff_caldwell",
+   "type": "spritesheet",
+   "file": "portraits/portrait_sheriff_caldwell.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_dr_fenn",
+   "type": "spritesheet",
+   "file": "portraits/portrait_dr_fenn.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_harvey_pike",
+   "type": "spritesheet",
+   "file": "portraits/portrait_harvey_pike.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_gus",
+   "type": "spritesheet",
+   "file": "portraits/portrait_gus.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_otis",
+   "type": "spritesheet",
+   "file": "portraits/portrait_otis.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_lydia",
+   "type": "spritesheet",
+   "file": "portraits/portrait_lydia.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "portrait_marlene",
+   "type": "spritesheet",
+   "file": "portraits/portrait_marlene.png",
+   "frame_width": 48,
+   "frame_height": 48,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [],
+   "frame_names": {
+    "neutral": 0
+   },
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+  },
+  {
+   "key": "photo_gray_spot",
+   "type": "image",
+   "file": "photos/photo_gray_spot.png",
+   "width": 48,
+   "height": 36,
+   "layer": "real",
+   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
+  },
+  {
+   "key": "photo_ezra_room",
+   "type": "image",
+   "file": "photos/photo_ezra_room.png",
+   "width": 48,
+   "height": 36,
+   "layer": "dark",
+   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
+  },
+  {
+   "key": "photo_soda_sign",
+   "type": "image",
+   "file": "photos/photo_soda_sign.png",
+   "width": 48,
+   "height": 36,
+   "layer": "dark",
+   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
+  },
+  {
+   "key": "photo_darkroom",
+   "type": "image",
+   "file": "photos/photo_darkroom.png",
+   "width": 48,
+   "height": 36,
+   "layer": "dark",
+   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
+  },
+  {
+   "key": "photo_father_badge",
+   "type": "image",
+   "file": "photos/photo_father_badge.png",
+   "width": 48,
+   "height": 36,
+   "layer": "real",
+   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
+  },
+  {
+   "key": "photo_crime_scene",
+   "type": "image",
+   "file": "photos/photo_crime_scene.png",
+   "width": 48,
+   "height": 36,
+   "layer": "real",
+   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
+  },
+  {
+   "key": "photo_final_backroom",
+   "type": "image",
+   "file": "photos/photo_final_backroom.png",
+   "width": 48,
+   "height": 36,
+   "layer": "dark",
+   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
+  },
+  {
+   "key": "photo_prologue_print",
+   "type": "spritesheet",
+   "file": "photos/photo_prologue_print.png",
+   "frame_width": 48,
+   "frame_height": 36,
+   "frame_count": 3,
+   "columns": 3,
+   "layer": "real",
+   "animations": [],
+   "frame_names": {
+    "closer_0": 0,
+    "closer_1": 1,
+    "closer_2": 2
+   },
+   "note": "序章显影盘里的相纸，3 张变体：重影越来越近（帧 0 → 2）"
+  },
+  {
+   "key": "spr_guardian_silhouette",
+   "type": "spritesheet",
+   "file": "sprites/spr_guardian_silhouette.png",
+   "frame_width": 64,
+   "frame_height": 96,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_guardian_silhouette_turn",
+     "name": "turn",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 1.5,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "note": "6.3 节雾中缓慢转身的守卫剪影，只出现一次；半透明，叠在雾层下"
+  },
+  {
+   "key": "ui_camera_viewfinder",
+   "type": "spritesheet",
+   "file": "ui/ui_camera_viewfinder.png",
+   "frame_width": 320,
+   "frame_height": 180,
+   "frame_count": 2,
+   "columns": 1,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_camera_viewfinder_shutter",
+     "name": "shutter",
+     "frames": [
+      1,
+      0
+     ],
+     "frame_rate": 12,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "frame": 0,
+    "flash": 1
+   },
+   "note": "拍照取景框全屏覆盖；按快门播 shutter（闪白 1 帧）"
+  },
+  {
+   "key": "ui_stealth_hide_hint",
+   "type": "spritesheet",
+   "file": "ui/ui_stealth_hide_hint.png",
+   "frame_width": 16,
+   "frame_height": 16,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "ui",
+   "animations": [
+    {
+     "key": "ui_stealth_hide_hint_pulse",
+     "name": "pulse",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "ui_chapter_end",
+   "type": "image",
+   "file": "ui/ui_chapter_end.png",
+   "width": 320,
+   "height": 180,
+   "layer": "ui",
+   "note": "章节结束画面底图：两条胶片之间写章节名和'未完待续'，文字由程序渲染",
+   "text_area": {
+    "x": 40,
+    "y": 60,
+    "w": 240,
+    "h": 60
+   },
+   "text_color": "#f3e2c0"
+  }
+ ],
+ "named_frames": {
+  "icon_item_flashlight": {
+   "sheet": "icons_items",
+   "frame": 0
+  },
+  "icon_item_battery": {
+   "sheet": "icons_items",
+   "frame": 1
+  },
+  "icon_item_walkie_talkie": {
+   "sheet": "icons_items",
+   "frame": 2
+  },
+  "icon_item_slingshot": {
+   "sheet": "icons_items",
+   "frame": 3
+  },
+  "icon_item_dad_camera": {
+   "sheet": "icons_items",
+   "frame": 4
+  },
+  "icon_item_film_roll": {
+   "sheet": "icons_items",
+   "frame": 5
+  },
+  "icon_item_gm_notebook": {
+   "sheet": "icons_items",
+   "frame": 6
+  },
+  "icon_item_spell_cards": {
+   "sheet": "icons_items",
+   "frame": 7
+  },
+  "icon_item_red_cellophane": {
+   "sheet": "icons_items",
+   "frame": 8
+  },
+  "icon_item_clipboard": {
+   "sheet": "icons_items",
+   "frame": 9
+  },
+  "icon_item_chalk": {
+   "sheet": "icons_items",
+   "frame": 10
+  },
+  "icon_item_pebble": {
+   "sheet": "icons_items",
+   "frame": 11
+  },
+  "icon_card_key": {
+   "sheet": "icons_items",
+   "frame": 12
+  },
+  "icon_card_eye": {
+   "sheet": "icons_items",
+   "frame": 13
+  },
+  "icon_card_tower": {
+   "sheet": "icons_items",
+   "frame": 14
+  },
+  "icon_card_lamp": {
+   "sheet": "icons_items",
+   "frame": 15
+  },
+  "icon_card_hand": {
+   "sheet": "icons_items",
+   "frame": 16
+  },
+  "ability_mark": {
+   "sheet": "ui_ability_icons",
+   "frame": 0
+  },
+  "ability_tune": {
+   "sheet": "ui_ability_icons",
+   "frame": 1
+  },
+  "ability_slingshot": {
+   "sheet": "ui_ability_icons",
+   "frame": 2
+  },
+  "ability_photo": {
+   "sheet": "ui_ability_icons",
+   "frame": 3
+  },
+  "ability_burn": {
+   "sheet": "ui_ability_icons",
+   "frame": 4
+  },
+  "icon_battery": {
+   "sheet": "icons_items",
+   "frame": 1,
+   "alias_of": "icon_item_battery"
+  },
+  "icon_pebble": {
+   "sheet": "icons_items",
+   "frame": 11,
+   "alias_of": "icon_item_pebble"
+  },
+  "icon_camera": {
+   "sheet": "icons_items",
+   "frame": 4,
+   "alias_of": "icon_item_dad_camera"
+  },
+  "icon_film": {
+   "sheet": "icons_items",
+   "frame": 5,
+   "alias_of": "icon_item_film_roll"
+  },
+  "icon_notebook": {
+   "sheet": "icons_items",
+   "frame": 6,
+   "alias_of": "icon_item_gm_notebook"
+  },
+  "icon_spell_cards": {
+   "sheet": "icons_items",
+   "frame": 7,
+   "alias_of": "icon_item_spell_cards"
+  },
+  "icon_cellophane": {
+   "sheet": "icons_items",
+   "frame": 8,
+   "alias_of": "icon_item_red_cellophane"
+  },
+  "icon_walkie": {
+   "sheet": "icons_items",
+   "frame": 2,
+   "alias_of": "icon_item_walkie_talkie"
+  },
+  "icon_clipboard": {
+   "sheet": "icons_items",
+   "frame": 9,
+   "alias_of": "icon_item_clipboard"
+  },
+  "icon_flashlight": {
+   "sheet": "icons_items",
+   "frame": 0,
+   "alias_of": "icon_item_flashlight"
+  },
+  "icon_slingshot": {
+   "sheet": "icons_items",
+   "frame": 3,
+   "alias_of": "icon_item_slingshot"
+  },
+  "icon_chalk": {
+   "sheet": "icons_items",
+   "frame": 10,
+   "alias_of": "icon_item_chalk"
+  }
+ }
+}

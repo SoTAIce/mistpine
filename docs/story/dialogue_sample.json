@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": { "name": "", "portrait": null },
+    "system": { "name": "", "portrait": null },
+    "char_theo": { "name": "西奥", "portrait": "portrait_theo" },
+    "char_june": { "name": "琼", "portrait": "portrait_june" },
+    "char_felix": { "name": "菲利克斯", "portrait": "portrait_felix" },
+    "npc_gus_albright": { "name": "古斯", "portrait": "portrait_gus" },
+    "npc_sheriff_caldwell": { "name": "考德威尔警长", "portrait": "portrait_sheriff_caldwell" },
+    "radio_police": { "name": "对讲机（警用频道）", "portrait": null }
+  },
+  "dialogues": {
+    "dlg_ch1_backroom_open": {
+      "start": "backroom_001",
+      "require_flags": ["flag_prologue_done"],
+      "nodes": {
+        "backroom_001": {
+          "speaker": "narrator",
+          "text": "周六上午十点。火箭街机厅后屋。台球桌上摊着《灰塔编年史》的地图，主持人的椅子空着。",
+          "next": "backroom_002"
+        },
+        "backroom_002": {
+          "speaker": "char_felix",
+          "text": "好，再来一个。为什么骷髅从来不去舞会？……因为它没有身体陪它去！哈！懂了吗？身——体——",
+          "emotion": "happy",
+          "next": "backroom_003"
+        },
+        "backroom_003": {
+          "speaker": "char_june",
+          "text": "懂了。这是你今天讲的第三遍。",
+          "emotion": "neutral",
+          "next": "backroom_004"
+        },
+        "backroom_004": {
+          "speaker": "char_theo",
+          "text": "十点零七分。他迟到一个小时零七分了。以斯拉从来不迟到。",
+          "emotion": "worried",
+          "next": "backroom_005"
+        },
+        "backroom_005": {
+          "speaker": "char_june",
+          "text": "可能他只是睡过头了。人类是会睡过头的，西奥，这不是什么阴谋。",
+          "next": "backroom_006"
+        },
+        "backroom_006": {
+          "speaker": "char_felix",
+          "text": "说不定他在写新剧情，写到把自己困在灰塔第十三层了。主持人被自己的地下城吃掉，多酷的结局。",
+          "emotion": "happy",
+          "next": "backroom_007"
+        },
+        "backroom_007": {
+          "speaker": "narrator",
+          "text": "琼手里拆开的对讲机突然发出一阵刺耳的杂音。",
+          "next": "backroom_008"
+        },
+        "backroom_008": {
+          "speaker": "radio_police",
+          "text": "……雾松初中……重复，雾松初中……失踪……格雷家的孩子……一号车请回话……",
+          "next": "backroom_009"
+        },
+        "backroom_009": {
+          "speaker": "char_june",
+          "text": "……这是警用频道。我没想调到这个。我发誓我没想。",
+          "emotion": "scared",
+          "next": "backroom_010"
+        },
+        "backroom_010": {
+          "speaker": "char_felix",
+          "text": "格雷家的孩子。镇上姓格雷的，就只有……",
+          "emotion": "scared",
+          "set_flags": ["flag_ezra_missing_known"],
+          "give": ["clue_ezra_missing"],
+          "next": "backroom_011"
+        },
+        "backroom_011": {
+          "speaker": "narrator",
+          "text": "两个人都看向西奥。",
+          "choices": [
+            {
+              "text": "\"我们得马上去找他。现在就去。\"",
+              "next": "backroom_012a",
+              "set_flags": ["flag_theo_resolve"]
+            },
+            {
+              "text": "（不说话，盯着主持人的空椅子）",
+              "next": "backroom_012b",
+              "set_flags": ["flag_theo_guilt_hint"]
+            },
+            {
+              "text": "\"昨晚……他是不是说过要留在学校？\"",
+              "next": "backroom_012c",
+              "set_flags": ["flag_theo_guilt_hint", "flag_theo_mentions_school"]
+            }
+          ]
+        },
+        "backroom_012a": {
+          "speaker": "char_theo",
+          "text": "我列个清单。第一，去哪儿。第二，问谁。第三……第三我还没想好，路上想。",
+          "emotion": "worried",
+          "next": "backroom_013"
+        },
+        "backroom_012b": {
+          "speaker": "char_felix",
+          "text": "……西奥？喂，西奥。你脸色好难看。",
+          "emotion": "worried",
+          "next": "backroom_012b_2"
+        },
+        "backroom_012b_2": {
+          "speaker": "char_theo",
+          "text": "没事。我没事。我们……我们得去找他。",
+          "emotion": "worried",
+          "next": "backroom_013"
+        },
+        "backroom_012c": {
+          "speaker": "char_june",
+          "text": "他是说过要冲洗照片。可你怎么知道是昨晚？他是跟你说的？",
+          "emotion": "neutral",
+          "next": "backroom_012c_2"
+        },
+        "backroom_012c_2": {
+          "speaker": "char_theo",
+          "text": "……他随口提了一句。先别管这个。",
+          "emotion": "worried",
+          "next": "backroom_013"
+        },
+        "backroom_013": {
+          "speaker": "npc_gus_albright",
+          "text": "（古斯推开门，把一盘薯条放在桌上，看了看三个人的脸，又看了看空椅子。）……前门有客人。走后门。插销又卡住了。",
+          "next": "backroom_014"
+        },
+        "backroom_014": {
+          "speaker": "char_june",
+          "text": "警察在学校，可他们不会让三个初一学生进去。我们先去哪儿？",
+          "choices": [
+            {
+              "text": "先去主街，问问警长到底发生了什么。",
+              "next": "backroom_015",
+              "set_flags": ["flag_first_dest_main_street"]
+            },
+            {
+              "text": "先去以斯拉家，他妈妈一定知道些什么。",
+              "next": "backroom_015",
+              "set_flags": ["flag_first_dest_gray_house"]
+            }
+          ]
+        },
+        "backroom_015": {
+          "speaker": "char_felix",
+          "text": "那就……今天的跑团改成真人版？没有主持人的那种。",
+          "emotion": "neutral",
+          "next": "backroom_016"
+        },
+        "backroom_016": {
+          "speaker": "char_theo",
+          "text": "（西奥用铅笔在写字板上把以斯拉的名字圈起来，在旁边写：主持人：？）……走吧。",
+          "emotion": "neutral",
+          "next": "backroom_017"
+        },
+        "backroom_017": {
+          "speaker": "char_theo",
+          "text": "琼，你来开门。那个插销只听你的。",
+          "emotion": "neutral",
+          "next": "backroom_018"
+        },
+        "backroom_018": {
+          "speaker": "char_june",
+          "text": "它不是听我的，是你们都不知道要先往上提再往左拧。机械原理，西奥。",
+          "emotion": "neutral",
+          "set_flags": ["flag_backroom_open_done", "flag_clueboard_unlocked"],
+          "next": "backroom_019"
+        },
+        "backroom_019": {
+          "speaker": "system",
+          "text": "线索板已解锁，按 [C] 打开。按 [Tab] 切换到琼，去后门按 [E] 打开插销。",
+          "next": null
+        }
+      }
+    },
+
+    "dlg_ch1_sheriff_check": {
+      "start": "sheriff_001",
+      "require_flags": ["flag_ezra_missing_known"],
+      "nodes": {
+        "sheriff_001": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "回家去，孩子们。这里没有你们能帮上忙的事。",
+          "next": "sheriff_002"
+        },
+        "sheriff_002": {
+          "speaker": "narrator",
+          "text": "（要说服她开口，得想清楚让谁来说、怎么说。）",
+          "check": {
+            "id": "check_sheriff",
+            "stat": "stat_speech",
+            "dc": 12,
+            "bonus_flags": {
+              "flag_showed_gray_spot_photos": 2
+            },
+            "mark_target": "obj_sheriff_folder",
+            "speaker_lock": null,
+            "success": "sheriff_pass",
+            "fail": "sheriff_fail"
+          }
+        },
+        "sheriff_pass": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "……门是从里面反锁的。红灯亮了一整夜。显影盘里泡着一张全黑的相纸。别的你们不用知道。现在，回家。",
+          "set_flags": ["flag_sheriff_check_pass"],
+          "give": ["clue_darkroom_locked"],
+          "next": null
+        },
+        "sheriff_fail": {
+          "speaker": "narrator",
+          "text": "警长摇摇头，转身进了警局。她手里的文件夹滑出一张照片，落在台阶上。菲利克斯飞快地把它捡了起来。",
+          "set_flags": ["flag_sheriff_check_fail"],
+          "give": ["clue_darkroom_locked"],
+          "next": null
+        }
+      }
+    }
+  }
+}
