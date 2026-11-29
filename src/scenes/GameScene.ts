@@ -21,6 +21,7 @@ import { DebugPanel } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { Director } from '../story/director';
 import { mapCheckpointId } from '../core/checkpoints';
+import { GameAudio } from '../audio';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
 
@@ -77,6 +78,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private hideExitLock = 0;
   /** 剧情导演（第一章事件） */
   director!: Director;
+  /** 音效（src/audio/，音效会话） */
+  audio: GameAudio | null = null;
   /** 最近一次通关的统计（标题画面/报告用） */
   lastRun: { sec: number; caught: number } | null = null;
   get crossingNow(): boolean { return this.crossing; }
@@ -125,6 +128,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.gOver = this.add.graphics().setDepth(20020);
     this.gHud = this.add.graphics().setDepth(30000).setScrollFactor(0);
     this.director = new Director(this);
+    this.audio = new GameAudio(this);
     this.setRoster(this.state.d.roster);
     this.debug = new DebugPanel(this);
     if (this.input.gamepad) this.inp.attachGamepad(this.input.gamepad);
@@ -1393,6 +1397,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const garble = r.garble === 'always' || (r.garble === 'auto' && a.layer === 'layer_dark' && !nearGate);
     const text = r.lines.map((l) => (garble ? [...l].map((c) => (this.rng() < TU.radio.garble_ratio ? '▒' : c)).join('') : l)).join(' ');
     this.hud.subtitle(`📻 ${DATA.characters[r.speaker]?.name ?? r.speaker}：${text}`, TU.radio.sec_per_line * r.lines.length);
+    this.audio?.radio(r.channel, TU.radio.sec_per_line * r.lines.length, garble);
     if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
     r.give?.forEach((g) => this.state.give(g));
   }
@@ -1950,6 +1955,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (june && (june === a || (june.layer === a.layer && june.mode === 'follow'))) { this.hud.subtitle(`${june === a ? '琼（自言自语）' : '琼（小声）'}：${text}`, 6); return; }
     if (this.radioMuted) { this.hud.toast('🔇 对讲机静音中（长按 V 打开）'); return; }
     this.hud.subtitle(`📻 琼：${text}`, 6);
+    this.audio?.radio(june?.mode === 'guard' ? 'whisper' : 'normal', 6, a.layer === 'layer_dark');
     if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', june?.mode === 'guard' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
   }
 
