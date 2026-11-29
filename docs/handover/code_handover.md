@@ -110,3 +110,11 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 调试用的段落跳转不会取消上一段的 `time.delayedCall`。在追逐中跳段，旧的 `scriptedChase` 可能在新地图上触发。只影响调试，不影响正常游玩。
 - 6.3 打坏路灯时，偶尔只引来一只叠影，或者石子没打中，要再打一次。
 - 跳段时，上一段的 toast（如"主街很长：按 B 骑车"）会残留到新场景。只影响调试。
+
+## 跨会话请求
+
+### 音效会话（2026-11-29，分支 `claude/audio-ch1`，详见 `docs/handover/audio_handover.md`）
+音效会话在 GameScene 里加了 6 行（import、`audio` 字段、`create()` 里 `new GameAudio(this)`、`radio()` 和 `speakHint()` 各一行 `this.audio?.radio(...)`），其余事件在 `src/audio/game_audio.ts` 里自己轮询。请程序会话方便时：
+1. 暂停菜单加"声音"子菜单：总音量、音乐、环境声、音效四个滑块 + 静音，调用 `getEngine().set({...})`（`src/audio`），设置会自动存到 localStorage。现在临时用快捷键 M（静音）和 - / =（总音量）。
+2. 音效轮询读了几个 private 字段：GameScene 的 `catching`、`shutterFlash`、`channel`、`hold`、`projectiles`，`ui/modals.ts` 的 `sel`、`items`、`shown`、`full`、`view`、`phase`、`result`、`hk`、`shownChoices`。改名不会报错，只会让对应声音不响。改这些字段时请通知音效会话，或者加公开的只读 getter。
+3. `main.ts` 的 Phaser 配置可以加 `audio: { noAudio: true }`（Phaser 自带的声音系统没用到）。
