@@ -12,9 +12,9 @@ const real = new Grid(W, H, ' ');
 real.rect(0, 0, 39, 21, 'Y');
 real.rect(1, 1, 38, 17, '=');                  // 外围硬地
 real.rect(17, 7, 23, 11, 'a');                 // 水塔底下的深色地面
-real.rect(22, 17, 24, 21, ':');                // 南来的土路
 real.rect(10, 17, 30, 20, '.');                // 铁丝网外的草地
-real.rect(10, 18, 30, 18, '.'); real.rect(22, 18, 24, 18, ':');
+real.rect(22, 17, 24, 21, ':');                // 南来的土路（2026-11-29 改到草地之后铺：原来被草地盖掉，只剩 y18、y21 两条一格宽的土）
+real.rect(10, 16, 30, 16, 'c');                // 硬地南缘的路缘石：把柏油和草地、土路隔开（地面过渡一格只能画一种高材质，style_guide 7.2）
 for (let x = 10; x <= 30; x++) chain(real, x, 18, true);   // 铁丝网 + 栏杆（现实）
 real.piece(25, 19, 'tiles_forest_edge', 'guard_booth', 2, 3); // 外岗亭
 for (let y = 2; y <= 5; y++) for (let x = 3; x <= 11; x++) real.put(x, y, gid(NR, 'dock_edge'), true); // 卡车装卸区

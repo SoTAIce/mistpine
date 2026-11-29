@@ -12,6 +12,7 @@ const SET_KEYS = [
   'tiles_common_ground', 'tiles_common_house', 'tiles_common_interior', 'tiles_dark_photomoss', 'tiles_dark_chalk_symbols',
   'tiles_common_wall', 'tiles_forest', 'tiles_school', 'tiles_noise_floor', 'tiles_furniture', 'tiles_fence',
   'tiles_backroom', 'tiles_main_street', 'tiles_forest_edge', 'tiles_northridge',
+  'tiles_ground_trans', // 2026-11-29 追加：地面转角过渡。只能加在末尾，否则前面所有图集的 firstgid 都会变
 ];
 export const TILESETS = [];
 {
@@ -75,6 +76,60 @@ export const LEGEND = {
   // 感光苔（暗面）：地面 + dark_moss
   'm': { gid: I('floor_a'), moss: true }, 'M': { gid: G('grass_a'), moss: true },
 };
+
+// ───────────────────────── 地面过渡（style_guide 7.2） ─────────────────────────
+// 参与过渡的字符 → 材质。c（路缘石）、- i（路面标线）、吵地面、苔、密林等不参与（返回 undefined）。
+export const GROUND_MAT = {
+  '.': 'grass', ',': 'grass', "'": 'grass', ';': 'grass',
+  ':': 'dirt', 'd': 'dirt',
+  '_': 'sidewalk', 'x': 'sidewalk',
+  '=': 'asphalt', 'a': 'asphalt',
+};
+const MAT_PRI = { grass: 4, dirt: 3, sidewalk: 2, asphalt: 1 };
+const ORTH = [['n', 0, -1], ['s', 0, 1], ['w', -1, 0], ['e', 1, 0]];
+const DIAG = [['nw', -1, -1], ['ne', 1, -1], ['sw', -1, 1], ['se', 1, 1]];
+/**
+ * 照 art/scripts/gen_polish.py 的 pick_trans 翻译。mat(x,y) 返回材质或 undefined。
+ * 返回 tiles_ground_trans 的帧名，或 null（用普通瓦片）。
+ */
+export function pickTrans(mat, x, y) {
+  const b = mat(x, y);
+  if (!MAT_PRI[b]) return null;
+  const higher = (m) => MAT_PRI[m] > MAT_PRI[b];
+  const best = (dirs) => dirs.map(([, dx, dy]) => mat(x + dx, y + dy)).filter(higher).sort((p, q) => MAT_PRI[q] - MAT_PRI[p])[0];
+  let a = best(ORTH);
+  if (a) {
+    const sides = ORTH.filter(([, dx, dy]) => mat(x + dx, y + dy) === a).map(([k]) => k).join('');
+    if (sides.length === 1) return `${a}_${b}_edge_${sides}`;
+    if (['nw', 'ne', 'sw', 'se'].includes(sides)) return `${a}_${b}_out_${sides}`;
+    return `${a}_${b}_edge_${sides[0]}`; // 对边 / 三边：一格宽，退化成第一条边
+  }
+  a = best(DIAG);
+  if (a) return `${a}_${b}_in_${DIAG.find(([, dx, dy]) => mat(x + dx, y + dy) === a)[0]}`;
+  return null;
+}
+/**
+ * 过渡的问题格（自检用）：
+ *  - mixed：一格的 8 邻里有两种不同的高材质（只能画一种，另一种是硬边）
+ *  - narrow：对边或三边都是同一种高材质（一格宽的低材质，退化成单边）
+ */
+export function transIssues(grid) {
+  const mat = (x, y) => GROUND_MAT[grid.get(x, y)];
+  const out = { mixed: [], narrow: [] };
+  for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) {
+    const b = mat(x, y);
+    if (!MAT_PRI[b]) continue;
+    const hs = new Set([...ORTH, ...DIAG].map(([, dx, dy]) => mat(x + dx, y + dy)).filter((m) => MAT_PRI[m] > MAT_PRI[b]));
+    if (hs.size > 1) out.mixed.push([x, y, [...hs].join('/')]);
+    const f = pickTrans(mat, x, y);
+    if (f && f.includes('_edge_')) {
+      const a = f.split('_')[0];
+      const n = ORTH.filter(([, dx, dy]) => mat(x + dx, y + dy) === a).length;
+      if (n > 1) out.narrow.push([x, y, f]);
+    }
+  }
+  return out;
+}
 
 const WALL_TOP = { '': 'wall_top', n: 'wall_top_n', s: 'wall_top_s', w: 'wall_top_w', e: 'wall_top_e', nw: 'wall_top_nw', ne: 'wall_top_ne', sw: 'wall_top_sw', se: 'wall_top_se', ns: 'wall_top_ns', we: 'wall_top_we' };
 
@@ -150,7 +205,14 @@ export function buildMap(def) {
   const face = def.wallFace ?? 'wall_face';
   for (const g of [real, dark]) if (g.w !== w || g.h !== h) throw new Error(`${id}: 网格尺寸不符`);
   const L = (c) => { const x = LEGEND[c]; if (!x) throw new Error(`${id}: 未知字符 '${c}'`); return x; };
-  const ground = (g) => g.a.map((c, i) => (L(c).wall ? g.wallGid(i % w, Math.floor(i / w), face) : L(c).gid));
+  const ground = (g) => {
+    const mat = (x, y) => GROUND_MAT[g.get(x, y)];
+    return g.a.map((c, i) => {
+      if (L(c).wall) return g.wallGid(i % w, Math.floor(i / w), face);
+      const t = def.noTrans ? null : pickTrans(mat, i % w, Math.floor(i / w));
+      return t ? gid('tiles_ground_trans', t) : L(c).gid;
+    });
+  };
   const solidG = gid('tiles_common_house', 'foundation');
   const collision = (g) => g.a.map((c, i) => (L(c).solid || g.blk[i] ? solidG : 0));
   const deco = (g) => g.a.map((c, i) => g.deco[i] || L(c).deco || 0);

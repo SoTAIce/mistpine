@@ -89,7 +89,7 @@ const triggers = [
   { type: 'exit', id: 'exit_main_street_to_forest', to_map: 'map_forest_edge', to_spawn: 'spawn_from_main_street', requires_flag: 'flag_deduced_tower', x: 58, y: 0, w: 2, h: 1 },
   { type: 'checkpoint', cp_id: 'cp_main_street', id: 'cp_main_street', x: 2, y: 6, w: 10, h: 2 },
   { type: 'trigger', id: 'trg_main_street_bike_hint', x: 4, y: 6, w: 5, h: 2, note: '第 2 段出后屋：提示 B 骑车' },
-  { type: 'trigger', id: 'trg_main_street_soda_peek', x: 25, y: 6, w: 5, h: 3, note: '靠近汽水招牌：提示可以窥视（V）' },
+  { type: 'trigger', id: 'trg_main_street_soda_peek', x: 25, y: 6, w: 5, h: 3, note: '靠近汽水招牌：提示可以窥视（X）' },
 ];
 
 export default {
