@@ -97,6 +97,9 @@ python art/scripts/build_all.py   # 重新生成全部美术（需要 Python + P
 
 ### P0：收尾第一章
 
+> 2026-11-29 云端主会话：第 1 到 3 项已完成，分支 `claude/p0-ch1-wrapup`。修复后从标题完整通关一次，关掉无敌，被抓 0 次，游戏内活动时间 5 分 54 秒。修了 3 个 bug，新增裁决 GDD §11 #41、#42。详细结果见 `docs/handover/code_handover.md` 的"第四轮"，以及关卡 README 第 4、5 节。下一步是第 4 项：用户试玩。
+
+
 1. **关卡**：重走第 6 段（6.1 小屋、6.2 环线和烧印墙、6.3 外围追逐），关掉无敌确认能过。然后更新 `src/data/maps/ch1/README.md` 的第 4、5 节（标出哪些已由程序实现、哪些已在 GDD §11 第 29 到 40 条裁决）和 `missing_tiles.md`（哪些已替换、哪些还缺）。
 2. **程序**：用生产构建，关掉无敌，从标题完整通关一遍。重点检查：4.4 拐角的两种解法（聚光定住、冲刺跑过）都能成立（GDD #37）；新瓦片显示正常；进图检查点；对讲机指令菜单。更新 `docs/handover/code_handover.md`。
 3. **机制**：把 GDD #40（琼守门期间不能被叫回）和对讲机指令菜单的规则写进 systems.md §9.3。
@@ -118,3 +121,22 @@ python art/scripts/build_all.py   # 重新生成全部美术（需要 Python + P
 - 用自动化工具测试时，标题菜单偶尔会漏掉按键（可能只是合成按键太快），真人试玩时留意一下。
 - 跟随间距 20 px 小于角色宽 24 px，队伍走路时会轻微重叠，看起来像排队，暂时没改。
 - `art/concepts/out/` 是概念图转换的中间草稿，不参与构建。
+
+## 8. 用量约束和暂停状态（2026-11-29）
+
+**用户规定**：5 小时用量达到约 50% 时，总控要暂停所有会话。各会话先提交、推送，并在自己的交接文档里记下工作状态，然后等待。总控可以用 `list_events`（kinds: `rate_limit_event`）读到 `five_hour.utilization`。
+
+**这次暂停时（用量约 92%，用户说明规则时已经超过 50%）的状态：**
+
+| 会话 | session | 分支 / PR | 状态 |
+|---|---|---|---|
+| 总控 | session_01YKb66iK4dFTeSBAQtTHR1G | `claude/p0-ch1-wrapup` / #1 | P0 第 1–3 项完成；GDD 新增 #41–44。等用户合并 #1 |
+| 剧情 | session_01YKb66gnDx9W1yxm4xgsRca | `claude/story-ch1-polish` / #2 | 本轮完成 |
+| 机制 | session_01YKb66hyvwXiozPe55os9fP | `claude/mechanics-ch1-polish` / #3 | 本轮完成；`docs/mechanics/audio.md` 是音效需求草稿 |
+| 美术 | session_01YKb66fqLCrSM2p3kLx5eCv | `claude/art-ch1-polish` / #4 | 本轮完成 |
+| 程序 | session_01YKb66fBnzLkfm5RvpsRT7C | `claude/code-ch1-polish` | 已叫停，见 code_handover"第五轮（暂停）"。任务：晾挂底片精灵、清理调试残留、层切换过场，以及机制转来的四项（#43、#44 检查点、坏路灯 14 s、弹弓锁定、被抓痕迹记在被抓的人身上） |
+| 关卡 | session_01YKb66iyMEg2LDRa6ywsVsR | `claude/level-ch1-polish`（基于 #4） | 已叫停，见 level_handover"暂停记录"。任务：接入地面过渡瓦片、修正窥视备注的按键、加坏路灯盲区自检 |
+
+**恢复后的顺序**：用户合并 #1 → 总控依次验收 #2、#3、#4 → 程序和关卡把暂停的工作做完并开 PR → 程序下一轮接入美术的门、躲柜过场、手指特写、标题 Logo → 用户试玩。
+
+**等用户决定**：音效要不要现在做、由谁做（总控建议用 Web Audio 代码合成）；标题字概念图要不要在本地用 Gemini 出（可选）。
