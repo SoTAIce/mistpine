@@ -615,6 +615,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         if (this.inp.releasedAfterMs('flashlight') < F.hold_threshold_ms && a.battery > 0) a.flashlightOn = !a.flashlightOn;
         a.focus = false;
       }
+      // 在对白/过场期间松开 F 时，justUp 会被吞掉；按"现在没按住"兜底，否则聚光会一直卡住（耗电、重复烧印）
+      if (!this.inp.isDown('flashlight')) a.focus = false;
     }
     if (a.flashlightOn && a.focus) this.focusAimAssist();
     if (a.flashlightOn) {
@@ -1738,6 +1740,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const card = this.state.d.inventory.equipped_spell_card;
     for (const o of w.objects.values()) {
       if (o.def.type !== 'burn_spot' || !w.existsIn(o, a.layer)) continue;
+      // 已经烧对了，或者烧的就是现在这张卡：不再重复触发（换一张卡才重新烧）
+      if (o.s.burned && (o.s.burned === o.def.props.correct_symbol || o.s.burned === card)) { this.burnProgress.set(o.def.id, 0); continue; }
       const lit = !!card && a.focus && this.beamAt(o.def.x, o.def.y, a.layer, true) === 'focus';
       let t = this.burnProgress.get(o.def.id) ?? 0;
       t = lit ? t + dt : Math.max(0, t - B.decay_per_sec * dt);
