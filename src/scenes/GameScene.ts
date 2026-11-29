@@ -775,6 +775,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         if (m.layer !== 'layer_dark' || m.hidden) continue;
         const d = Math.hypot(m.x - mo.x, m.y - mo.y);
         if (d <= TU.noise.breath_range && mo.breathTimer <= 0) { mo.brain.hear({ x: m.x, y: m.y }, false, env); mo.breathTimer = 1; }
+        // GDD §11 #41：剧本强制追逐里，跟随中的队友不判抓（位置由 AI 决定，玩家控制不了），只判当前角色
+        if (mo.state === 'SCRIPTED_CHASE' && m !== this.active && m.mode === 'follow') continue;
         if (d <= mo.brain.def.catch_radius && mo.state !== 'STUNNED' && !w.isSafe('layer_dark', m.x, m.y, zones) && !this.godMode) { this.caught(m); return; }
       }
     }
@@ -814,7 +816,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (!this.checkpoint) return;
     const cur = this.state.serialize();
     const snap = this.checkpoint.snap;
+    const playTime = this.playTime;
     this.applySave(snap);
+    this.playTime = playTime; // 游戏时间不回滚（尾声显示的"游戏时间"要算上被抓后重来的时间）
     const d = this.state.d;
     d.clues = cur.clues;
     d.deductions = cur.deductions;
