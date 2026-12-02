@@ -8,6 +8,7 @@ import { findPath } from '../world/pathfinding';
 import type { GameScene } from '../scenes/GameScene';
 import { jumpToSegment } from '../story/segments';
 import { HALF_TILE, TILE } from '../core/units';
+import { currentTarget, guidePoint } from '../game/guide_runtime';
 
 const KC: Record<string, number> = {
   W: 87, A: 65, S: 83, D: 68, E: 69, F: 70, R: 82, G: 71, B: 66, X: 88, Q: 81, C: 67, I: 73, P: 80, V: 86, L: 76, M: 77, CTRL: 17,
@@ -124,5 +125,11 @@ export function installTestkit(game: Phaser.Game): void {
   /** 跳到第一章某段开头并推进开场对白 */
   const jump = async (key: string) => { jumpToSegment(S(), key); await run(500); await advance(); };
   const caught = () => Number(S().state.d.vars.var_catch_count ?? 0);
-  Object.assign(window, { run, holdRun, tap, goto, use, face, advance, busy, releaseAll, S, jump, caught });
+  /** 当前目标的指引点（目标物件或通往它的出口），格坐标 */
+  const target = () => {
+    const s = S(); const t = currentTarget(s.state.d.objectives.active);
+    const gp = s.world ? guidePoint(s.world.id, t, (f) => s.state.hasFlag(f)) : null;
+    return { obj: t?.obj ?? null, map: t?.map ?? null, object: t?.object ?? null, kind: gp?.kind ?? null, tx: gp ? Math.floor(gp.x / TILE) : null, ty: gp ? Math.floor(gp.y / TILE) : null };
+  };
+  Object.assign(window, { run, holdRun, tap, goto, use, face, advance, busy, releaseAll, S, jump, caught, target });
 }

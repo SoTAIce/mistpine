@@ -152,3 +152,35 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 ### 给其他会话
 - **音效会话**：`src/audio/game_audio.ts` 的快捷键改成 Ctrl+M（GDD #48），只动了那一行和提示文本。新加的两个面板（`LogModal`、`SketchMapModal`）不是 `ListMenu`，按键音不会响，需要的话音效会话自己加。
 - **主会话**：HANDOVER §3 写的"F1 或 ` 打开调试面板"在正式构建里要加 `?debug` 了，方便时更新一下。
+
+## V3 分辨率与整图背景（2026-12-02，分支 `claude/code-v3-background-57c440`，已按主会话通知暂停）
+
+> **状态：暂停（WIP）。** 主会话通知 GDD §11 #55 改了方案：#53 的 V3（480×270、网格 24）作废，游戏逻辑保留 16 单位一格，改为高清画布 + 镜头放大、素材每格 64 像素。下面列出做了什么、新方案下哪些要撤回、哪些能保留。等主会话通知再按 #55 实现。
+
+### 已做的（都在这个分支上，构建和 70 项单测通过）
+| 项 | 位置 | 新方案下 |
+|---|---|---|
+| 单位常量 `TILE=24`、`px()`（旧像素 ×1.5）、`VIEW_W/H=480×270`；代码里写死的 `* 16`、`/ 16`、`+ 8` 换成常量，零散像素字面量包成 `px(n)` | `src/core/units.ts`，GameScene / world / watcher / director / lighting / afterimage / testkit / surfaces / guide | **撤回 ×1.5 和 24**（逻辑回到 16 单位）。但"常量化"本身可以留：把 `TILE` 改回 16、`PX` 改回 1，`px()` 就变成恒等，改动最小 |
+| tuning / monsters / abilities 按像素的数值 ×1.5 | `src/data/tuning.json`、`monsters.json`、`abilities.json` | **撤回**（`git checkout main -- src/data/tuning.json src/data/monsters.json src/data/abilities.json`） |
+| 加载地图时物件坐标、触发区、路径、`radius` 属性按 `TILE / tilewidth` 换算；`ParsedMap` 新增 `src_tile` | `src/world/tiled.ts` | `TILE=16` 时换算系数自动为 1，可保留（以后地图真改格子尺寸也能用） |
+| 音效距离换算：混音表按旧像素，进 `mix.ts` 前除以 `PX` | `src/audio/game_audio.ts` | `PX=1` 时无影响，可保留或撤回 |
+| 脚部碰撞盒 `footBox(m, key, scale)`：body 乘以精灵显示倍数，上下限按 `px()` | `src/assets/manifest.ts` | 保留接口；新方案的 scale 是"显示尺寸 / 帧尺寸" |
+| DOM UI CSS 数值 ×1.5、字号取整（12/11/9） | `src/ui/style.css` | **撤回或重排**：新方案画布是高清，--z 的含义要重新定 |
+| **整图背景**：manifest 有 `bg_<map_id>_real/_dark`（带不带 `map_` 前缀都认）就用整图代替地面/装饰瓦片，切暗面层换图，窥视时另一层背景 30% 叠加；感光苔瓦片仍画在背景上（会变化）；碰撞照旧读 collision 层；尺寸不对时拉伸并警告 | `src/game/world.ts` `buildBackgrounds / setView` | **保留**。新方案下背景按"地图格数 × 16 世界单位"的显示尺寸贴（现在是 setDisplaySize 到 `w*TILE × h*TILE`，TILE 改 16 即可） |
+| `?bgtest`：没有背景图时用代码按碰撞层画一张测试背景（渐变 + 网格 + 墙格），核对对齐 | `world.ts makeTestBackground` | 保留（调试用） |
+| **_c 精灵**：有 `spr_<角色>_c` 就用（角色、NPC、叠影、物件都走 `pickTex`），暗面变体认 `<key>_dark` 和 `<名>_dark_c`；旧贴图显示倍数由 `texScale()` 决定 | `src/assets/v3.ts`、`member.ts`、`monster.ts`、`world.ts` | **保留**机制；`texScale` 要改成"按显示尺寸缩放"（64 像素/格素材 → 缩到 16 单位/格） |
+| **`?oldart`**：强制旧美术（不用背景图和 _c 精灵） | `src/core/units.ts oldArtForced`、`v3.ts` | **保留** |
+| testkit 加 `target()`（当前目标的指引点，格坐标） | `src/dev/testkit.ts` | 保留 |
+| `.claude/launch.json` 加 `v3-dev`（5182）、`v3-preview`（5181） | | 保留 |
+| 单测 `src/tests/v3.test.ts`（坐标换算、radius、物件不出界、贴图倍数、背景 key、?oldart、碰撞框）；`watcher.test.ts` 改用 `TILE` | | 撤回 24 时把期望值改回 16 单位 |
+
+### 验证做到哪里
+- 整图背景三条路径都在开发服务器里实测过：`?bgtest` 生成图（碰撞格与背景对齐）、临时放一张真实 PNG + manifest 条目（`bg_map_main_street_real/dark`，1536×480）、切暗面层换背景、`?oldart` 回到瓦片。临时文件已删除，`public/assets/` 没有改动。
+- 临时 `spr_theo_c`（36×54，带 body）实测：用了 _c、缩放 1、碰撞框按 body；其余角色是旧精灵 ×1.5。
+- 完整通关（生产构建 5181 + `?testkit`，无敌关）做到 **6.2 烧印完成**，被抓 0 次，游戏内时间 474 s。新尺寸下的手感记录：
+  - 4.1 弹弓打铃 → 奥蒂斯走过去 → 侧门溜进体育馆，未被发现（第一次因为走过奥蒂斯去铃的路线被发现，换成等他到铃边再走就过了）。
+  - 4.3 感光苔：普通光 144 px 照开两道苔；锁柜躲藏教学正常；长走廊用"教室 B 躲藏等它走过"解法通过。
+  - 4.4 拐角：截击叠影在约 160 px 外，聚光 1.4 s 定住（定住时 56 px），之后跑回暗房，0 次被抓。
+  - 5：冲洗、取照片、两次推论正常。6.1 挂玻璃纸、琼守门正常。6.2 等环线叠影到左下 → 东侧绕到墙下 → 聚光 3.4 s 烧上钥匙。
+  - 没做：6.3 外围追逐和尾声。
+- 因为新方案要撤回 ×1.5，这次通关的数值结论只说明"整体等比放大后手感不变"，对新方案参考意义有限。
