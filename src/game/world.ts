@@ -5,6 +5,8 @@ import type { GameState } from '../core/state';
 import type { MapObject, ParsedMap } from '../world/tiled';
 import { nearestPassable, type Pt } from '../world/pathfinding';
 import { DATA } from '../data';
+import { HALF_TILE, TILE, bgKeys, bgTestForced, px, texScale } from '../core/units';
+import { OLD_ART, pickTex } from '../assets/v3';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
 const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned'];
@@ -36,11 +38,13 @@ export class WorldMap {
   readonly id: string;
   readonly w: number;
   readonly h: number;
-  readonly tile = 16;
+  readonly tile = TILE;
   readonly objects = new Map<string, WObj>();
   private tilemap!: Phaser.Tilemaps.Tilemap;
   private tilemapDark!: Phaser.Tilemaps.Tilemap;
   private tl: Record<string, Phaser.Tilemaps.TilemapLayer | null> = {};
+  /** 整图背景（GDD §11 #54）：有就代替该层的地面/装饰瓦片显示，碰撞照旧读 collision 图层 */
+  private bg: Record<'real' | 'dark', Phaser.GameObjects.Image | null> = { real: null, dark: null };
   private moss = new Map<number, MossCell>();
   private time = 0;
 
@@ -49,6 +53,7 @@ export class WorldMap {
     this.w = parsed.width;
     this.h = parsed.height;
     this.buildTilemap();
+    this.buildBackgrounds();
     for (const def of parsed.objects) this.addObject(def);
     parsed.tiles.dark_moss?.forEach((v, i) => { if (v >= 0) this.moss.set(i, { lit: 0, open: 0, regrow: 0 }); });
   }
@@ -82,19 +87,71 @@ export class WorldMap {
       const tm = dark ? this.tilemapDark : this.tilemap;
       if (!tm.getLayer(name)) { this.tl[name] = null; continue; }
       const l = tm.createLayer(name, dark ? setsDark : setsReal, 0, 0);
-      if (l) l.setDepth(name.endsWith('moss') ? 1 : name.endsWith('deco') ? 0.5 : 0);
+      // 旧地图是 16 像素格：瓦片放大到运行时网格（过渡用，V3 地图 = 1 倍）
+      if (l) l.setScale(this.parsed.tile / this.parsed.src_tile).setDepth(name.endsWith('moss') ? 1 : name.endsWith('deco') ? 0.5 : 0);
       this.tl[name] = l;
     }
   }
+
+  /** 背景图：manifest 的 bg_<map_id>_real / _dark。尺寸应 = 地图格数 × 24，不一致时拉伸并警告 */
+  private buildBackgrounds(): void {
+    const W = this.w * TILE, H = this.h * TILE;
+    for (const lk of ['real', 'dark'] as const) {
+      let key = OLD_ART ? undefined : bgKeys(this.id, lk).find((k) => this.scene.textures.exists(k));
+      if (!key && bgTestForced() && !OLD_ART) key = this.makeTestBackground(lk);
+      if (!key) continue;
+      const img = this.scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(-1);
+      if (img.width !== W || img.height !== H) {
+        console.warn(`[world] 背景 ${key} 是 ${img.width}×${img.height}，地图应为 ${W}×${H}（${this.w}×${this.h} 格 × ${TILE}），已拉伸`);
+        img.setDisplaySize(W, H);
+      }
+      this.bg[lk] = img;
+    }
+  }
+
+  /** ?bgtest：按碰撞图层画一张测试背景（渐变底 + 24 格网格 + 墙格），用来核对背景和碰撞是否对齐 */
+  private makeTestBackground(lk: 'real' | 'dark'): string {
+    const key = `bg_test_${this.id}_${lk}`;
+    if (this.scene.textures.exists(key)) return key;
+    const W = this.w * TILE, H = this.h * TILE;
+    const tex = this.scene.textures.createCanvas(key, W, H)!;
+    const g = tex.getContext();
+    const grad = g.createLinearGradient(0, 0, W, H);
+    if (lk === 'real') { grad.addColorStop(0, '#3a4a5a'); grad.addColorStop(1, '#5a4a3a'); }
+    else { grad.addColorStop(0, '#101828'); grad.addColorStop(1, '#281018'); }
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    const col = this.parsed.tiles[`${lk}_collision`];
+    g.fillStyle = lk === 'real' ? 'rgba(20,20,20,0.75)' : 'rgba(0,0,0,0.8)';
+    if (col) col.forEach((v, i) => { if (v >= 0) g.fillRect((i % this.w) * TILE, Math.floor(i / this.w) * TILE, TILE, TILE); });
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1;
+    for (let x = 0; x <= W; x += TILE) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); }
+    for (let y = 0; y <= H; y += TILE) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.font = '10px monospace';
+    g.fillText(`BGTEST ${this.id} ${lk} ${W}x${H}`, 4, 12);
+    tex.refresh();
+    return key;
+  }
+
+  /** 该层是否用整图背景 */
+  hasBackground(view: LayerId): boolean { return !!this.bg[layerKey(view)]; }
 
   /** 视图层：显示哪一层；overlay = 窥视时叠加的另一层（30% 透明） */
   setView(view: LayerId, overlay: LayerId | null = null, overlayAlpha = 0.3): void {
     for (const [name, l] of Object.entries(this.tl)) {
       if (!l) continue;
       const lk = name.startsWith('real') ? 'layer_real' : 'layer_dark';
-      if (lk === view) { l.setVisible(true).setAlpha(1).setDepth(name.endsWith('moss') ? 1 : 0); }
+      // 有整图背景的层：地面/装饰瓦片不显示（感光苔会变化，仍然画在背景上）
+      if (this.bg[layerKey(lk)] && !name.endsWith('moss')) { l.setVisible(false); continue; }
+      if (lk === view) { l.setVisible(true).setAlpha(1).setDepth(name.endsWith('moss') ? 1 : name.endsWith('deco') ? 0.5 : 0); }
       else if (lk === overlay) { l.setVisible(true).setAlpha(overlayAlpha).setDepth(9000); }
       else l.setVisible(false);
+    }
+    for (const lk of ['layer_real', 'layer_dark'] as LayerId[]) {
+      const b = this.bg[layerKey(lk)];
+      if (!b) continue;
+      if (lk === view) b.setVisible(true).setAlpha(1).setDepth(-1);
+      else if (lk === overlay) b.setVisible(true).setAlpha(overlayAlpha).setDepth(8999);
+      else b.setVisible(false);
     }
     for (const o of this.objects.values()) this.refreshSprite(o, view);
   }
@@ -111,13 +168,13 @@ export class WorldMap {
     const diff = this.state.objectDiff(this.id, def.id) ?? {};
     const o: WObj = { def, s: { ...defaults, ...diff }, defaults, flicker: 0, flickerPulse: 0, justLit: false, markedUntil: 0, occupants: [] };
     if (!['spawn', 'monster', 'npc'].includes(def.type)) {
-      o.sprite = this.scene.add.image(def.x, def.y, 'obj_inspect').setOrigin(0.5, 0.5);
+      o.sprite = this.scene.add.image(def.x, def.y, 'obj_inspect').setOrigin(0.5, 0.5).setScale(texScale('obj_inspect'));
     }
     if (def.type === 'npc') {
       const npcId = String(p.npc ?? def.id);
       const cand = [`spr_${npcId}`, DATA.characters[npcId]?.sprite, `spr_${npcId.replace(/^(npc|char)_/, '')}`].filter(Boolean) as string[];
-      const tex = cand.find((k) => this.scene.textures.exists(k)) ?? 'spr_npc_generic';
-      o.sprite = this.scene.add.image(def.x, def.y + 8, tex).setOrigin(0.5, 1);
+      const tex = pickTex(this.scene, cand.find((k) => this.scene.textures.exists(k)) ?? 'spr_npc_generic');
+      o.sprite = this.scene.add.image(def.x, def.y + px(8), tex).setOrigin(0.5, 1).setScale(texScale(tex));
     }
     this.objects.set(def.id, o);
   }
@@ -174,9 +231,12 @@ export class WorldMap {
       case 'door_locked': tex = o.s.open ? 'obj_door_open' : 'obj_door_closed'; break;
       default: visible = false;
     }
-    if (t !== 'npc' && sp.texture.key !== tex) sp.setTexture(tex);
+    if (t !== 'npc') {
+      tex = pickTex(this.scene, tex);
+      if (sp.texture.key !== tex) sp.setTexture(tex).setScale(texScale(tex));
+    }
     sp.setVisible(visible);
-    sp.setDepth(t === 'door' ? 2 : sp.y + (t === 'npc' ? 0 : -8));
+    sp.setDepth(t === 'door' ? 2 : sp.y + (t === 'npc' ? 0 : -px(8)));
   }
 
   // ───────── 碰撞 ─────────
@@ -207,7 +267,7 @@ export class WorldMap {
       const solid = ((t === 'door' || t === 'door_locked') && !o.s.open) || t === 'hide_spot' || (t === 'npc' && layer === 'layer_real') || t === 'noise_target';
       if (!solid) continue;
       const ox = o.pos?.x ?? o.def.x, oy = o.pos?.y ?? o.def.y;
-      if (Math.floor(ox / 16) === tx && Math.floor(oy / 16) === ty) return true;
+      if (Math.floor(ox / TILE) === tx && Math.floor(oy / TILE) === ty) return true;
     }
     return false;
   }
@@ -218,8 +278,8 @@ export class WorldMap {
 
   /** 角色脚下碰撞盒（中心 x,y，半宽 hw，半高 hh）是否被挡 */
   boxBlocked(layer: LayerId, x: number, y: number, hw = 5, hh = 3): boolean {
-    const x0 = Math.floor((x - hw) / 16), x1 = Math.floor((x + hw - 0.01) / 16);
-    const y0 = Math.floor((y - hh) / 16), y1 = Math.floor((y + hh - 0.01) / 16);
+    const x0 = Math.floor((x - hw) / TILE), x1 = Math.floor((x + hw - 0.01) / TILE);
+    const y0 = Math.floor((y - hh) / TILE), y1 = Math.floor((y + hh - 0.01) / TILE);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (this.solid(layer, tx, ty)) return true;
     return false;
   }
@@ -230,20 +290,20 @@ export class WorldMap {
     const n = Math.ceil(d / 4);
     for (let i = 1; i < n; i++) {
       const x = a.x + ((b.x - a.x) * i) / n, y = a.y + ((b.y - a.y) * i) / n;
-      if (this.tileSolid(layer, Math.floor(x / 16), Math.floor(y / 16))) return false;
+      if (this.tileSolid(layer, Math.floor(x / TILE), Math.floor(y / TILE))) return false;
     }
     return true;
   }
 
   nearestFree(layer: LayerId, p: Pt, radius = 3): Pt {
-    const t = nearestPassable(this.w, this.h, (x, y) => !this.solid(layer, x, y), { x: Math.floor(p.x / 16), y: Math.floor(p.y / 16) }, radius);
-    return t ? { x: t.x * 16 + 8, y: t.y * 16 + 8 } : p;
+    const t = nearestPassable(this.w, this.h, (x, y) => !this.solid(layer, x, y), { x: Math.floor(p.x / TILE), y: Math.floor(p.y / TILE) }, radius);
+    return t ? { x: t.x * TILE + HALF_TILE, y: t.y * TILE + HALF_TILE } : p;
   }
 
   noisyAt(x: number, y: number): boolean {
     const n = this.parsed.tiles.noisy;
     if (!n) return false;
-    const tx = Math.floor(x / 16), ty = Math.floor(y / 16);
+    const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
     return this.inBounds(tx, ty) && n[ty * this.w + tx] >= 0;
   }
 
@@ -253,7 +313,7 @@ export class WorldMap {
     const out: Circle[] = [];
     for (const o of this.objects.values()) {
       const t = o.def.type;
-      const r = Number(o.def.props.radius ?? 48);
+      const r = Number(o.def.props.radius ?? px(48));
       if ((t === 'lamp' || t === 'lamp_faulty') && o.s.state === 'on') {
         if (this.existsIn(o, layer)) out.push({ x: o.def.x, y: o.def.y, r, kind: 'lamp' });
         else if (layer === 'layer_dark' && o.def.sync === 'real_to_dark') out.push({ x: o.def.x, y: o.def.y, r, kind: 'white_hole' });
@@ -276,7 +336,7 @@ export class WorldMap {
     const zones = this.safeZones('layer_dark');
     for (const [i, m] of this.moss) {
       const tx = i % this.w, ty = Math.floor(i / this.w);
-      const cx = tx * 16 + 8, cy = ty * 16 + 8;
+      const cx = tx * TILE + HALF_TILE, cy = ty * TILE + HALF_TILE;
       if (zones.some((c) => Math.hypot(c.x - cx, c.y - cy) <= c.r)) { m.open = T.moss.open_time; m.regrow = 0; continue; }
       const l = lit(cx, cy);
       if (m.open > 0) {
@@ -338,11 +398,12 @@ export class WorldMap {
     const s = this.parsed.objects.find((o) => o.type === 'spawn' && (o.props.spawn_id === id || o.id === id))
       ?? this.parsed.objects.find((o) => o.id === id); // 也接受任意对象 ID（调试传送用）
     if (!s) return null;
-    return s.type === 'spawn' ? { x: s.x, y: s.y } : this.nearestFree('layer_real', { x: s.x, y: s.y + 16 }, 3);
+    return s.type === 'spawn' ? { x: s.x, y: s.y } : this.nearestFree('layer_real', { x: s.x, y: s.y + TILE }, 3);
   }
 
   destroy(): void {
     for (const o of this.objects.values()) o.sprite?.destroy();
+    this.bg.real?.destroy(); this.bg.dark?.destroy();
     this.tilemap.destroy();
     this.tilemapDark.destroy();
   }

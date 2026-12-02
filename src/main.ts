@@ -4,10 +4,10 @@ import { GameScene } from './scenes/GameScene';
 import { fetchManifest } from './assets/manifest';
 import { DATA, validateData } from './data';
 
-export const VIEW_W = 320;
-export const VIEW_H = 180;
+import { VIEW_H, VIEW_W } from './core/units';
+export { VIEW_W, VIEW_H };
 
-/** 整数倍缩放：canvas 保持 320×180，CSS 放大 n 倍；DOM UI 用 --z 同步缩放。 */
+/** 整数倍缩放：canvas 保持 480×270（V3，GDD §11 #53），CSS 放大 n 倍；DOM UI 用 --z 同步缩放（1 游戏像素 = --z 屏幕像素）。 */
 function applyZoom(game: Phaser.Game): void {
   const z = Math.max(1, Math.floor(Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H)));
   game.scale.setZoom(z);

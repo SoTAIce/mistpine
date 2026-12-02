@@ -4,6 +4,7 @@
 //     columns, frame_count, animations: [{ key, name, frames, frame_rate, repeat }], frame_names?, dark_of? }], named_frames }
 // 也兼容旧的写法（以对象为键的表、id/path 字段），以防格式还在变。
 import Phaser from 'phaser';
+import { px } from '../core/units';
 
 export interface ManifestAnim { key?: string; name: string; frames: number[]; frame_rate?: number; repeat?: number }
 export interface ManifestEntry {
@@ -119,18 +120,19 @@ export function frameIndex(m: Manifest | null, sheet: string, name: string): num
 }
 
 /**
- * 脚部碰撞盒：只取脚下一小块。有 manifest 的 body 就按它（宽度封顶 12 px，保证能过 1 格宽的门和走廊），
- * 没有就用默认 12×6。bottom_gap = 碰撞盒底边到帧底边的距离（精灵锚点在帧底部中央）。
+ * 脚部碰撞盒：只取脚下一小块。有 manifest 的 body 就按它（V3 网格 24：宽度封顶 18 px，保证能过 1 格宽的门和走廊），
+ * 没有就用默认 18×9。bottom_gap = 碰撞盒底边到帧底边的距离（精灵锚点在帧底部中央）。
+ * scale = 精灵的显示倍数（旧精灵放大 1.5 倍时 body 也跟着放大）。所有结果都是世界像素。
  */
 export interface FootBox { hw: number; hh: number; bottom_gap: number }
-export const DEFAULT_FOOT: FootBox = { hw: 6, hh: 3, bottom_gap: 1 };
-export function footBox(m: Manifest | null, key: string): FootBox {
+export const DEFAULT_FOOT: FootBox = { hw: px(6), hh: px(3), bottom_gap: px(1) };
+export function footBox(m: Manifest | null, key: string, scale = 1): FootBox {
   const e = m?.byKey.get(key);
   const b = e?.body;
   if (!b || !e?.frame_height) return DEFAULT_FOOT;
   return {
-    hw: Math.max(3, Math.min(6, b.w / 2)),
-    hh: Math.max(2, Math.min(4, b.h / 2)),
-    bottom_gap: Math.max(0, e.frame_height - (b.y + b.h)),
+    hw: Math.max(px(3), Math.min(px(6), (b.w * scale) / 2)),
+    hh: Math.max(px(2), Math.min(px(4), (b.h * scale) / 2)),
+    bottom_gap: Math.max(0, (e.frame_height - (b.y + b.h)) * scale),
   };
 }

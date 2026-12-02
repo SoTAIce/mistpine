@@ -1,6 +1,7 @@
 // 叠影 AI 状态机（systems §4.3，data_schema §9）。纯逻辑：寻路、安全区判定由 env 注入。
 import type { MonsterDef } from '../types/data';
 import type { Pt } from '../world/pathfinding';
+import { TILE } from '../core/units';
 
 export type AIState = 'PATROL' | 'ALERT' | 'CHASE' | 'EDGE_WAIT' | 'SEARCH' | 'STUNNED' | 'RETREAT' | 'SCRIPTED_CHASE';
 
@@ -42,7 +43,7 @@ export class AfterimageBrain {
   patrolIdx = 0;
   patrolPause = 0;
   searchLeft = 0;
-  scriptedSpeed = 72;
+  scriptedSpeed = 108;
   /** 最近一次听到声音的方向（UI 显示"）））"） */
   heardAt: Pt | null = null;
   heardTimer = 0;
@@ -151,7 +152,7 @@ export class AfterimageBrain {
         if (this.t >= (this.targetIsLure ? this.def.light.flicker_linger : T.edge_wait)) { this.enter('SEARCH'); break; }
         if (!this.targetIsLure) {
           if (!this.target || this.moveToward(this.target, speed * inp.speed_mul, dt, env)) {
-            const p = env.randomNear({ x: this.x, y: this.y }, 16);
+            const p = env.randomNear({ x: this.x, y: this.y }, TILE);
             this.target = p && !env.isSafe(p.x, p.y) ? p : null;
             this.path = [];
           }
@@ -163,7 +164,7 @@ export class AfterimageBrain {
         if (this.t >= T.search) { this.patrolIdx = this.nearestPatrolIdx(); this.enter('PATROL'); break; }
         if (!this.target || this.moveToward(this.target, speed * inp.speed_mul, dt, env)) {
           if (this.searchLeft-- > 0) {
-            this.target = env.randomNear({ x: this.x, y: this.y }, T.search_radius_tiles * 16);
+            this.target = env.randomNear({ x: this.x, y: this.y }, T.search_radius_tiles * TILE);
             this.path = [];
           } else this.target = null;
         }

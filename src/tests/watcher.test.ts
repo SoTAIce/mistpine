@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Watcher } from '../game/watcher';
 import type { WObj, WorldMap } from '../game/world';
+import { TILE } from '../core/units';
 
 // 最小世界：10×10 空地，没有墙
 const world = {
@@ -28,7 +29,7 @@ describe('watcher（奥蒂斯）', () => {
   it('视野外、超出 5 格、豁免的人都不会被发现', () => {
     const w = new Watcher(otis());
     const behind = [{ id: 'a', x: 80, y: 30 }];
-    const far = [{ id: 'b', x: 80, y: 80 + 5 * 16 + 4 }];
+    const far = [{ id: 'b', x: 80, y: 80 + 5 * TILE + 4 }];
     let hit = null;
     for (let i = 0; i < 120; i++) hit = hit ?? w.update(1 / 60, world, [...behind, ...far], () => false);
     expect(hit).toBeNull();

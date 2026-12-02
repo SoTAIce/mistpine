@@ -74,14 +74,16 @@ const DIR: Record<Side, [number, number]> = { left: [-1, 0], right: [1, 0], top:
  * 小地图（室内，面积小于 small_tiles 格）缩小一半。重叠时沿出口方向往外推。坐标单位 = 像素（地图坐标）。
  */
 export function layoutOverview(maps: ParsedMap[], edges: ExitEdge[], root: string, opts: { gap?: number; small_tiles?: number } = {}): Map<string, MapRect> {
-  const gap = opts.gap ?? 24, small = opts.small_tiles ?? 400;
   const byId = new Map(maps.map((m) => [m.id, m]));
+  // 间距按格子大小换算（16 像素格时是 24 / 16 / 4 像素）
+  const u = (byId.get(root)?.tile ?? 16) / 16;
+  const gap = opts.gap ?? 24 * u, small = opts.small_tiles ?? 400;
   const size = (m: ParsedMap) => ({ w: m.width * m.tile, h: m.height * m.tile });
   const out = new Map<string, MapRect>();
   const r0 = byId.get(root);
   if (!r0) return out;
   out.set(root, { id: root, x: 0, y: 0, ...size(r0), scale: 1 });
-  const overlaps = (a: MapRect) => [...out.values()].some((b) => a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && a.y < b.y + b.h + 4 && b.y < a.y + a.h + 4);
+  const overlaps = (a: MapRect) => [...out.values()].some((b) => a.x < b.x + b.w + 4 * u && b.x < a.x + a.w + 4 * u && a.y < b.y + b.h + 4 * u && b.y < a.y + a.h + 4 * u);
   const q = [root];
   while (q.length) {
     const pid = q.shift()!;
@@ -104,7 +106,7 @@ export function layoutOverview(maps: ParsedMap[], edges: ExitEdge[], root: strin
       // 贴到出口那一侧之外
       if (dx < 0) r.x = p.x - gap - cw; if (dx > 0) r.x = p.x + p.w + gap;
       if (dy < 0) r.y = p.y - gap - ch; if (dy > 0) r.y = p.y + p.h + gap;
-      for (let i = 0; i < 200 && overlaps(r); i++) { r.x += dx * 16; r.y += dy * 16; }
+      for (let i = 0; i < 200 && overlaps(r); i++) { r.x += dx * 16 * u; r.y += dy * 16 * u; }
       out.set(e.to, r);
       q.push(e.to);
     }

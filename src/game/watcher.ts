@@ -4,6 +4,7 @@ import type { WObj, WorldMap } from './world';
 import type { Pt } from '../world/pathfinding';
 import { findPath } from '../world/pathfinding';
 import { DATA } from '../data';
+import { HALF_TILE, TILE, px } from '../core/units';
 
 const DIRS: Record<string, number> = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 
@@ -31,7 +32,7 @@ export class Watcher {
     this.seq = String(o.def.props.facing_seq ?? 'down').split(',').map((s) => s.trim());
     this.dir = DIRS[this.seq[0]] ?? Math.PI / 2;
     this.fov = (Number(o.def.props.fov_deg ?? W.fov_deg) * Math.PI) / 180;
-    this.range = W.range_tiles * 16;
+    this.range = W.range_tiles * TILE;
   }
 
   /** 弹弓打响 noise_target：走过去查看 10 s，再走回原位 */
@@ -43,7 +44,7 @@ export class Watcher {
   }
 
   private route(world: WorldMap, to: Pt): Pt[] {
-    const T = (q: Pt) => ({ x: Math.floor(q.x / 16), y: Math.floor(q.y / 16) });
+    const T = (q: Pt) => ({ x: Math.floor(q.x / TILE), y: Math.floor(q.y / TILE) });
     const self = this.o.def.id;
     const pass = (x: number, y: number) => !world.tileSolid('layer_real', x, y) && !world.objectSolidExcept('layer_real', x, y, self);
     // 声源常在墙上/柜子上：找它旁边 2 格内能站的格
@@ -53,7 +54,7 @@ export class Watcher {
       if (pass(goal.x + dx, goal.y + dy)) { g = { x: goal.x + dx, y: goal.y + dy }; break outer; }
     }
     const p = findPath(world.w, world.h, pass, T(this.pos), g);
-    return (p ?? []).map((q) => ({ x: q.x * 16 + 8, y: q.y * 16 + 8 }));
+    return (p ?? []).map((q) => ({ x: q.x * TILE + HALF_TILE, y: q.y * TILE + HALF_TILE }));
   }
 
   /** 返回本帧是否"刚刚发现"了某人 */
@@ -64,7 +65,7 @@ export class Watcher {
       this.turnT += dt;
       if (this.turnT >= W.turn_interval) { this.turnT = 0; this.seqIdx = (this.seqIdx + 1) % this.seq.length; this.dir = DIRS[this.seq[this.seqIdx]] ?? this.dir; }
     } else {
-      const sp = 48 * dt;
+      const sp = px(48) * dt;
       const n = this.path[0];
       if (n) {
         const d = Math.hypot(n.x - this.pos.x, n.y - this.pos.y);

@@ -1,6 +1,7 @@
 // "瓦片集 → 地面材质"对照表（GDD §11 #45：由音效会话维护）。纯逻辑。
 // 地图只有 noisy 图层，没有标普通地面材质（audio.md §10 第 2 条），所以这里按"地面层瓦片所属的瓦片集 + 帧号"推断，
 // 室内地板（floor_a / floor_b 是同一种画法）按地图决定是木地板还是瓷砖。
+import { TILE } from '../core/units';
 
 export type Surface = 'wood' | 'tile' | 'asphalt' | 'dirt' | 'grass' | 'rug' | 'glass' | 'can' | 'puddle' | 'twigs';
 export type NoisyKind = 'glass' | 'can' | 'puddle' | 'twigs';
@@ -75,7 +76,7 @@ export class SurfaceGrid {
 
   /** 世界坐标（px）处的地面。noisy 图层优先。 */
   at(x: number, y: number, layer: 'layer_real' | 'layer_dark'): Surface {
-    const tx = Math.floor(x / 16), ty = Math.floor(y / 16);
+    const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
     if (tx < 0 || ty < 0 || tx >= this.w || ty >= this.h) return this.fallback;
     const i = ty * this.w + tx;
     // noisy 图层只对暗面生效（和 WorldMap.noisyAt 一样，只在暗面脚步里查）

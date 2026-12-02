@@ -6,8 +6,9 @@ import type { WObj } from '../game/world';
 import type { Watcher } from '../game/watcher';
 import type { LayerId } from '../types/data';
 import { DATA, isPlaceholderDialogue } from '../data';
+import { HALF_TILE, TILE, px } from '../core/units';
 
-const T = (x: number, y: number) => ({ x: x * 16 + 8, y: y * 16 + 8 });
+const T = (x: number, y: number) => ({ x: x * TILE + HALF_TILE, y: y * TILE + HALF_TILE });
 
 /** 锁着的出口给的理由 */
 const LOCKED_EXIT: Record<string, string> = {
@@ -70,7 +71,7 @@ export class Director {
     s.setRoster(['char_ezra'], 'char_ezra');
     s.todOverride = 'prologue';
     s.loadMap('map_school', 'spawn_prologue', 'layer_real');
-    s.extraLights = [{ ...T(25, 15), r: 56, red: true }];
+    s.extraLights = [{ ...T(25, 15), r: px(56), red: true }];
     this.st.addObjective('obj_prologue');
     s.cameras.main.fadeIn(800);
     this.cut(async () => { await this.dlg('dlg_ch1_prologue_intro'); });
@@ -174,9 +175,9 @@ export class Director {
       case 'map_main_street':
         if (this.once('main_street_arrive')) this.cut(async () => {
           const van = s.world!.spawn('spawn_main_street_van');
-          if (van) s.addActor('van', 'actor_van', { x: van.x, y: van.y + 8 });
+          if (van) s.addActor('van', 'actor_van', { x: van.x, y: van.y + px(8) });
           await this.dlg('dlg_ch1_main_street_van', 'dlg_ch1_main_street_arrive');
-          if (van) { await s.moveActor('van', { x: van.x + 260, y: van.y + 8 }, 2.2); s.removeActor('van'); }
+          if (van) { await s.moveActor('van', { x: van.x + px(260), y: van.y + px(8) }, 2.2); s.removeActor('van'); }
           if (this.once('bike_hint')) s.hud.toast('主街很长：按 B 骑车。');
         });
         break;
@@ -238,10 +239,10 @@ export class Director {
       case 'trg_gray_fenn_cutscene':
         if (this.once('fenn_cutscene')) this.cut(async () => {
           const p = s.world!.spawn('spawn_gray_fenn');
-          if (p) s.addActor('fenn', 'spr_npc_dr_fenn', { x: p.x, y: p.y + 8 });
+          if (p) s.addActor('fenn', 'spr_npc_dr_fenn', { x: p.x, y: p.y + px(8) });
           await this.dlg('dlg_ch1_fenn_overheard', 'dlg_ch1_gray_fenn_cutscene');
           s.world!.setObj('door_gray_front', { open: true }, s.viewLayer);
-          if (p) { await s.moveActor('fenn', { x: p.x + 4 * 16, y: p.y + 6 * 16 }, 1.6); await s.moveActor('fenn', { x: p.x + 20 * 16, y: p.y + 7 * 16 }, 2.5); s.removeActor('fenn'); }
+          if (p) { await s.moveActor('fenn', { x: p.x + 4 * TILE, y: p.y + 6 * TILE }, 1.6); await s.moveActor('fenn', { x: p.x + 20 * TILE, y: p.y + 7 * TILE }, 2.5); s.removeActor('fenn'); }
         });
         break;
       case 'trg_gray_bedroom':
@@ -420,8 +421,8 @@ export class Director {
       const ruth = s.world?.obj('npc_ruth_gray');
       this.st.setFlag('flag_ruth_camera_offered');
       if (ruth && !s.world!.obj('obj_dad_camera_broken')) {
-        const p = s.world!.nearestFree('layer_real', { x: ruth.def.x + 16, y: ruth.def.y + 16 }, 3);
-        s.world!.addRuntimeObject({ id: 'obj_dad_camera_broken', type: 'device', x: p.x, y: p.y, left: p.x - 8, top: p.y - 8, w: 0, h: 0, layer: 'real', sync: 'layer_only', props: { state: 'broken', repaired_state: 'on', device_type: 'camera' } }, s.viewLayer);
+        const p = s.world!.nearestFree('layer_real', { x: ruth.def.x + TILE, y: ruth.def.y + TILE }, 3);
+        s.world!.addRuntimeObject({ id: 'obj_dad_camera_broken', type: 'device', x: p.x, y: p.y, left: p.x - px(8), top: p.y - px(8), w: 0, h: 0, layer: 'real', sync: 'layer_only', props: { state: 'broken', repaired_state: 'on', device_type: 'camera' } }, s.viewLayer);
       }
       this.switchTo('char_june');
     }
@@ -524,7 +525,7 @@ export class Director {
       case 'flag_film_handed': this.handFilm(); break;
       case 'flag_met_wren': {
         const p = s.world?.spawn('spawn_from_main_street');
-        if (p && this.mapId === 'map_backroom') s.addActor('wren', 'spr_wren', { x: p.x, y: p.y + 6 });
+        if (p && this.mapId === 'map_backroom') s.addActor('wren', 'spr_wren', { x: p.x, y: p.y + px(6) });
         break;
       }
     }
@@ -547,7 +548,7 @@ export class Director {
     const s = this.s;
     this.cut(async () => {
       await this.dlg('dlg_ch1_otis_spotted', 'dlg_ch1_otis_caught');
-      const west = s.active.x < w.home.x - 48;
+      const west = s.active.x < w.home.x - px(48);
       const spawn = west ? 'spawn_from_main_street' : 'spawn_school_gym_side';
       s.cameras.main.fadeOut(200);
       await s.waitSec(0.3);
@@ -564,8 +565,8 @@ export class Director {
     if (!w || this.mapId !== 'map_school') return;
     w.setObj('door_school_front', { open: true }, s.viewLayer);
     const o = w.obj('npc_otis_miller');
-    if (o) { o.pos = { x: o.def.x - 32, y: o.def.y }; o.sprite?.setPosition(o.pos.x, o.pos.y + 8).setDepth(o.pos.y); }
-    for (const wt of s.watchers) { wt.pos = { x: wt.home.x - 32, y: wt.home.y }; wt.enabled = false; }
+    if (o) { o.pos = { x: o.def.x - px(32), y: o.def.y }; o.sprite?.setPosition(o.pos.x, o.pos.y + px(8)).setDepth(o.pos.y); }
+    for (const wt of s.watchers) { wt.pos = { x: wt.home.x - px(32), y: wt.home.y }; wt.enabled = false; }
   }
 
   // ═════════════════════════════ 4.2–4.4 学校暗房 / 暗面 ═════════════════════════════
@@ -737,7 +738,7 @@ export class Director {
       const ep = s.world!.spawn('spawn_ezra_trapped');
       if (ep) s.addActor('ezra', s.textures.exists('spr_ezra_trapped') ? 'spr_ezra_trapped' : 'actor_ezra_film', { x: ep.x, y: ep.y }, { anim: 'spr_ezra_trapped_float', depth: 20003, originY: 0.5 });
       const gp = s.world!.spawn('spawn_guardian_silhouette');
-      const g = gp ? s.addActor('guardian', 'actor_guardian', { x: gp.x, y: gp.y + 70 }, { alpha: 0, depth: 20002 }) : null;
+      const g = gp ? s.addActor('guardian', 'actor_guardian', { x: gp.x, y: gp.y + px(70) }, { alpha: 0, depth: 20002 }) : null;
       if (g) void s.animate(6, (p) => g.setAlpha(0.85 * p));
       await this.dlg('dlg_ch1_under_pool', 'dlg_ch1_outskirts_under_pool');
       this.st.setFlag('flag_found_ezra');
@@ -760,7 +761,7 @@ export class Director {
     if (felix) {
       if (felix.hidden) { const o = s.world!.obj(felix.hide_spot_id ?? ''); if (o) o.occupants = o.occupants.filter((x) => x !== felix.id); felix.hidden = false; felix.hide_spot_id = null; }
       felix.autoHidden = false;
-      s.placeMember('char_felix', { x: s.active.x + 12, y: s.active.y + 8 }, 'follow');
+      s.placeMember('char_felix', { x: s.active.x + px(12), y: s.active.y + px(8) }, 'follow');
       felix.mode = 'follow';
     }
     if (first) { s.monsters.forEach((m) => m.brain.enter('PATROL')); s.setCheckpoint('cp_outskirts_escape'); }
@@ -791,7 +792,7 @@ export class Director {
       const split = this.real('dlg_ch1_epilogue_knock') || !this.real('dlg_ch1_epilogue');
       if (split) await this.dlg('dlg_ch1_epilogue_photo');
       const p = s.world!.spawn('spawn_from_main_street');
-      if (p) s.addActor('wren', 'spr_wren', { x: p.x, y: p.y + 6 });
+      if (p) s.addActor('wren', 'spr_wren', { x: p.x, y: p.y + px(6) });
       s.world!.setObj('door_backroom_back', { open: true }, s.viewLayer);
       if (split) await this.dlg('dlg_ch1_epilogue_knock');
       this.st.setFlag('flag_met_wren');
@@ -820,29 +821,29 @@ export class Director {
       if (h.phase === 'wait_hide' && (s.active.hidden || h.t > 25)) { h.phase = 'walk'; h.t = 0; }
       else if (h.phase === 'walk') {
         const mo = s.monsters.find((m) => m.id === 'afterimage_school_hall');
-        const near = mo && Math.hypot(mo.x - T(6, 12).x, mo.y - T(6, 12).y) < 24;
+        const near = mo && Math.hypot(mo.x - T(6, 12).x, mo.y - T(6, 12).y) < px(24);
         if (near || h.t > 14) { h.phase = 'done'; this.cut(() => this.finishHideDemo()); }
       }
     }
     // 4.4 追逐：截击的叠影靠近时提示聚光
     if (this.mapId === 'map_school' && this.flag('flag_school_chase_started') && !this.flag('flag_school_dark_done') && !this.stunHintShown) {
       const ic = s.monsters.find((m) => m.id === 'afterimage_school_intercept');
-      if (ic && Math.hypot(ic.x - s.active.x, ic.y - s.active.y) < 72) { this.stunHintShown = true; s.hud.subtitle('按住 F！用聚光照它！', 3); }
+      if (ic && Math.hypot(ic.x - s.active.x, ic.y - s.active.y) < px(72)) { this.stunHintShown = true; s.hud.subtitle('按住 F！用聚光照它！', 3); }
     }
     // 6.2 走近倒下的岗亭墙时提示烧印（不管有没有经过空地触发区）
     if (this.mapId === 'map_forest_edge' && s.active.layer === 'layer_dark' && !this.flag('flag_reply_key_sent') && this.busy === 0 && !this.seen('dark_clearing')) {
       const wall = s.world!.obj('burn_tower_wall');
-      if (wall && Math.hypot(wall.def.x - s.active.x, wall.def.y - s.active.y) < 80 && this.once('dark_clearing')) this.cut(async () => { await this.dlg('dlg_ch1_burn_hint', 'dlg_ch1_dark_forest_clearing'); });
+      if (wall && Math.hypot(wall.def.x - s.active.x, wall.def.y - s.active.y) < px(80) && this.once('dark_clearing')) this.cut(async () => { await this.dlg('dlg_ch1_burn_hint', 'dlg_ch1_dark_forest_clearing'); });
     }
     // 6.2 琼守门：叠影靠近时对讲机提醒
     this.juneNearCd = Math.max(0, this.juneNearCd - dt);
     if (this.mapId === 'map_forest_edge' && s.active.layer === 'layer_dark' && this.juneNearCd <= 0 && this.flag('flag_made_red_gate') && !this.flag('flag_found_ezra')) {
-      if (s.monsters.some((m) => Math.hypot(m.x - s.active.x, m.y - s.active.y) < 72)) { this.juneNearCd = 20; s.radio('radio_june_scream'); }
+      if (s.monsters.some((m) => Math.hypot(m.x - s.active.x, m.y - s.active.y) < px(72))) { this.juneNearCd = 20; s.radio('radio_june_scream'); }
     }
     // 6.3 菲利克斯把两只叠影都引到灯下
     if (this.mapId === 'map_northridge_outskirts' && !this.flag('flag_found_ezra') && s.monsters.length >= 2) {
       const lamp = s.world!.obj('lamp_outskirts_faulty');
-      if (lamp && s.monsters.every((m) => m.state === 'EDGE_WAIT' && Math.hypot(m.x - lamp.def.x, m.y - lamp.def.y) < 64) && this.once('felix_lured')) s.radio('radio_felix_lamp_lured');
+      if (lamp && s.monsters.every((m) => m.state === 'EDGE_WAIT' && Math.hypot(m.x - lamp.def.x, m.y - lamp.def.y) < px(64)) && this.once('felix_lured')) s.radio('radio_felix_lamp_lured');
     }
     // 外围：菲利克斯先进了触发区，再换成西奥站在池下
     if (this.mapId === 'map_northridge_outskirts' && !this.flag('flag_found_ezra') && s.active.id === 'char_theo' && this.busy === 0) {

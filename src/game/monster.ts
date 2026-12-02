@@ -4,6 +4,8 @@ import { AfterimageBrain, type AIState } from '../systems/afterimage';
 import type { MonsterDef } from '../types/data';
 import type { Pt } from '../world/pathfinding';
 import { footBox, type FootBox, type Manifest } from '../assets/manifest';
+import { pickTex } from '../assets/v3';
+import { px, texScale } from '../core/units';
 
 export const STATE_COLOR: Record<AIState, number> = {
   PATROL: 0x9aa0aa, ALERT: 0xffd84a, CHASE: 0xff4040, EDGE_WAIT: 0xff9a40, SEARCH: 0xffd84a,
@@ -32,13 +34,15 @@ export class Monster {
 
   constructor(scene: Phaser.Scene, readonly id: string, def: MonsterDef, start: Pt, patrol: Pt[], startState: AIState) {
     this.brain = new AfterimageBrain(id, def, start, patrol, startState);
-    this.foot = footBox(scene.registry.get('manifest') as Manifest | null, def.sprite);
-    const tex = scene.textures.exists(def.sprite) ? def.sprite : 'spr_afterimage';
-    this.body = scene.add.sprite(start.x, start.y, tex, scene.textures.get(tex).has('0') ? 0 : undefined).setOrigin(0.5, 1);
-    this.ghost = scene.add.image(start.x, start.y, tex, scene.textures.get(tex).has('0') ? 0 : undefined).setOrigin(0.5, 1).setAlpha(0.35).setTint(0x9fd0ff).setVisible(false);
-    this.head = scene.add.circle(start.x, start.y, 2, 0xffffff).setDepth(20010);
-    this.stateDot = scene.add.circle(start.x, start.y, 1.5, 0xffffff).setDepth(20011).setVisible(false);
-    this.heardText = scene.add.text(start.x, start.y, '）））', { fontFamily: 'monospace', fontSize: '8px', color: '#ffffff', resolution: 4 })
+    // 叠影：有 spr_afterimage_c（V3 48×72）就用它，否则旧精灵（32×48）放大 1.5 倍
+    const base = pickTex(scene, def.sprite);
+    const tex = scene.textures.exists(base) ? base : pickTex(scene, 'spr_afterimage');
+    this.foot = footBox(scene.registry.get('manifest') as Manifest | null, tex, texScale(tex));
+    this.body = scene.add.sprite(start.x, start.y, tex, scene.textures.get(tex).has('0') ? 0 : undefined).setOrigin(0.5, 1).setScale(texScale(tex));
+    this.ghost = scene.add.image(start.x, start.y, tex, scene.textures.get(tex).has('0') ? 0 : undefined).setOrigin(0.5, 1).setAlpha(0.35).setTint(0x9fd0ff).setVisible(false).setScale(texScale(tex));
+    this.head = scene.add.circle(start.x, start.y, px(2), 0xffffff).setDepth(20010);
+    this.stateDot = scene.add.circle(start.x, start.y, px(1.5), 0xffffff).setDepth(20011).setVisible(false);
+    this.heardText = scene.add.text(start.x, start.y, '）））', { fontFamily: 'monospace', fontSize: '12px', color: '#ffffff', resolution: 4 })
       .setOrigin(0.5, 1).setDepth(20012).setVisible(false);
   }
 
@@ -46,9 +50,9 @@ export class Monster {
   get y(): number { return this.brain.y; }
   get state(): AIState { return this.brain.state; }
   /** 身体中部（被手电照、被石子打中的判定点） */
-  get midY(): number { return this.brain.y - Math.round((this.body.displayHeight || 48) * 0.45); }
+  get midY(): number { return this.brain.y - Math.round((this.body.displayHeight || px(48)) * 0.45); }
   /** 头顶 */
-  get topY(): number { return this.brain.y + this.foot.hh + this.foot.bottom_gap - (this.body.displayHeight || 48); }
+  get topY(): number { return this.brain.y + this.foot.hh + this.foot.bottom_gap - (this.body.displayHeight || px(48)); }
 
   sync(now: number, viewIsDark: boolean, showGhostFromReal: boolean): void {
     const b = this.brain;
@@ -66,10 +70,10 @@ export class Monster {
     else this.body.setFlipX(b.facing < 0);
     this.body.setAlpha(this.state === 'STUNNED' ? 0.5 : 0.85).setTint(this.state === 'STUNNED' ? 0x445566 : 0xffffff);
     if (this.state === 'ALERT' && b.focus > 0) this.body.setAlpha(1); // "对焦"：轮廓变清楚
-    const headY = y - this.body.height + 6;
+    const headY = y - this.body.displayHeight + px(6);
     this.head.setPosition(x, headY).setVisible(viewIsDark);
-    this.stateDot.setPosition(x, headY - 6).setFillStyle(STATE_COLOR[this.state]).setVisible(viewIsDark && revealed);
-    this.heardText.setPosition(x, headY - 4).setVisible(viewIsDark && b.heardTimer > 0);
+    this.stateDot.setPosition(x, headY - px(6)).setFillStyle(STATE_COLOR[this.state]).setVisible(viewIsDark && revealed);
+    this.heardText.setPosition(x, headY - px(4)).setVisible(viewIsDark && b.heardTimer > 0);
     if (b.heardAt) this.heardText.setText(b.heardAt.x < b.x ? '（（（' : '）））');
     this.ghost.setPosition(x, y).setVisible(!viewIsDark && showGhostFromReal && now < this.ghostUntil).setDepth(20005);
   }

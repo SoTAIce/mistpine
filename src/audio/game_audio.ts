@@ -11,11 +11,17 @@ import { getEngine, type AudioEngine, type PlayOpts } from './engine';
 import { SOUND_BANK } from './synth';
 import { AmbiencePlayer, HumLoop, ToneLoop } from './loops';
 import { MusicPlayer } from './music';
-import { breathGain, dbToGain, heartbeat, monsterGain, panFor, pickVoicedMonsters, worldGain } from './mix';
+import { breathGain, dbToGain, heartbeat, monsterGain, panFor as mixPanFor, pickVoicedMonsters, worldGain as mixWorldGain } from './mix';
+import { PX, px } from '../core/units';
 import { buildSurfaceGrid, type SurfaceGrid } from './surfaces';
 import { ambienceFor, cueForNoise, doorCue, hideKind, humParams, lowTailFor, monsterCue, musicFor, typeVoicePitch } from './events';
 
 const TU = DATA.tuning;
+// 混音表（mix.ts / events.ts，audio.md）按旧规格的像素写（16 像素格）。V3 的世界像素是旧的 1.5 倍：
+// 进混音函数之前把半径和距离换回旧像素，听感不变。
+const L = (v: number): number => v / PX;
+const worldGain = (radius: number, d: number): number => mixWorldGain(L(radius), L(d));
+const panFor = (dx: number): number => mixPanFor(L(dx));
 
 /** GameScene 里没有公开、但只读就够用的字段 */
 interface SceneInternals {
@@ -119,14 +125,14 @@ export class GameAudio {
     const o = w?.obj(source);
     const hint: { objId?: string; objType?: string; monsterHit?: boolean } = { objId: o?.def.id, objType: o?.def.type };
     if (source === 'pebble') {
-      hint.monsterHit = this.s.monsters.some((m) => Math.hypot(m.x - x, m.y - y) < 2);
-      const t = w && [...w.objects.values()].find((ob) => ob.def.type === 'noise_target' && Math.hypot(ob.def.x - x, ob.def.y - y) < 4);
+      hint.monsterHit = this.s.monsters.some((m) => Math.hypot(m.x - x, m.y - y) < px(2));
+      const t = w && [...w.objects.values()].find((ob) => ob.def.type === 'noise_target' && Math.hypot(ob.def.x - x, ob.def.y - y) < px(4));
       if (t) { hint.objId = t.def.id; hint.objType = 'noise_target'; }
     }
-    const cue = cueForNoise(source, max, lure, hint);
+    const cue = cueForNoise(source, L(max), lure, hint);
     if (!cue) return;
     this.at(cue, x, y, max);
-    const tail = lowTailFor(max, TU.noise.ring_speed);
+    const tail = lowTailFor(L(max), L(TU.noise.ring_speed));
     if (tail) this.at('low_tail', x, y, max, { gainMul: dbToGain(-12), arg: tail });
   }
 
@@ -135,7 +141,7 @@ export class GameAudio {
     const a = this.s.active;
     const g = worldGain(radius, Math.hypot(x - a.x, y - a.y)) * (o.gainMul ?? 1);
     if (g <= 0) return;
-    this.eng.play(id, { gain: g, pan: panFor(x - a.x), arg: o.arg, low: radius <= 16 });
+    this.eng.play(id, { gain: g, pan: panFor(x - a.x), arg: o.arg, low: L(radius) <= 16 });
   }
 
   // ═════════════ 每帧 ═════════════
@@ -321,7 +327,7 @@ export class GameAudio {
       if (alive.has(p)) continue;
       this.projSeen.delete(p);
       if (last.layer !== 'layer_real' || a.layer !== 'layer_real') continue;
-      const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, 'layer_real') && Math.hypot(o.def.x - last.x, o.def.y - last.y) <= 12);
+      const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, 'layer_real') && Math.hypot(o.def.x - last.x, o.def.y - last.y) <= px(12));
       if (hit?.def.type === 'noise_target') this.at(cueForNoise('pebble', 80, false, { objId: hit.def.id, objType: 'noise_target' })!, hit.def.x, hit.def.y, Number(hit.def.props.radius ?? TU.noise.pebble_target));
       else this.at('pebble_ground', last.x, last.y, TU.noise.pebble_wall);
     }
@@ -331,7 +337,7 @@ export class GameAudio {
   private monsters(dt: number, active: boolean): void {
     const s = this.s, a = s.active, w = s.world!;
     if (!active) { this.hums.forEach((h) => h.stop()); this.hums.clear(); this.litLoop = this.loop(this.litLoop, false, () => null as never, ''); return; }
-    const list = s.monsters.map((m) => ({ id: m.id, m, d: Math.hypot(m.x - a.x, m.y - a.y), state: m.state }));
+    const list = s.monsters.map((m) => ({ id: m.id, m, d: L(Math.hypot(m.x - a.x, m.y - a.y)), state: m.state })); // d 是旧像素（混音表单位）
     // 状态切换的一次性音效
     for (const it of list) {
       const tr = this.mon.get(it.id);

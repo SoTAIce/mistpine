@@ -29,6 +29,7 @@ import { allEdges, allParsed, currentTarget, displayName, guidePoint, overviewLa
 import { arrowPlacement } from '../world/guide';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
+import { HALF_TILE, TILE, px, texScale } from '../core/units';
 
 const TU = DATA.tuning;
 /** 自动检查点：slice_flow §4 的 ID（GDD §11 #35）；slice 没有的用 cp_<地图短名> */
@@ -268,10 +269,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       for (const s of party) this.members.find((m) => m.id === s.id)?.fromSave(s);
       for (const m of this.members) if (m.hidden && m.hide_spot_id) w.obj(m.hide_spot_id)?.occupants.push(m.id);
     } else {
-      const p = (spawn && w.spawn(spawn)) || { x: 40, y: 40 };
+      const p = (spawn && w.spawn(spawn)) || { x: px(40), y: px(40) };
       this.members.forEach((m, i) => {
         m.layer = layer; m.hidden = false; m.hide_spot_id = null; m.onBike = false; m.orderPath = [];
-        const q = w.nearestFree(layer, { x: p.x - i * 6, y: p.y }, 2);
+        const q = w.nearestFree(layer, { x: p.x - i * px(6), y: p.y }, 2);
         m.x = q.x; m.y = q.y;
         if (m.mode === 'wait' || m.mode === 'guard') m.mode = 'follow';
       });
@@ -279,7 +280,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     this.trail = [{ x: this.active.x, y: this.active.y }];
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, w.w * 16, w.h * 16);
+    cam.setBounds(0, 0, w.w * TILE, w.h * TILE);
     this.follow(this.active, 0.2);
     cam.setRoundPixels(true);
     this.viewKey = '';
@@ -394,9 +395,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       for (const l of ['layer_dark'] as LayerId[]) if (w.existsIn(o, l) || o.def.sync === 'real_to_dark') this.noise.emit(o.def.x, o.def.y, l, TU.noise.lure_pulse, o.def.id, true);
     });
     w.updateMoss(dt, (x, y) => this.beamAt(x, y, 'layer_dark', true),
-      (tx, ty) => this.members.some((m) => m.layer === 'layer_dark' && Math.floor(m.x / 16) === tx && Math.floor(m.y / 16) === ty),
+      (tx, ty) => this.members.some((m) => m.layer === 'layer_dark' && Math.floor(m.x / TILE) === tx && Math.floor(m.y / TILE) === ty),
       (tx, ty) => this.members.forEach((m) => {
-        if (m.layer === 'layer_dark' && Math.floor(m.x / 16) === tx && Math.floor(m.y / 16) === ty) { const q = w.nearestFree('layer_dark', { x: m.x, y: m.y + 16 }, 3); m.x = q.x; m.y = q.y; }
+        if (m.layer === 'layer_dark' && Math.floor(m.x / TILE) === tx && Math.floor(m.y / TILE) === ty) { const q = w.nearestFree('layer_dark', { x: m.x, y: m.y + TILE }, 3); m.x = q.x; m.y = q.y; }
       }));
     this.updateLampFaultyFocus(dt);
     this.updateProjectiles(dt);
@@ -469,10 +470,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     return blocked;
   }
 
-  /** 撞到门框/墙角时，沿垂直方向轻推（最多 6 px），让 12 px 宽的脚部碰撞盒能对准 1 格宽的门和走廊 */
+  /** 撞到门框/墙角时，沿垂直方向轻推（最多 9 px），让 18 px 宽的脚部碰撞盒能对准 1 格宽的门和走廊 */
   private slide(m: Member, d: number, axis: 'x' | 'y', B: (x: number, y: number) => boolean): void {
-    const step = Math.min(Math.abs(d), 1.5);
-    for (let off = 1; off <= 6; off++) {
+    const step = Math.min(Math.abs(d), px(1.5));
+    for (let off = 1; off <= px(6); off++) {
       for (const sgn of [-1, 1]) {
         const ox = axis === 'y' ? sgn * off : 0, oy = axis === 'x' ? sgn * off : 0;
         const ax = axis === 'x' ? d : 0, ay = axis === 'y' ? d : 0;
@@ -523,13 +524,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const target = this.trailPoint(k * M.follow_gap);
       const dist = Math.hypot(target.x - m.x, target.y - m.y);
       const far = Math.hypot(a.x - m.x, a.y - m.y);
-      if (m.layer !== a.layer || far > M.follow_teleport_tiles * 16 || (m.stuckTimer > 1.5 && far > 48)) {
+      if (m.layer !== a.layer || far > M.follow_teleport_tiles * TILE || (m.stuckTimer > 1.5 && far > px(48))) {
         const q = w.nearestFree(a.layer, target, 3);
         m.layer = a.layer; m.x = q.x; m.y = q.y; m.stuckTimer = 0;
         continue;
       }
-      if (dist < 1.5) { m.stuckTimer = 0; continue; }
-      const sp = a.onBike ? M.bike_max : far > 48 ? M.follow_catch_up : Math.max(M.walk, Math.min(M.run, dist * 6));
+      if (dist < px(1.5)) { m.stuckTimer = 0; continue; }
+      const sp = a.onBike ? M.bike_max : far > px(48) ? M.follow_catch_up : Math.max(M.walk, Math.min(M.run, dist * 6));
       const step = Math.min(dist, sp * dt);
       const bx = m.x, by = m.y;
       this.tryMove(m, ((target.x - m.x) / dist) * step, ((target.y - m.y) / dist) * step);
@@ -548,14 +549,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (this.aim || this.channel || this.hold) return '正在用能力';
     if (a.onBike) return '骑车时不能换人';
     // controls §5：当前角色正被追（CHASE 且目标是他）时不能换人；躲着的人不算
-    const chasedMe = (m: Monster) => m.state === 'SCRIPTED_CHASE' || (m.state === 'CHASE' && !!m.brain.target && Math.hypot(m.brain.target.x - a.x, m.brain.target.y - a.y) < 40);
-    if (!a.hidden && a.layer === 'layer_dark' && this.monsters.some((m) => chasedMe(m) && Math.hypot(m.x - a.x, m.y - a.y) < 160)) return '正被追着！';
+    const chasedMe = (m: Monster) => m.state === 'SCRIPTED_CHASE' || (m.state === 'CHASE' && !!m.brain.target && Math.hypot(m.brain.target.x - a.x, m.brain.target.y - a.y) < px(40));
+    if (!a.hidden && a.layer === 'layer_dark' && this.monsters.some((m) => chasedMe(m) && Math.hypot(m.x - a.x, m.y - a.y) < px(160))) return '正被追着！';
     if (t.layer !== a.layer && !this.nearSameGate(a, t)) return '太远了，对讲机里只有杂音';
     return null;
   }
 
   private nearSameGate(a: Member, b: Member): boolean {
-    const r = TU.party.cross_layer_switch_radius_tiles * 16;
+    const r = TU.party.cross_layer_switch_radius_tiles * TILE;
     for (const o of this.world!.objects.values()) {
       if (o.def.type !== 'gate' || o.s.state === 'closed') continue;
       if (Math.hypot(o.def.x - a.x, o.def.y - a.y) <= r && Math.hypot(o.def.x - b.x, o.def.y - b.y) <= r) return true;
@@ -599,7 +600,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const P = DATA.abilities.passive_gate_listen;
     for (const m of this.members) {
       if (!m.def.passives?.includes('passive_gate_listen') || (m.mode !== 'wait' && m.mode !== 'guard')) continue;
-      const near = m.layer === 'layer_real' && [...this.world!.objects.values()].some((o) => o.def.type === 'gate' && o.s.state === 'open' && Math.hypot(o.def.x - m.x, o.def.y - m.y) <= P.gate_radius_tiles * 16 + 8);
+      const near = m.layer === 'layer_real' && [...this.world!.objects.values()].some((o) => o.def.type === 'gate' && o.s.state === 'open' && Math.hypot(o.def.x - m.x, o.def.y - m.y) <= P.gate_radius_tiles * TILE + HALF_TILE);
       m.mode = near ? 'guard' : 'wait';
     }
   }
@@ -665,16 +666,16 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const R = TU.flashlight.focus.range;
     const cands: Pt[] = [];
     // 叠影 48 px 高，身体中部可能和上面一排墙重叠（贴着墙走时）：瞄第一个不在墙里的点（身体中部 → 脚 → 头）
-    const open = (p: Pt) => !w.solid(a.layer, Math.floor(p.x / 16), Math.floor(p.y / 16));
+    const open = (p: Pt) => !w.solid(a.layer, Math.floor(p.x / TILE), Math.floor(p.y / TILE));
     if (a.layer === 'layer_dark') for (const m of this.monsters) {
-      const pt = [{ x: m.x, y: m.midY }, { x: m.x, y: m.y - 4 }, { x: m.x, y: m.topY + 8 }].find(open);
+      const pt = [{ x: m.x, y: m.midY }, { x: m.x, y: m.y - px(4) }, { x: m.x, y: m.topY + px(8) }].find(open);
       if (pt) cands.push(pt);
     }
     for (const o of w.objects.values()) if ((o.def.type === 'burn_spot' || o.def.type === 'lamp_faulty') && w.existsIn(o, a.layer)) cands.push({ x: o.def.x, y: o.def.y });
     let best: number | null = null, bd = Infinity;
     for (const c of cands) {
       const dx = c.x - a.x, dy = c.y - a.handY, d = Math.hypot(dx, dy);
-      if (d > R || d < 4) continue;
+      if (d > R || d < px(4)) continue;
       const ang = Math.atan2(dy, dx);
       let diff = ang - a.dir; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       if (Math.abs(diff) <= (25 * Math.PI) / 180 && d < bd) { bd = d; best = ang; }
@@ -705,16 +706,16 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const dx = x - a.x, dy = y - oy;
     const d = Math.hypot(dx, dy);
     if (d > F.range) return 'none';
-    if (d > 6) {
+    if (d > px(6)) {
       let diff = Math.atan2(dy, dx) - a.dir;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       if (Math.abs(diff) > (F.half_angle_deg * Math.PI) / 180) return 'none';
     }
     const n = Math.ceil(d / 4);
-    const ttx = Math.floor(x / 16), tty = Math.floor(y / 16);
+    const ttx = Math.floor(x / TILE), tty = Math.floor(y / TILE);
     for (let i = 1; i < n; i++) {
       const px = a.x + (dx * i) / n, py = oy + (dy * i) / n;
-      const tx = Math.floor(px / 16), ty = Math.floor(py / 16);
+      const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE);
       if (ignoreTargetTile && tx === ttx && ty === tty) continue;
       if (this.world!.tileSolid(layer, tx, ty)) return 'none';
     }
@@ -743,9 +744,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   brainEnv(): BrainEnv {
     const w = this.world!;
     const zones = this.darkZones();
-    const safeTile = (tx: number, ty: number) => w.isSafe('layer_dark', tx * 16 + 8, ty * 16 + 8, zones);
+    const safeTile = (tx: number, ty: number) => w.isSafe('layer_dark', tx * TILE + HALF_TILE, ty * TILE + HALF_TILE, zones);
     const pass = (tx: number, ty: number) => !w.solid('layer_dark', tx, ty) && !safeTile(tx, ty);
-    const T = (p: Pt) => ({ x: Math.floor(p.x / 16), y: Math.floor(p.y / 16) });
+    const T = (p: Pt) => ({ x: Math.floor(p.x / TILE), y: Math.floor(p.y / TILE) });
     return {
       findPath: (from, to) => {
         // 起点已经在光里（脚下突然亮灯）：只按墙寻路，好让它走出去
@@ -754,7 +755,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         // 声源在墙/柜子上：走到旁边最近的可通行格
         const goal = nearestPassable(w.w, w.h, fn, T(to), 2) ?? T(to);
         const p = findPath(w.w, w.h, fn, T(from), goal);
-        return p ? p.map((q) => ({ x: q.x * 16 + 8, y: q.y * 16 + 8 })) : null;
+        return p ? p.map((q) => ({ x: q.x * TILE + HALF_TILE, y: q.y * TILE + HALF_TILE })) : null;
       },
       isSafe: (x, y) => w.isSafe('layer_dark', x, y, zones),
       nearestOutsideSafe: (p) => {
@@ -764,7 +765,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
           const x = s.x + dx, y = s.y + dy;
           if (!w.inBounds(x, y) || !pass(x, y)) continue;
           const d = Math.hypot(dx, dy);
-          if (d < bd) { bd = d; best = { x: x * 16 + 8, y: y * 16 + 8 }; }
+          if (d < bd) { bd = d; best = { x: x * TILE + HALF_TILE, y: y * TILE + HALF_TILE }; }
         }
         return best;
       },
@@ -772,7 +773,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         for (let i = 0; i < 10; i++) {
           const a = this.rng() * Math.PI * 2, d = this.rng() * r;
           const q = T({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d });
-          if (w.inBounds(q.x, q.y) && pass(q.x, q.y)) return { x: q.x * 16 + 8, y: q.y * 16 + 8 };
+          if (w.inBounds(q.x, q.y) && pass(q.x, q.y)) return { x: q.x * TILE + HALF_TILE, y: q.y * TILE + HALF_TILE };
         }
         return null;
       },
@@ -786,9 +787,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const justLit = [...w.objects.values()].filter((o) => o.justLit);
     for (const mo of this.monsters) {
       // 叠影有 48 px 高：光锥照到脚、身体中部或头部任何一处都算照到
-      const hits = [mo.y - 4, mo.midY, mo.topY + 8].map((yy) => this.beamAt(mo.x, yy, 'layer_dark'));
+      const hits = [mo.y - px(4), mo.midY, mo.topY + px(8)].map((yy) => this.beamAt(mo.x, yy, 'layer_dark'));
       const beam = hits.includes('focus') ? 'focus' : hits.includes('normal') ? 'normal' : 'none';
-      const onFeet = justLit.some((o) => Math.hypot(o.def.x - mo.x, o.def.y - mo.y) <= Number(o.def.props.radius ?? 48));
+      const onFeet = justLit.some((o) => Math.hypot(o.def.x - mo.x, o.def.y - mo.y) <= Number(o.def.props.radius ?? px(48)));
       mo.brain.update(dt, { beam, lamp_on_feet: onFeet, player: { x: this.active.x, y: this.active.y }, speed_mul: speedMul * (beam === 'normal' ? mo.brain.def.light.normal_beam_speed_mul : 1) }, env);
       if (mo.state === 'CHASE' && this.aim && this.active.layer === 'layer_dark') { this.aim = null; this.hud.toast('被发现了！取消瞄准'); }
       // 呼吸：任意队员距叠影 ≤ 24 px，每 1 s 自动被听到
@@ -952,14 +953,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       return o ? { o, verb: '出来' } : null;
     }
     let best: { o: WObj; verb: string } | null = null, bd = Infinity;
-    const fx = a.x + Math.cos(a.dir) * 12, fy = a.y + Math.sin(a.dir) * 12;
+    const fx = a.x + Math.cos(a.dir) * px(12), fy = a.y + Math.sin(a.dir) * px(12);
     for (const o of w.objects.values()) {
       if (!w.existsIn(o, a.layer) || !w.isRevealed(o)) continue;
       const t = o.def.type;
       const verb = this.verbFor(o);
       if (!verb) continue;
       const d = Math.min(Math.hypot(o.def.x - a.x, o.def.y - a.y), Math.hypot(o.def.x - fx, o.def.y - fy));
-      const reach = t === 'gate' ? TU.gate.radius : 14;
+      const reach = t === 'gate' ? TU.gate.radius : px(14);
       if (d > reach) continue;
       if (a.onBike && t !== 'npc') continue; // 骑车时只能对话
       if (d < bd) { bd = d; best = { o, verb }; }
@@ -1087,7 +1088,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (this.crossing) return;
     const a = this.active, w = this.world!, G = TU.gate;
     const from = a.layer, to = otherLayer(from);
-    const goers = this.members.filter((m) => m === a || (m.mode === 'follow' && !m.hidden && m.layer === from && Math.hypot(m.x - a.x, m.y - a.y) <= G.follow_radius_tiles * 16));
+    const goers = this.members.filter((m) => m === a || (m.mode === 'follow' && !m.hidden && m.layer === from && Math.hypot(m.x - a.x, m.y - a.y) <= G.follow_radius_tiles * TILE));
     this.crossing = true;
     this.setBike(false);
     a.flashlightOn = false;
@@ -1098,7 +1099,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       goers.forEach((m, i) => {
         m.layer = to;
-        const q = w.nearestFree(to, { x: m.x + (i === 0 ? 0 : (i % 2 ? 1 : -1) * 10), y: m.y + (i === 0 ? 0 : 8) }, 3);
+        const q = w.nearestFree(to, { x: m.x + (i === 0 ? 0 : (i % 2 ? 1 : -1) * px(10)), y: m.y + (i === 0 ? 0 : px(8)) }, 3);
         m.x = q.x; m.y = q.y;
       });
       this.trail = [{ x: a.x, y: a.y }];
@@ -1129,7 +1130,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     for (const f of this.members) {
       if (f === m || f.mode !== 'follow' || f.layer !== m.layer) continue;
       const spot = [...this.world!.objects.values()].find((s) => s.def.type === 'hide_spot' && this.world!.existsIn(s, m.layer)
-        && s.occupants.length < Number(s.def.props.capacity ?? 1) && Math.hypot(s.def.x - o.def.x, s.def.y - o.def.y) <= 48);
+        && s.occupants.length < Number(s.def.props.capacity ?? 1) && Math.hypot(s.def.x - o.def.x, s.def.y - o.def.y) <= px(48));
       if (spot) { this.hideMember(f, spot); f.autoHidden = true; }
       else { f.mode = 'wait'; this.hud.toast(`⚠ ${f.name}没地方躲！`); }
     }
@@ -1163,7 +1164,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       return;
     }
     if (!this.inp.justDown('peek') || this.peekCooldown > 0 || a.onBike) return;
-    const near = [...this.world!.objects.values()].some((o) => o.def.type === 'gate' && o.s.state !== 'closed' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= P.radius_tiles * 16);
+    const near = [...this.world!.objects.values()].some((o) => o.def.type === 'gate' && o.s.state !== 'closed' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= P.radius_tiles * TILE);
     if (!near) { this.hud.toast('离红光点太远，看不到另一边'); return; }
     this.peek = { t: 0 };
     this.viewKey = '';
@@ -1179,7 +1180,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (a.ability_cooldown > 0) { this.hud.toast(`能力冷却中（${Math.ceil(a.ability_cooldown)}s）`); return; }
     if (ab === 'ability_mark' || ab === 'ability_slingshot') {
       if (ab === 'ability_slingshot' && this.state.itemCount('item_pebble') <= 0) { this.hud.toast('没有石子了'); return; }
-      const start = this.markedDeviceNearby() ?? { x: a.x + Math.cos(a.dir) * 32, y: a.y + Math.sin(a.dir) * 32 };
+      const start = this.markedDeviceNearby() ?? { x: a.x + Math.cos(a.dir) * px(32), y: a.y + Math.sin(a.dir) * px(32) };
       this.aim = { ability: ab, x: start.x, y: start.y, snap: null };
       this.flashAim();
     } else if (ab === 'ability_tune') {
@@ -1194,7 +1195,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 被标记的设备：进入瞄准时准星直接落在它身上（controls §1 瞄准） */
   private markedDeviceNearby(): Pt | null {
     for (const o of this.world!.objects.values()) {
-      if (o.markedUntil > this.now && Math.hypot(o.def.x - this.active.x, o.def.y - this.active.y) <= 128) return { x: o.def.x, y: o.def.y };
+      if (o.markedUntil > this.now && Math.hypot(o.def.x - this.active.x, o.def.y - this.active.y) <= px(128)) return { x: o.def.x, y: o.def.y };
     }
     return null;
   }
@@ -1222,12 +1223,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const a = this.active, aim = this.aim!;
     if (this.inp.justDown('cancel') || this.inp.justDown('pause')) { this.aim = null; return; }
     const ax = this.inp.axis();
-    aim.x += ax.x * 160 * dt; aim.y += ax.y * 160 * dt;
+    aim.x += ax.x * px(160) * dt; aim.y += ax.y * px(160) * dt;
     const range = aim.ability === 'ability_mark' ? DATA.abilities.ability_mark.range : DATA.abilities.ability_slingshot.range;
     const d = Math.hypot(aim.x - a.x, aim.y - a.y);
     if (d > range) { aim.x = a.x + ((aim.x - a.x) / d) * range; aim.y = a.y + ((aim.y - a.y) / d) * range; }
     aim.snap = null;
-    let bd = 12;
+    let bd = px(12);
     for (const t of this.aimTargets()) {
       const dd = Math.hypot(t.x - aim.x, t.y - aim.y);
       if (dd <= bd && Math.hypot(t.x - a.x, t.y - a.y) <= range) { bd = dd; aim.snap = t; }
@@ -1258,9 +1259,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const f = this.members.find((m) => m !== a && m.mode === 'follow' && m.layer === a.layer && !m.hidden);
         if (!f) { this.hud.toast('没有可以下令的队友'); return; }
         const pass = (x: number, y: number) => !w.solid(a.layer, x, y);
-        const p = findPath(w.w, w.h, pass, { x: Math.floor(f.x / 16), y: Math.floor(f.y / 16) }, { x: Math.floor(tx / 16), y: Math.floor(ty / 16) });
+        const p = findPath(w.w, w.h, pass, { x: Math.floor(f.x / TILE), y: Math.floor(f.y / TILE) }, { x: Math.floor(tx / TILE), y: Math.floor(ty / TILE) });
         if (!p) { this.hud.toast('那里过不去'); this.aim = null; return; } // 路径不存在：失败、不进冷却
-        f.orderPath = p.map((q) => ({ x: q.x * 16 + 8, y: q.y * 16 + 8 }));
+        f.orderPath = p.map((q) => ({ x: q.x * TILE + HALF_TILE, y: q.y * TILE + HALF_TILE }));
         f.mode = 'wait';
         this.addMark({ kind: 'ground', id: `ground_${Date.now()}`, x: tx, y: ty });
         this.hud.toast(`${f.name}：收到，我过去。`);
@@ -1292,7 +1293,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         this.projectiles.splice(this.projectiles.indexOf(p), 1);
       };
       // 打到物件
-      const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, p.layer) && Math.hypot(o.def.x - p.x, o.def.y - p.y) <= 7);
+      const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, p.layer) && Math.hypot(o.def.x - p.x, o.def.y - p.y) <= px(7));
       if (hit) {
         const t = hit.def.type;
         if (t === 'lamp' && hit.s.state === 'on') { w.setObj(hit.def.id, { state: 'broken' }, this.viewLayer); this.hud.toast('啪！灯被打灭了'); done(p.x, p.y, N.pebble_wall); }
@@ -1309,9 +1310,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         else done(p.x, p.y, N.pebble_wall);
         continue;
       }
-      const mo = p.layer === 'layer_dark' ? this.monsters.find((m) => Math.hypot(m.x - p.x, m.midY - p.y) <= 10) : undefined;
+      const mo = p.layer === 'layer_dark' ? this.monsters.find((m) => Math.hypot(m.x - p.x, m.midY - p.y) <= px(10)) : undefined;
       if (mo) { done(mo.x, mo.y, N.pebble_monster); continue; } // 石子穿过重影，无效果
-      if (w.tileSolid(p.layer, Math.floor(p.x / 16), Math.floor(p.y / 16)) || p.dist >= p.max) done(p.x, p.y, N.pebble_wall);
+      if (w.tileSolid(p.layer, Math.floor(p.x / TILE), Math.floor(p.y / TILE)) || p.dist >= p.max) done(p.x, p.y, N.pebble_wall);
     }
   }
 
@@ -1319,13 +1320,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const a = this.active, T = DATA.abilities.ability_tune;
     let n = 0;
     for (const m of this.monsters) {
-      if (Math.hypot(m.x - a.x, m.y - a.y) > T.radius_tiles * 16) continue;
+      if (Math.hypot(m.x - a.x, m.y - a.y) > T.radius_tiles * TILE) continue;
       n++;
       if (a.layer === 'layer_real') m.ghostUntil = this.now + T.reveal_time;
       else m.revealUntil = this.now + T.reveal_time;
     }
     let e = 0;
-    for (const o of this.world!.objects.values()) if (o.def.type === 'echo_spot' && !o.s.done && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= T.radius_tiles * 16) { o.markedUntil = this.now + 30; e++; }
+    for (const o of this.world!.objects.values()) if (o.def.type === 'echo_spot' && !o.s.done && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= T.radius_tiles * TILE) { o.markedUntil = this.now + 30; e++; }
     this.hud.toast(n || e ? `调频：收到 ${n} 个叠影的回声${e ? `，${e} 处人声回声` : ''}` : '调频：只有杂音');
   }
 
@@ -1421,7 +1422,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (!r) { console.warn(`[radio] 没有消息 ${id}`); return; }
     if (this.radioMuted && r.channel !== 'echo') { this.radioQueue.push(id); this.hud.toast('🔇 对讲机有新消息'); return; }
     const a = this.active;
-    const nearGate = [...(this.world?.objects.values() ?? [])].some((o) => o.def.type === 'gate' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= TU.radio.clear_radius_tiles * 16);
+    const nearGate = [...(this.world?.objects.values() ?? [])].some((o) => o.def.type === 'gate' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= TU.radio.clear_radius_tiles * TILE);
     const garble = r.garble === 'always' || (r.garble === 'auto' && a.layer === 'layer_dark' && !nearGate);
     const text = r.lines.map((l) => (garble ? [...l].map((c) => (this.rng() < TU.radio.garble_ratio ? '▒' : c)).join('') : l)).join(' ');
     const rname = DATA.characters[r.speaker]?.name ?? DATA.speakers[r.speaker]?.name ?? r.speaker;
@@ -1465,37 +1466,38 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (!gp) return;
     const a = this.active;
     const dist = Math.hypot(gp.x - a.x, gp.y - a.y);
-    if (dist < (gp.kind === 'exit' ? 24 : 40)) return;
+    if (dist < (gp.kind === 'exit' ? px(24) : px(40))) return;
     const cam = this.cameras.main;
     const v = cam.worldView;
-    const p = arrowPlacement({ x: v.x, y: v.y, w: v.width, h: v.height }, { x: a.x, y: a.y - 8 }, { x: gp.x, y: gp.y }, 9);
+    const p = arrowPlacement({ x: v.x, y: v.y, w: v.width, h: v.height }, { x: a.x, y: a.y - px(8) }, { x: gp.x, y: gp.y }, px(9));
     if (!p.onScreen) {
       // 别压在左上角队伍栏 / 右上角目标栏下面：沿着所在的边滑出去
       const W = v.width, Hh = v.height;
       const hudRects = this.hudRects(W);
       for (const r of hudRects) {
         if (p.x < r.x0 || p.x > r.x1 || p.y < r.y0 || p.y > r.y1) continue;
-        const onTop = p.y <= 12, onSide = p.x <= 12 || p.x >= W - 12;
-        if (onSide) p.y = r.y1 + 6;
-        else if (onTop) p.x = r.x0 <= 0 ? r.x1 + 6 : r.x0 - 6;
-        p.y = Math.min(p.y, Hh - 9);
+        const onTop = p.y <= px(12), onSide = p.x <= px(12) || p.x >= W - px(12);
+        if (onSide) p.y = r.y1 + px(6);
+        else if (onTop) p.x = r.x0 <= 0 ? r.x1 + px(6) : r.x0 - px(6);
+        p.y = Math.min(p.y, Hh - px(9));
       }
     }
-    const bob = Math.sin(this.time.now / 180) * 1.5;
+    const bob = Math.sin(this.time.now / 180) * px(1.5);
     const col = gp.kind === 'exit' ? 0xffe080 : 0xffd84a;
-    const fade = Math.min(1, (dist - 30) / 40);
+    const fade = Math.min(1, (dist - px(30)) / px(40));
     if (p.onScreen) {
       // 目标在屏幕里：头顶一个朝下的小箭头
-      const x = Math.round(p.x), y = Math.round(p.y - 14 + bob);
-      g.fillStyle(0x000000, 0.6 * fade).fillTriangle(x - 4, y - 3, x + 4, y - 3, x, y + 3);
-      g.fillStyle(col, 0.9 * fade).fillTriangle(x - 3, y - 2, x + 3, y - 2, x, y + 2);
+      const x = Math.round(p.x), y = Math.round(p.y - px(14) + bob);
+      g.fillStyle(0x000000, 0.6 * fade).fillTriangle(x - px(4), y - px(3), x + px(4), y - px(3), x, y + px(3));
+      g.fillStyle(col, 0.9 * fade).fillTriangle(x - px(3), y - px(2), x + px(3), y - px(2), x, y + px(2));
       return;
     }
     const c = Math.cos(p.angle), s = Math.sin(p.angle);
     const x = p.x + c * bob, y = p.y + s * bob;
-    const tip = { x: x + c * 5, y: y + s * 5 };
-    const l = { x: x - c * 3 - s * 4, y: y - s * 3 + c * 4 };
-    const r = { x: x - c * 3 + s * 4, y: y - s * 3 - c * 4 };
+    const A = px(5), B = px(3), C = px(4);
+    const tip = { x: x + c * A, y: y + s * A };
+    const l = { x: x - c * B - s * C, y: y - s * B + c * C };
+    const r = { x: x - c * B + s * C, y: y - s * B - c * C };
     g.fillStyle(0x000000, 0.6 * fade).fillTriangle(tip.x + c, tip.y + s, l.x - c - s, l.y - s + c, r.x - c + s, r.y - s - c);
     g.fillStyle(col, 0.95 * fade).fillTriangle(tip.x, tip.y, l.x, l.y, r.x, r.y);
   }
@@ -1505,11 +1507,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private hudRects(W: number): { x0: number; y0: number; x1: number; y1: number }[] {
     const root = document.getElementById('ui')?.getBoundingClientRect();
     const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
-    if (!root || !root.width) return [{ x0: 0, y0: 0, x1: 100, y1: 40 }, { x0: W - 120, y0: 0, x1: W, y1: 26 }];
+    if (!root || !root.width) return [{ x0: 0, y0: 0, x1: px(100), y1: px(40) }, { x0: W - px(120), y0: 0, x1: W, y1: px(26) }];
     const k = W / root.width;
     for (const sel of ['.hud-party', '.hud-top']) {
       const r = document.querySelector(sel)?.getBoundingClientRect();
-      if (r && r.width) out.push({ x0: (r.left - root.left) * k - 4, y0: (r.top - root.top) * k - 4, x1: (r.right - root.left) * k + 4, y1: (r.bottom - root.top) * k + 4 });
+      if (r && r.width) out.push({ x0: (r.left - root.left) * k - px(4), y0: (r.top - root.top) * k - px(4), x1: (r.right - root.left) * k + px(4), y1: (r.bottom - root.top) * k + px(4) });
     }
     return out;
   }
@@ -1673,13 +1675,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       shapes.push({ kind: 'poly', x: a.x, y: a.y, pts: conePolygon(w, view, a.x, a.handY, a.dir, F.half_angle_deg, F.range) });
     }
     for (const o of w.objects.values()) {
-      const t = o.def.type, r = Number(o.def.props.radius ?? 48);
+      const t = o.def.type, r = Number(o.def.props.radius ?? px(48));
       const exists = w.existsIn(o, view);
       if ((t === 'lamp' || t === 'lamp_faulty') && o.s.state === 'on' && (exists || (dark && o.def.sync === 'real_to_dark'))) shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r });
       if (t === 'lamp_faulty' && o.flicker > 0 && exists && Math.floor(this.now * 8) % 3 !== 0) shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r, strength: 0.7 });
-      if (t === 'gate' && exists && (o.s.state === 'open' || o.s.state === 'unstable')) { shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r: TU.gate.radius }); red.push({ x: o.def.x, y: o.def.y, r: TU.gate.radius + 6 }); }
+      if (t === 'gate' && exists && (o.s.state === 'open' || o.s.state === 'unstable')) { shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r: TU.gate.radius }); red.push({ x: o.def.x, y: o.def.y, r: TU.gate.radius + px(6) }); }
     }
-    for (const l of this.extraLights) { shapes.push({ kind: 'circle', x: l.x, y: l.y, r: l.r }); if (l.red) red.push({ x: l.x, y: l.y, r: l.r + 4 }); }
+    for (const l of this.extraLights) { shapes.push({ kind: 'circle', x: l.x, y: l.y, r: l.r }); if (l.red) red.push({ x: l.x, y: l.y, r: l.r + px(4) }); }
     const pg = this.poweredGate();
     if (pg && pg.s.state === 'open' && this.gatePower !== null && this.gatePower <= 0 && Math.floor(this.now * 6) % 2) {
       const i = red.findIndex((c) => c.x === pg.def.x && c.y === pg.def.y);
@@ -1700,9 +1702,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     g.clear();
     for (const mk of this.marks) {
       let x = mk.x, y = mk.y;
-      if (mk.kind === 'monster') { const mo = this.monsters.find((m) => m.id === mk.id); if (!mo || this.now > mo.revealUntil) continue; x = mo.x; y = mo.topY - 6; }
-      g.lineStyle(1, 0xffd84a, 1).strokeRect(x - 3, y - 3, 6, 6);
-      g.fillStyle(0xffd84a, 1).fillRect(x - 0.5, y - 6, 1, 3);
+      if (mk.kind === 'monster') { const mo = this.monsters.find((m) => m.id === mk.id); if (!mo || this.now > mo.revealUntil) continue; x = mo.x; y = mo.topY - px(6); }
+      g.lineStyle(1, 0xffd84a, 1).strokeRect(x - px(3), y - px(3), px(6), px(6));
+      g.fillStyle(0xffd84a, 1).fillRect(x - 0.5, y - px(6), 1, px(3));
     }
     for (const mo of this.monsters) {
       if (this.now < mo.revealUntil && dark && mo.brain.patrol.length) {
@@ -1718,19 +1720,19 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     if (this.aim) {
       const t = this.aim.snap ?? this.aim;
-      g.lineStyle(1, this.aim.snap ? 0xffd84a : 0xffffff, 1).strokeCircle(t.x, t.y, this.aim.snap ? 6 : 4);
+      g.lineStyle(1, this.aim.snap ? 0xffd84a : 0xffffff, 1).strokeCircle(t.x, t.y, this.aim.snap ? px(6) : px(4));
       g.fillStyle(0xffffff, 1).fillRect(t.x - 0.5, t.y - 0.5, 1, 1);
       g.lineStyle(1, 0xffffff, 0.25).lineBetween(a.x, a.handY, t.x, t.y);
     }
-    for (const p of this.projectiles) if (p.layer === view) g.fillStyle(0xeeeeee, 1).fillRect(p.x - 1, p.y - 1, 2, 2);
+    for (const p of this.projectiles) if (p.layer === view) g.fillStyle(0xeeeeee, 1).fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
     const prog = this.hold ? this.hold.t / this.hold.need : this.channel ? this.channel.t / this.channel.total : a.swapping > 0 ? 1 - a.swapping / TU.flashlight.swap_time : 0;
     if (prog > 0) {
-      g.lineStyle(2, 0x222222, 0.8).strokeCircle(a.x, a.y - a.height - 6, 5);
-      g.lineStyle(2, 0xffd84a, 1).beginPath().arc(a.x, a.y - a.height - 6, 5, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2).strokePath();
+      g.lineStyle(3, 0x222222, 0.8).strokeCircle(a.x, a.y - a.height - px(6), px(5));
+      g.lineStyle(3, 0xffd84a, 1).beginPath().arc(a.x, a.y - a.height - px(6), px(5), -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2).strokePath();
     }
     if (this.candidate && !this.aim && !a.hidden) {
       const o = this.candidate.o;
-      g.fillStyle(0xffd84a, 1).fillTriangle(o.def.x - 2, o.def.y - 13, o.def.x + 2, o.def.y - 13, o.def.x, o.def.y - 10);
+      g.fillStyle(0xffd84a, 1).fillTriangle(o.def.x - px(2), o.def.y - px(13), o.def.x + px(2), o.def.y - px(13), o.def.x, o.def.y - px(10));
     }
     // 看守视野（地上那片是他看得见的范围）
     if (view === 'layer_real') for (const wt of this.watchers) {
@@ -1738,24 +1740,24 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const pts = [new Phaser.Math.Vector2(wt.pos.x, wt.pos.y)];
       for (let i = 0; i <= 8; i++) { const an = wt.dir - wt.fov / 2 + (wt.fov * i) / 8; pts.push(new Phaser.Math.Vector2(wt.pos.x + Math.cos(an) * wt.range, wt.pos.y + Math.sin(an) * wt.range)); }
       g.fillStyle(wt.spot > 0 ? 0xff5040 : 0xffe080, wt.spot > 0 ? 0.28 : 0.14).fillPoints(pts, true);
-      if (wt.o.sprite) wt.o.sprite.setPosition(Math.round(wt.pos.x), Math.round(wt.pos.y + 8)).setDepth(wt.pos.y);
+      if (wt.o.sprite) wt.o.sprite.setPosition(Math.round(wt.pos.x), Math.round(wt.pos.y + px(8))).setDepth(wt.pos.y);
     }
     // 拍照点（相机举起时高亮）、回声点（调频后显示）、烧印进度
     for (const o of w.objects.values()) {
       if (o.def.type === 'photo_spot' && this.cameraUp && w.existsIn(o, view) && (!o.def.props.requires_flag || this.state.hasFlag(String(o.def.props.requires_flag)))) {
-        g.lineStyle(1, 0xffe080, 0.5 + 0.4 * Math.sin(this.now * 6)).strokeCircle(o.def.x, o.def.y, 6);
+        g.lineStyle(1, 0xffe080, 0.5 + 0.4 * Math.sin(this.now * 6)).strokeCircle(o.def.x, o.def.y, px(6));
       }
-      if (o.def.type === 'echo_spot' && !o.s.done && o.markedUntil > this.now && w.existsIn(o, view)) g.lineStyle(1, 0x9fd0ff, 0.8).strokeCircle(o.def.x, o.def.y, 4 + 2 * Math.sin(this.now * 5));
+      if (o.def.type === 'echo_spot' && !o.s.done && o.markedUntil > this.now && w.existsIn(o, view)) g.lineStyle(1, 0x9fd0ff, 0.8).strokeCircle(o.def.x, o.def.y, px(4) + px(2) * Math.sin(this.now * 5));
       if (o.def.type === 'burn_spot' && w.existsIn(o, view)) {
         const bp = this.burnProgress.get(o.def.id) ?? 0;
-        if (bp > 0) { g.lineStyle(2, 0xffd84a, 1).beginPath().arc(o.def.x, o.def.y - 18, 5, -Math.PI / 2, -Math.PI / 2 + (bp / TU.burn.time) * Math.PI * 2).strokePath(); }
+        if (bp > 0) { g.lineStyle(3, 0xffd84a, 1).beginPath().arc(o.def.x, o.def.y - px(18), px(5), -Math.PI / 2, -Math.PI / 2 + (bp / TU.burn.time) * Math.PI * 2).strokePath(); }
         this.ensureBurnMark(o, view);
       }
     }
     if (this.showCollision) {
       g.lineStyle(1, 0xff00ff, 0.5);
       const cam = this.cameras.main.worldView;
-      for (let ty = Math.floor(cam.y / 16); ty <= (cam.bottom / 16); ty++) for (let tx = Math.floor(cam.x / 16); tx <= cam.right / 16; tx++) if (w.solid(a.layer, tx, ty)) g.strokeRect(tx * 16, ty * 16, 16, 16);
+      for (let ty = Math.floor(cam.y / TILE); ty <= (cam.bottom / TILE); ty++) for (let tx = Math.floor(cam.x / TILE); tx <= cam.right / TILE; tx++) if (w.solid(a.layer, tx, ty)) g.strokeRect(tx * TILE, ty * TILE, TILE, TILE);
       for (const c of w.safeZones('layer_dark')) if (dark) g.lineStyle(1, 0x00ff88, 0.6).strokeCircle(c.x, c.y, c.r);
       for (const m of this.members) g.lineStyle(1, 0x00ffff, 1).strokeRect(m.x - m.hw, m.y - m.hh, m.hw * 2, m.hh * 2);
     }
@@ -1769,11 +1771,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const sx = aim.x - cam.worldView.x, sy = aim.y - cam.worldView.y;
       const ok = !!this.photoSpotInView();
       gh.lineStyle(1, ok ? 0xffe080 : 0xffffff, 0.9);
-      const W2 = 48, H2 = 32, c = 8;
+      const W2 = px(48), H2 = px(32), c = px(8);
       for (const [x, y, dx, dy] of [[sx - W2, sy - H2, 1, 1], [sx + W2, sy - H2, -1, 1], [sx - W2, sy + H2, 1, -1], [sx + W2, sy + H2, -1, -1]]) {
         gh.lineBetween(x, y, x + dx * c, y); gh.lineBetween(x, y, x, y + dy * c);
       }
-      gh.lineBetween(sx - 3, sy, sx + 3, sy); gh.lineBetween(sx, sy - 3, sx, sy + 3);
+      gh.lineBetween(sx - px(3), sy, sx + px(3), sy); gh.lineBetween(sx, sy - px(3), sx, sy + px(3));
       gh.fillStyle(0x000000, 0.35).fillRect(0, 0, this.scale.width, sy - H2).fillRect(0, sy + H2, this.scale.width, this.scale.height).fillRect(0, sy - H2, sx - W2, H2 * 2).fillRect(sx + W2, sy - H2, this.scale.width, H2 * 2);
       const film = this.state.d.film;
       this.hud.setPrompt(`取景中　<b>E</b> 拍照　<b>Esc</b> 放下　（剩 ${TU.photo.roll_size - film.shots} 张）`);
@@ -1785,13 +1787,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const cam = this.cameras.main;
       const cx = this.scale.width / 2, cy = this.scale.height / 2;
       for (const mo of this.monsters) {
-        if (Math.hypot(mo.x - a.x, mo.y - a.y) > DATA.abilities.passive_gate_listen.monster_radius_tiles * 16) continue;
+        if (Math.hypot(mo.x - a.x, mo.y - a.y) > DATA.abilities.passive_gate_listen.monster_radius_tiles * TILE) continue;
         const sx = mo.x - cam.worldView.x, sy = mo.y - cam.worldView.y;
-        if (sx > 8 && sy > 8 && sx < this.scale.width - 8 && sy < this.scale.height - 8) continue;
+        if (sx > px(8) && sy > px(8) && sx < this.scale.width - px(8) && sy < this.scale.height - px(8)) continue;
         const ang = Math.atan2(sy - cy, sx - cx);
-        const ex = Phaser.Math.Clamp(cx + Math.cos(ang) * 200, 6, this.scale.width - 6), ey = Phaser.Math.Clamp(cy + Math.sin(ang) * 200, 6, this.scale.height - 6);
+        const ex = Phaser.Math.Clamp(cx + Math.cos(ang) * px(200), px(6), this.scale.width - px(6)), ey = Phaser.Math.Clamp(cy + Math.sin(ang) * px(200), px(6), this.scale.height - px(6));
         const col = mo.state === 'CHASE' || mo.state === 'SCRIPTED_CHASE' ? 0xff4040 : mo.state === 'ALERT' || mo.state === 'SEARCH' ? 0xffd84a : 0x9aa0aa;
-        gh.fillStyle(col, 1).fillTriangle(ex + Math.cos(ang) * 4, ey + Math.sin(ang) * 4, ex + Math.cos(ang + 2.4) * 4, ey + Math.sin(ang + 2.4) * 4, ex + Math.cos(ang - 2.4) * 4, ey + Math.sin(ang - 2.4) * 4);
+        const k4 = px(4);
+        gh.fillStyle(col, 1).fillTriangle(ex + Math.cos(ang) * k4, ey + Math.sin(ang) * k4, ex + Math.cos(ang + 2.4) * k4, ey + Math.sin(ang + 2.4) * k4, ex + Math.cos(ang - 2.4) * k4, ey + Math.sin(ang - 2.4) * k4);
       }
     }
   }
@@ -1808,8 +1811,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (!mk) {
       const m = this.registry.get('manifest') as import('../assets/manifest').Manifest | null;
       const fi = m?.byKey.get('tiles_dark_burn_mark')?.frame_names?.[`${sym}_glow`];
-      if (fi !== undefined && this.textures.exists('tiles_dark_burn_mark')) mk = this.add.image(o.def.x, o.def.y - 8, 'tiles_dark_burn_mark', fi).setDepth(o.def.y + 1);
-      else mk = this.add.text(o.def.x, o.def.y - 8, DATA.symbols[sym]?.name ?? sym, { fontFamily: 'monospace', fontSize: '8px', color: '#fff3c0', resolution: 4 }).setOrigin(0.5).setDepth(o.def.y + 1);
+      if (fi !== undefined && this.textures.exists('tiles_dark_burn_mark')) mk = this.add.image(o.def.x, o.def.y - px(8), 'tiles_dark_burn_mark', fi).setScale(texScale('tiles_dark_burn_mark')).setDepth(o.def.y + 1);
+      else mk = this.add.text(o.def.x, o.def.y - px(8), DATA.symbols[sym]?.name ?? sym, { fontFamily: 'monospace', fontSize: '12px', color: '#fff3c0', resolution: 4 }).setOrigin(0.5).setDepth(o.def.y + 1);
       (mk as { symbol?: string }).symbol = sym;
       this.burnMarks.set(key, mk);
     }
@@ -1817,7 +1820,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   private dashed(g: Phaser.GameObjects.Graphics, x0: number, y0: number, x1: number, y1: number, col: number): void {
-    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(d / 4);
+    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(d / px(4));
     g.lineStyle(1, col, 0.7);
     for (let i = 0; i < n; i += 2) g.lineBetween(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, x0 + ((x1 - x0) * (i + 1)) / n, y0 + ((y1 - y0) * (i + 1)) / n);
   }
@@ -1833,10 +1836,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.hud.toast('举起相机：取景框中间对准要拍的地方，E 拍照，Esc/Q 放下');
   }
 
-  /** 取景框中心（世界坐标）：角色前方 28 px、手的高度 */
+  /** 取景框中心（世界坐标）：角色前方 42 px（旧规格 28）、手的高度 */
   cameraAim(): Pt {
     const a = this.active;
-    return { x: a.x + Math.cos(a.dir) * 28, y: a.handY + Math.sin(a.dir) * 28 };
+    return { x: a.x + Math.cos(a.dir) * px(28), y: a.handY + Math.sin(a.dir) * px(28) };
   }
 
   private updateCamera(): void {
@@ -1899,7 +1902,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const a = this.active, w = this.world!;
     for (const o of w.objects.values()) {
       if (o.def.type !== 'echo_spot' || o.s.done || !w.existsIn(o, a.layer)) continue;
-      if (Math.hypot(o.def.x - a.x, o.def.y - a.y) > 32) continue;
+      if (Math.hypot(o.def.x - a.x, o.def.y - a.y) > px(32)) continue;
       if (!this.director.allowEcho(o)) continue;
       if (o.def.props.once !== false) w.setObj(o.def.id, { done: true });
       this.radio(String(o.def.props.radio));
@@ -2012,7 +2015,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   /** 待命者 2 格内的开关 / 灯：开关切电路，没接电路的灯直接开关 */
   private commandLight(m: Member, on: boolean): void {
-    const w = this.world!, R = 2 * 16 + 8;
+    const w = this.world!, R = 2 * TILE + HALF_TILE;
     const near = [...w.objects.values()]
       .filter((o) => (o.def.type === 'switch' || o.def.type === 'lamp') && w.existsIn(o, m.layer) && Math.hypot(o.def.x - m.x, o.def.y - m.y) <= R)
       .sort((p, q) => (p.def.type === 'switch' ? 0 : 1) - (q.def.type === 'switch' ? 0 : 1) || Math.hypot(p.def.x - m.x, p.def.y - m.y) - Math.hypot(q.def.x - m.x, q.def.y - m.y));
@@ -2116,7 +2119,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.actors.get(key)?.destroy();
     const t = this.textures.exists(tex) ? tex : 'spr_npc_generic';
     const sp = this.add.sprite(at.x, at.y, t, opts.frame ?? (this.textures.get(t).has('0') ? 0 : undefined)).setOrigin(0.5, opts.originY ?? 1);
-    sp.setAlpha(opts.alpha ?? 1).setDepth(opts.depth ?? at.y).setScale(opts.scale ?? 1);
+    sp.setAlpha(opts.alpha ?? 1).setDepth(opts.depth ?? at.y).setScale((opts.scale ?? 1) * texScale(t));
     if (opts.anim && this.anims.exists(opts.anim)) sp.play(opts.anim);
     this.actors.set(key, sp);
     return sp;
@@ -2175,7 +2178,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     else {
       const p = this.world.spawn(spawn); // 对象 ID 时已经落在对象下方一格
       if (!p) return;
-      this.members.forEach((m, i) => { if (m === this.active || m.mode === 'follow') { const q = this.world!.nearestFree(m.layer, { x: p.x - i * 6, y: p.y }, 4); m.x = q.x; m.y = q.y; } });
+      this.members.forEach((m, i) => { if (m === this.active || m.mode === 'follow') { const q = this.world!.nearestFree(m.layer, { x: p.x - i * px(6), y: p.y }, 4); m.x = q.x; m.y = q.y; } });
       this.trail = [{ x: this.active.x, y: this.active.y }];
     }
   }

@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import type { LayerId } from '../types/data';
 import type { WorldMap } from './world';
+import { TILE } from '../core/units';
 
 export interface LightShape { kind: 'circle' | 'poly'; x: number; y: number; r?: number; pts?: { x: number; y: number }[]; soft?: boolean; strength?: number }
 
@@ -66,7 +67,7 @@ export function conePolygon(world: WorldMap, layer: LayerId, x: number, y: numbe
     while (d < range) {
       d += 4;
       const px = x + cx * d, py = y + cy * d;
-      if (world.tileSolid(layer, Math.floor(px / 16), Math.floor(py / 16))) break;
+      if (world.tileSolid(layer, Math.floor(px / TILE), Math.floor(py / TILE))) break;
     }
     pts.push({ x: x + cx * Math.min(d, range), y: y + cy * Math.min(d, range) });
   }

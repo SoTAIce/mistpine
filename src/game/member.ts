@@ -3,6 +3,8 @@ import Phaser from 'phaser';
 import type { CharacterDef, Facing, LayerId, PartyMode } from '../types/data';
 import type { MemberSave } from '../core/save';
 import { footBox, type FootBox, type Manifest } from '../assets/manifest';
+import { darkTex, pickTex } from '../assets/v3';
+import { px, texScale } from '../core/units';
 
 export class Member {
   layer: LayerId = 'layer_real';
@@ -39,19 +41,22 @@ export class Member {
   readonly label: Phaser.GameObjects.Rectangle;
   /** 脚部碰撞盒（半宽/半高），来自 manifest body */
   foot: FootBox;
+  /** 实际用的精灵 key：有 spr_<角色>_c（V3 36×54）就用它，否则旧精灵放大 1.5 倍 */
+  readonly base: string;
 
   constructor(scene: Phaser.Scene, readonly id: string, readonly def: CharacterDef) {
-    const tex = scene.textures.exists(def.sprite) ? def.sprite : 'spr_npc_generic';
-    this.bike = scene.add.image(0, 0, 'obj_bike').setOrigin(0.5, 1).setVisible(false);
-    this.sprite = scene.add.sprite(0, 0, tex, scene.textures.get(tex).has('0') ? 0 : undefined).setOrigin(0.5, 1);
-    this.label = scene.add.rectangle(0, 0, 3, 1, 0xffffff).setVisible(false);
-    this.foot = footBox(scene.registry.get('manifest') as Manifest | null, def.sprite);
+    this.base = pickTex(scene, def.sprite);
+    const tex = scene.textures.exists(this.base) ? this.base : 'spr_npc_generic';
+    this.bike = scene.add.image(0, 0, 'obj_bike').setOrigin(0.5, 1).setVisible(false).setScale(texScale('obj_bike'));
+    this.sprite = scene.add.sprite(0, 0, tex, scene.textures.get(tex).has('0') ? 0 : undefined).setOrigin(0.5, 1).setScale(texScale(tex));
+    this.label = scene.add.rectangle(0, 0, px(3), px(1), 0xffffff).setVisible(false);
+    this.foot = footBox(scene.registry.get('manifest') as Manifest | null, this.base, texScale(this.base));
   }
 
   get hw(): number { return this.foot.hw; }
   get hh(): number { return this.foot.hh; }
   /** 精灵显示高度（相机偏移、头顶图标用） */
-  get height(): number { return this.sprite.displayHeight || 32; }
+  get height(): number { return this.sprite.displayHeight || px(32); }
   /** 手电/弹弓的出手高度（脚往上约 1/3 身高） */
   get handY(): number { return this.y - Math.round(this.height * 0.3); }
 
@@ -70,8 +75,11 @@ export class Member {
     sp.setPosition(Math.round(this.x), Math.round(y)).setDepth(y).setVisible(visible && !this.hidden);
     // 美术精灵：暗面用 <key>_dark；动画 <key>_<idle|walk|run>_<facing>（art/style_guide.md §6）
     const scene = sp.scene;
-    const base = this.def.sprite;
-    const key = dark && scene.textures.exists(`${base}_dark`) ? `${base}_dark` : scene.textures.exists(base) ? base : sp.texture.key;
+    const base = this.base;
+    const dk = dark ? darkTex(scene, base) : null;
+    const key = dk ?? (scene.textures.exists(base) ? base : sp.texture.key);
+    const sc = texScale(key);
+    if (sp.scaleX !== sc) sp.setScale(sc);
     const anim = `${key}_${this.moving && !this.onBike ? (this.running ? 'run' : 'walk') : 'idle'}_${this.facing}`;
     if (scene.anims.exists(anim)) {
       if (sp.anims.currentAnim?.key !== anim) sp.play(anim, true);
@@ -81,7 +89,7 @@ export class Member {
       sp.setFlipX(this.facing === 'left');
     }
     this.bike.setPosition(Math.round(this.x), Math.round(y)).setDepth(y - 0.1).setVisible(visible && this.onBike && !this.hidden);
-    this.label.setPosition(Math.round(this.x), Math.round(y - this.height - 2)).setDepth(y + 0.1).setVisible(visible && active && !this.hidden);
+    this.label.setPosition(Math.round(this.x), Math.round(y - this.height - px(2))).setDepth(y + 0.1).setVisible(visible && active && !this.hidden);
   }
 
   toSave(): MemberSave {

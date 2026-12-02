@@ -7,6 +7,7 @@ import type Phaser from 'phaser';
 import { findPath } from '../world/pathfinding';
 import type { GameScene } from '../scenes/GameScene';
 import { jumpToSegment } from '../story/segments';
+import { HALF_TILE, TILE } from '../core/units';
 
 const KC: Record<string, number> = {
   W: 87, A: 65, S: 83, D: 68, E: 69, F: 70, R: 82, G: 71, B: 66, X: 88, Q: 81, C: 67, I: 73, P: 80, V: 86, L: 76, M: 77, CTRL: 17,
@@ -71,13 +72,13 @@ export function installTestkit(game: Phaser.Game): void {
     const w = s.world!;
     const a = s.active;
     const pass = (x: number, y: number) => !w.solid(a.layer, x, y);
-    const path = findPath(w.w, w.h, pass, { x: Math.floor(a.x / 16), y: Math.floor(a.y / 16) }, { x: tx, y: ty });
+    const path = findPath(w.w, w.h, pass, { x: Math.floor(a.x / TILE), y: Math.floor(a.y / TILE) }, { x: tx, y: ty });
     if (!path) { releaseAll(); return 'no_path'; }
     const tol = opts.tol ?? 3;
     let frames = 0;
     const maxFrames = (opts.maxMs ?? 60000) / 16.667;
     for (const n of path) {
-      const gx = n.x * 16 + 8, gy = n.y * 16 + 8;
+      const gx = n.x * TILE + HALF_TILE, gy = n.y * TILE + HALF_TILE;
       while (frames++ < maxFrames) {
         if (busy()) { releaseAll(); return 'interrupted'; }
         const b = S().active;
@@ -103,12 +104,12 @@ export function installTestkit(game: Phaser.Game): void {
     const o = s.world!.obj(objId);
     if (!o) return 'no_obj';
     const ox = o.pos?.x ?? o.def.x, oy = o.pos?.y ?? o.def.y;
-    const tx = Math.floor(ox / 16), ty = Math.floor(oy / 16);
+    const tx = Math.floor(ox / TILE), ty = Math.floor(oy / TILE);
     const w = s.world!, L = s.active.layer;
     // 选一个相邻可站的格（优先下方）
     const cands = [[0, 1], [0, -1], [-1, 0], [1, 0], [-1, 1], [1, 1], [0, 2], [0, -2], [-2, 0], [2, 0]].map(([dx, dy]) => ({ x: tx + dx, y: ty + dy })).filter((c) => !w.solid(L, c.x, c.y));
     let best = null as null | { x: number; y: number };
-    for (const c of cands) { if (findPath(w.w, w.h, (x, y) => !w.solid(L, x, y), { x: Math.floor(s.active.x / 16), y: Math.floor(s.active.y / 16) }, c)) { best = c; break; } }
+    for (const c of cands) { if (findPath(w.w, w.h, (x, y) => !w.solid(L, x, y), { x: Math.floor(s.active.x / TILE), y: Math.floor(s.active.y / TILE) }, c)) { best = c; break; } }
     if (!best) return 'unreachable';
     const r = await goto(best.x, best.y);
     if (r !== 'ok') return r;
