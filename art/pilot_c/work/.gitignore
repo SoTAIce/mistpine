@@ -17,3 +17,9 @@ hd_*.png
 chars/faces.png
 chars/theo_check.png
 chars/ai_check.png
+hd/ov*.png
+hd/*_small.png
+hd/crop_*.png
+hd/full_small.png
+hd/*_stitched.png
+hd/*_try*.png

@@ -12,7 +12,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[3]
-G = 24  # V3 网格
+import os
+G = 24
+HD = os.environ.get("HD") == "1"  # 高清版（GDD #55）：不画路灯（后贴道具）、不画中线（后画），按 24/格 画完再最近邻放大到 64/格
 
 MAP = sys.argv[1] if len(sys.argv) > 1 else "map_main_street"
 m = json.loads((ROOT / f"src/data/maps/ch1/{MAP}.json").read_text(encoding="utf-8"))
@@ -60,7 +62,7 @@ for y in range(H):
         if d.startswith(("forest", "pine")):
             c = (34, 52, 40)
         dm.rectangle(box, fill=c)
-        if g == "asphalt_line_h" and x % 2 == 0:
+        if g == "asphalt_line_h" and x % 2 == 0 and not HD:
             dm.rectangle([x * G + 2, y * G + G // 2 - 2, x * G + G - 3, y * G + G // 2 + 1], fill=(200, 180, 90))
         if g.startswith("window"):
             dm.rectangle([x * G + 3, y * G + 3, x * G + G - 4, y * G + G - 4], fill=(30, 40, 56), outline=(220, 210, 190))
@@ -83,6 +85,8 @@ for y in range(H):
     for x in range(W):
         d = cell("real_deco", x, y)
         px, py = x * G, y * G
+        if d.startswith("street_lamp") and HD:
+            continue
         if d.startswith("street_lamp"):
             dm.rectangle([px + 10, py, px + 13, py + G], fill=(30, 30, 34))
             if d == "street_lamp_0_0":
@@ -104,6 +108,11 @@ for y in range(H):
 
 out = ROOT / "art/pilot_c/work"
 out.mkdir(parents=True, exist_ok=True)
-mock.save(out / f"{MAP}_layout_mock.png")
-zones.save(out / f"{MAP}_layout_zones.png")
+if HD:
+    big = (W * 64, H * 64)
+    mock.resize(big, Image.NEAREST).save(out / f"{MAP}_layout_mock_hd.png")
+    zones.resize(big, Image.NEAREST).save(out / f"{MAP}_layout_zones_hd.png")
+else:
+    mock.save(out / f"{MAP}_layout_mock.png")
+    zones.save(out / f"{MAP}_layout_zones.png")
 print(mock.size, out)
