@@ -4,7 +4,7 @@
 位置直接读 map_main_street.json 的 real_deco 层：南侧草地上的 pine_trunk / bench / mailbox。
 暗面层用同一批道具做"暗面化"：去饱和、压暗、偏青灰，和 C2 的底片色调一致。
 
-python compose_bg.py real|dark
+python compose_bg.py real|dark [v3]
 """
 import json
 import sys
@@ -15,8 +15,10 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[3]
 WORK = ROOT / "art/pilot_c/work"
-G = 24
 LAYER = sys.argv[1]
+V3 = len(sys.argv) > 2 and sys.argv[2] == "v3"  # v3 = 旧 24/格 中间产物；默认按 GDD #55 每格 64 像素
+S = 1.0 if V3 else 64 / 24
+G = 24 * S
 
 
 def cut_props():
@@ -94,15 +96,15 @@ def main():
 
     pines, bench, mailbox = cut_props()[:3], cut_props()[3], cut_props()[4]
     fx = darkify if LAYER == "dark" else (lambda im: im)
-    pines = [fx(tint_real(scale_h(p, 66))) for p in pines]
-    bench = fx(bench.resize((52, round(52 * bench.height / bench.width)), Image.LANCZOS))
-    mailbox = fx(scale_h(mailbox, 34))
+    pines = [fx(tint_real(scale_h(p, round(66 * S)))) for p in pines]
+    bench = fx(bench.resize((round(52 * S), round(52 * S * bench.height / bench.width)), Image.LANCZOS))
+    mailbox = fx(scale_h(mailbox, round(34 * S)))
 
-    bg = Image.open(WORK / f"map_main_street_{LAYER}_stitched.png").convert("RGBA")
+    bg = Image.open(WORK / f"map_main_street_{LAYER}_stitched{'_v3' if V3 else ''}.png").convert("RGBA")
     if LAYER == "dark":
         # C2 的地面几乎全黑，只有立面还看得出：整体 ×0.8，楼底以下渐变到 ×0.55
         a = np.asarray(bg).astype(np.float32)
-        k = np.interp(np.arange(480), [0, 140, 200, 480], [0.8, 0.8, 0.55, 0.55])[:, None, None]
+        k = np.interp(np.arange(bg.height), np.array([0, 140, 200, 480]) * S, [0.8, 0.8, 0.55, 0.55])[:, None, None]
         a[..., :3] *= k
         bg = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
     placed = []
@@ -121,19 +123,19 @@ def main():
     for k, (_, kind, x, y) in enumerate(placed):
         if kind == "pine":
             im = pines[(x * 7 + y) % 3]
-            cx, base = x * G + G // 2, (y + 1) * G - 2
-            sh = shadow(34, 9, 0.45 if LAYER == "real" else 0.6)
+            cx, base = round(x * G + G / 2), round((y + 1) * G - 2 * S)
+            sh = shadow(round(34 * S), round(9 * S), 0.45 if LAYER == "real" else 0.6)
         elif kind == "bench":
             im = bench
-            cx, base = (x + 1) * G, (y + 1) * G - 2
-            sh = shadow(56, 8, 0.4)
+            cx, base = round((x + 1) * G), round((y + 1) * G - 2 * S)
+            sh = shadow(round(56 * S), round(8 * S), 0.4)
         else:
             im = mailbox
-            cx, base = x * G + G // 2, (y + 1) * G - 2
-            sh = shadow(22, 6, 0.4)
+            cx, base = round(x * G + G / 2), round((y + 1) * G - 2 * S)
+            sh = shadow(round(22 * S), round(6 * S), 0.4)
         bg.alpha_composite(sh, (cx - sh.width // 2, base - sh.height // 2 - 1))
         bg.alpha_composite(im, (cx - im.width // 2, base - im.height))
-    out = ROOT / f"public/assets/backgrounds/map_main_street_{LAYER}.png"
+    out = (WORK / "v3" / f"map_main_street_{LAYER}.png") if V3 else ROOT / f"public/assets/backgrounds/map_main_street_{LAYER}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     bg.convert("RGB").save(out)
     print(out, bg.size, len(placed), "props")

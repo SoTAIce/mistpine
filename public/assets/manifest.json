@@ -7127,27 +7127,35 @@
    "key": "bg_map_main_street_real",
    "type": "image",
    "file": "backgrounds/map_main_street_real.png",
-   "width": 1536,
-   "height": 480,
+   "width": 4096,
+   "height": 1280,
    "layer": "real",
-   "note": "主街整图背景（GDD §11 #54），尺寸 = 64×20 格 × 24。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+   "display": {
+    "w": 1024,
+    "h": 320
+   },
+   "note": "主街整图背景（GDD §11 #54），素材每格 64 像素（64×20 格 → 4096×1280），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
   },
   {
    "key": "bg_map_main_street_dark",
    "type": "image",
    "file": "backgrounds/map_main_street_dark.png",
-   "width": 1536,
-   "height": 480,
+   "width": 4096,
+   "height": 1280,
    "layer": "dark",
+   "display": {
+    "w": 1024,
+    "h": 320
+   },
    "dark_of": "bg_map_main_street_real",
-   "note": "主街整图背景（GDD §11 #54），尺寸 = 64×20 格 × 24。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+   "note": "主街整图背景（GDD §11 #54），素材每格 64 像素（64×20 格 → 4096×1280），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
   },
   {
    "key": "spr_theo_c",
    "type": "spritesheet",
    "file": "sprites/spr_theo_c.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "real",
@@ -7393,19 +7401,23 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
   },
   {
    "key": "spr_theo_c_dark",
    "type": "spritesheet",
    "file": "sprites/spr_theo_c_dark.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "dark",
@@ -7651,20 +7663,24 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
    "dark_of": "spr_theo_c"
   },
   {
    "key": "spr_joan_c",
    "type": "spritesheet",
    "file": "sprites/spr_joan_c.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "real",
@@ -7910,19 +7926,23 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
   },
   {
    "key": "spr_joan_c_dark",
    "type": "spritesheet",
    "file": "sprites/spr_joan_c_dark.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "dark",
@@ -8168,20 +8188,24 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
    "dark_of": "spr_joan_c"
   },
   {
    "key": "spr_felix_c",
    "type": "spritesheet",
    "file": "sprites/spr_felix_c.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "real",
@@ -8427,19 +8451,23 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
   },
   {
    "key": "spr_felix_c_dark",
    "type": "spritesheet",
    "file": "sprites/spr_felix_c_dark.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "dark",
@@ -8685,20 +8713,24 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
    "dark_of": "spr_felix_c"
   },
   {
    "key": "spr_ezra_c",
    "type": "spritesheet",
    "file": "sprites/spr_ezra_c.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "real",
@@ -8944,19 +8976,23 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
   },
   {
    "key": "spr_ezra_c_dark",
    "type": "spritesheet",
    "file": "sprites/spr_ezra_c_dark.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "dark",
@@ -9202,20 +9238,24 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
    "dark_of": "spr_ezra_c"
   },
   {
    "key": "spr_wren_c",
    "type": "spritesheet",
    "file": "sprites/spr_wren_c.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "real",
@@ -9461,19 +9501,23 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
   },
   {
    "key": "spr_wren_c_dark",
    "type": "spritesheet",
    "file": "sprites/spr_wren_c_dark.png",
-   "frame_width": 36,
-   "frame_height": 54,
+   "frame_width": 96,
+   "frame_height": 144,
    "frame_count": 20,
    "columns": 5,
    "layer": "dark",
@@ -9719,20 +9763,24 @@
     1.0
    ],
    "body": {
-    "x": 10,
-    "y": 45,
-    "w": 16,
-    "h": 8
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
    },
-   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "风格 C 试点（img-gen 出图，GDD #55：素材 96×144，世界里按 display 24×36 平滑缩放，body 是素材像素）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
    "dark_of": "spr_wren_c"
   },
   {
    "key": "spr_afterimage_c",
    "type": "spritesheet",
    "file": "sprites/spr_afterimage_c.png",
-   "frame_width": 48,
-   "frame_height": 72,
+   "frame_width": 128,
+   "frame_height": 192,
    "frame_count": 20,
    "columns": 5,
    "layer": "dark",
@@ -9984,10 +10032,14 @@
     1.0
    ],
    "body": {
-    "x": 13,
-    "y": 58,
-    "w": 22,
-    "h": 12
+    "x": 36,
+    "y": 158,
+    "w": 56,
+    "h": 32
+   },
+   "display": {
+    "w": 32,
+    "h": 48
    },
    "note": "叠影，风格 C 试点，只有暗面层。帧布局同孩子（4 行 × 5 列）；listen/focus/recoil/stun 暂用站立帧。"
   }

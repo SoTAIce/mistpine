@@ -10,7 +10,7 @@ B 段额外把 A 段成品当参考，保持同一条街的色调和细节。
   python bg_segments.py prep             生成各段布局参考
   python bg_segments.py gen <i> [tag]    生成第 i 段现实层
   python bg_segments.py dark <i> [tag]   生成第 i 段暗面层（以现实层成品为底）
-  python bg_segments.py stitch <layer>   拼成整图 work/map_main_street_<layer>_stitched.png
+  python bg_segments.py stitch <layer> [v3]  拼成整图 work/map_main_street_<layer>_stitched.png（默认每格 64 像素；v3 = 旧 24/格）
 """
 import subprocess
 import sys
@@ -107,31 +107,48 @@ def gen_dark(i, tag=""):
     run(p, refs, out)
 
 
-def load_seg(i, layer):
+# 输出比例：S = 每格像素 / 24。GDD #55 起最终交付按每格 64 像素（S = 8/3，主街 4096×1280）；
+# S = 1 是旧的 V3 规格（1536×480），留作中间产物。锚点、接缝等常量都按 24/格 写，乘 S 换算。
+HD_S = 64 / 24
+
+
+def load_seg(i, layer, S=1.0):
     p = WORK / f"seg{i}_{layer}_fixed.png"
     p = p if p.exists() else WORK / f"seg{i}_{layer}.png"
-    return np.asarray(Image.open(p).convert("RGB").resize((SEG_PX, 480), Image.LANCZOS), np.float32)
+    im = Image.open(p).convert("RGB").resize((round(SEG_PX * S), round(480 * S)), Image.LANCZOS)
+    if S > 1.5:
+        # 生成图 1672 宽，放到 2275 宽约 1.36 倍，补一点锐化
+        from PIL import ImageFilter
+        im = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=55, threshold=2))
+    return np.asarray(im, np.float32)
 
 
-def stitch(layer):
-    F = 16
-    xs = np.arange(1536, dtype=np.float32)
-    wB = np.clip((xs - (SEAM - F)) / (2 * F), 0, 1)[None, :, None]
-    a = np.zeros((480, 1536, 3), np.float32)
-    a[:, :SEG_PX] = load_seg(0, layer)
+def stitch(layer, S=1.0):
+    W, H, sp = round(1536 * S), round(480 * S), round(SEG_PX * S)
+    x1 = round(STARTS[1] * S)
+    F = 16 * S
+    xs = np.arange(W, dtype=np.float32)
+    seam = SEAM * S
+    wB = np.clip((xs - (seam - F)) / (2 * F), 0, 1)[None, :, None]
+    a = np.zeros((H, W, 3), np.float32)
+    a[:, :sp] = load_seg(0, layer, S)
     b = np.zeros_like(a)
-    b[:, STARTS[1]:] = load_seg(1, layer)[:, : 1536 - STARTS[1]]
+    sb = load_seg(1, layer, S)
+    b[:, x1:] = sb[:, : W - x1]
     # 地面带（楼底以下）做逐行色差匹配：两段的人行道 / 草地色调略有差别。
-    # 在重叠区 x 700–853 取逐行均值差，竖直方向平滑，加到 B 段上，从接缝往右 300px 内渐变到 0。
-    diff = a[:, 700:SEG_PX].mean(axis=1) - b[:, 700:SEG_PX].mean(axis=1)  # (480, 3)
-    k = np.ones(9) / 9
+    # 在重叠区 x 700–853（24/格坐标）取逐行均值差，竖直方向平滑，加到 B 段上，从接缝往右 300（×S）内渐变到 0。
+    o0 = round(700 * S)
+    diff = a[:, o0:sp].mean(axis=1) - b[:, o0:sp].mean(axis=1)
+    n = max(3, int(9 * S) | 1)
+    k = np.ones(n) / n
     diff = np.stack([np.convolve(diff[:, c], k, mode="same") for c in range(3)], axis=1)
-    rowmask = np.clip((np.arange(480) - 140) / 10, 0, 1)[:, None]
-    fade = np.clip(1 - (xs - (SEAM + F)) / 300, 0, 1)[None, :, None]
+    rowmask = np.clip((np.arange(H) - 140 * S) / (10 * S), 0, 1)[:, None]
+    fade = np.clip(1 - (xs - (seam + F)) / (300 * S), 0, 1)[None, :, None]
     b = b + (diff * rowmask)[:, None, :] * fade
-    img =Image.fromarray(np.clip(a * (1 - wB) + b * wB, 0, 255).astype("uint8"))
-    img.save(WORK / f"map_main_street_{layer}_stitched.png")
-    print(WORK / f"map_main_street_{layer}_stitched.png", img.size)
+    img = Image.fromarray(np.clip(a * (1 - wB) + b * wB, 0, 255).astype("uint8"))
+    tag = "" if S > 1.5 else "_v3"
+    img.save(WORK / f"map_main_street_{layer}_stitched{tag}.png")
+    print(WORK / f"map_main_street_{layer}_stitched{tag}.png", img.size)
 
 
 if __name__ == "__main__":
@@ -143,5 +160,5 @@ if __name__ == "__main__":
         gen(int(sys.argv[2]), tag)
     elif cmd == "dark":
         gen_dark(int(sys.argv[2]), tag)
-    elif cmd == "stitch":
-        stitch(sys.argv[2])
+    elif cmd == "stitch":  # stitch <layer> [v3]
+        stitch(sys.argv[2], 1.0 if len(sys.argv) > 3 and sys.argv[3] == "v3" else HD_S)

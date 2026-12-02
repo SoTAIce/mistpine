@@ -2,7 +2,18 @@
 
 分支 `claude/art-pilot-c-dd11a5`。全部用 `img-gen` 出图，生成的图直接当成品用，不再缩成小像素后手修。脚本只做三件事：准备参考图、对齐构图、抠图切帧。
 
-## 产出
+## 2026-12-02 更新：改按 GDD §11 #55 规格交付
+
+主会话通知规格改了（取消 480×270 低分辨率限制，不做像素量化）。**没有新增生成次数**，用已有的全尺寸生成图按新规格重新拼接、切帧：
+
+- 背景每格 64 像素：主街 **4096×1280**。每段生成图 1672 宽，铺到 2275 宽，约放大 1.36 倍（Lanczos + 轻微锐化）。变形锚点、接缝、道具位置全部按 64/24 换算，碰撞对齐结果和之前一样。
+- 孩子每帧 **96×144**（身高约 138 像素），叠影 **128×192**（身高约 186）。生成图里的人物比这还大，所以是缩小，细节完整。改成平滑 alpha 边缘，不再阈值化成硬边。
+- manifest 条目改成素材的实际像素，新增可选字段 `display`（世界里的显示宽高：孩子 24×36，叠影 32×48，背景 1024×320）。`body` 是素材像素：孩子 `{x28 y118 w40 h24}`，叠影 `{x36 y158 w56 h32}`，等于旧值 ×4，贴着帧底。`display` 已写进 `art/style_guide.md` 第 6.2 节。
+- 旧规格（1536×480、36×54、48×72）的版本留在 `art/pilot_c/work/v3/`，只当中间产物。重跑旧版：`stitch <layer> v3`、`compose_bg.py <layer> v3`、`slice_chars.py v3`。
+- 新预览：`preview.png` / `preview_dark.png`（C 图和主街并排）；`preview_screen.png` / `preview_dark_screen.png` 是游戏一屏的视野，按每格 64 像素原尺寸截的 1280×720。
+- 新规格下的问题：背景放大了 1.36 倍，1:1 看会略软，角色反而更清楚。要更锐利，可以把主街分成 4 段重新生成（每段只放大约 1.0 倍），大约要多 8–10 次生成。马路中线有几段被水平变形拉长了，虚线长短不一。
+
+## 产出（旧 V3 规格，已被上面的更新取代，留作记录）
 
 | 文件 | 说明 |
 |---|---|
@@ -104,7 +115,7 @@ python bg_segments.py prep         # 各段布局参考
 python bg_segments.py gen 0        # / gen 1   现实层（会调用 img-gen）
 python fix_warp.py                 # 对齐碰撞层（锚点写在脚本里，换图要重量）
 python bg_segments.py dark 0       # / dark 1  暗面层
-python bg_segments.py stitch real  # / stitch dark
+python bg_segments.py stitch real  # / stitch dark；加 v3 出旧规格
 python compose_bg.py real          # / compose_bg.py dark   贴道具，输出到 public/assets/backgrounds/
 python overlay.py full real        # 叠加检查
 python gen_chars.py ref; python gen_chars.py gen theo   # 角色（会调用 img-gen）
