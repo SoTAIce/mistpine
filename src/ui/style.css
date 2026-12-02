@@ -79,3 +79,27 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 #debug label { display: block; white-space: nowrap; }
 #debug .row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 #debug .mono { color: #9fd0ff; white-space: pre; font-size: 11px; }
+
+/* 对话记录（GDD §11 #47） */
+.log { z-index: 4; background: rgba(10, 10, 16, 0.985); }
+.log .log-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--z) * 3px); padding-right: calc(var(--z) * 2px); }
+.log-row { display: flex; gap: calc(var(--z) * 4px); align-items: flex-start; }
+.log-portrait { flex: 0 0 calc(var(--z) * 16px); height: calc(var(--z) * 16px); border: 1px solid #555; image-rendering: pixelated; background-repeat: no-repeat; background-position: 0 0; background-size: 100% 100%; background-color: #222; }
+.log-body { flex: 1; min-width: 0; }
+.log-name { color: var(--gold); font-size: calc(var(--z) * 6px); }
+.log-text { white-space: pre-wrap; font-size: calc(var(--z) * 7px); }
+.log-row.narr .log-text { color: #c8c2b4; font-style: italic; }
+.log-row.radio .log-name { color: #9fd0ff; }
+.log-row.radio .log-text { color: #c8dcef; }
+.log-choice { margin-left: calc(var(--z) * 20px); border-left: calc(var(--z) * 1px) solid var(--line); padding-left: calc(var(--z) * 3px); font-size: calc(var(--z) * 7px); }
+.log-choice .opt { color: #6a675f; }
+.log-choice .opt.picked { color: var(--ink); background: rgba(255,216,74,0.14); }
+.log-empty { color: var(--dim); text-align: center; margin-top: calc(var(--z) * 20px); }
+
+/* 西奥的手绘地图（GDD §11 #46） */
+.sketch { z-index: 4; background: rgba(20, 16, 10, 0.94); }
+.sketch .sketch-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.sketch .sketch-canvas { max-width: 100%; max-height: 100%; image-rendering: auto; box-shadow: 0 0 calc(var(--z) * 3px) #000; transform: rotate(-0.4deg); }
+.sketch.negative { background: rgba(4, 8, 16, 0.96); }
+.sketch.negative h2 { color: #9fd0ff; }
+.sketch.negative .sketch-canvas { filter: invert(1) hue-rotate(180deg) contrast(0.55) brightness(0.8) blur(0.8px); }

@@ -2,6 +2,7 @@
   "_note": "文本由剧情会话负责；complete_when 结构由程序会话定（与 placeholder/objectives.json 一致）。",
   "obj_test_explore": {
     "text": "（测试）在测试小镇里把各个系统都试一遍",
+    "target": { "map": "map_test_town", "object": "npc_test_guide" },
     "complete_when": {
       "flag": "flag_test_done"
     },
@@ -13,6 +14,7 @@
   },
   "obj_prologue": {
     "text": "冲洗最后一张照片",
+    "target": { "map": "map_school", "object": "inspect_darkroom_enlarger" },
     "complete_when": {
       "flag": "flag_prologue_done"
     },
@@ -24,6 +26,7 @@
   },
   "obj_leave_backroom": {
     "text": "从后门出去",
+    "target": { "map": "map_backroom", "object": "door_backroom_back" },
     "complete_when": {
       "flag": "flag_backroom_door_open"
     },
@@ -35,6 +38,7 @@
   },
   "obj_find_out": {
     "text": "弄清以斯拉出了什么事",
+    "target": { "map": "map_main_street", "object": "npc_sheriff_caldwell" },
     "complete_when": {
       "any_flags": [
         "flag_sheriff_check_pass",
@@ -49,6 +53,7 @@
   },
   "obj_visit_gray_house": {
     "text": "去以斯拉家",
+    "target": { "map": "map_gray_house", "object": "npc_ruth_gray" },
     "complete_when": {
       "flag": "flag_has_camera"
     },
@@ -60,6 +65,7 @@
   },
   "obj_photo_ezra_room": {
     "text": "在以斯拉的卧室拍一张照片",
+    "target": { "map": "map_gray_house", "object": "photo_spot_ezra_room" },
     "complete_when": {
       "flag": "flag_photo_ezra_room"
     },
@@ -71,6 +77,7 @@
   },
   "obj_enter_school": {
     "text": "进学校看看暗房",
+    "target": { "map": "map_school", "object": "door_school_front" },
     "complete_when": {
       "flag": "flag_entered_school"
     },
@@ -82,6 +89,7 @@
   },
   "obj_school_darkroom": {
     "text": "查看暗房",
+    "target": { "map": "map_school", "object": "gate_school_darkroom" },
     "complete_when": {
       "flag": "flag_first_cross"
     },
@@ -93,6 +101,7 @@
   },
   "obj_school_dark": {
     "text": "找到以斯拉留下的痕迹",
+    "target": { "map": "map_school", "object": "inspect_school_dark_blackboard" },
     "complete_when": {
       "flag": "flag_school_dark_done"
     },
@@ -104,6 +113,7 @@
   },
   "obj_develop": {
     "text": "把胶卷交给哈维冲洗",
+    "target": { "map": "map_photo_shop", "object": "npc_harvey_pike" },
     "complete_when": {
       "flag": "flag_photos_collected"
     },
@@ -115,6 +125,7 @@
   },
   "obj_retake_photos": {
     "text": "补拍缺的照片，再交给哈维冲洗",
+    "target": { "map": "map_main_street", "object": "photo_spot_soda_sign" },
     "complete_when": {
       "flag": "flag_all_photos_developed"
     },
@@ -126,6 +137,7 @@
   },
   "obj_decode": {
     "text": "读懂以斯拉的符号",
+    "target": { "map": "map_backroom", "object": "inspect_backroom_clue_board" },
     "complete_when": {
       "flag": "flag_deduced_tower"
     },
@@ -137,6 +149,7 @@
   },
   "obj_go_northridge": {
     "text": "今晚去北岭",
+    "target": { "map": "map_forest_edge", "object": "inspect_forest_no_entry_sign" },
     "complete_when": {
       "flag": "flag_forest_arrived"
     },
@@ -148,6 +161,7 @@
   },
   "obj_red_gate": {
     "text": "在伐木小屋造一扇红光门",
+    "target": { "map": "map_forest_edge", "object": "obj_cabin_hook" },
     "complete_when": {
       "flag": "flag_made_red_gate"
     },
@@ -159,6 +173,7 @@
   },
   "obj_reply": {
     "text": "回答以斯拉",
+    "target": { "map": "map_forest_edge", "object": "burn_tower_wall" },
     "complete_when": {
       "flag": "flag_reply_key_sent"
     },
@@ -170,6 +185,7 @@
   },
   "obj_find_ezra": {
     "text": "到水塔下面去",
+    "target": { "map": "map_northridge_outskirts", "object": "inspect_outskirts_dark_pool" },
     "complete_when": {
       "flag": "flag_found_ezra"
     },
@@ -181,6 +197,7 @@
   },
   "obj_escape": {
     "text": "回到小屋！",
+    "target": { "map": "map_forest_edge", "object": "gate_forest_cabin" },
     "complete_when": {
       "flag": "flag_ch1_escape_done"
     },

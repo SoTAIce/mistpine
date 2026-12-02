@@ -6,6 +6,11 @@ import type { GameScene } from '../scenes/GameScene';
 import { h } from './dom';
 import { SEGMENT_KEYS, jumpToSegment } from '../story/segments';
 
+/** 调试面板只在开发模式或网址带 ?debug 时可用（GDD §11 #49） */
+export function debugAllowed(search: string = typeof location !== 'undefined' ? location.search : '', dev: boolean = !!import.meta.env?.DEV): boolean {
+  return dev || new URLSearchParams(search).has('debug');
+}
+
 export class DebugPanel {
   private el = document.getElementById('debug')!;
   private info = h('div', { class: 'mono' });
@@ -22,7 +27,7 @@ export class DebugPanel {
     this.build();
   }
 
-  toggle(): void { this.el.classList.toggle('hidden'); this.dirty(); }
+  toggle(): void { if (!debugAllowed()) { this.el.classList.add('hidden'); return; } this.el.classList.toggle('hidden'); this.dirty(); }
   get visible(): boolean { return !this.el.classList.contains('hidden'); }
   dirty(): void { this.needFlags = true; }
 

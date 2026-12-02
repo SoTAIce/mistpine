@@ -7,7 +7,8 @@
     "peek": ["X"], "switch_next": ["TAB"], "switch_1": ["ONE"],
     "switch_2": ["TWO"], "switch_3": ["THREE"], "party_wait": ["G"],
     "bike": ["B"], "radio": ["V"], "clue_board": ["C"],
-    "inventory": ["I"], "pause": ["P"]
+    "inventory": ["I"], "pause": ["P"],
+    "map": ["M"], "dialogue_log": ["L"]
   },
   "gamepad": {
     "interact": "A", "cancel": "B", "ability": "X", "flashlight": "Y",

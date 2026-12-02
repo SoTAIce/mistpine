@@ -34,6 +34,9 @@ export interface DialogueHooks {
   portraitColor(id: string): string;
   onCheck(check: DialogueCheck, done: (r: 'success' | 'fail' | 'crit') => void): void;
   onEnd(): void;
+  /** 对话记录（GDD §11 #47）：显示一句时 / 选定选项时 */
+  onLine?(speaker: string, name: string, text: string): void;
+  onChoice?(options: string[], picked: number): void;
 }
 
 export class DialogueModal implements Modal {
@@ -72,6 +75,7 @@ export class DialogueModal implements Modal {
     this.portraitEl.style.background = this.hooks.portraitColor(sp);
     this.textEl.style.color = sp === 'system' ? '#9fd0ff' : sp === 'narrator' ? '#c8c2b4' : '';
     this.full = v.node.text;
+    this.hooks.onLine?.(sp, name, v.node.text);
     this.shown = 0;
     this.sel = 0;
     this.choicesEl.innerHTML = '';
@@ -105,6 +109,7 @@ export class DialogueModal implements Modal {
 
   private pick(): void {
     if (this.view.kind !== 'choices') return;
+    this.hooks.onChoice?.(this.shownChoices.map((c) => c.text), this.sel);
     this.view = this.runner.chooseChoice(this.shownChoices[this.sel]);
     this.render();
   }

@@ -408,7 +408,7 @@ export class GameAudio {
     }
   }
 
-  /** 菜单按键音 + 声音设置的快捷键（M 静音，- / = 调总音量） */
+  /** 菜单按键音 + 声音设置的快捷键（Ctrl+M 静音，- / = 调总音量；M 是地图：GDD §11 #48） */
   private key(e: KeyboardEvent): void {
     if (e.repeat) return;
     const st = this.s.modals;
@@ -420,7 +420,7 @@ export class GameAudio {
         else if (st.top instanceof DialogueModal && (top.shownChoices?.length ?? 0) > 0) this.eng.play('ui_confirm', { bus: 'ui' });
       } else if (k === 'Escape' || k === 'Backspace') this.eng.play('ui_cancel', { bus: 'ui' });
     }
-    if (k === 'm' || k === 'M') { this.eng.set({ muted: !this.eng.settings.muted }); this.s.hud?.toast(this.eng.settings.muted ? '🔇 声音关闭（M）' : '🔊 声音打开（M）'); }
+    if ((k === 'm' || k === 'M') && e.ctrlKey) { e.preventDefault(); this.eng.set({ muted: !this.eng.settings.muted }); this.s.hud?.toast(this.eng.settings.muted ? '🔇 声音关闭（Ctrl+M）' : '🔊 声音打开（Ctrl+M）'); }
     if (k === '-' || k === '=' || k === '+') {
       this.eng.set({ master: Math.round((this.eng.settings.master + (k === '-' ? -0.1 : 0.1)) * 10) / 10, muted: false });
       this.s.hud?.toast(`🔊 总音量 ${Math.round(this.eng.settings.master * 100)}%`);

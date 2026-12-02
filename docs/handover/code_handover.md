@@ -118,3 +118,37 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 1. 暂停菜单加"声音"子菜单：总音量、音乐、环境声、音效四个滑块 + 静音，调用 `getEngine().set({...})`（`src/audio`），设置会自动存到 localStorage。现在临时用快捷键 M（静音）和 - / =（总音量）。
 2. 音效轮询读了几个 private 字段：GameScene 的 `catching`、`shutterFlash`、`channel`、`hold`、`projectiles`，`ui/modals.ts` 的 `sel`、`items`、`shown`、`full`、`view`、`phase`、`result`、`hk`、`shownChoices`。改名不会报错，只会让对应声音不响。改这些字段时请通知音效会话，或者加公开的只读 getter。
 3. `main.ts` 的 Phaser 配置可以加 `audio: { noAudio: true }`（Phaser 自带的声音系统没用到）。
+
+## 试玩反馈第一轮（2026-12-01，分支 `claude/feedback1-map-log-27afc3`，GDD §11 #46–49）
+
+### 改了什么、怎么用
+| 功能 | 按键 / 入口 | 代码 |
+|---|---|---|
+| 对话记录（#47） | **L** 打开/关闭，对话进行中也能开；暂停菜单"对话记录"。↑↓ 滚动，←→ 翻页，滚轮也行 | `src/core/dialogue_log.ts`（纯逻辑）、`src/ui/log_view.ts` |
+| 西奥的手绘地图（#46） | **M** 打开/关闭；暂停菜单"地图"。Tab 或 ←→ 在"当前地图"和"小镇总览"之间切换 | `src/ui/sketch_map.ts`、`src/game/guide_runtime.ts` |
+| 目标指引箭头（#46） | 自动显示；暂停菜单"目标指引：开/关"（存在 localStorage `mistpine_guide_arrow`） | `GameScene.drawGuideArrow`、`src/world/guide.ts` |
+| 静音（#48） | **Ctrl+M**（M 本身是地图）。`- / =` 调总音量不变 | `src/audio/game_audio.ts` 一行 |
+| 调试面板（#49） | F1 / ` 只在 `npm run dev` 或网址带 `?debug` 时可用；`?testkit` 的条件没变 | `src/ui/debug.ts` 的 `debugAllowed()` |
+
+- **对话记录**：DialogueModal 新增两个可选钩子 `onLine` / `onChoice`，GameScene 把每句对白（含调查时的单句旁白）、每次选项（所有选项 + 选了哪个，选中的高亮）、对讲机消息 `radio()` 和琼的提示 `speakHint()` 记进 `scene.dlog`。同一句连续出现只记一次。上限 300 条，超出丢最旧的。存档字段 `dialogue_log`（可选，旧存档没有也能读）。**被抓回滚不回滚记录**（记录是"读过什么"，不是剧情进度）。新游戏/跳段清空。头像用美术的 `portrait_*` 第 0 帧（图集 blob 地址加载后失效，所以转成 data URL 缓存），没有头像时用原来的色块。对讲机内容按屏幕上显示的样子记（暗面里的杂音 ▒ 也照记）。
+- **目标数据**：`objectives.json` 每个目标加了 `target: { map, object }`（只加字段，没改文本；`placeholder/objectives.json` 同步）。`validateData` 会检查 target 的地图和物件是否存在。几个需要说明的选择：
+  - `obj_school_dark` 指黑板（`inspect_school_dark_blackboard`），`obj_decode` 指后屋线索板，`obj_go_northridge` 指松林的禁止入内牌（到松林就算完成），`obj_retake_photos` 指主街汽水招牌的拍照点（两处里选了一处）。剧情会话想换可以直接改 `target`。
+- **箭头规则**：取第一个带 target 的进行中目标。目标在本图 → 目标在屏幕内时头顶一个朝下的小箭头，屏幕外时贴屏幕边缘指向它；距离 < 40 px 消失。目标在别的图 → 按出入口连通图（`exit` 触发区的 `to_map`）广度优先找路，指向第一个出口（优先走 `requires_flag` 已满足的出口），距离 < 24 px 消失。过场、举相机、瞄准、转场时不画。会自动避开左上队伍栏和右上目标栏（按 DOM 实际大小算）。
+- **手绘地图**：画在 864×420 的 canvas 上。当前地图 = 当前层（现实/暗面）的 collision 图层：墙的轮廓线合并成长线，用两遍带抖动的铅笔线画，实心部分轻轻排线；出口画小箭头 + 去处名字（没去过写"？"）。★ = 目标（目标在别的图时标在通往那里的出口上），● = 玩家。小镇总览以主街为中心，沿出口把各地图摆开（室内小图缩小一半，重叠时沿出口方向外推），只画去过的地图，去过的地图之间画虚线，通往没去过的地方画"？"。暗面里打开时整张图反相、降低对比度、模糊、加颗粒（"底片"）。"去过的地点"存档字段 `visited_maps`（可选），回滚不清。
+- **按键数据**：`input_bindings.json` 加了 `map: [M]`、`dialogue_log: [L]`；`docs/mechanics/controls.md` 按键表加了这三行。`InputMap` 按住 Ctrl 时不触发 `map`。testkit 的按键表加了 L、M、CTRL。
+
+### 验证
+- `npm run build` 通过，`npm test` 63 项全过（新增 `src/tests/feedback1.test.ts` 13 项：出口寻路含锁门绕路、第一章所有目标 target 有效、总览布局不重叠且方位正确、箭头贴边、对话记录截断/去重/存读档/坏数据、调试开关、轮廓线合并）。
+- 内置浏览器（worktree 里开发服务器 5180 端口 + 生产构建 5181 端口）实测：
+  - 序章对白中按 L → 记录面板叠在对白上，头像、旁白、说话人正常；关掉后对白继续。
+  - 暂停菜单有"对话记录 / 地图 / 目标指引"；"目标指引"开关生效并写入 localStorage。
+  - 存档 → 清空 → 读档，记录（对白 + 选项 + 对讲机）原样回来；被抓回滚后记录不丢。
+  - M 打开学校地图（现实层），暗面学校里打开是底片效果；主街上切小镇总览，7 张去过的地图位置正确（格雷家在西、学校在东、松林在北）。
+  - Ctrl+M 静音/取消静音且不打开地图；单按 M 打开地图且不静音。
+  - 主街"今晚去北岭"时箭头贴右边缘指向东北土路；格雷家外箭头在队伍栏旁边，没有被挡住。
+  - 生产构建：`?testkit` 下 F1 打不开，`?testkit&debug` 下能打开。
+- 没做：完整通关回归（这轮没改玩法逻辑，只加了 UI 和数据字段）。
+
+### 给其他会话
+- **音效会话**：`src/audio/game_audio.ts` 的快捷键改成 Ctrl+M（GDD #48），只动了那一行和提示文本。新加的两个面板（`LogModal`、`SketchMapModal`）不是 `ListMenu`，按键音不会响，需要的话音效会话自己加。
+- **主会话**：HANDOVER §3 写的"F1 或 ` 打开调试面板"在正式构建里要加 `?debug` 了，方便时更新一下。

@@ -5,7 +5,7 @@ import type { InputBindings } from '../types/data';
 export type Action =
   | 'move_up' | 'move_down' | 'move_left' | 'move_right' | 'interact' | 'cancel' | 'run' | 'camera'
   | 'flashlight' | 'ability' | 'peek' | 'switch_next' | 'switch_prev' | 'switch_1' | 'switch_2' | 'switch_3'
-  | 'party_wait' | 'bike' | 'radio' | 'clue_board' | 'inventory' | 'pause' | 'debug';
+  | 'party_wait' | 'bike' | 'radio' | 'clue_board' | 'inventory' | 'pause' | 'debug' | 'map' | 'dialogue_log';
 
 export class InputMap {
   private keys = new Map<string, Phaser.Input.Keyboard.Key[]>();
@@ -25,9 +25,14 @@ export class InputMap {
   private escWas = false;
 
   private bindings: InputBindings;
-  constructor(private kb: Phaser.Input.Keyboard.KeyboardPlugin, bindings: InputBindings) {
+  private ctrlKey: Phaser.Input.Keyboard.Key;
+  /** Ctrl 是否按住（Ctrl+M 是静音，不打开地图：GDD §11 #48） */
+  get ctrl(): boolean { return this.ctrlKey.isDown; }
+  constructor(private kb: Phaser.Input.Keyboard.KeyboardPlugin, bindings: InputBindings, debugKeys = true) {
     this.bindings = bindings;
-    const all: Record<string, string[]> = { ...bindings.keyboard, debug: ['F1', 'BACKTICK'] };
+    this.ctrlKey = kb.addKey(Phaser.Input.Keyboard.KeyCodes.CTRL, false, false);
+    // 调试面板只在开发模式或 ?debug 时可用（GDD §11 #49）
+    const all: Record<string, string[]> = { ...bindings.keyboard, ...(debugKeys ? { debug: ['F1', 'BACKTICK'] } : {}) };
     for (const [action, names] of Object.entries(all)) {
       const ks: Phaser.Input.Keyboard.Key[] = [];
       for (const n of names) {
@@ -73,6 +78,7 @@ export class InputMap {
     this.prev = this.down;
     this.down = new Set();
     for (const [action, ks] of this.keys) if (ks.some((k) => k.isDown || this.tapped.has(k.keyCode))) this.down.add(action);
+    if (this.ctrl) this.down.delete('map');
     if (this.down.size) this.lastDevice = 'keyboard';
     this.pollGamepad();
     const escKey = this.keys.get('cancel')?.[0];

@@ -9,7 +9,7 @@ import type { GameScene } from '../scenes/GameScene';
 import { jumpToSegment } from '../story/segments';
 
 const KC: Record<string, number> = {
-  W: 87, A: 65, S: 83, D: 68, E: 69, F: 70, R: 82, G: 71, B: 66, X: 88, Q: 81, C: 67, I: 73, P: 80, V: 86,
+  W: 87, A: 65, S: 83, D: 68, E: 69, F: 70, R: 82, G: 71, B: 66, X: 88, Q: 81, C: 67, I: 73, P: 80, V: 86, L: 76, M: 77, CTRL: 17,
   TAB: 9, SHIFT: 16, ESC: 27, ONE: 49, TWO: 50, THREE: 51, F1: 112, UP: 38, DOWN: 40, LEFT: 37, RIGHT: 39, SPACE: 32,
 };
 

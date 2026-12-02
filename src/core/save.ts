@@ -44,6 +44,10 @@ export interface SaveData {
   settings: { auto_assist: boolean; easy_stealth: boolean; rumble: boolean };
   /** 程序扩展：怪物位置/状态（检查点快照用，读档时可选） */
   monsters?: Record<string, Record<string, unknown>>;
+  /** 程序扩展：对话记录（GDD §11 #47，最近 300 条；旧存档没有） */
+  dialogue_log?: unknown[];
+  /** 程序扩展：去过的地图（手绘地图只显示这些，GDD §11 #46） */
+  visited_maps?: string[];
 }
 
 const key = (slot: SaveSlot) => `mistpine_save_${slot}`;
