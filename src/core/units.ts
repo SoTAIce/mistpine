@@ -2,10 +2,10 @@
 // 旧地图和旧美术是 16 像素格：加载地图时物件坐标 ×(24/16)，旧精灵和瓦片显示时放大 1.5 倍。
 
 /** 原生分辨率 */
-export const VIEW_W = 480;
-export const VIEW_H = 270;
+export const VIEW_W = 320;
+export const VIEW_H = 180;
 /** 运行时的网格尺寸（世界坐标里一格多少像素） */
-export const TILE = 24;
+export const TILE = 16;
 export const HALF_TILE = TILE / 2;
 /** 旧规格的格子尺寸（现有 Tiled 地图、旧美术） */
 export const LEGACY_TILE = 16;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseTiledMap } from '../world/tiled';
 import { footBox, parseManifest, DEFAULT_FOOT } from '../assets/manifest';
-import { TILE, PX, bgKeys, isV3Texture, texScale, oldArtForced } from '../core/units';
+import { PX, bgKeys, isV3Texture, texScale, oldArtForced } from '../core/units';
 import { DATA } from '../data';
 
 // GDD §11 #53 #54：480×270、网格 24。旧地图（16 像素格）加载时物件坐标 ×1.5。
@@ -22,8 +22,8 @@ const legacy = {
 
 describe('V3 网格换算', () => {
   it('旧地图：物件、触发区、路径、radius 按 24/16 换算，格子数据不变', () => {
-    const m = parseTiledMap(legacy, 'x');
-    expect(m.tile).toBe(TILE);
+    const m = parseTiledMap(legacy, 'x', 24); // 显式要求 24 格，检验换算逻辑（运行时 TILE = 16，GDD #55）
+    expect(m.tile).toBe(24);
     expect(m.src_tile).toBe(16);
     expect(m.width).toBe(4);
     expect(m.tiles.real_collision[0]).toBe(0);
@@ -38,7 +38,7 @@ describe('V3 网格换算', () => {
   });
   it('已经是 24 格的地图不再换算', () => {
     const v3 = { ...legacy, tilewidth: 24, tileheight: 24 };
-    const m = parseTiledMap(v3, 'x');
+    const m = parseTiledMap(v3, 'x', 24);
     expect(m.objects.find((o) => o.id === 'lamp_a')!.x).toBe(32);
     expect(m.src_tile).toBe(24);
   });
@@ -59,7 +59,7 @@ describe('V3 美术选择', () => {
     expect(isV3Texture('spr_theo_c_dark')).toBe(true);
     expect(isV3Texture('spr_theo_dark_c')).toBe(true);
     expect(isV3Texture('bg_map_main_street_real')).toBe(true);
-    expect(texScale('spr_theo')).toBe(PX);
+    expect(texScale('spr_theo')).toBe(PX); // GDD #55：逻辑 16 单位，PX = 1
     expect(texScale('obj_door_closed')).toBe(PX);
   });
   it('背景 key 带不带 map_ 前缀都认', () => {
@@ -69,14 +69,14 @@ describe('V3 美术选择', () => {
     expect(oldArtForced('?oldart')).toBe(true);
     expect(oldArtForced('?testkit')).toBe(false);
   });
-  it('碰撞框：manifest body 按显示倍数放大；没有 body 用 18×9', () => {
+  it('碰撞框：manifest body 按显示倍数放大；没有 body 用 12×6', () => {
     const m = parseManifest({ assets: [
       { key: 'spr_old', file: 'a.png', frame_width: 24, frame_height: 32, body: { x: 7, y: 25, w: 10, h: 6 } },
       { key: 'spr_new_c', file: 'b.png', frame_width: 36, frame_height: 54, body: { x: 10, y: 47, w: 16, h: 7 } },
     ] });
-    expect(footBox(m, 'spr_old', PX)).toEqual({ hw: 7.5, hh: 4.5, bottom_gap: 1.5 });
-    expect(footBox(m, 'spr_new_c', 1)).toEqual({ hw: 8, hh: 3.5, bottom_gap: 0 });
+    expect(footBox(m, 'spr_old', 1)).toEqual({ hw: 5, hh: 3, bottom_gap: 1 });
+    expect(footBox(m, 'spr_new_c', 1)).toEqual({ hw: 6, hh: 3.5, bottom_gap: 0 });
     expect(footBox(m, 'spr_missing')).toEqual(DEFAULT_FOOT);
-    expect(DEFAULT_FOOT.hw * 2).toBe(18);
+    expect(DEFAULT_FOOT.hw * 2).toBe(12);
   });
 });

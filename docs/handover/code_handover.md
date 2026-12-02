@@ -184,3 +184,13 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
   - 5：冲洗、取照片、两次推论正常。6.1 挂玻璃纸、琼守门正常。6.2 等环线叠影到左下 → 东侧绕到墙下 → 聚光 3.4 s 烧上钥匙。
   - 没做：6.3 外围追逐和尾声。
 - 因为新方案要撤回 ×1.5，这次通关的数值结论只说明"整体等比放大后手感不变"，对新方案参考意义有限。
+
+### 2026-12-02 恢复后（GDD §11 #55）· 进度：第 1、2 步完成，第 3 步未开始
+- 已合并 `main` 和美术试点 `claude/art-pilot-c-dd11a5`（151db9c，带主街背景 4096×1280、孩子 96×144、叠影 128×192、manifest `display` 字段）。
+- 已撤回：`units.ts` 里 `TILE = 16`、`VIEW 320×180`（所以 `PX = 1`，`px()` 恒等、地图坐标换算系数为 1）；tuning / monsters / abilities 三个 JSON 和 `style.css` 恢复成 main 的版本；`afterimage.scriptedSpeed` 回到 72。`v3.test.ts` 改为显式传 24 检验换算逻辑。构建通过，70 项单测通过。
+- **还没做（下一步，按 #55）**：
+  1. `main.ts`：画布 1920×1080 随窗口缩放（`Scale.FIT` 或按窗口算尺寸），`pixelArt` 关掉改为逐贴图设过滤；DOM UI 的 `--z` 改成"画布像素 / 320"。
+  2. 镜头 `cam.setZoom(画布宽 / 320)`，视野保持 20×11 格。注意 `Lighting` 的 RenderTexture 和 `gHud` 是屏幕空间：RT 尺寸用画布尺寸，`draw()` 里世界坐标 → 屏幕要乘 zoom（现在只减了 worldView 原点）；`drawGuideArrow`、守门箭头、相机取景框也按屏幕像素算，要乘 zoom 或改画到世界空间。
+  3. 贴图缩放：把 `units.texScale(key)` 换成按 manifest `display` 算（`display.w / frame_width`），有 display 的贴图设 `Phaser.Textures.FilterMode.LINEAR`，旧像素贴图用 `NEAREST`、倍数 1。背景用 `display` 尺寸（1024×320 = 64×20 格 × 16）。`footBox` 的 scale 同样用 display 倍数。
+  4. `isV3Texture` / `pickTex` 已经支持 `_c` 和 `bg_`，`?oldart` 已有，不用改。
+  5. 验证：主街第 2 段（背景与碰撞对齐、人物比例、暗面切换），再走一张旧美术地图。

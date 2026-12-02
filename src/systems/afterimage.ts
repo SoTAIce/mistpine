@@ -43,7 +43,7 @@ export class AfterimageBrain {
   patrolIdx = 0;
   patrolPause = 0;
   searchLeft = 0;
-  scriptedSpeed = 108;
+  scriptedSpeed = 72;
   /** 最近一次听到声音的方向（UI 显示"）））"） */
   heardAt: Pt | null = null;
   heardTimer = 0;
