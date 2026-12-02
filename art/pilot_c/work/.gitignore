@@ -1,0 +1,26 @@
+# 中间产物不入库，只留重跑需要的输入和各段成品
+old/
+*_overlay.png
+*_zoom.png
+cmp_*.png
+rd_cmp.png
+ov_*.png
+lawn_*.png
+vstrip.png
+*_stitched.png
+*b.png
+chars/contact.png
+chars/sliced.png
+chars/sides.png
+chars/joan_sides.png
+hd_*.png
+chars/faces.png
+chars/theo_check.png
+chars/ai_check.png
+hd/ov*.png
+hd/*_small.png
+hd/crop_*.png
+hd/full_small.png
+hd/*_stitched.png
+hd/*_try*.png
+hd/check_*.png
