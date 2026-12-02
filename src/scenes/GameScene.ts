@@ -17,11 +17,16 @@ import { Monster, STATE_COLOR, STATE_LABEL } from '../game/monster';
 import { Lighting, conePolygon, type LightShape } from '../game/lighting';
 import { Hud } from '../ui/hud';
 import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '../ui/modals';
-import { DebugPanel } from '../ui/debug';
+import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { Director } from '../story/director';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
+import { DialogueLog } from '../core/dialogue_log';
+import { LogModal, type PortraitLook } from '../ui/log_view';
+import { SketchMapModal } from '../ui/sketch_map';
+import { allEdges, allParsed, currentTarget, displayName, guidePoint, overviewLayout } from '../game/guide_runtime';
+import { arrowPlacement } from '../world/guide';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
 
@@ -32,6 +37,10 @@ const PORTRAIT: Record<string, string> = {
   npc_sheriff_caldwell: '#6b5a2a', npc_gus_albright: '#8a5a3a', npc_test_guide: '#2e8fbf', npc_harvey_pike: '#6a6a8a',
   char_marlene: '#7a2a3a', npc_ruth_gray: '#5a7a8a', npc_dr_fenn: '#c8c0a8', npc_otis_miller: '#5a5a3a', npc_lydia_chen: '#e8e8f0', char_wren: '#e0c020',
 };
+
+const GUIDE_KEY = 'mistpine_guide_arrow';
+function readGuideSetting(): boolean { try { return localStorage.getItem(GUIDE_KEY) !== '0'; } catch { return true; } }
+function writeGuideSetting(on: boolean): void { try { localStorage.setItem(GUIDE_KEY, on ? '1' : '0'); } catch { /* 无痕模式等 */ } }
 
 type Mark = { kind: 'object' | 'monster' | 'ground'; id: string; x: number; y: number };
 type Aim = { ability: 'ability_mark' | 'ability_slingshot'; x: number; y: number; snap: { kind: 'object' | 'monster'; id: string; x: number; y: number } | null };
@@ -80,6 +89,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   director!: Director;
   /** 音效（src/audio/，音效会话） */
   audio: GameAudio | null = null;
+  /** 对话记录（GDD §11 #47） */
+  dlog = new DialogueLog();
+  /** 去过的地图（手绘地图用，GDD §11 #46） */
+  visitedMaps = new Set<string>();
+  /** 设置：目标指引箭头（GDD §11 #46），存 localStorage */
+  guideOn = readGuideSetting();
   /** 最近一次通关的统计（标题画面/报告用） */
   lastRun: { sec: number; caught: number } | null = null;
   get crossingNow(): boolean { return this.crossing; }
@@ -120,7 +135,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   create(): void {
     this.state = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
     this.state.host = this;
-    this.inp = new InputMap(this.input.keyboard!, DATA.bindings);
+    this.inp = new InputMap(this.input.keyboard!, DATA.bindings, debugAllowed());
     this.hud = new Hud();
     this.modals = new ModalStack();
     this.lighting = new Lighting(this, this.scale.width, this.scale.height);
@@ -162,6 +177,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.burnProgress.clear();
     this.clearActors();
     this.checkpoint = null;
+    this.dlog.clear(); this.visitedMaps.clear();
     this.allMembers.forEach((m) => { m.battery = 100; m.mode = 'follow'; m.hidden = false; m.hide_spot_id = null; m.ability_cooldown = 0; m.flashlightLent = false; m.onBike = false; m.orderPath = []; });
   }
 
@@ -268,6 +284,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     cam.setRoundPixels(true);
     this.viewKey = '';
     this.insideTriggers = new Set(parsed.triggers.filter((t) => this.inRect(this.active, t)).map((t) => t.id));
+    this.visitedMaps.add(mapId);
     if (isTransition) this.state.incVar('var_map_transitions');
     this.debug.dirty();
     this.director.onMapLoaded(mapId, isTransition);
@@ -316,6 +333,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.inp.update(time);
     const dt = Math.min(delta, 50) / 1000 * this.timeScale;
     if (this.inp.justDown('debug')) this.debug.toggle();
+    if (this.inp.justDown('dialogue_log') && this.canOpenOverlay() && !(this.modals.top instanceof LogModal)) { this.openLog(); this.render(); return; }
     this.hud.update(dt);
     this.debug.update(dt);
     if (this.modals.open) { this.modals.update(this.inp, dt); this.render(); return; }
@@ -342,6 +360,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (ctl && this.inp.justDown('pause')) { this.openPause(); return; }
     if (ctl && this.inp.justDown('clue_board')) { this.openClueBoard(); return; }
     if (ctl && this.inp.justDown('inventory')) { this.openInventory(); return; }
+    if (ctl && this.inp.justDown('map')) { this.openMap(); return; }
     if (ctl) this.updateRadioKey(dt);
     if (ctl && this.inp.justDown('camera')) this.toggleCamera();
 
@@ -821,7 +840,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const cur = this.state.serialize();
     const snap = this.checkpoint.snap;
     const playTime = this.playTime;
+    const logKeep = this.dlog.toSave(), visitedKeep = [...this.visitedMaps];
     this.applySave(snap);
+    this.dlog.load(logKeep); visitedKeep.forEach((m) => this.visitedMaps.add(m));
     this.playTime = playTime; // 游戏时间不回滚（尾声显示的"游戏时间"要算上被抓后重来的时间）
     const d = this.state.d;
     d.clues = cur.clues;
@@ -859,6 +880,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       ...stateToSave(this.state.d),
       settings: { auto_assist: true, easy_stealth: this.easyStealth, rumble: true },
       monsters: Object.fromEntries(this.monsters.map((m) => [m.id, m.brain.snapshot()])),
+      dialogue_log: this.dlog.toSave(),
+      visited_maps: [...this.visitedMaps],
     };
   }
 
@@ -869,6 +892,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.easyStealth = !!s.settings?.easy_stealth;
     this.playTime = s.play_time_sec ?? 0;
     this.markedTargets.clear(); this.marks = [];
+    this.dlog.load(s.dialogue_log ?? []);
+    this.visitedMaps = new Set(s.visited_maps ?? []);
     this.loadMap(s.map, null, s.party[0]?.layer ?? 'layer_real', s.party, s.monsters);
     this.checkpoint = { id: s.checkpoint ?? `cp_${s.map}`, snap: s };
   }
@@ -1316,6 +1341,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       speakerName: (sp) => (sp === 'narrator' || sp === 'system' ? '' : DATA.speakers[sp]?.name ?? DATA.characters[sp]?.name ?? sp),
       portraitColor: (sp) => PORTRAIT[sp] ?? '#555',
       onCheck: (check, done) => this.openCheck(check, done),
+      onLine: (sp, name, text) => this.dlog.line(sp, name, text),
+      onChoice: (opts, i) => this.dlog.choice(opts, i),
       onEnd: () => {
         this.state.setVar(`seen_${id}`, 1);
         this.debug.dirty();
@@ -1342,6 +1369,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.modals.push(new DialogueModal(this.modals, new DialogueRunner('dlg_inline', def, this.state), {
       speakerName: (sp) => DATA.characters[sp]?.name ?? '', portraitColor: (sp) => PORTRAIT[sp] ?? '#555',
       onCheck: () => undefined, onEnd: () => onEnd?.(),
+      onLine: (sp, name, t) => this.dlog.line(sp, name, t),
     }));
   }
 
@@ -1396,7 +1424,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const nearGate = [...(this.world?.objects.values() ?? [])].some((o) => o.def.type === 'gate' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= TU.radio.clear_radius_tiles * 16);
     const garble = r.garble === 'always' || (r.garble === 'auto' && a.layer === 'layer_dark' && !nearGate);
     const text = r.lines.map((l) => (garble ? [...l].map((c) => (this.rng() < TU.radio.garble_ratio ? '▒' : c)).join('') : l)).join(' ');
-    this.hud.subtitle(`📻 ${DATA.characters[r.speaker]?.name ?? r.speaker}：${text}`, TU.radio.sec_per_line * r.lines.length);
+    const rname = DATA.characters[r.speaker]?.name ?? DATA.speakers[r.speaker]?.name ?? r.speaker;
+    this.hud.subtitle(`📻 ${rname}：${text}`, TU.radio.sec_per_line * r.lines.length);
+    this.dlog.radio(r.speaker, rname, text);
     this.audio?.radio(r.channel, TU.radio.sec_per_line * r.lines.length, garble);
     if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
     r.give?.forEach((g) => this.state.give(g));
@@ -1408,6 +1438,102 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   checkpointEffect(id: string): void { this.setCheckpoint(id); }
 
   // ═════════════════════════════ 菜单 ═════════════════════════════
+  /** 标题画面、没有地图时不开对话记录/地图 */
+  canOpenOverlay(): boolean {
+    return !!this.world && !this.modals.stack.some((m) => m.el.classList.contains('title'));
+  }
+
+  openLog(): void {
+    this.modals.push(new LogModal(this.modals, this.dlog, (sp) => this.portraitLook(sp)));
+  }
+
+  openMap(): void {
+    if (!this.world) return;
+    const t = currentTarget(this.state.d.objectives.active);
+    this.modals.push(new SketchMapModal(this.modals, {
+      curMap: this.world.id, dark: this.active.layer === 'layer_dark', player: { x: this.active.x, y: this.active.y },
+      visited: new Set([...this.visitedMaps, this.world.id]), target: t ? { map: t.map, object: t.object } : null,
+      maps: allParsed(), edges: allEdges(), layout: overviewLayout(this.world.id), name: displayName,
+    }));
+  }
+
+  /** 目标指引箭头（GDD §11 #46）：屏幕边缘指向目标；目标在别的地图时指向出口；靠近后消失 */
+  private drawGuideArrow(g: Phaser.GameObjects.Graphics): void {
+    if (!this.guideOn || !this.world || this.cutscene > 0 || this.cameraUp || this.aim || this.transitioning) return;
+    const t = currentTarget(this.state.d.objectives.active);
+    const gp = guidePoint(this.world.id, t, (f) => this.state.hasFlag(f));
+    if (!gp) return;
+    const a = this.active;
+    const dist = Math.hypot(gp.x - a.x, gp.y - a.y);
+    if (dist < (gp.kind === 'exit' ? 24 : 40)) return;
+    const cam = this.cameras.main;
+    const v = cam.worldView;
+    const p = arrowPlacement({ x: v.x, y: v.y, w: v.width, h: v.height }, { x: a.x, y: a.y - 8 }, { x: gp.x, y: gp.y }, 9);
+    if (!p.onScreen) {
+      // 别压在左上角队伍栏 / 右上角目标栏下面：沿着所在的边滑出去
+      const W = v.width, Hh = v.height;
+      const hudRects = this.hudRects(W);
+      for (const r of hudRects) {
+        if (p.x < r.x0 || p.x > r.x1 || p.y < r.y0 || p.y > r.y1) continue;
+        const onTop = p.y <= 12, onSide = p.x <= 12 || p.x >= W - 12;
+        if (onSide) p.y = r.y1 + 6;
+        else if (onTop) p.x = r.x0 <= 0 ? r.x1 + 6 : r.x0 - 6;
+        p.y = Math.min(p.y, Hh - 9);
+      }
+    }
+    const bob = Math.sin(this.time.now / 180) * 1.5;
+    const col = gp.kind === 'exit' ? 0xffe080 : 0xffd84a;
+    const fade = Math.min(1, (dist - 30) / 40);
+    if (p.onScreen) {
+      // 目标在屏幕里：头顶一个朝下的小箭头
+      const x = Math.round(p.x), y = Math.round(p.y - 14 + bob);
+      g.fillStyle(0x000000, 0.6 * fade).fillTriangle(x - 4, y - 3, x + 4, y - 3, x, y + 3);
+      g.fillStyle(col, 0.9 * fade).fillTriangle(x - 3, y - 2, x + 3, y - 2, x, y + 2);
+      return;
+    }
+    const c = Math.cos(p.angle), s = Math.sin(p.angle);
+    const x = p.x + c * bob, y = p.y + s * bob;
+    const tip = { x: x + c * 5, y: y + s * 5 };
+    const l = { x: x - c * 3 - s * 4, y: y - s * 3 + c * 4 };
+    const r = { x: x - c * 3 + s * 4, y: y - s * 3 - c * 4 };
+    g.fillStyle(0x000000, 0.6 * fade).fillTriangle(tip.x + c, tip.y + s, l.x - c - s, l.y - s + c, r.x - c + s, r.y - s - c);
+    g.fillStyle(col, 0.95 * fade).fillTriangle(tip.x, tip.y, l.x, l.y, r.x, r.y);
+  }
+
+  private portraitUrls = new Map<string, string>();
+  /** 左上队伍栏、右上地名/目标栏在画面上占的区域（游戏像素） */
+  private hudRects(W: number): { x0: number; y0: number; x1: number; y1: number }[] {
+    const root = document.getElementById('ui')?.getBoundingClientRect();
+    const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    if (!root || !root.width) return [{ x0: 0, y0: 0, x1: 100, y1: 40 }, { x0: W - 120, y0: 0, x1: W, y1: 26 }];
+    const k = W / root.width;
+    for (const sel of ['.hud-party', '.hud-top']) {
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      if (r && r.width) out.push({ x0: (r.left - root.left) * k - 4, y0: (r.top - root.top) * k - 4, x1: (r.right - root.left) * k + 4, y1: (r.bottom - root.top) * k + 4 });
+    }
+    return out;
+  }
+
+  portraitLook(sp: string): PortraitLook {
+    const key = DATA.characters[sp]?.portrait ?? DATA.speakers[sp]?.portrait ?? null;
+    const color = PORTRAIT[sp] ?? '#555';
+    if (!key || !this.textures.exists(key)) return { color };
+    let url = this.portraitUrls.get(key);
+    if (url === undefined) {
+      // 图集的 blob 地址加载后就失效了：把第 0 帧（neutral）画到小画布上转成 data URL
+      url = '';
+      try {
+        const fr = this.textures.getFrame(key, 0) ?? this.textures.getFrame(key);
+        const cv = document.createElement('canvas');
+        cv.width = fr.cutWidth; cv.height = fr.cutHeight;
+        cv.getContext('2d')!.drawImage(fr.source.image as CanvasImageSource, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, fr.cutWidth, fr.cutHeight);
+        url = cv.toDataURL();
+      } catch (e) { console.warn('[log] 头像转换失败', key, e); }
+      this.portraitUrls.set(key, url);
+    }
+    return url ? { url, frames: 1, color } : { color };
+  }
+
   showTitle(): void {
     this.hud.setVisible(false);
     const m = new ListMenu(this.modals, () => {
@@ -1429,7 +1555,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private openPause(): void {
     const menu: ListMenu = new ListMenu(this.modals, () => {
       const why = this.canManualSave();
-      const items: MenuItem[] = [{ label: '继续', action: () => menu.close() }];
+      const items: MenuItem[] = [{ label: '继续', action: () => menu.close() }, { label: '对话记录', right: 'L', action: () => this.openLog() }, { label: '地图', right: 'M', action: () => this.openMap() }];
       for (const slot of ['1', '2', '3'] as SaveSlot[]) {
         const s = this.safeRead(slot);
         items.push({ label: `存档到 ${slot}`, right: s ? new Date(s.saved_at).toLocaleString() : '空', disabled: !!why, desc: why ?? '', action: () => { writeSave(slot, this.buildSave(this.checkpoint?.id ?? null)); this.hud.toast(`已存到槽位 ${slot}`); } });
@@ -1438,6 +1564,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const s = this.safeRead(slot);
         items.push({ label: `读取 ${slot === 'auto' ? '自动存档' : slot}`, right: s ? `${s.map}` : '空', disabled: !s, action: () => this.applySave(s!) });
       }
+      items.push({ label: `目标指引：${this.guideOn ? '开' : '关'}`, desc: '屏幕边缘的小箭头指向当前目标', action: () => { this.guideOn = !this.guideOn; writeGuideSetting(this.guideOn); } });
       items.push({ label: `轻松潜行：${this.easyStealth ? '开' : '关'}`, desc: '叠影速度 −20%，声波扩张 −25%', action: () => { this.easyStealth = !this.easyStealth; } });
       items.push({ label: '回到标题', action: () => { this.modals.closeAll(); this.showTitle(); } });
       return items;
@@ -1651,6 +1778,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const film = this.state.d.film;
       this.hud.setPrompt(`取景中　<b>E</b> 拍照　<b>Esc</b> 放下　（剩 ${TU.photo.roll_size - film.shots} 张）`);
     }
+    this.drawGuideArrow(gh);
     if (this.shutterFlash > 0) gh.fillStyle(0xffffff, this.shutterFlash * 3).fillRect(0, 0, this.scale.width, this.scale.height);
     const guard = this.members.some((m) => m.mode === 'guard');
     if (guard && a.layer === 'layer_dark') {
@@ -1952,9 +2080,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 提示的说话人是琼：同层跟随 → 当面耳语；她是当前角色 → 自言自语；否则走对讲机（暗面会乱码、有声音） */
   private speakHint(text: string): void {
     const a = this.active, june = this.memberById('char_june');
-    if (june && (june === a || (june.layer === a.layer && june.mode === 'follow'))) { this.hud.subtitle(`${june === a ? '琼（自言自语）' : '琼（小声）'}：${text}`, 6); return; }
+    if (june && (june === a || (june.layer === a.layer && june.mode === 'follow'))) { this.hud.subtitle(`${june === a ? '琼（自言自语）' : '琼（小声）'}：${text}`, 6); this.dlog.line('char_june', june === a ? '琼（自言自语）' : '琼（小声）', text); return; }
     if (this.radioMuted) { this.hud.toast('🔇 对讲机静音中（长按 V 打开）'); return; }
     this.hud.subtitle(`📻 琼：${text}`, 6);
+    this.dlog.radio('char_june', '琼', text);
     this.audio?.radio(june?.mode === 'guard' ? 'whisper' : 'normal', 6, a.layer === 'layer_dark');
     if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', june?.mode === 'guard' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
   }

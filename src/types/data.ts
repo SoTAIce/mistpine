@@ -149,6 +149,8 @@ export interface ObjectiveDef {
   text: string;
   complete_when?: { flag?: string; any_flags?: string[] };
   hints?: string[];
+  /** 目标指引与手绘地图标记（GDD §11 #46）：地图 ID + 物件 ID */
+  target?: { map: string; object: string };
 }
 
 export interface RadioDef {
