@@ -7122,6 +7122,2874 @@
     "dark": 1
    },
    "note": "标题字\"雾松镇\"，原创像素字形（art/scripts/gen_polish.py 的 GLYPHS，用笔画拼成，不依赖字体文件）。real 为正常版，dark 为底片版；glitch 动画偶尔闪一下底片版。倒影已画在图里。建议在标题菜单用 2 倍整数缩放显示"
+  },
+  {
+   "key": "bg_map_main_street_real",
+   "type": "image",
+   "file": "backgrounds/map_main_street_real.png",
+   "width": 1536,
+   "height": 480,
+   "layer": "real",
+   "note": "主街整图背景（GDD §11 #54），尺寸 = 64×20 格 × 24。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_main_street_dark",
+   "type": "image",
+   "file": "backgrounds/map_main_street_dark.png",
+   "width": 1536,
+   "height": 480,
+   "layer": "dark",
+   "dark_of": "bg_map_main_street_real",
+   "note": "主街整图背景（GDD §11 #54），尺寸 = 64×20 格 × 24。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "spr_theo_c",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo_c.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_theo_c_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+  },
+  {
+   "key": "spr_theo_c_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo_c_dark.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_theo_c_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_dark_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_dark_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "dark_of": "spr_theo_c"
+  },
+  {
+   "key": "spr_joan_c",
+   "type": "spritesheet",
+   "file": "sprites/spr_joan_c.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_joan_c_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+  },
+  {
+   "key": "spr_joan_c_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_joan_c_dark.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_joan_c_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_joan_c_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_dark_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_joan_c_dark_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "dark_of": "spr_joan_c"
+  },
+  {
+   "key": "spr_felix_c",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix_c.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_felix_c_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+  },
+  {
+   "key": "spr_felix_c_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix_c_dark.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_felix_c_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_dark_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_dark_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "dark_of": "spr_felix_c"
+  },
+  {
+   "key": "spr_ezra_c",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_c.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_ezra_c_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+  },
+  {
+   "key": "spr_ezra_c_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_c_dark.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_ezra_c_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_dark_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_ezra_c_dark_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "dark_of": "spr_ezra_c"
+  },
+  {
+   "key": "spr_wren_c",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。"
+  },
+  {
+   "key": "spr_wren_c_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_dark.png",
+   "frame_width": 36,
+   "frame_height": 54,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_run_down",
+     "name": "run_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_sneak_down",
+     "name": "sneak_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_interact_down",
+     "name": "interact_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_run_left",
+     "name": "run_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_sneak_left",
+     "name": "sneak_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_interact_left",
+     "name": "interact_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_run_right",
+     "name": "run_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_sneak_right",
+     "name": "sneak_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_interact_right",
+     "name": "interact_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_run_up",
+     "name": "run_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_sneak_up",
+     "name": "sneak_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_interact_up",
+     "name": "interact_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_dark_mark_down",
+     "name": "mark_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_dark_photo_down",
+     "name": "photo_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 10,
+    "y": 45,
+    "w": 16,
+    "h": 8
+   },
+   "note": "风格 C 试点（img-gen 出图）。每方向只有站立 1 帧 + 行走 4 帧：帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up。run / sneak 复用行走帧（只改帧率），interact / mark / photo 暂用站立帧。暗面版：保持原色，整体压暗。",
+   "dark_of": "spr_wren_c"
+  },
+  {
+   "key": "spr_afterimage_c",
+   "type": "spritesheet",
+   "file": "sprites/spr_afterimage_c.png",
+   "frame_width": 48,
+   "frame_height": 72,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_afterimage_c_wander_down",
+     "name": "wander_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_chase_down",
+     "name": "chase_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_listen_down",
+     "name": "listen_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_focus_down",
+     "name": "focus_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_c_recoil_down",
+     "name": "recoil_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_c_stun_down",
+     "name": "stun_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_wander_left",
+     "name": "wander_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_chase_left",
+     "name": "chase_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_listen_left",
+     "name": "listen_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_focus_left",
+     "name": "focus_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_c_recoil_left",
+     "name": "recoil_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_c_stun_left",
+     "name": "stun_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_wander_right",
+     "name": "wander_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_chase_right",
+     "name": "chase_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_listen_right",
+     "name": "listen_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_focus_right",
+     "name": "focus_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_c_recoil_right",
+     "name": "recoil_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_c_stun_right",
+     "name": "stun_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_wander_up",
+     "name": "wander_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_chase_up",
+     "name": "chase_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_listen_up",
+     "name": "listen_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_c_focus_up",
+     "name": "focus_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_c_recoil_up",
+     "name": "recoil_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_afterimage_c_stun_up",
+     "name": "stun_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 12,
+     "repeat": -1
+    }
+   ],
+   "source": "concept",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 13,
+    "y": 58,
+    "w": 22,
+    "h": 12
+   },
+   "note": "叠影，风格 C 试点，只有暗面层。帧布局同孩子（4 行 × 5 列）；listen/focus/recoil/stun 暂用站立帧。"
   }
  ],
  "named_frames": {

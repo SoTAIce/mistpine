@@ -99,6 +99,12 @@ def main():
     mailbox = fx(scale_h(mailbox, 34))
 
     bg = Image.open(WORK / f"map_main_street_{LAYER}_stitched.png").convert("RGBA")
+    if LAYER == "dark":
+        # C2 的地面几乎全黑，只有立面还看得出：整体 ×0.8，楼底以下渐变到 ×0.55
+        a = np.asarray(bg).astype(np.float32)
+        k = np.interp(np.arange(480), [0, 140, 200, 480], [0.8, 0.8, 0.55, 0.55])[:, None, None]
+        a[..., :3] *= k
+        bg = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
     placed = []
     for i, g in enumerate(deco):
         x, y = i % W, i // W
