@@ -19,7 +19,10 @@ CROPS = {"theo": (20, 120, 260, 740), "joan": (300, 120, 530, 740), "felix": (58
          "ezra": (850, 140, 1095, 740), "wren": (1115, 120, 1360, 740)}
 
 DESC = {
-    "theo": "a boy with a red baseball cap, light blue zip jacket, khaki trousers, white sneakers, holding a clipboard, canvas shoulder bag",
+    "theo": "a small, skinny, worried-looking boy with a faded red baseball cap, light blue zip-up windbreaker jacket, khaki trousers, "
+            "white sneakers, hugging a clipboard to his chest, a canvas messenger bag slung across his body. "
+            "His face is clean and young: NO glasses, NO mustache, NO beard, no dark marks on the face; thin light-brown eyebrows, "
+            "small dark eyes, light skin, a small worried frown. Keep the face simple and clearly readable",
     "joan": "a Black girl with two long braids, round glasses, orange turtleneck, blue denim overalls with rolled cuffs, "
             "green pouch on a belt, a walkie-talkie with a long antenna, brown shoes",
     "felix": "a tall skinny boy with spiky messy black hair, open light-blue denim jacket over a cream t-shirt, dark jeans, red sneakers, "

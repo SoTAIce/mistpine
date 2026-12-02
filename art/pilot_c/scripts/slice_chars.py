@@ -52,6 +52,11 @@ def runs(mask1d, min_len, min_gap=6):
 def figures(path):
     a = np.asarray(Image.open(path).convert("RGB")).astype(np.int32)
     al = key_alpha(a)
+    # 去品红污染：边缘像素混了背景的品红（R、B 同时高于 G），减掉这部分。角色设计里没有紫色，不会误伤。
+    m = np.clip(np.minimum(a[..., 0] - a[..., 1], a[..., 2] - a[..., 1]), 0, None)
+    a = a.copy()
+    a[..., 0] -= m
+    a[..., 2] -= m
     rows = runs(al.sum(axis=1) > 2, 40)
     grid = []
     for y0, y1 in rows:
@@ -78,7 +83,7 @@ def shrink(im, k, hard=False):
     out = np.dstack([rgb, a_out]).clip(0, 255).astype(np.uint8)
     # 残留的品红混色像素改成描边深色
     r, g, b = (out[..., i].astype(int) for i in range(3))
-    bad = (out[..., 3] > 0) & (r - g > 50) & (b - g > 50)
+    bad = (out[..., 3] > 0) & (r - g > 40) & (b - g > 30) & (r > 110)
     out[bad, :3] = (34, 26, 34)
     return Image.fromarray(out, "RGBA")
 
