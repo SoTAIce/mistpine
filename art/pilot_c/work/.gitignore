@@ -1,0 +1,11 @@
+# 中间产物不入库，只留重跑需要的输入和各段成品
+old/
+*_overlay.png
+*_zoom.png
+cmp_*.png
+rd_cmp.png
+ov_*.png
+lawn_*.png
+vstrip.png
+*_stitched.png
+*b.png
