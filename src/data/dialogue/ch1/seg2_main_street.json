@@ -102,9 +102,12 @@
           "text": "有胶卷要洗就拿过来。",
           "choices": [
             { "text": "您以前教过以斯拉的爸爸？", "next": "n2" },
+            { "text": "（菲利克斯）派克先生，能给我拍张帅一点的照片吗？", "next": "handsome" },
             { "text": "（下次再来）", "next": null }
           ]
         },
+        "handsome": { "speaker": "npc_harvey_pike", "text": "孩子，我拍了五十年照片，相机还从来没学会撒谎。", "next": "handsome_2" },
+        "handsome_2": { "speaker": "npc_harvey_pike", "text": "……不过侧脸可以试试。左边。左边好一点。", "next": null },
         "n2": { "speaker": "npc_harvey_pike", "text": "丹尼尔？十六岁就在我这儿冲片子了，手比我稳。后来北岭的人请他去，工钱是我的三倍。我跟他说过，他们那儿拍的东西，不是给人看的。", "next": "n3" },
         "n3": { "speaker": "npc_harvey_pike", "text": "两年前那场\"车祸\"，棺材是合上的。我给他拍过结婚照，最后连一张遗照都没轮到我拍。", "next": null }
       }
@@ -154,9 +157,11 @@
           "choices": [
             { "text": "（菲利克斯）北岭那些红灯泡……", "next": "bulbs" },
             { "text": "你认识以斯拉·格雷吗？", "next": "ezra" },
+            { "text": "（菲利克斯）你们店收不收童工？我力气很大。", "next": "job" },
             { "text": "（走开）", "next": null }
           ]
         },
+        "job": { "speaker": "char_marlene", "text": "收。工钱是一句\"别在店里晃\"。现在就可以领。", "next": null },
         "bulbs": { "speaker": "char_marlene", "text": "每个星期三，一整箱，现金。我说过了。你记性比我们店的收银机还差。", "give": ["clue_red_bulbs"], "next": null },
         "ezra": { "speaker": "char_marlene", "text": "那个挂相机的小孩？上个月他给我拍了一张照片，说洗好了送我。我一直没去拿。", "next": "ezra_2" },
         "ezra_2": { "speaker": "char_marlene", "text": "……他会回来的。小孩都会回来的。去，别在这儿碍事。", "next": null }
