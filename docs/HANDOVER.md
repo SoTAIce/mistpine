@@ -112,7 +112,14 @@
 - **美术**：本地会话"美术试点：img-gen 生成主街背景和角色"（art-pilot-c），用 `img-gen` 出图。状态精灵继续派给它，不要新开会话。它停在 68%，下一件是学校 7 扇门。
 - **剧情、机制、关卡**：暂时没有任务。关卡碰撞对位这轮由总控直接改了 `src/tools/levels/maps/*.mjs`，详见 `docs/handover/code_handover.md` 末尾。
 
-**本地调试小抄**：
+**云端接手（2026-12-03 起由云端继续）**：
+- 起点：`git fetch origin` 后检出 `claude/code-v3-background-57c440`，在它上面新开自己的分支，或者直接在它上面继续。**不要合并 main**，等用户看过效果再合。
+- 云端总控：程序的活自己做，按上面"下一步"推进。任务从第 2 项开始，第 1 项等用户。
+- 云端美术：最多开一个会话，用用户的私有出图接口。规则见 0.4：地址和密钥由用户在会话里给，不写进仓库。在 `claude/art-state-sprites` 上继续做学校 7 扇门，做法见 `docs/handover/art_handover.md` 末尾"状态精灵第一批"一节。素材每格 64 像素；门板以底边中点对齐门格下沿；跨两层的门加 `_dark`。
+- 云端没有浏览器面板时，用 `npm run build` 和 `npx vitest run` 验证，画面验证留给用户。有浏览器就直接 `npm run dev`，下面的 launch.json 做法不用管。
+- 70% 用量规则照旧：停下前提交、推送、更新本节。
+
+**本地调试小抄**（云端不适用）：
 - worktree 的开发服务器要临时在 main 的 `.claude/launch.json` 里加一条 `npx vite <worktree 路径> --port 5182 --strictPort`，启动后立刻还原 launch.json，保持 main 干净。
 - 测试工具 `?testkit` 常用调用：`jump('seg1')` 后屋、`jump('seg5')` 照相馆和五金店、`jump('seg4d')` 学校暗面、`goto(x,y)` 按格子坐标、`S()` 拿场景。
 - 页面刚加载时大素材还没读完，先循环等 `S()?.modals` 存在再调 `jump`。
