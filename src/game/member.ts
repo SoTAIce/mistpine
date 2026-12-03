@@ -84,7 +84,9 @@ export class Member {
     const key = dk ?? (scene.textures.exists(base) ? base : sp.texture.key);
     const sc = texScale(key);
     if (sp.scaleX !== sc) sp.setScale(sc);
-    const anim = `${key}_${this.moving && !this.onBike ? (this.running ? 'run' : 'walk') : 'idle'}_${this.facing}`;
+    // 骑车：美术有 <key>_ride_<dir> 就播，否则退回站立帧（现素材没有骑车姿势）
+    const ride = `${key}_ride_${this.facing}`;
+    const anim = this.onBike && scene.anims.exists(ride) ? ride : `${key}_${this.moving && !this.onBike ? (this.running ? 'run' : 'walk') : 'idle'}_${this.facing}`;
     if (scene.anims.exists(anim)) {
       if (sp.anims.currentAnim?.key !== anim) sp.play(anim, true);
       sp.setFlipX(false);

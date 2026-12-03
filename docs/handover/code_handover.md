@@ -397,3 +397,17 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 临时贴图只在测试页面里创建，没进仓库。
 
 **等美术交付后**：合并 `claude/art-state-sprites` 复验（真精灵表的 manifest 动画名要是 `<key>_idle_<dir>` / `<key>_walk_<dir>`；`obj_bike_c` 要写 `display: {w:32,h:24}`）。孩子骑车时仍是站立帧，没有骑车姿势（素材里没有）。
+
+### 2026-12-03 云端程序会话：合并美术 NPC 行走精灵表和自行车 `obj_bike_c`，复验
+合并 `origin/claude/art-state-sprites`（到 `5da67bc`），无冲突；`tsc`、build 通过，96 项测试全过。程序只多加了一处：骑车时有 `<key>_ride_<dir>` 动画就播，没有就退回站立帧（`member.ts`，现素材没有，行为不变）。
+
+**复验结果**（生产构建 + Playwright + `?testkit`，截图在 scratchpad `shots/npc/`、`shots/bike/`）：
+- **静态 NPC**（古斯 seg1、哈维 seg5、玛琳 五金店、警长 seg2、莉迪亚 seg6、露丝 seg3、奥蒂斯 seg4）：都用上新精灵表，播 `idle_down`（帧 0），显示 24×44，脚底正好在物件格下沿（`sprite.y = def.y + 8`），和孩子（36 高）比例协调。地图里只有奥蒂斯写了 `facing_seq`，其他都默认朝下，符合。
+- **奥蒂斯巡逻**：站岗按 down/left/down/right 转身，idle 帧 0/5/10/15；听铃走过去再回来时播 `walk_up/left/right`（帧 6–9、11–14、16–19 在变），到点张望和回岗后播 idle。脚底偏差 ≤ 0.04 单位，不漂移。贴图 key 一直是 `spr_npc_otis_miller_c`，`refreshSprite` 没有打乱。
+- **自行车**：现实 `obj_bike_c`、暗面 `obj_bike_c_dark`，down/left/right/up 取帧 0/1/2/3，不翻转，车头方向对；显示 32×24，底边和孩子脚底同一 y，车在人后 0.1 层。自行车是 Image，manifest 里的单帧动画 `obj_bike_c_<dir>` 不会被播，不干扰取帧。
+
+**素材问题（已报总控转美术，程序没改素材）**：
+1. **左 / 右行画反或没画成侧面**：奥蒂斯第 1 行（left）画成朝右；其余 7 人的第 2 行（right）大多是朝左前方的 3/4 侧身，不是朝右。结果是奥蒂斯往左走时脸朝右、其他人朝右时像朝左看。对比图 `shots/npc/lr_check.png`（每人两张：左 = 第 1 行，右 = 第 2 行）。
+2. **奥蒂斯偏矮**（美术已知，身高约 146 px）：在 24×44 里比其他大人矮一截，和孩子差不多高。
+3. **骑车没有骑车姿势**：孩子还是站立帧，车在身后，左右朝向看起来像"推着车站在旁边"，上下朝向车几乎全被身体挡住。需要孩子的 `ride_<dir>` 帧（程序已接好 `<key>_ride_<dir>` 动画名）。
+4. 暗面自行车和现实版差别很小（仍偏红），可以再压暗一点，可选。
