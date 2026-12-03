@@ -3,7 +3,8 @@ import Phaser from 'phaser';
 import type { CharacterDef, Facing, LayerId, PartyMode } from '../types/data';
 import type { MemberSave } from '../core/save';
 import { footBox, type FootBox, type Manifest } from '../assets/manifest';
-import { darkTex, pickTex } from '../assets/v3';
+import { darkTex, pickTex, sheetInfo } from '../assets/v3';
+import { bikeFrame } from './facing';
 import { px, snap, texScale } from '../core/units';
 
 export class Member {
@@ -38,6 +39,8 @@ export class Member {
   running = false;
   readonly sprite: Phaser.GameObjects.Sprite;
   readonly bike: Phaser.GameObjects.Image;
+  /** 自行车贴图：有 obj_bike_c（4 方向）就用它，否则旧占位图 obj_bike（侧面） */
+  private readonly bikeKey: string;
   readonly label: Phaser.GameObjects.Rectangle;
   /** 脚部碰撞盒（半宽/半高），来自 manifest body */
   foot: FootBox;
@@ -47,7 +50,8 @@ export class Member {
   constructor(scene: Phaser.Scene, readonly id: string, readonly def: CharacterDef) {
     this.base = pickTex(scene, def.sprite);
     const tex = scene.textures.exists(this.base) ? this.base : 'spr_npc_generic';
-    this.bike = scene.add.image(0, 0, 'obj_bike').setOrigin(0.5, 1).setVisible(false).setScale(texScale('obj_bike'));
+    this.bikeKey = pickTex(scene, 'obj_bike');
+    this.bike = scene.add.image(0, 0, this.bikeKey, scene.textures.get(this.bikeKey).has('0') ? 0 : undefined).setOrigin(0.5, 1).setVisible(false).setScale(texScale(this.bikeKey));
     this.sprite = scene.add.sprite(0, 0, tex, scene.textures.get(tex).has('0') ? 0 : undefined).setOrigin(0.5, 1).setScale(texScale(tex));
     this.label = scene.add.rectangle(0, 0, px(3), px(1), 0xffffff).setVisible(false);
     this.foot = footBox(scene.registry.get('manifest') as Manifest | null, this.base, texScale(this.base));
@@ -88,8 +92,21 @@ export class Member {
       if (sp.texture.key !== key) sp.setTexture(key, scene.textures.get(key).has('0') ? 0 : undefined);
       sp.setFlipX(this.facing === 'left');
     }
-    this.bike.setPosition(snap(this.x), snap(y)).setDepth(y - 0.1).setVisible(visible && this.onBike && !this.hidden);
+    const showBike = visible && this.onBike && !this.hidden;
+    if (showBike) this.syncBike(scene, dark);
+    this.bike.setPosition(snap(this.x), snap(y)).setDepth(y - 0.1).setVisible(showBike);
     this.label.setPosition(snap(this.x), snap(y - this.height - px(2))).setDepth(y + 0.1).setVisible(visible && active && !this.hidden);
+  }
+
+  /** 自行车按骑车人朝向换帧；暗面优先用 <key>_dark；旧侧面占位图朝左时翻转 */
+  private syncBike(scene: Phaser.Scene, dark: boolean): void {
+    const key = (dark ? darkTex(scene, this.bikeKey) : null) ?? this.bikeKey;
+    const { frames } = sheetInfo(scene, key);
+    const bf = bikeFrame(this.facing, frames);
+    const b = this.bike;
+    if (b.texture.key !== key) b.setTexture(key, frames > 1 ? bf.frame : undefined).setScale(texScale(key));
+    else if (frames > 1 && b.frame.name !== String(bf.frame)) b.setFrame(bf.frame);
+    b.setFlipX(bf.flipX);
   }
 
   toSave(): MemberSave {

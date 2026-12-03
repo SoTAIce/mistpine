@@ -7,7 +7,9 @@ import type { MapObject, ParsedMap } from '../world/tiled';
 import { nearestPassable, type Pt } from '../world/pathfinding';
 import { DATA } from '../data';
 import { HALF_TILE, TILE, bgKeys, bgTestForced, displaySize, px, texScale } from '../core/units';
-import { OLD_ART, pickTex } from '../assets/v3';
+import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
+import { npcPose, propFacing } from './facing';
+import type { Facing } from '../types/data';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
 const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned'];
@@ -16,7 +18,9 @@ export interface WObj {
   def: MapObject;
   s: Record<string, unknown>;
   defaults: Record<string, unknown>;
-  sprite?: Phaser.GameObjects.Image;
+  sprite?: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+  /** NPC 当前朝向（静态 NPC 取地图属性 facing / facing_seq 第一个，默认朝下） */
+  facing?: Facing;
   /** 运行时：闪烁剩余秒数、下一次闪的计时 */
   flicker: number;
   flickerPulse: number;
@@ -180,12 +184,29 @@ export class WorldMap {
       const npcId = String(p.npc ?? def.id);
       const cand = [`spr_${npcId}`, DATA.characters[npcId]?.sprite, `spr_${npcId.replace(/^(npc|char)_/, '')}`].filter(Boolean) as string[];
       const tex = pickTex(this.scene, cand.find((k) => this.scene.textures.exists(k)) ?? 'spr_npc_generic');
-      o.sprite = this.scene.add.image(def.x, def.y + px(8), tex).setOrigin(0.5, 1).setScale(texScale(tex));
+      o.sprite = this.scene.add.sprite(def.x, def.y + px(8), tex).setOrigin(0.5, 1).setScale(texScale(tex));
+      o.facing = propFacing(p);
+      this.poseNpc(o, o.facing, false);
     }
     this.objects.set(def.id, o);
   }
 
   obj(id: string): WObj | undefined { return this.objects.get(id); }
+
+  /**
+   * NPC 朝向和走路动画：有 <key>_walk_<dir> / <key>_idle_<dir> 动画就播；没动画但是 5×4 精灵表就取该朝向第 0 帧；
+   * 单帧图（现在的 spr_npc_*_c）什么都不做。贴图 key 不变，所以 refreshSprite 的 npc 分支不受影响。
+   */
+  poseNpc(o: WObj, facing: Facing, moving: boolean): void {
+    const sp = o.sprite;
+    if (!sp || !(sp instanceof Phaser.GameObjects.Sprite)) return;
+    o.facing = facing;
+    const key = sp.texture.key;
+    const { frames, columns } = sheetInfo(this.scene, key);
+    const pose = npcPose(key, facing, moving, (k) => this.scene.anims.exists(k), frames, columns);
+    if (pose.kind === 'anim') { if (sp.anims.currentAnim?.key !== pose.key || !sp.anims.isPlaying) sp.play(pose.key, true); }
+    else if (pose.kind === 'frame') { if (sp.anims.isPlaying) sp.stop(); if (sp.frame.name !== String(pose.frame)) sp.setFrame(pose.frame); }
+  }
 
   /** 修改对象状态，并把与默认值不同的部分写进存档差量 */
   setObj(id: string, patch: Record<string, unknown>, view?: LayerId): void {

@@ -24,3 +24,13 @@ export function applyTexScale(obj: Phaser.GameObjects.Components.Transform, key:
 }
 
 export { OLD as OLD_ART };
+
+/** 贴图的帧数和列数（精灵表按帧 '0' 的宽度算列数；普通图片是 1 帧 1 列） */
+export function sheetInfo(scene: Phaser.Scene, key: string): { frames: number; columns: number } {
+  if (!scene.textures.exists(key)) return { frames: 1, columns: 1 };
+  const tex = scene.textures.get(key);
+  if (!tex.has('0')) return { frames: 1, columns: 1 };
+  const f0 = tex.get('0');
+  const w = tex.source[0]?.width ?? f0.width;
+  return { frames: Math.max(1, tex.frameTotal - 1), columns: Math.max(1, Math.round(w / f0.width)) };
+}

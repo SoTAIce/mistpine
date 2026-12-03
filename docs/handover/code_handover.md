@@ -378,3 +378,22 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - iPhone Safari 不支持网页全屏。
 - 情境键里的"骑车"只按"现实层 + 室外"判断，不检查有没有车。
 - 菜单底部的提示文字仍写键盘键名。
+
+### 2026-12-03 云端程序会话：NPC 朝向 / 走路动画、自行车四方向（为美术 `claude/art-state-sprites` 交付做接入）
+基于 `c6ffd45`。用现有素材时行为不变。`tsc`、build 通过，`vitest` **96 项**全过（新增 `src/tests/facing.test.ts` 10 项）。
+
+| 项 | 做法 | 位置 |
+|---|---|---|
+| 纯函数 | `dirToFacing`（角度 → 四方向，45° 归上下）、`facingRow` / `sheetFrame`（行顺序 down/left/right/up，行优先帧号）、`propFacing`（地图属性 facing > facing_seq 第一个 > 朝下）、`npcPose`（有 walk/idle 动画就播，走动没 walk 时退回 idle；没动画但 ≥4 行精灵表取该朝向第 0 帧；单帧图不动）、`bikeFrame`（≥4 帧按朝向取帧；单帧侧面图朝左 flipX） | `src/game/facing.ts` |
+| 帧信息 | `sheetInfo(scene, key)`：帧数 = frameTotal − 1，列数 = 源图宽 / 帧 '0' 宽；普通图片 1 帧 1 列 | `src/assets/v3.ts` |
+| NPC | `addObject` 里 NPC 改成 `add.sprite`（`WObj.sprite` 类型是 `Image \| Sprite`，加了 `facing`）；新方法 `WorldMap.poseNpc(o, facing, moving)` 只换帧 / 动画、不换贴图 key，所以 `refreshSprite` 的 npc 分支（用 `sp.texture.key`）不受影响。静态 NPC 建出来时按 `propFacing` 摆一次 | `src/game/world.ts` |
+| 巡逻 NPC（奥蒂斯） | `Watcher.moving`（沿路径走 = true；到点张望、站岗 = false）；`GameScene.updateWatchers` 设位置后调 `poseNpc(wt.o, dirToFacing(wt.dir), wt.moving)` | `src/game/watcher.ts`、`GameScene.ts` |
+| 自行车 | `Member.bikeKey = pickTex('obj_bike')`（有 `obj_bike_c` 用它）；`syncBike` 每帧按骑车人 `facing` 取帧，暗面 `darkTex`（`obj_bike_c_dark`），旧占位图朝左翻转。层级不变（车 depth = y − 0.1，在人后面），锚点底边中点 | `src/game/member.ts` |
+
+**浏览器验证**（生产构建 + Playwright + `?testkit`）：
+- `jump('seg4')`，让奥蒂斯听到铃声走过去再回来：现素材单帧，全程保持正面，`facing` 随路径变化，无报错。
+- 用临时 canvas 精灵表（5×4，每行染不同色）替换奥蒂斯贴图：无动画时四个朝向分别取帧 0/5/10/15；再注册 `_idle_*` / `_walk_*` 动画：走动播 walk、停下播 idle，四方向都切到了；`refreshSprite` 之后贴图 key 不变。
+- 主街按 B 骑车，A/D/W/S：占位图朝左 `flipX=true`，其余 false；车和人同一底边（y 一致），车在人后一层。临时注册 4 帧的 `obj_bike_c`：down/left/right/up 分别取帧 0/1/2/3，不翻转。
+- 临时贴图只在测试页面里创建，没进仓库。
+
+**等美术交付后**：合并 `claude/art-state-sprites` 复验（真精灵表的 manifest 动画名要是 `<key>_idle_<dir>` / `<key>_walk_<dir>`；`obj_bike_c` 要写 `display: {w:32,h:24}`）。孩子骑车时仍是站立帧，没有骑车姿势（素材里没有）。

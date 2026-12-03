@@ -103,6 +103,9 @@ export class Watcher {
     return world.lineClear('layer_real', this.pos, t);
   }
 
+  /** 正在沿路径走（动画用；到点后四处张望时算停下） */
+  get moving(): boolean { return this.enabled && this.mode !== 'stand' && this.path.length > 0; }
+
   reset(): void {
     this.pos = { ...this.home }; this.mode = 'stand'; this.path = []; this.spot = 0; this.seqIdx = 0; this.turnT = 0;
     this.dir = DIRS[this.seq[0]] ?? this.dir;

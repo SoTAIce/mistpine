@@ -19,6 +19,7 @@ import { Hud } from '../ui/hud';
 import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '../ui/modals';
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
+import { dirToFacing } from '../game/facing';
 import { Director } from '../story/director';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
@@ -1807,7 +1808,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const pts = [new Phaser.Math.Vector2(wt.pos.x, wt.pos.y)];
       for (let i = 0; i <= 8; i++) { const an = wt.dir - wt.fov / 2 + (wt.fov * i) / 8; pts.push(new Phaser.Math.Vector2(wt.pos.x + Math.cos(an) * wt.range, wt.pos.y + Math.sin(an) * wt.range)); }
       g.fillStyle(wt.spot > 0 ? 0xff5040 : 0xffe080, wt.spot > 0 ? 0.28 : 0.14).fillPoints(pts, true);
-      if (wt.o.sprite) wt.o.sprite.setPosition(snap(wt.pos.x), snap(wt.pos.y + px(8))).setDepth(wt.pos.y);
+      if (wt.o.sprite) {
+        wt.o.sprite.setPosition(snap(wt.pos.x), snap(wt.pos.y + px(8))).setDepth(wt.pos.y);
+        this.world!.poseNpc(wt.o, dirToFacing(wt.dir), wt.moving);
+      }
     }
     // 拍照点（相机举起时高亮）、回声点（调频后显示）、烧印进度
     for (const o of w.objects.values()) {
