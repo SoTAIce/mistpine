@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { canSwitchAcross, crossGoers, strandedMembers, type PartyRuleMember } from '../game/party_rules';
+
+const mk = (id: string, layer: PartyRuleMember['layer'], mode: PartyRuleMember['mode'], hidden = false, autoHidden = false): PartyRuleMember => ({ id, layer, mode, hidden, autoHidden });
+
+describe('穿红光点：谁一起过', () => {
+  it('当前角色 + 同层所有跟随者（不限距离）；待命、守门、别层的人留下', () => {
+    const a = mk('theo', 'layer_dark', 'active');
+    const ms = [a, mk('june', 'layer_dark', 'follow'), mk('felix', 'layer_dark', 'wait'), mk('ezra', 'layer_real', 'follow'), mk('wren', 'layer_dark', 'guard')];
+    expect(crossGoers(ms, a).map((m) => m.id)).toEqual(['theo', 'june']);
+  });
+  it('跟随者被自动藏起来的也一起过；自己主动躲着的留下', () => {
+    const a = mk('theo', 'layer_dark', 'active');
+    const ms = [a, mk('june', 'layer_dark', 'follow', true, true), mk('felix', 'layer_dark', 'follow', true, false)];
+    expect(crossGoers(ms, a).map((m) => m.id)).toEqual(['theo', 'june']);
+  });
+});
+
+describe('跨层切换', () => {
+  it('当前角色或目标任一方在可用红光点附近就能切换', () => {
+    expect(canSwitchAcross(true, false)).toBe(true);
+    expect(canSwitchAcross(false, true)).toBe(true);
+    expect(canSwitchAcross(true, true)).toBe(true);
+    expect(canSwitchAcross(false, false)).toBe(false);
+  });
+});
+
+describe('被留在另一层的队员', () => {
+  const a = mk('theo', 'layer_real', 'active');
+  const ms = [a, mk('june', 'layer_real', 'follow'), mk('felix', 'layer_dark', 'wait', true)];
+  it('地图上还有可用红光点：不动，由玩家自己去接或切过去走回来', () => {
+    expect(strandedMembers(ms, a, true)).toEqual([]);
+  });
+  it('没有可用红光点（剧情关灯、红光熄灭）：收回当前角色这一层', () => {
+    expect(strandedMembers(ms, a, false).map((m) => m.id)).toEqual(['felix']);
+  });
+});

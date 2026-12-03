@@ -20,6 +20,7 @@ import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { dirToFacing } from '../game/facing';
+import { canSwitchAcross, crossGoers, strandedMembers } from '../game/party_rules';
 import { Director } from '../story/director';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
@@ -431,6 +432,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     // ── 移动 ──
     const locked = !ctl || !!this.aim || !!this.channel || !!this.hold || !!this.peek || a.hidden || a.swapping > 0;
     this.moveActive(dt, locked);
+    this.recallStranded();
     this.updateFollowers(dt);
     this.updateGuard();
 
@@ -595,17 +597,32 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     // controls §5：当前角色正被追（CHASE 且目标是他）时不能换人；躲着的人不算
     const chasedMe = (m: Monster) => m.state === 'SCRIPTED_CHASE' || (m.state === 'CHASE' && !!m.brain.target && Math.hypot(m.brain.target.x - a.x, m.brain.target.y - a.y) < px(40));
     if (!a.hidden && a.layer === 'layer_dark' && this.monsters.some((m) => chasedMe(m) && Math.hypot(m.x - a.x, m.y - a.y) < px(160))) return '正被追着！';
-    if (t.layer !== a.layer && !this.nearSameGate(a, t)) return '太远了，对讲机里只有杂音';
+    if (t.layer !== a.layer && !canSwitchAcross(this.nearOpenGate(a), this.nearOpenGate(t))) return '离红光点太远了，对讲机里只有杂音';
     return null;
   }
 
-  private nearSameGate(a: Member, b: Member): boolean {
+  /** 某人是否在一个可用（open）红光点的对讲范围内 */
+  private nearOpenGate(m: Member): boolean {
     const r = TU.party.cross_layer_switch_radius_tiles * TILE;
     for (const o of this.world!.objects.values()) {
-      if (o.def.type !== 'gate' || o.s.state === 'closed') continue;
-      if (Math.hypot(o.def.x - a.x, o.def.y - a.y) <= r && Math.hypot(o.def.x - b.x, o.def.y - b.y) <= r) return true;
+      if (o.def.type !== 'gate' || o.s.state !== 'open') continue;
+      if (Math.hypot(o.def.x - m.x, o.def.y - m.y) <= r) return true;
     }
     return false;
+  }
+
+  /** 地图上没有可用红光点时，把留在另一层的队员收回当前角色身边（如 4.4 逃回后暗房红光熄灭） */
+  private recallStranded(): void {
+    const w = this.world;
+    if (!w || this.crossing || this.transitioning) return;
+    const anyOpen = [...w.objects.values()].some((o) => o.def.type === 'gate' && o.s.state === 'open');
+    const a = this.active;
+    for (const m of strandedMembers(this.members, a, anyOpen)) {
+      if (m.hidden) this.leaveHide(m);
+      const q = w.nearestFree(a.layer, { x: a.x, y: a.y + px(8) }, 3);
+      m.layer = a.layer; m.x = q.x; m.y = q.y; m.mode = 'follow'; m.orderPath = []; m.stuckTimer = 0;
+      this.hud.toast(`${m.name}跟上来了。`);
+    }
   }
 
   trySwitch(i: number, force = false): boolean {
@@ -1145,7 +1162,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (this.crossing) return;
     const a = this.active, w = this.world!, G = TU.gate;
     const from = a.layer, to = otherLayer(from);
-    const goers = this.members.filter((m) => m === a || (m.mode === 'follow' && !m.hidden && m.layer === from && Math.hypot(m.x - a.x, m.y - a.y) <= G.follow_radius_tiles * TILE));
+    // 2026-12-03：同一层所有跟随者都一起过（不再限 6 格），免得落在后面的人被留在暗面；待命 / 守门的人照旧留下
+    const goers = crossGoers(this.members, a);
+    for (const m of goers) if (m !== a && m.hidden) this.leaveHide(m);
     this.crossing = true;
     this.setBike(false);
     a.flashlightOn = false;
@@ -1197,6 +1216,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     m.hidden = true; m.hide_spot_id = o.def.id; m.flashlightOn = false; m.onBike = false;
     o.occupants.push(m.id);
     if (m !== this.active) m.mode = 'wait';
+  }
+
+  /** 让某个队员悄悄离开藏身处（不发声、不连带别人；穿红光点 / 收回队员时用） */
+  private leaveHide(m: Member): void {
+    const o = m.hide_spot_id ? this.world!.obj(m.hide_spot_id) : undefined;
+    if (o) o.occupants = o.occupants.filter((id) => id !== m.id);
+    m.hidden = false; m.hide_spot_id = null; m.autoHidden = false;
   }
 
   private exitHide(m: Member): void {
