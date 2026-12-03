@@ -24,9 +24,13 @@ FLIP = {"spr_npc_otis_miller_c": [(3, 0)]}
 
 DESC = {
     "spr_npc_otis_miller_c": "a stocky bald older school janitor with white side hair, a pencil behind his ear, a blue-grey work coverall with a brown belt and a big ring of keys on the belt, black work boots, carrying a wooden string mop in his left hand (the mop is held upright beside him)",
-    "spr_sheriff_caldwell_c": "a small-town sheriff (match the reference exactly)",
-    "spr_npc_gus_albright_c": "an arcade owner (match the reference exactly)",
-    "spr_npc_harvey_pike_c": "a photo shop owner (match the reference exactly)",
+    "spr_sheriff_caldwell_c": "a grey-haired middle-aged woman sheriff with a brown campaign hat with a gold star, a dark brown uniform shirt with a gold star badge and name plate, khaki trousers, a black duty belt with a holstered pistol and handcuffs, black boots",
+    "spr_npc_gus_albright_c": "a heavyset bearded man in his thirties with shaggy brown hair, an olive-green army jacket over a black T-shirt with a small rocket print, a wooden bead necklace, blue jeans, worn sneakers, holding a white cleaning rag in his right hand",
+    "spr_npc_harvey_pike_c": "an old man with a bushy white beard and round glasses, a brown felt fedora hat, a beige shirt with rolled sleeves, a stained brown leather work apron, grey trousers, brown shoes",
+    "spr_npc_lydia_chen_c": "a young East Asian woman scientist with black hair in a low ponytail, a white lab coat with a clipped ID badge and a few mud stains at the hem, a light blue shirt, dark trousers, white sneakers",
+    "spr_npc_ruth_gray_c": "a tired middle-aged mother with brown hair in a bun, a beige knit cardigan over a navy blue dress, white sneakers, holding a stack of paper flyers against her chest with both arms",
+    "spr_npc_dr_fenn_c": "an elderly man with neat white hair and wire glasses, a grey cardigan over a white shirt and dark tie, dark brown trousers, brown shoes, holding a manila folder in his left hand",
+    "spr_marlene_c": "a 17-year-old girl with short black hair, a black leather jacket over a green work apron, blue jeans rolled at the cuffs, black lace-up boots, holding a red crowbar in her right hand",
 }
 LAYOUT = (
     "Layout: a sprite sheet of exactly 4 rows by 5 columns on a flat pure magenta (#FF00FF) background. "
