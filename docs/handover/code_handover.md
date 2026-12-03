@@ -468,3 +468,37 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - D：留人后离开学校去主街，全队在现实层，状态是跟随。
 
 已有行为（没改，记下）：切到另一层的人时，原来那一层的跟随者会被直接传到新角色那一层（`updateFollowers` 的跨层传送）。
+
+### 2026-12-03 云端程序会话：③ 谜题 P2 / P3 / P5 逻辑（GDD #60，`puzzles_ch1.md` §7.2）
+关卡物件（`claude/level-puzzles`）还没推上来，这一轮**只实现逻辑和数据**；浏览器验证用页面里临时加的物件（按 §7.1 的坐标，不入库）。`tsc`、build 通过，**123 项**测试全过（新增 `src/tests/puzzles.test.ts` 12 项）。
+
+| §7.2 # | 做法 | 位置 |
+|---|---|---|
+| 1 局部暗房 | 当前角色在带 `dark_room_circuit` 的触发区里、这条电路上没有灯亮着 → 现实层遮罩至少 0.85。`color: red` 的灯光圈加进暗红层 | `GameScene` 光照部分、`puzzles.roomDarkAlpha` |
+| 2 灯 `requires_item` / 拉绳 | 只对带 `requires_item` 或 `pull_cord` 的灯显示"拉灯绳"，**其余灯行为不变**（避免把 4.3 放映机灯等变成可开关）。没装道具 → 说 `requires_item_text`；背包里有 → 自动装上，设 `flag_<灯id>_fitted`（安全灯另设 `flag_garage_safelight_wrapped`），**不消耗**。现在没有通用的"对物件使用道具"操作，所以按"有道具就自动装" | `GameScene.interactNow`、`puzzles.lampPull` |
+| 2b 红玻璃纸消耗 | P2 不消耗；6.1 `makeCabinGate` 已移除（本地 0.11 做了），没改 | — |
+| 3 车库判定 | `director.garageInteract` 按判定表处理：放大机白灯开 → 毁（可无限重来）、关 → 给 `item_exposed_paper`；显影盘白灯开 → 太亮（毁纸）、没红光 → 太黑（纸留着）、只有红光 → 3 句显影演出（画面泛红）→ `flag_contact_sheet_developed` + `clue_ezra_contact_sheet` + 主目标 `obj_find_fourth_spot`。第一次进 `trg_gray_garage`（需 `flag_met_ruth`）：琼的台词 + 附属目标 `obj_garage_darkroom`。**真正离开**格雷家时顶灯关着就恢复成开 | `director.ts`、`puzzles.garageEnlarger/garageTray` |
+| 4 拍照点 `highlight_flag` | 高亮看 `highlight_flag`，有效性仍只看 `requires_flag` | `GameScene` 叠加层、`puzzles.photoHighlighted` |
+| 5 回声点 `requires_tune` + `set_flags` | 只在被调频标亮（`markedUntil > now`）时触发；触发时设 `set_flags` | `GameScene.updateEchoSpots`、`puzzles.echoArmed` |
+| 6 推论与 flag | `deduce_fourth_gray_spot` 走现有推论；`flag_knows_soda_spot` 设上时自动完成 `obj_find_fourth_spot`（complete_when）、加附属目标 `obj_photo_soda`。第 5 段漏拍保护缺汽水招牌那张时也设这个 flag | `director.onFlag`、`photosTalk` |
+| 7 附属目标 | `ObjectiveDef.optional`。指路和任务栏主行：主目标优先，附属目标排后（`mainFirst`）；附属目标在任务栏显示为灰色"◇"小字；当前在指路的若是附属目标，主行前加"（可选）"。求提示：主目标提示已给到最后一级、或没有主目标时，才轮到附属目标（`pickHintObjective`） | `guide_runtime.ts`、`hud.ts`、`style.css`、`GameScene.currentHintObjective` |
+| 8 开关可坏可修 | `switch` 的 `state: broken` → "修理（按住）"（只有能修的人），修好后 `state: ok`、`on` 按 `repaired_state`（默认关），提示"修好了电闸" | `GameScene` |
+| 9 `auto_off_s` | `flipSwitch` 记下 `off_at = playTime + N`（`off_at` 加进存档键）；每帧到期自动关回整条电路，播 `on_auto_off_radio`。计时中再"开灯"重新计满 | `GameScene.flipSwitch/updateAutoOff`、`world.ts SAVED_KEYS` |
+| 10 对讲机开灯找到坏开关 | 回答"这灯坏了。"；成功时 `onCommandLight` → 电闸合上时设 `flag_floodlight_used`、播 `radio_june_floodlight_on` | `GameScene.commandLight`、`director.onCommandLight` |
+| 11 HUD 倒计时 | 门电量条后面加"💡 探照灯 Ns"，最后 5 s 闪"！" | `GameScene.updateGatePower` |
+| 12 白洞 | 现有 `safeZones` 已按 `real_to_dark` 灯算白洞，安全区缓存每帧刷新，实测生效 | — |
+| 其他 | 汽水招牌拍照提示改成 `flag_knows_soda_spot` 之后才出现，文字换成剧情定稿；离开格雷家清单拆成"红玻璃纸 / 那张相纸"两项；`obj_visit_gray_house` 在卧室和修相机之间插一步"在车库暗房冲出以斯拉留下的相纸"（+1 条提示）；电闸修好时琼的台词；`makeCabinGate` 时地图里有电闸就加附属目标 `obj_floodlight`，烧对符号后把它收掉 | `director.ts`、`objectives.json` |
+
+**数据**（文字用 `story_handover.md` 定稿；只在各文件末尾追加，没重排格式，免得和剧情分支冲突）：flag 6 个、`clue_ezra_contact_sheet`、`deduce_fourth_gray_spot`、`item_exposed_paper`（图标先借 `icon_item_film_roll`）、目标 `obj_garage_darkroom` / `obj_find_fourth_spot` / `obj_photo_soda` / `obj_floodlight`、对讲机 `radio_ezra_echo_soda` / `radio_june_floodlight_on` / `radio_june_breaker_tripped`。P5 的提示和"灯开了！你们那边亮了吗？"是程序按规格草稿写的，**请剧情过目**。
+
+**临时处理（关卡物件合并后要改）**
+- `obj_floodlight` 的 `target` 和第 1 步现在指向 `obj_cabin_hook`（电闸 `switch_forest_cabin_breaker` 还不在地图里，"每个目标的 target 存在"单测会失败）。关卡推上来后改回电闸。
+- `obj_find_fourth_spot` 的 `target` 指向后屋线索板（这个目标本身是在线索板上推，按 C 随时能开；单测要求每个目标都有 target）。如果觉得箭头指向后屋会误导，可以给它加 `steps` 或允许没有 target。
+
+**浏览器验证**（生产构建 + `?debug`，物件临时加在页面里）
+- **P2**（格雷家，开门后走进车库）：琼的进门台词 + 附属目标灰字；白灯开着调查放大机 → "全黑了……再放一张"；没红纸拉安全灯 → "灯泡是白的"；拿红纸 → 拉安全灯自动包上（红纸还在背包）→ 再拉亮红光；关门口开关 → 车库变暗、红光圈；取相纸 → 显影盘 → 3 句演出、线索、"第四个"目标。离开清单先拦一次，第二次放行时顶灯恢复成开、红纸仍在。
+- **P3**：路线 B（主街）没调频直接走过回声点 → 不触发；琼调频后走过 → 回声、`flag_knows_soda_spot`、加 `obj_photo_soda`。路线 A：线索板连"灰斑照片 + 以斯拉的最后一张" → 推论成立、`obj_find_fourth_spot` 自动完成、加 `obj_photo_soda`。
+- **P5**（seg6d，红光门已开、琼守门）：西奥调查电闸 → "坏了"（不会修）；切琼按住 E 修好；西奥穿门到墙下 (33,6)，V 菜单里"叫琼：开灯"可用、"叫琼：回来"仍置灰（#40）；灯亮 → (33,6) 是安全区，HUD"💡 探照灯 19s"；站 15 s 没被抓；20 s 跳闸 → 灯灭、播"灯跳了！"、安全区消失。
+- 已知：局部暗房遮罩是全屏的（站在车库门口时，旁边厨房也一起变暗），按规格"套 0.85 遮罩"实现。
+
+**还没做**：等关卡 `claude/level-puzzles` 推上来后合并联调（改回 `obj_floodlight` 的 target、用真实物件再跑三个谜题）；美术状态图（安全灯、探照灯杆）。

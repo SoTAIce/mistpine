@@ -223,8 +223,6 @@ export class Director {
         return false;
       }
     }
-    // P2：离开格雷家时，车库顶灯关着就恢复成开（systems §8.3）
-    if (id === 'exit_gray_house_to_main_street') this.restoreGarage();
     // 小俏皮（GDD #61）：从学校出来，奥蒂斯在门口损你们两句
     if (id === 'exit_school_to_main_street' && this.flag('flag_school_dark_done') && this.once('otis_taunt')) {
       const t = s.world?.parsed.triggers.find((z) => z.id === id);
@@ -240,6 +238,8 @@ export class Director {
       s.setRoster(['char_theo', 'char_felix'], s.active.id === 'char_june' ? 'char_theo' : s.active.id);
     }
     if (id === 'exit_outskirts_to_forest') s.setRoster(['char_theo', 'char_felix', 'char_june'], s.active.id);
+    // P2：真正离开格雷家时，车库顶灯关着就恢复成开（systems §8.3）
+    if (id === 'exit_gray_house_to_main_street') this.restoreGarage();
     return true;
   }
 
