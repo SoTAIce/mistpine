@@ -12129,6 +12129,33 @@
    "height": 1024,
    "layer": "ui",
    "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_ezra_desk_notebook",
+   "type": "image",
+   "file": "closeups/cu_ezra_desk_notebook.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_missing_poster",
+   "type": "image",
+   "file": "closeups/cu_missing_poster.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_dark_blackboard_tower",
+   "type": "image",
+   "file": "closeups/cu_dark_blackboard_tower.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
   }
  ],
  "named_frames": {
