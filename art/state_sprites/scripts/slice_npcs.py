@@ -1,5 +1,5 @@
 """NPC 新精灵：从 img-gen 出的 4×2 正面站姿表（work/npc_lineup.png）切出 8 个 NPC，
-抠品红 + 去污染，整表统一缩放（最高的人 = 140 px，保留相对身高），脚底中心对齐 96×144 帧的 (48, 142)。
+抠品红 + 去污染，整表统一缩放（最高的人 = 172 px，保留相对身高），脚底中心对齐 96×176 帧的 (48, 174)；8 个都算大人（玛琳 17 岁，按 characters.md 按成人处理）。
 贴图名按程序取 NPC 贴图的规则（world.ts：spr_<npc id> → characters.sprite → spr_<去前缀>，再 pickTex 加 _c）。
 python slice_npcs.py
 """
@@ -12,7 +12,7 @@ W = ROOT / "art/state_sprites/work"
 OUT = ROOT / "public/assets/sprites"
 KEYS = ["spr_npc_gus_albright_c", "spr_npc_harvey_pike_c", "spr_npc_lydia_chen_c", "spr_npc_otis_miller_c",
         "spr_npc_ruth_gray_c", "spr_sheriff_caldwell_c", "spr_npc_dr_fenn_c", "spr_marlene_c"]
-FW, FH, FOOT, TALL = 96, 144, 142, 140
+FW, FH, FOOT, TALL = 96, 176, 174, 172   # 大人帧加高（GDD #58 补充裁决）：display 24×44，比孩子（24×36）高一截
 
 
 def key(a):
@@ -48,7 +48,8 @@ assert len(figs) == 8, len(figs)
 s = TALL / max(f.shape[0] for f in figs)
 for k, f in zip(KEYS, figs):
     im = Image.fromarray(f, "RGBA")
-    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    sc = min(s, (FW - 2) / im.width)          # 太宽的（拿拖把的校工）略缩，别被帧裁掉
+    im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
     a = np.asarray(im).copy(); a[..., 3] = np.where(a[..., 3] > 100, 255, 0); im = Image.fromarray(a, "RGBA")
     fr = Image.new("RGBA", (FW, FH), (0, 0, 0, 0))
     fr.alpha_composite(im, ((FW - im.width) // 2, FOOT - im.height))

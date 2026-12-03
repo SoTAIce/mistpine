@@ -27,6 +27,9 @@ def entries():
         kind = "lamp" if "lamp" in k else "door"
         e = {"key": k, "type": "image", "file": f"states/{p.name}", "width": w, "height": h,
              "layer": "dark" if k.endswith("_dark") else "real", "display": {"w": w // 4, "h": h // 4}, "note": NOTES[kind]}
+        if kind == "lamp" and "projector" not in k:
+            e["origin"] = [0.5, 0.5]   # 吊灯：以灯格中心为锚点，光晕向四周铺（GDD #58 补充）
+            e["note"] = "物件状态图（GDD §11 #58），吊灯在画布中心，origin [0.5,0.5] 以灯格中心为锚点，光晕照到灯下"
         if k.endswith("_dark"):
             e["dark_of"] = k[:-5]
         out.append(e)
@@ -39,8 +42,8 @@ def npc_entries():
         k = p.stem
         w, h = Image.open(p).size
         out.append({"key": k, "type": "image", "file": f"sprites/{p.name}", "width": w, "height": h, "layer": "real",
-                    "display": {"w": w // 4, "h": h // 4}, "body": {"x": 28, "y": 118, "w": 40, "h": 24},
-                    "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"})
+                    "display": {"w": w // 4, "h": h // 4}, "body": {"x": 28, "y": 150, "w": 40, "h": 24},
+                    "note": "NPC 新精灵（img-gen，C 图画风），大人帧 96×176（display 24×44），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"})
     return out
 
 

@@ -10288,105 +10288,137 @@
    "key": "st_lamp_backroom_ceiling_off",
    "type": "image",
    "file": "states/st_lamp_backroom_ceiling_off.png",
-   "width": 192,
-   "height": 192,
+   "width": 256,
+   "height": 256,
    "layer": "real",
    "display": {
-    "w": 48,
-    "h": 48
+    "w": 64,
+    "h": 64
    },
-   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+   "note": "物件状态图（GDD §11 #58），吊灯在画布中心，origin [0.5,0.5] 以灯格中心为锚点，光晕照到灯下",
+   "origin": [
+    0.5,
+    0.5
+   ]
   },
   {
    "key": "st_lamp_backroom_ceiling_on",
    "type": "image",
    "file": "states/st_lamp_backroom_ceiling_on.png",
-   "width": 192,
-   "height": 192,
+   "width": 256,
+   "height": 256,
    "layer": "real",
    "display": {
-    "w": 48,
-    "h": 48
+    "w": 64,
+    "h": 64
    },
-   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+   "note": "物件状态图（GDD §11 #58），吊灯在画布中心，origin [0.5,0.5] 以灯格中心为锚点，光晕照到灯下",
+   "origin": [
+    0.5,
+    0.5
+   ]
   },
   {
    "key": "st_lamp_hardware_off",
    "type": "image",
    "file": "states/st_lamp_hardware_off.png",
-   "width": 192,
-   "height": 192,
+   "width": 256,
+   "height": 256,
    "layer": "real",
    "display": {
-    "w": 48,
-    "h": 48
+    "w": 64,
+    "h": 64
    },
-   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+   "note": "物件状态图（GDD §11 #58），吊灯在画布中心，origin [0.5,0.5] 以灯格中心为锚点，光晕照到灯下",
+   "origin": [
+    0.5,
+    0.5
+   ]
   },
   {
    "key": "st_lamp_hardware_on",
    "type": "image",
    "file": "states/st_lamp_hardware_on.png",
-   "width": 192,
-   "height": 192,
+   "width": 256,
+   "height": 256,
    "layer": "real",
    "display": {
-    "w": 48,
-    "h": 48
+    "w": 64,
+    "h": 64
    },
-   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+   "note": "物件状态图（GDD §11 #58），吊灯在画布中心，origin [0.5,0.5] 以灯格中心为锚点，光晕照到灯下",
+   "origin": [
+    0.5,
+    0.5
+   ]
   },
   {
    "key": "st_lamp_photo_shop_off",
    "type": "image",
    "file": "states/st_lamp_photo_shop_off.png",
-   "width": 192,
-   "height": 192,
+   "width": 256,
+   "height": 256,
    "layer": "real",
    "display": {
-    "w": 48,
-    "h": 48
+    "w": 64,
+    "h": 64
    },
-   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+   "note": "物件状态图（GDD §11 #58），吊灯在画布中心，origin [0.5,0.5] 以灯格中心为锚点，光晕照到灯下",
+   "origin": [
+    0.5,
+    0.5
+   ]
   },
   {
    "key": "st_lamp_photo_shop_on",
    "type": "image",
    "file": "states/st_lamp_photo_shop_on.png",
-   "width": 192,
-   "height": 192,
+   "width": 256,
+   "height": 256,
    "layer": "real",
    "display": {
-    "w": 48,
-    "h": 48
+    "w": 64,
+    "h": 64
    },
-   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+   "note": "物件状态图（GDD §11 #58），吊灯在画布中心，origin [0.5,0.5] 以灯格中心为锚点，光晕照到灯下",
+   "origin": [
+    0.5,
+    0.5
+   ]
   },
   {
    "key": "st_lamp_school_dark_hall_faulty_off",
    "type": "image",
    "file": "states/st_lamp_school_dark_hall_faulty_off.png",
-   "width": 192,
-   "height": 128,
+   "width": 256,
+   "height": 256,
    "layer": "real",
    "display": {
-    "w": 48,
-    "h": 32
+    "w": 64,
+    "h": 64
    },
-   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+   "note": "物件状态图（GDD §11 #58），吊灯在画布中心，origin [0.5,0.5] 以灯格中心为锚点，光晕照到灯下",
+   "origin": [
+    0.5,
+    0.5
+   ]
   },
   {
    "key": "st_lamp_school_dark_hall_faulty_on",
    "type": "image",
    "file": "states/st_lamp_school_dark_hall_faulty_on.png",
-   "width": 192,
-   "height": 128,
+   "width": 256,
+   "height": 256,
    "layer": "real",
    "display": {
-    "w": 48,
-    "h": 32
+    "w": 64,
+    "h": 64
    },
-   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+   "note": "物件状态图（GDD §11 #58），吊灯在画布中心，origin [0.5,0.5] 以灯格中心为锚点，光晕照到灯下",
+   "origin": [
+    0.5,
+    0.5
+   ]
   },
   {
    "key": "st_lamp_school_dark_projector_off",
@@ -10419,152 +10451,152 @@
    "type": "image",
    "file": "sprites/spr_npc_gus_albright_c.png",
    "width": 96,
-   "height": 144,
+   "height": 176,
    "layer": "real",
    "display": {
     "w": 24,
-    "h": 36
+    "h": 44
    },
    "body": {
     "x": 28,
-    "y": 118,
+    "y": 150,
     "w": 40,
     "h": 24
    },
-   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+   "note": "NPC 新精灵（img-gen，C 图画风），大人帧 96×176（display 24×44），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
   },
   {
    "key": "spr_npc_harvey_pike_c",
    "type": "image",
    "file": "sprites/spr_npc_harvey_pike_c.png",
    "width": 96,
-   "height": 144,
+   "height": 176,
    "layer": "real",
    "display": {
     "w": 24,
-    "h": 36
+    "h": 44
    },
    "body": {
     "x": 28,
-    "y": 118,
+    "y": 150,
     "w": 40,
     "h": 24
    },
-   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+   "note": "NPC 新精灵（img-gen，C 图画风），大人帧 96×176（display 24×44），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
   },
   {
    "key": "spr_npc_lydia_chen_c",
    "type": "image",
    "file": "sprites/spr_npc_lydia_chen_c.png",
    "width": 96,
-   "height": 144,
+   "height": 176,
    "layer": "real",
    "display": {
     "w": 24,
-    "h": 36
+    "h": 44
    },
    "body": {
     "x": 28,
-    "y": 118,
+    "y": 150,
     "w": 40,
     "h": 24
    },
-   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+   "note": "NPC 新精灵（img-gen，C 图画风），大人帧 96×176（display 24×44），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
   },
   {
    "key": "spr_npc_otis_miller_c",
    "type": "image",
    "file": "sprites/spr_npc_otis_miller_c.png",
    "width": 96,
-   "height": 144,
+   "height": 176,
    "layer": "real",
    "display": {
     "w": 24,
-    "h": 36
+    "h": 44
    },
    "body": {
     "x": 28,
-    "y": 118,
+    "y": 150,
     "w": 40,
     "h": 24
    },
-   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+   "note": "NPC 新精灵（img-gen，C 图画风），大人帧 96×176（display 24×44），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
   },
   {
    "key": "spr_npc_ruth_gray_c",
    "type": "image",
    "file": "sprites/spr_npc_ruth_gray_c.png",
    "width": 96,
-   "height": 144,
+   "height": 176,
    "layer": "real",
    "display": {
     "w": 24,
-    "h": 36
+    "h": 44
    },
    "body": {
     "x": 28,
-    "y": 118,
+    "y": 150,
     "w": 40,
     "h": 24
    },
-   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+   "note": "NPC 新精灵（img-gen，C 图画风），大人帧 96×176（display 24×44），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
   },
   {
    "key": "spr_sheriff_caldwell_c",
    "type": "image",
    "file": "sprites/spr_sheriff_caldwell_c.png",
    "width": 96,
-   "height": 144,
+   "height": 176,
    "layer": "real",
    "display": {
     "w": 24,
-    "h": 36
+    "h": 44
    },
    "body": {
     "x": 28,
-    "y": 118,
+    "y": 150,
     "w": 40,
     "h": 24
    },
-   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+   "note": "NPC 新精灵（img-gen，C 图画风），大人帧 96×176（display 24×44），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
   },
   {
    "key": "spr_npc_dr_fenn_c",
    "type": "image",
    "file": "sprites/spr_npc_dr_fenn_c.png",
    "width": 96,
-   "height": 144,
+   "height": 176,
    "layer": "real",
    "display": {
     "w": 24,
-    "h": 36
+    "h": 44
    },
    "body": {
     "x": 28,
-    "y": 118,
+    "y": 150,
     "w": 40,
     "h": 24
    },
-   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+   "note": "NPC 新精灵（img-gen，C 图画风），大人帧 96×176（display 24×44），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
   },
   {
    "key": "spr_marlene_c",
    "type": "image",
    "file": "sprites/spr_marlene_c.png",
    "width": 96,
-   "height": 144,
+   "height": 176,
    "layer": "real",
    "display": {
     "w": 24,
-    "h": 36
+    "h": 44
    },
    "body": {
     "x": 28,
-    "y": 118,
+    "y": 150,
     "w": 40,
     "h": 24
    },
-   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+   "note": "NPC 新精灵（img-gen，C 图画风），大人帧 96×176（display 24×44），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
   }
  ],
  "named_frames": {

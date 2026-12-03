@@ -1,4 +1,5 @@
-"""吊灯状态图：从 img-gen 出的 3×2 表（work/lamps_sheet.png，上排开、下排关）切出 6 盏灯，
+"""（2026-12-03 改：光晕向四周铺开，画布 256×256、灯泡在中心，manifest 写 origin [0.5,0.5]，锚点 = 灯格中心）
+吊灯状态图：从 img-gen 出的 3×2 表（work/lamps_sheet.png，上排开、下排关）切出 6 盏灯，
 抠品红、去品红污染，等比缩到灯罩宽约 84 px（约 1.3 格），放进 192×192 画布，灯罩下沿在 y≈150；
 开灯版在灯泡处叠一圈暖色光晕（光晕在画布内淡出，因为程序按图的底边对齐灯格下沿，光晕不能伸到格子下面）。
 python slice_lamps.py
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 W = ROOT / "art/state_sprites/work"
 OUT = ROOT / "public/assets/states"
 IDS = ["lamp_backroom_ceiling", "lamp_photo_shop", "lamp_hardware"]
-CW, CH, BOTTOM, SHADE_W = 192, 192, 150, 84
+CW, CH, SHADE_W = 256, 256, 84   # 灯泡在画布中心，manifest origin [0.5,0.5]（GDD #58 补充）
 
 
 def key(a):
@@ -58,11 +59,11 @@ def main():
             s = SHADE_W / im.width
             im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
             canvas = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
-            px, py = (CW - im.width) // 2, BOTTOM - im.height
+            bulb = round(im.height * 0.88)                     # 灯泡在灯罩下沿稍上
+            px, py = (CW - im.width) // 2, CH // 2 - bulb
             if state == "on":
-                bulb_y = BOTTOM - round(im.height * 0.12)
-                canvas.alpha_composite(glow((CW, CH), CW / 2, bulb_y, 92, 40, (255, 200, 120), 0.8))
-                canvas.alpha_composite(glow((CW, CH), CW / 2, bulb_y, 46, 22, (255, 225, 160), 0.75))
+                canvas.alpha_composite(glow((CW, CH), CW / 2, CH / 2 + 14, 126, 112, (255, 196, 120), 0.62))  # 铺到桌面和地面
+                canvas.alpha_composite(glow((CW, CH), CW / 2, CH / 2, 50, 30, (255, 225, 160), 0.8))       # 灯口
             canvas.alpha_composite(im, (px, py))
             canvas.save(OUT / f"st_{oid}_{state}.png")
             print(oid, state, im.size)
