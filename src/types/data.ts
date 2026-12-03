@@ -153,9 +153,10 @@ export interface ObjectiveDef {
   target?: { map: string; object: string };
   /**
    * 分步指引（GDD §11 #61）：按顺序取第一个 until 还没满足的步骤，用它的 text / object 代替上面的。
-   * until 是 flag 名或变量名（变量非 0 即满足）；object 在 target.map 上。
+   * until 是 flag 名或变量名（变量非 0 即满足）；object 在 map 上（不写 map 就是 target.map）。
+   * 有 steps 时 hints 按步骤一一对应（第 i 步给第 i 条），不再按时间升级。
    */
-  steps?: { until: string; text?: string; object?: string }[];
+  steps?: { until: string; text?: string; object?: string; map?: string }[];
 }
 
 export interface RadioDef {

@@ -258,6 +258,10 @@ export class Director {
       case 'trg_gray_bedroom':
         if (this.once('gray_bedroom')) this.cut(async () => { await this.dlg('dlg_ch1_gray_bedroom'); });
         break;
+      case 'trg_school_yard_out':
+        // 目标分步用：4.4 之后出了教学楼，箭头才从"正门"改指"回主街"（否则直线指向西边，会把人带进走廊尽头）
+        if (this.flag('flag_school_dark_done')) this.st.setVar('ev_left_school_after_dark', 1);
+        break;
       case 'trg_school_otis_zone':
         if (!this.flag('flag_otis_let_in') && this.once('otis_zone')) this.cut(async () => { await this.dlg('dlg_ch1_school_otis_zone'); });
         break;
@@ -504,6 +508,7 @@ export class Director {
   }
 
   onClue(id: string): void {
+    this.st.setVar(`ev_clue_${id}`, 1); // 目标分步用（steps.until）
     if (id === 'clue_father_badge') this.st.setFlag('flag_has_father_badge');
     if (id === 'clue_gray_spot_photos') this.st.setFlag('flag_has_gray_spot_photos');
   }
@@ -667,6 +672,7 @@ export class Director {
     f.requested_at_transition = Number(this.st.getVar('var_map_transitions') ?? 0);
     this.st.removeItem('item_film_roll');
     this.st.setFlag('flag_film_handed', false);
+    this.st.setVar('ev_film_handed', 1); // 目标分步用：交了胶卷、还没取照片
     this.syncFilmFlag();
     this.s.hud.toast('胶卷交给了哈维（换个地方，照片就洗好了）');
   }
@@ -686,6 +692,7 @@ export class Director {
     this.st.setFlag('flag_photos_collected');
     this.st.setFlag('flag_film_collected');
     this.st.setVar('ev_backroom_photos', 0);
+    this.st.setVar('ev_film_handed', 0);
     if (this.mapId === 'map_backroom' && this.once('backroom_photos')) this.cut(() => this.photosTalk());
   }
 

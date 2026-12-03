@@ -161,6 +161,7 @@ const triggers = [
   { type: 'checkpoint', cp_id: 'cp_school_dark_entry', id: 'cp_school_dark_entry', layer: 'dark', x: 14, y: 14, w: 13, h: 5 },
   { type: 'checkpoint', cp_id: 'cp_school_long_hall', id: 'cp_school_long_hall', layer: 'dark', x: 4, y: 9, w: 3, h: 2 },
   { type: 'checkpoint', cp_id: 'cp_school_classroom', id: 'cp_school_classroom', layer: 'dark', x: 41, y: 3, w: 10, h: 10 },
+  { type: 'trigger', id: 'trg_school_yard_out', layer: 'real', x: 24, y: 28, w: 10, h: 2, note: '正门和体育馆侧门外的台阶：4.4 之后走到这里 = 出了教学楼（目标分步 ev_left_school_after_dark）' },
   { type: 'trigger', id: 'trg_school_otis_zone', layer: 'real', x: 20, y: 28, w: 14, h: 6, note: '4.1 第一次进入：提示"别让他看见你"，地上画奥蒂斯视野' },
   { type: 'trigger', id: 'trg_school_darkroom_enter', layer: 'real', x: 20, y: 14, w: 7, h: 5, note: '4.2 进暗房：标记提示 / 对讲机回声 / 停电' },
   { type: 'trigger', id: 'trg_school_dark_tut_sound', layer: 'dark', x: 22, y: 20, w: 5, h: 3, note: '4.3a：菲利克斯踢罐子 + 跑步提示' },

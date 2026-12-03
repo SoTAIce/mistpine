@@ -44,6 +44,11 @@
   "obj_find_out": {
     "text": "弄清以斯拉出了什么事",
     "target": { "map": "map_main_street", "object": "npc_sheriff_caldwell" },
+    "steps": [
+      { "until": "flag_has_gray_spot_photos", "text": "弄清以斯拉出了什么事：先去派克照相馆问问", "map": "map_photo_shop", "object": "npc_harvey_pike" },
+      { "until": "ev_marked_obj_sheriff_folder", "text": "弄清以斯拉出了什么事：让西奥标记警长的文件夹", "map": "map_main_street", "object": "obj_sheriff_folder" },
+      { "until": "flag_sheriff_check_pass", "text": "弄清以斯拉出了什么事：说服警长", "map": "map_main_street", "object": "npc_sheriff_caldwell" }
+    ],
     "complete_when": {
       "any_flags": [
         "flag_sheriff_check_pass",
@@ -51,9 +56,9 @@
       ]
     },
     "hints": [
-      "警长就在主街的警局门口。",
-      "先去照相馆拿以斯拉的照片，再让西奥标记她攥着的文件夹（[R]）。",
-      "标记文件夹后，让口才最好的菲利克斯出面说服警长。"
+      "照相馆在主街北侧，门上挂着相机招牌。哈维洗过以斯拉的照片，先去问问他。",
+      "警长在主街东头红砖警局（门上有颗星）的门口。切到西奥（[Tab]），按 [R] 标记她攥着的文件夹。",
+      "标记好文件夹，让口才最好的菲利克斯出面说服警长；把以斯拉的灰斑照片给她看也有用。"
     ]
   },
   "obj_visit_gray_house": {
@@ -83,13 +88,16 @@
   "obj_enter_school": {
     "text": "进学校看看暗房",
     "target": { "map": "map_school", "object": "door_school_front" },
+    "steps": [
+      { "until": "flag_otis_let_in", "text": "进学校看看暗房：说服奥蒂斯，或者从体育馆侧门溜进去", "object": "npc_otis_miller" },
+      { "until": "flag_entered_school", "text": "进学校看看暗房：奥蒂斯让开了", "object": "door_school_front" }
+    ],
     "complete_when": {
       "flag": "flag_entered_school"
     },
     "hints": [
-      "学校在主街东头，校工奥蒂斯守着正门。",
-      "给他看看以斯拉的灰斑照片，或者从体育馆侧门溜进去。",
-      "菲利克斯可以用弹弓（[R]）打响体育馆的铃，把奥蒂斯引开。"
+      "奥蒂斯守着正门。给他看以斯拉的灰斑照片；或者沿南边土路绕到体育馆南墙东头，让菲利克斯用弹弓（[R]）打响墙上的铃，趁他去看，从正门东边的体育馆侧门溜进去。",
+      "进正门往北，穿过门厅就是走廊，对面拉着警戒线的那扇门就是暗房。"
     ]
   },
   "obj_school_darkroom": {
@@ -99,45 +107,62 @@
       "flag": "flag_first_cross"
     },
     "hints": [
-      "暗房在南走廊。",
-      "安全灯坏了，琼能修：切到琼，按住 [E]。",
-      "修好红灯后，到水槽旁的红光点按 [E]。"
+      "暗房就在正门正北：进门厅往北，走廊对面拉警戒线的那间。停电了，水槽上方的红色安全灯也灭了。",
+      "安全灯坏了，琼能修：切到琼（[Tab]），站在水槽前面对着红灯按住 [E]。",
+      "红灯修好，水面会亮起来。站在水槽前的红光点上，让琼按住 [E] 修完。"
     ]
   },
   "obj_school_dark": {
     "text": "找到以斯拉留下的痕迹",
     "target": { "map": "map_school", "object": "inspect_school_dark_blackboard" },
+    "steps": [
+      { "until": "ev_tut_sound", "text": "找到以斯拉留下的痕迹：先出暗房", "object": "door_school_darkroom" },
+      { "until": "flag_saw_afterimage", "text": "找到以斯拉留下的痕迹：顺着走廊往西，再往北", "object": "hide_school_locker_2" },
+      { "until": "ev_clue_clue_symbol_tower", "text": "找到以斯拉留下的痕迹：穿过长走廊，去东头的教室", "object": "inspect_school_dark_blackboard" },
+      { "until": "flag_school_chase_started", "text": "找到以斯拉留下的痕迹：教室里还垂着一条底片", "object": "inspect_school_dark_hanging_film" },
+      { "until": "flag_school_dark_done", "text": "快跑！回暗房的红光", "object": "gate_school_darkroom" }
+    ],
     "complete_when": {
       "flag": "flag_school_dark_done"
     },
     "hints": [
-      "暗面的学校……教室在长走廊另一头。",
-      "那东西只听声音。用弹弓在远处弄出点动静？",
-      "菲利克斯打走廊北边死胡同的柜门，或者走教室穿堂绕过去。"
+      "这里是暗面的暗房，西边是个空洞，走不通。从南边的门出去，到走廊上。",
+      "沿走廊往西。挡路的苔藓用手电（[F]）照一会儿就会缩回去；走到头再往北，西墙上有一排柜子。",
+      "叠影在长走廊里来回走。等它走远，从南边教室门洞钻进穿堂绕过去；或者让菲利克斯打北边死胡同尽头的柜门，把它引开。教室在长走廊东头。",
+      "黑板旁边，天花板上垂着一条晾挂的底片。走到它下面按 [E] 看看。",
+      "出教室南门往南再往西。拐角那只叠影从东边储藏室迎面过来：按住 [F] 聚光定住它，或者直接冲过拐角，回暗房红光点按 [E]。"
     ]
   },
   "obj_develop": {
     "text": "把胶卷交给哈维冲洗",
     "target": { "map": "map_photo_shop", "object": "npc_harvey_pike" },
+    "steps": [
+      { "until": "ev_left_school_after_dark", "text": "把胶卷交给哈维冲洗：先出学校", "map": "map_school", "object": "door_school_front" },
+      { "until": "ev_film_handed", "text": "把胶卷交给哈维冲洗", "map": "map_photo_shop", "object": "npc_harvey_pike" },
+      { "until": "flag_photos_collected", "text": "照片在洗了：去后屋等", "map": "map_backroom", "object": "inspect_backroom_pool_table" }
+    ],
     "complete_when": {
       "flag": "flag_photos_collected"
     },
     "hints": [
-      "派克照相馆在主街。",
-      "把胶卷交给哈维，然后去后屋等。",
-      "交完胶卷换个场景，照片就洗好了，去后屋拿。"
+      "从暗房出来往南，穿过门厅走正门（或者原路走体育馆侧门）出去。走廊西头是锁着的防火门，走不通。",
+      "派克照相馆在主街北侧，门上挂着相机招牌。把胶卷交给柜台后面的哈维。",
+      "交完胶卷换个场景，照片就洗好了。回街机厅后屋（主街西头那家），照片会送过来。"
     ]
   },
   "obj_retake_photos": {
     "text": "补拍缺的照片，再交给哈维冲洗",
     "target": { "map": "map_main_street", "object": "photo_spot_soda_sign" },
+    "steps": [
+      { "until": "ev_film_handed", "text": "补拍缺的照片，交给哈维冲洗", "object": "photo_spot_soda_sign" },
+      { "until": "flag_all_photos_developed", "text": "照片在洗了：去后屋等", "map": "map_backroom", "object": "inspect_backroom_pool_table" }
+    ],
     "complete_when": {
       "flag": "flag_all_photos_developed"
     },
     "hints": [
-      "对一下洗出来的照片，缺哪张补哪张：以斯拉卧室书桌那面墙，或者主街汽水招牌底下。",
-      "按 [Q] 举起相机，让取景框中间对准发亮的地方，按 [E] 拍照。",
-      "补拍完把胶卷交给派克照相馆的哈维，换个场景再回后屋拿照片。"
+      "缺哪张补哪张：以斯拉卧室书桌那面墙，或者主街汽水招牌底下。按 [Q] 举起相机，取景框中间对准发亮的地方按 [E]，拍完交给照相馆的哈维。",
+      "交完胶卷换个场景，照片就洗好了。回街机厅后屋去拿。"
     ]
   },
   "obj_decode": {
@@ -179,25 +204,31 @@
   "obj_reply": {
     "text": "回答以斯拉",
     "target": { "map": "map_forest_edge", "object": "burn_tower_wall" },
+    "steps": [
+      { "until": "ev_forest_dark_arrival", "text": "回答以斯拉：穿过小屋的红光门", "object": "gate_forest_cabin" },
+      { "until": "flag_reply_key_sent", "text": "回答以斯拉：把回答烧到倒下的岗亭墙上", "object": "burn_tower_wall" }
+    ],
     "complete_when": {
       "flag": "flag_reply_key_sent"
     },
     "hints": [
-      "他说\"我在塔下的水里\"。我们要告诉他什么？",
-      "图例里哪个符号是\"营救\"？按 [I] 在背包里把它挡到手电前。",
-      "钥匙。挡上钥匙卡，按住 [F] 照倒下的岗亭墙 3 秒。"
+      "琼守着门。西奥和菲利克斯站到小屋里的红光点上，按 [E] 穿过去。",
+      "他说\"我在塔下的水里\"。图例里\"营救\"是钥匙：按 [I] 把钥匙卡挡到手电前，按住 [F] 照北边空地东头那面倒下的岗亭墙 3 秒。等叠影走远再照。"
     ]
   },
   "obj_find_ezra": {
     "text": "到水塔下面去",
     "target": { "map": "map_northridge_outskirts", "object": "inspect_outskirts_dark_pool" },
+    "steps": [
+      { "until": "ev_felix_lured", "text": "到水塔下面去：先让菲利克斯打闪坏路灯", "object": "lamp_outskirts_faulty" },
+      { "until": "flag_found_ezra", "text": "到水塔下面去：趁叠影在灯下，西奥走到池子正下方", "object": "inspect_outskirts_dark_pool" }
+    ],
     "complete_when": {
       "flag": "flag_found_ezra"
     },
     "hints": [
-      "两只叠影在池子底下交叉巡逻。",
-      "菲利克斯去灌木那边，用弹弓打闪那盏坏路灯。",
-      "灯闪时两只都会被吸过去，西奥趁机走到池子正下方。"
+      "两只叠影在池子底下交叉巡逻。切到菲利克斯，到池子西南边那盏坏路灯旁的灌木，用弹弓（[R]）打那盏灯，然后躲进灌木。",
+      "灯闪时两只都被吸到灯下。切回西奥，慢慢走到池子正下方，别跑。"
     ]
   },
   "obj_escape": {

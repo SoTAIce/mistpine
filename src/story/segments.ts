@@ -54,7 +54,7 @@ export const PRESETS: Record<string, Preset> = {
     map: 'map_school', spawn: 'spawn_school_dark_entry', layer: 'layer_dark', checkpoint: 'cp_school_dark_entry',
   },
   seg5: {
-    label: '第 5 段 · 照相馆', flags: P5, items: I4, clues: C5, ev: ['main_street_arrive', 'fenn_cutscene', 'gray_bedroom', 'otis_zone', 'darkroom_enter', 'school_dark_arrival', 'tut_sound', 'tut_moss', 'tut_hide'], film: ['photo_ezra_room', 'photo_soda_sign'],
+    label: '第 5 段 · 照相馆', flags: P5, items: I4, clues: C5, ev: ['main_street_arrive', 'fenn_cutscene', 'gray_bedroom', 'otis_zone', 'darkroom_enter', 'school_dark_arrival', 'tut_sound', 'tut_moss', 'tut_hide', 'left_school_after_dark'], film: ['photo_ezra_room', 'photo_soda_sign'],
     objectives: { active: ['obj_develop'], done: ['obj_school_dark'] },
     world: { map_school: { gate_school_darkroom: { state: 'closed' }, door_school_front: { open: true } } },
     map: 'map_photo_shop', spawn: 'spawn_from_main_street',

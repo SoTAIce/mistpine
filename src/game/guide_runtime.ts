@@ -39,7 +39,8 @@ export function activeObjective(active: string[], done: (key: string) => boolean
     const d = DATA.objectives[id];
     if (!d) continue;
     const step = d.steps?.find((s) => !done(s.until));
-    const t = d.target && allParsed().has(d.target.map) ? { map: d.target.map, object: step?.object ?? d.target.object } : null;
+    const map = step?.map ?? d.target?.map;
+    const t = d.target && map && allParsed().has(map) ? { map, object: step?.object ?? d.target.object } : null;
     return { obj: id, text: step?.text ?? d.text, target: t };
   }
   return null;

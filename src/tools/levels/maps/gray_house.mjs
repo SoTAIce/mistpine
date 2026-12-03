@@ -75,6 +75,8 @@ real.rect(0, 24, 39, 25, 'Y');
 real.put(2, 15, gid('tiles_forest', 'bush')); // 后院灌木（躲藏点）
 for (const [x, y] of [[2, 4], [5, 3], [6, 16], [39, 5], [39, 12]]) real.pine(x, y);
 real.piece(5, 21, 'tiles_forest_edge', 'black_sedan', 1, 3); // 门口的黑色轿车
+// GDD §11 #61：整图背景里的轿车更长，碰撞补到 x4–8、y21–22（总控在 JSON 里先改过，这里同步进生成脚本）
+for (let y = 21; y <= 22; y++) for (let x = 4; x <= 8; x++) real.block(x, y);
 
 const dark = real.clone();
 dark.put(11, 3, chalkGid('sym_drop')); // 书桌那面墙：粉笔"水滴"（photo_ezra_room → clue_symbol_drop）
