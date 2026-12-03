@@ -158,7 +158,7 @@
   "inspect_forest_fence": {"image": "cu_forest_glove", "title": "刺上的手套", "text": "针脚是家里织的，在刺上挂了很久，雾把它浸得发沉。拇指那里补过一针，线的灰色和别处不一样。", "once": true},
   "inspect_forest_black_sedan": {"image": "cu_forest_sedan_freshener", "title": "松树味清新剂", "text": "在松林里。车里的人大概是想闻点不一样的。", "once": true},
   "inspect_gray_phone": {"image": "cu_gray_phone_numbers", "title": "电话旁的号码", "text": "划掉的号码有警局、医院、学校、电视台。最后一行没划的，墨水最新。", "once": true},
-  "inspect_gray_kitchen_table": {"image": "cu_gray_kitchen_table", "title": "三副碗筷", "text": "没动过的那副，碗沿还有一圈没擦干的水痕——是今早刚洗过的。", "once": true},
+  "inspect_gray_kitchen_table": {"image": "cu_gray_kitchen_table", "title": "三副餐具", "text": "没动过的那副，盘沿还有一圈没擦干的水痕——是今早刚洗过的。", "once": true},
   "inspect_gray_black_sedan": {"image": "cu_gray_sedan_birdbook", "title": "鸣禽图鉴", "text": "书签夹得像刺猬：红衣主教鸟、旅鸫、蓝松鸦……“鹪鹩”那一页折了角，折得很用力。", "once": true},
   "inspect_hardware_counter": {"image": "cu_hardware_counter_note", "title": "玛琳的便签", "text": "几何题写到“求证”两个字就停了。柜台上落了一层橡皮屑，看来她擦得比写得多。", "once": true},
   "inspect_hardware_shelf": {"image": "cu_hardware_tape", "title": "胶带那一格", "text": "价签被涂改过四次，一次比一次便宜。最底下压着一卷单独的，贴着条子：“玛琳的，别拿。”", "once": true},

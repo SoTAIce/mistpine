@@ -12970,15 +12970,6 @@
    "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
   },
   {
-   "key": "cu_gray_kitchen_table",
-   "type": "image",
-   "file": "closeups/cu_gray_kitchen_table.png",
-   "width": 1536,
-   "height": 1024,
-   "layer": "ui",
-   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
-  },
-  {
    "key": "cu_gray_sedan_birdbook",
    "type": "image",
    "file": "closeups/cu_gray_sedan_birdbook.png",
@@ -13036,6 +13027,15 @@
    "key": "cu_school_blackboard_real",
    "type": "image",
    "file": "closeups/cu_school_blackboard_real.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_gray_kitchen_table",
+   "type": "image",
+   "file": "closeups/cu_gray_kitchen_table.png",
    "width": 1536,
    "height": 1024,
    "layer": "ui",

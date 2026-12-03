@@ -91,7 +91,7 @@
 | `cu_forest_glove` | `inspect_forest_fence` | 铁丝网顶端的刺上挂着一只褪成灰色的小孩毛线手套，拇指处有一块颜色不同的补针；浓雾，水珠挂在线头上。 |
 | `cu_forest_sedan_freshener` | `inspect_forest_black_sedan` | 黑色轿车的后视镜上挂着一片崭新的松树形空气清新剂，背景是真的松林和雾，车里只能看到一个模糊的人影轮廓。 |
 | `cu_gray_phone_numbers` | `inspect_gray_phone` | 墙上的米色电话旁，便签纸上一排号码被横线划掉，最后一行没划，笔迹比别的更新更黑（字画成笔画）。 |
-| `cu_gray_kitchen_table` | `inspect_gray_kitchen_table` | 餐桌一角三副碗筷，两副有使用痕迹，一副干干净净，碗沿有一圈未干的水痕。窗外是秋天的下午光。 |
+| `cu_gray_kitchen_table` | `inspect_gray_kitchen_table` | 餐桌一角三套盘子和刀叉，两套有使用痕迹，一套干干净净，盘沿有一圈未干的水痕。窗外是秋天的下午光。 |
 | `cu_gray_sedan_birdbook` | `inspect_gray_black_sedan` | 黑色轿车仪表盘上摊开的鸟类图鉴，书页间夹满彩色书签，其中一页折了角，页上是一只小小的褐色鸟（只画鸟，不要字）。 |
 | `cu_hardware_counter_note` | `inspect_hardware_counter` | 五金店柜台：收银机上贴着黄色便签，一旁摊着写了一半的几何作业，几何图形可见，满桌橡皮屑，一块绿色围裙搭在椅背上。 |
 | `cu_hardware_tape` | `inspect_hardware_shelf` | 货架上一格乱糟糟的胶带，价签被反复涂改；最底下单独压着一卷，贴着一张小纸条（字画成笔画）。 |
