@@ -219,3 +219,8 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 **4. 体育馆铃**：`st_noise_school_gym_bell_idle` / `_ring`，64×64，黄铜壁挂铃 + 拉绳；ring 带摇晃和声波弧线。背景在 (43,28) 没画铃，所以铃只靠状态图显示（程序映射见上）。
 
 没做：特写图的游戏内实机验证（仅 `npm run build` 通过；特写 DOM 弹窗按 `public/assets/closeups/<名字>.png` 取图）。
+
+## 2026-12-03 第二批特写（清单 §5，12 张，分支 `claude/art-closeups-2`，基于 main 6655315）
+`cu_backroom_highscores`、`cu_forest_glove`、`cu_forest_sedan_freshener`、`cu_gray_phone_numbers`、`cu_gray_kitchen_table`、`cu_gray_sedan_birdbook`、`cu_hardware_counter_note`、`cu_hardware_tape`、`cu_main_street_phone_booth`、`cu_main_street_police_board`、`cu_photo_shop_pickup`、`cu_school_blackboard_real`，全部 1536×1024，一次出图通过，放 `public/assets/closeups/`，manifest 已加（image / layer ui）。做法同第一批：`img-gen` + 风格 C 参考图，`art/closeups/scripts/cu2.py batch` 出、`cu.py fit` 裁到尺寸并量化成 256 色（每张约 0.8–1.3 MB）；提示词在 `specs.py`，原图在 `art/closeups/work/*_raw.png`。图里没有可读文字（手写笔画 / 色块）。
+验证：12 张在 dev server 里全部能加载（naturalWidth 1536×1024）；`npm run build` 和 vitest（124 项）通过。没有逐条触发游戏内弹窗。
+注意：本分支基于 main，没有第一批（`claude/art-ride-closeups`）的 handover 内容；两条分支合并时 `art/closeups/scripts/specs.py` 会冲突，保留两边的条目即可。
