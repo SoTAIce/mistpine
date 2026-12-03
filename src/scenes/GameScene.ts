@@ -25,6 +25,7 @@ import { GameAudio } from '../audio';
 import { DialogueLog } from '../core/dialogue_log';
 import { LogModal, type PortraitLook } from '../ui/log_view';
 import { SketchMapModal } from '../ui/sketch_map';
+import { Minimap } from '../ui/minimap';
 import { allEdges, allParsed, currentTarget, displayName, guidePoint, overviewLayout } from '../game/guide_runtime';
 import { arrowPlacement } from '../world/guide';
 export { mapCheckpointId };
@@ -51,6 +52,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   state!: GameState;
   inp!: InputMap;
   hud!: Hud;
+  minimap!: Minimap;
   modals!: ModalStack;
   debug!: DebugPanel;
   rng: Rng = rngFromUrl();
@@ -138,6 +140,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.state.host = this;
     this.inp = new InputMap(this.input.keyboard!, DATA.bindings, debugAllowed());
     this.hud = new Hud();
+    this.minimap = new Minimap();
     this.modals = new ModalStack();
     this.lighting = new Lighting(this);
     this.cameras.main.setZoom(ZOOM);
@@ -337,6 +340,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (this.inp.justDown('debug')) this.debug.toggle();
     if (this.inp.justDown('dialogue_log') && this.canOpenOverlay() && !(this.modals.top instanceof LogModal)) { this.openLog(); this.render(); return; }
     this.hud.update(dt);
+    this.updateMinimap(dt);
     this.debug.update(dt);
     if (this.modals.open) { this.modals.update(this.inp, dt); this.render(); return; }
     if (!this.world) return;
@@ -363,6 +367,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (ctl && this.inp.justDown('clue_board')) { this.openClueBoard(); return; }
     if (ctl && this.inp.justDown('inventory')) { this.openInventory(); return; }
     if (ctl && this.inp.justDown('map')) { this.openMap(); return; }
+    if (ctl && this.inp.justDown('minimap')) { this.hud.toast(this.minimap.toggle() ? '小地图：开（N）' : '小地图：关（N）'); }
     if (ctl) this.updateRadioKey(dt);
     if (ctl && this.inp.justDown('camera')) this.toggleCamera();
 
@@ -1459,6 +1464,22 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }));
   }
 
+  /** 悬浮小地图（GDD §11 #56）：有地图、HUD 可见、没有菜单/过场/切图时显示 */
+  private updateMinimap(dt: number): void {
+    const shown = !!this.world && this.hud.visible && !this.modals.open && this.cutscene <= 0 && !this.transitioning && !this.cameraUp && !this.aim;
+    this.minimap.setShown(shown);
+    if (!shown || !this.minimap.on) return;
+    const m = allParsed().get(this.world!.id);
+    if (!m) return;
+    const t = currentTarget(this.state.d.objectives.active);
+    const gp = guidePoint(this.world!.id, t, (f) => this.state.hasFlag(f));
+    this.minimap.update(dt, {
+      map: m, dark: this.viewLayer === 'layer_dark', player: { x: this.active.x, y: this.active.y },
+      guide: gp ? { x: gp.x, y: gp.y, kind: gp.kind, label: gp.label } : null,
+      exits: allEdges().filter((e) => e.from === m.id), name: displayName, visited: this.visitedMaps,
+    });
+  }
+
   /** 目标指引箭头（GDD §11 #46）：屏幕边缘指向目标；目标在别的地图时指向出口；靠近后消失 */
   private drawGuideArrow(g: Phaser.GameObjects.Graphics): void {
     if (!this.guideOn || !this.world || this.cutscene > 0 || this.cameraUp || this.aim || this.transitioning) return;
@@ -1488,18 +1509,23 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const fade = Math.min(1, (dist - px(30)) / px(40));
     if (p.onScreen) {
       // 目标在屏幕里：头顶一个朝下的小箭头
-      const x = Math.round(p.x), y = Math.round(p.y - px(14) + bob);
-      g.fillStyle(0x000000, 0.6 * fade).fillTriangle(x - px(4), y - px(3), x + px(4), y - px(3), x, y + px(3));
-      g.fillStyle(col, 0.9 * fade).fillTriangle(x - px(3), y - px(2), x + px(3), y - px(2), x, y + px(2));
+      const x = Math.round(p.x), y = Math.round(p.y - px(18) + bob * 2);
+      g.fillStyle(0x000000, 0.7 * fade).fillTriangle(x - px(7), y - px(5), x + px(7), y - px(5), x, y + px(6));
+      g.fillStyle(col, 0.95 * fade).fillTriangle(x - px(5.5), y - px(4), x + px(5.5), y - px(4), x, y + px(4.5));
+      // 目标脚下一圈呼吸光环
+      const ring = (this.time.now / 900) % 1;
+      g.lineStyle(px(1), col, 0.8 * (1 - ring) * fade).strokeEllipse(Math.round(p.x), Math.round(p.y), px(10 + ring * 10), px(5 + ring * 5));
       return;
     }
     const c = Math.cos(p.angle), s = Math.sin(p.angle);
     const x = p.x + c * bob, y = p.y + s * bob;
-    const A = px(5), B = px(3), C = px(4);
+    const pulse = 1 + Math.sin(this.time.now / 160) * 0.15;
+    const A = px(9) * pulse, B = px(5) * pulse, C = px(7) * pulse;
     const tip = { x: x + c * A, y: y + s * A };
     const l = { x: x - c * B - s * C, y: y - s * B + c * C };
     const r = { x: x - c * B + s * C, y: y - s * B - c * C };
-    g.fillStyle(0x000000, 0.6 * fade).fillTriangle(tip.x + c, tip.y + s, l.x - c - s, l.y - s + c, r.x - c + s, r.y - s - c);
+    const o = px(1.5);
+    g.fillStyle(0x000000, 0.7 * fade).fillTriangle(tip.x + c * o * 1.5, tip.y + s * o * 1.5, l.x - (c + s) * o, l.y + (c - s) * o, r.x + (s - c) * o, r.y - (s + c) * o);
     g.fillStyle(col, 0.95 * fade).fillTriangle(tip.x, tip.y, l.x, l.y, r.x, r.y);
   }
 
@@ -1510,7 +1536,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
     if (!root || !root.width) return [{ x0: 0, y0: 0, x1: px(100), y1: px(40) }, { x0: W - px(120), y0: 0, x1: W, y1: px(26) }];
     const k = W / root.width;
-    for (const sel of ['.hud-party', '.hud-top']) {
+    for (const sel of ['.hud-party', '.hud-top', '.hud-minimap:not(.hidden)']) {
       const r = document.querySelector(sel)?.getBoundingClientRect();
       if (r && r.width) out.push({ x0: (r.left - root.left) * k - px(4), y0: (r.top - root.top) * k - px(4), x1: (r.right - root.left) * k + px(4), y1: (r.bottom - root.top) * k + px(4) });
     }
@@ -1567,7 +1593,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const s = this.safeRead(slot);
         items.push({ label: `读取 ${slot === 'auto' ? '自动存档' : slot}`, right: s ? `${s.map}` : '空', disabled: !s, action: () => this.applySave(s!) });
       }
-      items.push({ label: `目标指引：${this.guideOn ? '开' : '关'}`, desc: '屏幕边缘的小箭头指向当前目标', action: () => { this.guideOn = !this.guideOn; writeGuideSetting(this.guideOn); } });
+      items.push({ label: `目标指引：${this.guideOn ? '开' : '关'}`, desc: '箭头指向当前目标，目标在画面里时头顶有标记', action: () => { this.guideOn = !this.guideOn; writeGuideSetting(this.guideOn); } });
+      items.push({ label: `小地图：${this.minimap.on ? '开' : '关'}`, right: 'N', desc: '右下角的手绘小地图', action: () => { this.minimap.toggle(); } });
       items.push({ label: `轻松潜行：${this.easyStealth ? '开' : '关'}`, desc: '叠影速度 −20%，声波扩张 −25%', action: () => { this.easyStealth = !this.easyStealth; } });
       items.push({ label: '回到标题', action: () => { this.modals.closeAll(); this.showTitle(); } });
       return items;

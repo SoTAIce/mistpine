@@ -8,7 +8,7 @@
     "switch_2": ["TWO"], "switch_3": ["THREE"], "party_wait": ["G"],
     "bike": ["B"], "radio": ["V"], "clue_board": ["C"],
     "inventory": ["I"], "pause": ["P"],
-    "map": ["M"], "dialogue_log": ["L"]
+    "map": ["M"], "minimap": ["N"], "dialogue_log": ["L"]
   },
   "gamepad": {
     "interact": "A", "cancel": "B", "ability": "X", "flashlight": "Y",

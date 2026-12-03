@@ -34,7 +34,7 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .hud-flash.on { opacity: 1; transition: opacity 0.25s; }
 .hud-card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; white-space: pre-wrap; font-size: calc(var(--z) * 11px); letter-spacing: 0.15em; line-height: 1.8; z-index: 5; animation: cardin 0.6s; }
 @keyframes cardin { from { opacity: 0; } to { opacity: 1; } }
-.hud-film { position: absolute; right: calc(var(--z) * 4px); bottom: calc(var(--z) * 4px); font-size: calc(var(--z) * 7px); color: var(--gold); animation: toast 1.2s forwards; }
+.hud-film { position: absolute; right: calc(var(--z) * 84px); bottom: calc(var(--z) * 4px); font-size: calc(var(--z) * 7px); color: var(--gold); animation: toast 1.2s forwards; }
 
 /* 面板（对白、检定、菜单） */
 .panel { position: absolute; pointer-events: auto; background: var(--panel); border: calc(var(--z) * 1px) solid var(--line); box-shadow: 0 0 0 calc(var(--z) * 1px) #000; }
@@ -103,3 +103,10 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .sketch.negative { background: rgba(4, 8, 16, 0.96); }
 .sketch.negative h2 { color: #9fd0ff; }
 .sketch.negative .sketch-canvas { filter: invert(1) hue-rotate(180deg) contrast(0.55) brightness(0.8) blur(0.8px); }
+
+/* 悬浮小地图（GDD §11 #56） */
+.hud-minimap { position: absolute; right: calc(var(--z) * 3px); bottom: calc(var(--z) * 3px); width: calc(var(--z) * 76px); pointer-events: none; opacity: 0.92; }
+.hud-minimap .mm-canvas { display: block; width: 100%; height: auto; box-shadow: 0 0 0 calc(var(--z) * 1px) rgba(0,0,0,0.6); transform: rotate(-0.6deg); }
+.hud-minimap .mm-label { margin-top: calc(var(--z) * 1px); text-align: right; font-size: calc(var(--z) * 6px); color: #ffd0c0; text-shadow: 0 0 calc(var(--z) * 1px) #000; min-height: calc(var(--z) * 7px); }
+.hud-minimap.negative .mm-canvas { filter: invert(1) hue-rotate(180deg) contrast(0.6) brightness(0.85); }
+.hud-minimap.hidden { display: none; }

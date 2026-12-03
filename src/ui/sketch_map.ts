@@ -22,13 +22,13 @@ const W = 864, H = 420;
 const INK = 'rgba(52,48,44,0.85)', INK_SOFT = 'rgba(52,48,44,0.28)', RED = 'rgba(190,40,30,0.9)', BLUE = 'rgba(30,60,160,0.95)';
 
 function hash(s: string): number { let x = 2166136261; for (const c of s) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; }
-function rngOf(seed: string): () => number {
+export function rngOf(seed: string): () => number {
   let a = hash(seed);
   return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
 /** 一笔铅笔线：两遍、带轻微抖动和出头 */
-function pencil(ctx: CanvasRenderingContext2D, r: () => number, x0: number, y0: number, x1: number, y1: number, width = 1.4, passes = 2): void {
+export function pencil(ctx: CanvasRenderingContext2D, r: () => number, x0: number, y0: number, x1: number, y1: number, width = 1.4, passes = 2): void {
   const len = Math.hypot(x1 - x0, y1 - y0) || 1;
   const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
   for (let p = 0; p < passes; p++) {
@@ -68,7 +68,7 @@ export function wallSegments(w: number, h: number, solid: (x: number, y: number)
   return seg;
 }
 
-function solidOf(m: ParsedMap, dark: boolean): (x: number, y: number) => boolean {
+export function solidOf(m: ParsedMap, dark: boolean): (x: number, y: number) => boolean {
   const col = m.tiles[dark ? 'dark_collision' : 'real_collision'] ?? m.tiles.real_collision ?? [];
   return (x, y) => (col[y * m.width + x] ?? -1) >= 0;
 }

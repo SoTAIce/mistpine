@@ -5,7 +5,7 @@ import type { InputBindings } from '../types/data';
 export type Action =
   | 'move_up' | 'move_down' | 'move_left' | 'move_right' | 'interact' | 'cancel' | 'run' | 'camera'
   | 'flashlight' | 'ability' | 'peek' | 'switch_next' | 'switch_prev' | 'switch_1' | 'switch_2' | 'switch_3'
-  | 'party_wait' | 'bike' | 'radio' | 'clue_board' | 'inventory' | 'pause' | 'debug' | 'map' | 'dialogue_log';
+  | 'party_wait' | 'bike' | 'radio' | 'clue_board' | 'inventory' | 'pause' | 'debug' | 'map' | 'minimap' | 'dialogue_log';
 
 export class InputMap {
   private keys = new Map<string, Phaser.Input.Keyboard.Key[]>();
