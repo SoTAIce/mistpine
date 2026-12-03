@@ -6366,15 +6366,6 @@
    "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
   },
   {
-   "key": "photo_gray_spot",
-   "type": "image",
-   "file": "photos/photo_gray_spot.png",
-   "width": 48,
-   "height": 36,
-   "layer": "real",
-   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
-  },
-  {
    "key": "photo_ezra_room",
    "type": "image",
    "file": "photos/photo_ezra_room.png",
@@ -6390,24 +6381,6 @@
    "width": 48,
    "height": 36,
    "layer": "dark",
-   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
-  },
-  {
-   "key": "photo_darkroom",
-   "type": "image",
-   "file": "photos/photo_darkroom.png",
-   "width": 48,
-   "height": 36,
-   "layer": "dark",
-   "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
-  },
-  {
-   "key": "photo_father_badge",
-   "type": "image",
-   "file": "photos/photo_father_badge.png",
-   "width": 48,
-   "height": 36,
-   "layer": "real",
    "note": "48×36 线索板小照片；点开大图按 3 倍最近邻放大，放进 ui_clue_photo_frame 的 photo_area"
   },
   {
@@ -12156,6 +12129,809 @@
    "height": 1024,
    "layer": "ui",
    "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_darkroom_enlarger",
+   "type": "image",
+   "file": "closeups/cu_darkroom_enlarger.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_darkroom_trays",
+   "type": "image",
+   "file": "closeups/cu_darkroom_trays.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_darkroom_sink",
+   "type": "image",
+   "file": "closeups/cu_darkroom_sink.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_darkroom_floor_tile",
+   "type": "image",
+   "file": "closeups/cu_darkroom_floor_tile.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_school_police_tape",
+   "type": "image",
+   "file": "closeups/cu_school_police_tape.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_dark_hanging_film",
+   "type": "image",
+   "file": "closeups/cu_dark_hanging_film.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_backroom_campaign_map",
+   "type": "image",
+   "file": "closeups/cu_backroom_campaign_map.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_backroom_arcade",
+   "type": "image",
+   "file": "closeups/cu_backroom_arcade.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_soda_sign_neon",
+   "type": "image",
+   "file": "closeups/cu_soda_sign_neon.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_sheriff_folder",
+   "type": "image",
+   "file": "closeups/cu_sheriff_folder.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_ezra_spell_cards",
+   "type": "image",
+   "file": "closeups/cu_ezra_spell_cards.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_gray_garage_darkroom",
+   "type": "image",
+   "file": "closeups/cu_gray_garage_darkroom.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_northridge_sign",
+   "type": "image",
+   "file": "closeups/cu_northridge_sign.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_pike_window_fog",
+   "type": "image",
+   "file": "closeups/cu_pike_window_fog.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_pike_sample_wall",
+   "type": "image",
+   "file": "closeups/cu_pike_sample_wall.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_marlene_name_tag",
+   "type": "image",
+   "file": "closeups/cu_marlene_name_tag.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_ezra_character_sheet",
+   "type": "image",
+   "file": "closeups/cu_ezra_character_sheet.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_gray_clothesline_fog",
+   "type": "image",
+   "file": "closeups/cu_gray_clothesline_fog.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_lydia_keycard",
+   "type": "image",
+   "file": "closeups/cu_lydia_keycard.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "card_ezra_missing",
+   "type": "image",
+   "file": "closeups/card_ezra_missing.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "card_darkroom_locked",
+   "type": "image",
+   "file": "closeups/card_darkroom_locked.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "card_red_bulbs",
+   "type": "image",
+   "file": "closeups/card_red_bulbs.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "card_fenn_visit",
+   "type": "image",
+   "file": "closeups/card_fenn_visit.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "card_hanging_film",
+   "type": "image",
+   "file": "closeups/card_hanging_film.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "photo_dark_ezra_room",
+   "type": "image",
+   "file": "closeups/photo_dark_ezra_room.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "photo_dark_soda_sign",
+   "type": "image",
+   "file": "closeups/photo_dark_soda_sign.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "card_lydia_booth",
+   "type": "image",
+   "file": "closeups/card_lydia_booth.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "card_lydia_keycard",
+   "type": "image",
+   "file": "closeups/card_lydia_keycard.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "card_gm_legend",
+   "type": "image",
+   "file": "closeups/card_gm_legend.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "photo_gray_spot",
+   "type": "image",
+   "file": "closeups/photo_gray_spot.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "photo_father_badge",
+   "type": "image",
+   "file": "closeups/photo_father_badge.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "photo_darkroom",
+   "type": "image",
+   "file": "closeups/photo_darkroom.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "card_sym_tower",
+   "type": "image",
+   "file": "closeups/card_sym_tower.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 线索卡，从 cu_dark_blackboard_tower 裁出的方图（暗面黑板上的塔）"
+  },
+  {
+   "key": "card_ezra_warning",
+   "type": "image",
+   "file": "closeups/card_ezra_warning.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "st_lamp_gray_safelight_on",
+   "type": "image",
+   "file": "states/st_lamp_gray_safelight_on.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "谜题状态图（GDD §11 #58），车库墙上的红色安全灯，灯罩在画布中心，origin [0.5,0.5]，光晕画在图里；on = 红灯罩+红光晕，off = 灰白灯罩",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_lamp_gray_safelight_off",
+   "type": "image",
+   "file": "states/st_lamp_gray_safelight_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "谜题状态图（GDD §11 #58），车库墙上的红色安全灯，灯罩在画布中心，origin [0.5,0.5]，光晕画在图里；on = 红灯罩+红光晕，off = 灰白灯罩",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_lamp_gray_garage_on",
+   "type": "image",
+   "file": "states/st_lamp_gray_garage_on.png",
+   "width": 256,
+   "height": 256,
+   "layer": "real",
+   "display": {
+    "w": 64,
+    "h": 64
+   },
+   "note": "谜题状态图（GDD §11 #58），车库顶灯，灯泡在画布中心，origin [0.5,0.5]，光晕铺到灯下地面",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_lamp_gray_garage_off",
+   "type": "image",
+   "file": "states/st_lamp_gray_garage_off.png",
+   "width": 256,
+   "height": 256,
+   "layer": "real",
+   "display": {
+    "w": 64,
+    "h": 64
+   },
+   "note": "谜题状态图（GDD §11 #58），车库顶灯，灯泡在画布中心，origin [0.5,0.5]，光晕铺到灯下地面",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_switch_gray_garage_on",
+   "type": "image",
+   "file": "states/st_switch_gray_garage_on.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），车库墙上的墙壁开关，底边中点对齐开关格下沿；on = 扳手向上，off = 向下"
+  },
+  {
+   "key": "st_switch_gray_garage_off",
+   "type": "image",
+   "file": "states/st_switch_gray_garage_off.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），车库墙上的墙壁开关，底边中点对齐开关格下沿；on = 扳手向上，off = 向下"
+  },
+  {
+   "key": "st_switch_forest_cabin_breaker_on",
+   "type": "image",
+   "file": "states/st_switch_forest_cabin_breaker_on.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），松林小屋旧电闸，底边中点对齐电闸格下沿；on = 拉杆向上+绿灯，off = 拉杆向下，broken = 锈死、电线脱落"
+  },
+  {
+   "key": "st_switch_forest_cabin_breaker_off",
+   "type": "image",
+   "file": "states/st_switch_forest_cabin_breaker_off.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），松林小屋旧电闸，底边中点对齐电闸格下沿；on = 拉杆向上+绿灯，off = 拉杆向下，broken = 锈死、电线脱落"
+  },
+  {
+   "key": "st_switch_forest_cabin_breaker_broken",
+   "type": "image",
+   "file": "states/st_switch_forest_cabin_breaker_broken.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），松林小屋旧电闸，底边中点对齐电闸格下沿；on = 拉杆向上+绿灯，off = 拉杆向下，broken = 锈死、电线脱落"
+  },
+  {
+   "key": "st_lamp_forest_floodlight_on",
+   "type": "image",
+   "file": "states/st_lamp_forest_floodlight_on.png",
+   "width": 64,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "谜题状态图（GDD §11 #58），松林铁丝网北侧的探照灯杆，64×192（display 16×48），底边中点对齐 (33,7) 格下沿；on = 灯头亮+白光晕，off = 灯头暗"
+  },
+  {
+   "key": "st_lamp_forest_floodlight_off",
+   "type": "image",
+   "file": "states/st_lamp_forest_floodlight_off.png",
+   "width": 64,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "谜题状态图（GDD §11 #58），松林铁丝网北侧的探照灯杆，64×192（display 16×48），底边中点对齐 (33,7) 格下沿；on = 灯头亮+白光晕，off = 灯头暗"
+  },
+  {
+   "key": "st_noise_school_gym_bell_idle",
+   "type": "image",
+   "file": "states/st_noise_school_gym_bell_idle.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "体育馆的铃 noise_school_gym_bell 的状态图（GDD §11 #58 约定的命名），64×64，底边中点对齐铃所在格下沿；idle = 静止，ring = 摇晃+声波弧线（程序在响铃那一刻切 ring，约 1 s 后回 idle；程序需要把 obj_noise_target 加进 OWN_STATE，见 art_handover）"
+  },
+  {
+   "key": "st_noise_school_gym_bell_ring",
+   "type": "image",
+   "file": "states/st_noise_school_gym_bell_ring.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "体育馆的铃 noise_school_gym_bell 的状态图（GDD §11 #58 约定的命名），64×64，底边中点对齐铃所在格下沿；idle = 静止，ring = 摇晃+声波弧线（程序在响铃那一刻切 ring，约 1 s 后回 idle；程序需要把 obj_noise_target 加进 OWN_STATE，见 art_handover）"
+  },
+  {
+   "key": "st_door_school_front_closed",
+   "type": "image",
+   "file": "states/st_door_school_front_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_front_open",
+   "type": "image",
+   "file": "states/st_door_school_front_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_front_closed_dark",
+   "type": "image",
+   "file": "states/st_door_school_front_closed_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_front_closed"
+  },
+  {
+   "key": "st_door_school_front_open_dark",
+   "type": "image",
+   "file": "states/st_door_school_front_open_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_front_open"
+  },
+  {
+   "key": "st_door_school_gym_back_closed",
+   "type": "image",
+   "file": "states/st_door_school_gym_back_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_gym_back_open",
+   "type": "image",
+   "file": "states/st_door_school_gym_back_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_gym_back_closed_dark",
+   "type": "image",
+   "file": "states/st_door_school_gym_back_closed_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_gym_back_closed"
+  },
+  {
+   "key": "st_door_school_gym_back_open_dark",
+   "type": "image",
+   "file": "states/st_door_school_gym_back_open_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_gym_back_open"
+  },
+  {
+   "key": "st_door_school_gym_hall_closed",
+   "type": "image",
+   "file": "states/st_door_school_gym_hall_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_gym_hall_open",
+   "type": "image",
+   "file": "states/st_door_school_gym_hall_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_gym_hall_closed_dark",
+   "type": "image",
+   "file": "states/st_door_school_gym_hall_closed_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_gym_hall_closed"
+  },
+  {
+   "key": "st_door_school_gym_hall_open_dark",
+   "type": "image",
+   "file": "states/st_door_school_gym_hall_open_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_gym_hall_open"
+  },
+  {
+   "key": "st_door_school_real_fire_closed",
+   "type": "image",
+   "file": "states/st_door_school_real_fire_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_real_fire_open",
+   "type": "image",
+   "file": "states/st_door_school_real_fire_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_darkroom_closed",
+   "type": "image",
+   "file": "states/st_door_school_darkroom_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_darkroom_open",
+   "type": "image",
+   "file": "states/st_door_school_darkroom_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_darkroom_closed_dark",
+   "type": "image",
+   "file": "states/st_door_school_darkroom_closed_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_darkroom_closed"
+  },
+  {
+   "key": "st_door_school_darkroom_open_dark",
+   "type": "image",
+   "file": "states/st_door_school_darkroom_open_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_darkroom_open"
+  },
+  {
+   "key": "st_door_school_dark_classroom_south_closed",
+   "type": "image",
+   "file": "states/st_door_school_dark_classroom_south_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_dark_classroom_south_open",
+   "type": "image",
+   "file": "states/st_door_school_dark_classroom_south_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_dark_darkroom_east_closed",
+   "type": "image",
+   "file": "states/st_door_school_dark_darkroom_east_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_dark_darkroom_east_open",
+   "type": "image",
+   "file": "states/st_door_school_dark_darkroom_east_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "photo_fog_generic",
+   "type": "image",
+   "file": "closeups/photo_fog_generic.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "photo_dark_darkroom",
+   "type": "image",
+   "file": "closeups/photo_dark_darkroom.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "photos.json 冲洗结果用名，内容同 photo_darkroom（负片色暗房 + 黄雨衣人影）"
   }
  ],
  "named_frames": {

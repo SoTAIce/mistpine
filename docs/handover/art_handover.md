@@ -193,3 +193,29 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 2. 车库北墙：背景墙下沿在 y8.0，(34–35,8) 画成了地板，但碰撞第 8 行是墙——补画成墙面。
 3. 背景没画、要做状态图：车库顶灯 `lamp_gray_garage`(34,12) on/off、车库开关 `switch_gray_garage`(32,12) on/off、松林电闸 `switch_forest_cabin_breaker`(16,16) on/off（可加 broken 未修好），规格照 GDD #58。
 4. 松林探照灯杆 `lamp_forest_floodlight`(33,7)：背景 (33,5–7) 是空草地，做 `st_lamp_forest_floodlight_on/off`（灯杆 + 灯头，开灯时朝北照向墙 (33,5)）；注意 (34,5) 有石头、(30.5,4–8) 有松树，别压住；暗面是否需要 _dark 版看规格（探照灯现实开、暗面出白洞）。
+
+## 2026-12-03 本地美术会话：特写 / 线索卡补齐、谜题状态图、学校门板、体育馆铃（分支 `claude/art-ride-closeups`）
+出图改用本机 `img-gen`（脚本 `art/closeups/scripts/cu2.py` + `specs.py`：每张的提示词和参考图都在 specs.py 里，`python cu2.py batch [name]` 并行出，`cu.py fit <name>` 裁 + 量化入库）。
+
+**1. 特写 / 线索卡（清单全部做完）**：`public/assets/closeups/` 现在有序章 cg 4 张 + 特写 24 张（P0 18 + P1 6）+ 线索卡 16 张（`card_*`、`photo_*`；3 张旧版 photo 用旧图做参考重出成 1024 高清；`card_sym_tower` 是从黑板特写裁的方图；另补了 `photos.json` 引用但清单没列的 `photo_fog_generic`（失败的相片：一片雾）和 `photo_dark_darkroom`（= `photo_darkroom` 的拷贝，冲洗结果用名））。图里没有可读文字。
+- **体积**：出完统一做 256 色 + 抖动量化（`cu.py quant`），单张约 0.7–1.3 MB（原来 1.5–2.3 MB），已有的 9 张也一起压了；整个 closeups 目录约 31 MB，是按需加载的（弹特写时才取）。
+- 自查：manifest 248 条无重复、文件都在、尺寸一致；`clues.json / items.json / photos.json / closeups.json / prologue.json` 里引用的图全部存在。
+- 重出过的：`photo_dark_soda_sign`（第一版没有负片色、还画了人）、`card_ezra_warning`（第一次被拒，换了措辞）。
+
+**2. 谜题状态图**（`art/puzzle_states/`：`gen.py` 出表、`slice.py` 抠品红切图并写 manifest；原图在 `work/*_sheet.png`）：
+| 贴图 | 规格 | 说明 |
+|---|---|---|
+| `st_lamp_gray_safelight_on/off` | 192×192，origin [0.5,0.5] | 车库墙上的红色安全灯；on = 红灯罩 + 红光晕（程序叠的径向光），off = 灰白灯罩 |
+| `st_lamp_gray_garage_on/off` | 256×256，origin [0.5,0.5] | 车库顶灯，规格同其他吊灯；on 用 off 灯体 + 灯泡处暖光（出图的 on 版带粉色实心光晕，抠不干净） |
+| `st_switch_gray_garage_on/off` | 64×64（display 16×16） | 墙壁开关面板，扳手向上 / 向下 |
+| `st_switch_forest_cabin_breaker_on/off/broken` | 64×64 | 木板上的旧电闸箱：on = 拉杆上 + 绿灯，off = 拉杆下，broken = 锈死 + 电线脱落 |
+| `st_lamp_forest_floodlight_on/off` | 64×192（display 16×48） | 灯杆，底边中点对齐 (33,7) 格下沿；on 的光是我叠的白色光晕（不画射向画外的光束，因为图只有 1 格宽）。没做 _dark（白洞由程序画） |
+- **背景补画**（`gray_house` 两层）：去掉 (37,7) 旧安全灯（用旁边的墙覆盖），(34–35,8) 补成墙面。接缝在 64 px 缩放下有轻微色差，肉眼不明显。松林背景没改（灯杆是状态图盖在空草地上）。
+- ⚠ **待程序**：`world.ts` 的 `OWN_STATE` 只映射了门 / 灯（`obj_door_*`、`obj_lamp_*`），**开关**（`obj_switch_on/off`，电闸 broken 状态也是）和**噪音目标**（`obj_noise_target`）没映射，所以开关和铃的专属图现在不会显示。建议加：`obj_switch_on: 'on'`、`obj_switch_off: 'off'`（broken 的开关要用 `broken`），`obj_noise_target: 'idle'`（响铃那一刻切 `ring` 约 1 s）。
+
+**3. 学校 7 扇门**（`art/doors/`，`doors.py gen / slice`）：做法同后屋门，从整图背景裁 5×5 格（门格居中）局部图生图，再裁出门格；64×64、display 16×16。跨两层的（front / gym_back / gym_hall / darkroom）有现实版和 `_dark` 版，共 4 套；`door_school_real_fire` 只有现实；`door_school_dark_classroom_south`、`door_school_dark_darkroom_east` 只有暗面（layer: dark，没有 `_dark` 后缀）。贴图名 `st_<门id>_<open|closed>[_dark]`，共 22 张。第一次现实版暗房门偏青色，加了"暖棕木 + 橙红漆"后重出。
+- 关着的门图是重新画的门板（不是直接裁背景）；背景里门洞那格是纯黑，开门状态盖住它。（暗面单向门 `classroom_south`、`darkroom_east` 在背景里本来是墙，门板按墙里嵌门画。）
+
+**4. 体育馆铃**：`st_noise_school_gym_bell_idle` / `_ring`，64×64，黄铜壁挂铃 + 拉绳；ring 带摇晃和声波弧线。背景在 (43,28) 没画铃，所以铃只靠状态图显示（程序映射见上）。
+
+没做：特写图的游戏内实机验证（仅 `npm run build` 通过；特写 DOM 弹窗按 `public/assets/closeups/<名字>.png` 取图）。
