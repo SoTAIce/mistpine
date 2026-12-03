@@ -2,6 +2,8 @@
 
 > 剧情会话写，美术会话照此出图。数据已经接好：`src/data/closeups.json`（特写）、`src/data/dialogue/ch1/prologue.json` 里的 `cg`（过场插图）、`src/data/clues.json` 的 `image` 和 `items.json` 的 `card_image`（线索卡）。图还没画时游戏里只显示文字卡，出一张接一张即可。
 
+> **出图规矩（用户定，2026-12-03）**：清单里每张图都要附一段**英文描述**，物件写具体（比如"晚餐盘 + 刀叉"，不写"碗筷"这类容易被画成别的文化的词），并注明是 **1984 年美国小镇**。出图直接用这段英文，美术不再从中文自行翻译。游戏内文字照旧用中文。已有的表格里还没有英文列的图，出图时由美术先按 `art/closeups/scripts/specs.py` 里的英文提示词为准；新增条目请剧情会话直接写英文描述。例：`cu_gray_kitchen_table` 的英文见 specs.py。
+
 ## 0. 通用要求
 
 - **放哪里**：`public/assets/closeups/<文件名>.png`。

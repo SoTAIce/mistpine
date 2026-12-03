@@ -224,3 +224,6 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 `cu_backroom_highscores`、`cu_forest_glove`、`cu_forest_sedan_freshener`、`cu_gray_phone_numbers`、`cu_gray_kitchen_table`、`cu_gray_sedan_birdbook`、`cu_hardware_counter_note`、`cu_hardware_tape`、`cu_main_street_phone_booth`、`cu_main_street_police_board`、`cu_photo_shop_pickup`、`cu_school_blackboard_real`，全部 1536×1024，一次出图通过，放 `public/assets/closeups/`，manifest 已加（image / layer ui）。做法同第一批：`img-gen` + 风格 C 参考图，`art/closeups/scripts/cu2.py batch` 出、`cu.py fit` 裁到尺寸并量化成 256 色（每张约 0.8–1.3 MB）；提示词在 `specs.py`，原图在 `art/closeups/work/*_raw.png`。图里没有可读文字（手写笔画 / 色块）。
 验证：12 张在 dev server 里全部能加载（naturalWidth 1536×1024）；`npm run build` 和 vitest（124 项）通过。没有逐条触发游戏内弹窗。
 注意：本分支基于 main，没有第一批（`claude/art-ride-closeups`）的 handover 内容；两条分支合并时 `art/closeups/scripts/specs.py` 会冲突，保留两边的条目即可。
+
+## 2026-12-03 出图规矩（用户定）
+出图清单（`docs/story/closeup_art_list.md` 等）里每张图都附一段英文描述，物件写具体并注明 1984 年美国小镇；**出图直接用清单里的英文，不再从中文自行翻译**（餐桌那张被译成中式碗筷就是教训）。清单没有英文的旧条目，以 `art/closeups/scripts/specs.py` 里的英文提示词为准；新条目让剧情会话直接写英文。游戏内文字照旧中文。`cu_gray_kitchen_table` 已按此重画（提交 8255250）。
