@@ -12075,6 +12075,42 @@
    },
    "note": "spr_wren_c_dark 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。 暗面版 ×0.78 压暗。",
    "dark_of": "spr_wren_c_ride"
+  },
+  {
+   "key": "cg_prologue_enlarger",
+   "type": "image",
+   "file": "closeups/cg_prologue_enlarger.png",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cg_prologue_print_back",
+   "type": "image",
+   "file": "closeups/cg_prologue_print_back.png",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cg_prologue_print_figure",
+   "type": "image",
+   "file": "closeups/cg_prologue_print_figure.png",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cg_prologue_print_closer",
+   "type": "image",
+   "file": "closeups/cg_prologue_print_closer.png",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
   }
  ],
  "named_frames": {
