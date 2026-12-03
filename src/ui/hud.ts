@@ -62,6 +62,13 @@ export class Hud {
     setTimeout(() => t.remove(), 2300);
   }
 
+  /** 清掉还没消失的 toast 和字幕（新游戏 / 跳段时用，免得上一段的提示残留） */
+  clearTransient(): void {
+    this.toasts.innerHTML = '';
+    this.subTimer = 0;
+    this.sub.classList.add('hidden');
+  }
+
   film(): void {
     const f = h('div', { class: 'hud-film' }, '🎞 已存档');
     this.el.append(f);

@@ -194,6 +194,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.playTime = 0; this.gatePower = null; this.gatePowerLocked = false; this.gateLowWarned = false;
     this.todOverride = null; this.extraLights = []; this.cutscene = 0; this.cameraUp = false;
     this.burnProgress.clear();
+    // 上一段排的定时回调（追逐起跑、对讲机延迟回话等）和没消失的提示一起清掉，免得在新场景里触发
+    // removeAllEvents 不含本帧刚排上、还没进 active 的事件，要一起清
+    this.time.clearPendingEvents();
+    this.time.removeAllEvents();
+    this.hud.clearTransient();
     this.clearActors();
     this.checkpoint = null;
     this.dlog.clear(); this.visitedMaps.clear();

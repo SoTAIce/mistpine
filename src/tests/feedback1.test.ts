@@ -1,3 +1,4 @@
+import mainSrc from '../main.ts?raw';
 // 试玩反馈第一轮（GDD §11 #46–49）：出口寻路、目标数据、对话记录、调试面板开关
 import { describe, expect, it } from 'vitest';
 import { DATA } from '../data';
@@ -128,6 +129,13 @@ describe('调试面板开关（GDD §11 #49）', () => {
     expect(debugAllowed('?debug', false)).toBe(true);
     expect(debugAllowed('?noart&debug', false)).toBe(true);
     expect(debugAllowed('', true)).toBe(true);
+  });
+  it('正式构建里 ?testkit 和调试面板同一规则：main.ts 只在 debugAllowed() 时加载测试工具', () => {
+    const src: string = mainSrc;
+    const line = src.split('\n').find((l: string) => l.includes("import('./dev/testkit')"));
+    expect(line).toBeDefined();
+    expect(line).toMatch(/debugAllowed\(\)/);
+    expect(src).not.toMatch(/has\('testkit'\)/);
   });
 });
 
