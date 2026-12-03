@@ -314,6 +314,32 @@
           "next": null
         }
       }
+    },
+    "dlg_ch1_forest_floodlight_wire": {
+      "_note": "P5 文字：云端剧情草稿，待剧情过目",
+      "start": "ffw_001",
+      "nodes": {
+        "ffw_001": {
+          "speaker": "narrator",
+          "text": "一根旧电线从小屋顶上一路拉到铁丝网那边的探照灯。电闸锈死了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch1_breaker_fixed": {
+      "_note": "P5 文字：云端剧情草稿，待剧情过目",
+      "start": "bfx_001",
+      "nodes": {
+        "bfx_001": {
+          "speaker": "char_june",
+          "text": "修好了。灯在铁丝网外面，现实里的灯，在那边会变成亮着的地方。你们到了墙下叫我。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_breaker_repaired"
+          ],
+          "next": null
+        }
+      }
     }
   }
 }

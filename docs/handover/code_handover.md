@@ -517,3 +517,28 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 2. **合并 `claude/level-puzzles`**（等总控通知）：`obj_floodlight` 的 target 改回电闸；用真实物件把 P2/P3/P5 再跑一遍（关卡坐标：安全灯 (35,8)、顶灯 (34,12)、开关 (32,12)、`trg_gray_garage` x32–37 y9–16、汽水回声 (27,8)、电闸 (16,16)、探照灯 (33,7)、电线 (19,13)）。
 3. **合并美术 `claude/art-ride-closeups`**：骑车贴图是**独立条目** `spr_<name>_c_ride` / `spr_<name>_c_dark_ride`（帧 128×176，4 行 × 2 列，display 32×44，origin [0.5,1]，**人车一体**），动画 `spr_<name>_c_ride_<dir>` / `spr_<name>_c_dark_ride_<dir>`。现在 `member.ts` 预留的是在**原精灵表上**找 `<key>_ride_<dir>`，要改成：骑车时把孩子精灵换成 `<base>_ride`（暗面 `<base>_dark_ride`，即 `spr_<name>_c_dark_ride`），按它的 display 缩放、播 `_ride_<dir>`，并**隐藏 `obj_bike_c`**；下车换回原贴图。另有 9 张特写 / 序章插图在 `public/assets/closeups/`，合并后验证显示。
 4. 总控还没回复的确认项：拉灯绳只对 `requires_item` / `pull_cord` 的灯开放；`obj_find_fourth_spot` 指向后屋线索板。
+
+### 2026-12-03 本地程序会话（Opus）：P5 文字、骑车和特写的浏览器验证
+**环境**：本地在独立 worktree `.claude/worktrees/code-local` 上接手 `claude/code-v3-background-57c440`（主目录在 main，原 `code-v3-background-57c440` worktree 被美术会话检出成 `claude/art-ride-closeups`，没动）。注意：`preview_start` 读的是主目录的 `.claude/launch.json`，跑的是 **main 的代码**；这次是在 worktree 里后台起 `npx vite --port 5183`，再用 `preview_start {url}` 打开。
+
+**1. P5 文字**（来源：云端剧情草稿 / 总控消息，**待剧情过目**）
+- `obj_floodlight`：text"修好小屋里的旧电闸"，target `switch_forest_cabin_breaker`，`complete_when flag_breaker_repaired`，去掉 steps；三条提示按 puzzles_ch1 §5 P5 提示链，键名写 `[E]` / `[V]`。条目里加了 `_note`。
+- `radio_june_floodlight_on`"好，开了。旧闸撑不了多久，二十秒，抓紧。"；`radio_june_breaker_tripped`"灯跳了！要的话再叫我，我再推一次。"。`radio_ezra_echo_soda` 没改。`sym_bear` 没加（P1 暂缓）。
+- `seg6_forest.json` 末尾加 `dlg_ch1_forest_floodlight_wire`（旁白，§7.4 文字）和 `dlg_ch1_breaker_fixed`（琼，`set_flags flag_breaker_repaired`）。
+- `director.onRepaired`：电闸修好 → 先设 `flag_breaker_repaired`（对白缺失时目标照样完成）再播 `dlg_ch1_breaker_fixed`。`makeCabinGate` 加 `obj_floodlight` 的条件改为"电闸还没修"。`onCommandLight` 仍设 `flag_floodlight_used` + 播对讲机，但不再驱动目标；烧对符号时仍会收掉 `obj_floodlight`（如果还在）。
+- `director.onInteract`：`inspect_forest_floodlight_wire` 没写 `dialogue` 时补上 `dlg_ch1_forest_floodlight_wire`，第一次播对白、之后显示物件的 `text`。
+- 电闸物件还不在地图里：`src/data/index.ts` 加 `AWAITING_LEVEL_OBJECTS`（现在只有 `map_forest_edge:switch_forest_cabin_breaker`），数据校验和 `feedback1.test.ts` 的"目标物件存在"检查暂时跳过它。**合并关卡后删掉这一项**。
+- 运行时验证（seg6d，直接调 director）：`onRepaired` → 播琼的对白、设 flag、`obj_floodlight` 完成；电线调查拿到对白。
+
+**2. 浏览器验证**（dev + `?debug`）
+- 骑车（seg2 主街）：B 上车 → 西奥、琼、菲利克斯都换成 `spr_<name>_c_ride`，display 32×44，`obj_bike_c` 隐藏；四个方向播 `_ride_right/down/left/up`（帧 4/0/2/6），停车时停在第一帧不蹬；跟随队友也骑、也会停；再按 B 下车换回走路贴图。暗面：游戏里暗面不能骑车，直接调 `syncSprite(dark)` 验证换成 `spr_theo_c_dark_ride` + `_dark_ride_<dir>`，5 个孩子的暗面 / 现实骑车贴图和四向动画都在。
+- 已知（没改）：顶着墙时 `moving` 仍为真，会原地蹬车；和走路动画顶墙时一样。
+- 特写：9 张图（序章 cg 4 张 1536×864、特写 5 张 1536×1024）都能加载；格雷家 `inspect_ezra_desk` 显示"主持人笔记"带图；没图的 `inspect_ezra_drawer` 只显示文字卡。
+- 序章 cg：`dlg_ch1_prologue_enlarger` 显示 `cg_prologue_enlarger`；`dlg_ch1_prologue_trays` 依次 print_back → print_figure → 收起 → print_closer → 收起。cg 淡入的一瞬间能看到下面的世界，正常。
+
+**3. 裁决**：拉灯绳只对 `requires_item` / `pull_cord` 的灯（`GameScene` 1045、1142 行）、`obj_find_fourth_spot` 指向后屋线索板，代码里本来就是这样，没改。
+
+**4. 等 `claude/level-puzzles` 推上来后要做**
+1. 合并关卡分支，删掉 `AWAITING_LEVEL_OBJECTS` 里的电闸项，跑三项检查。
+2. 确认关卡的 `inspect_forest_floodlight_wire` 有没有自带 `dialogue`/`text`（没有 text 时第二次调查什么也不显示，可以补一句）。
+3. 用真实物件跑 P2（车库）、P3（汽水回声 / 线索板推论）、P5（电闸修好 → 对白 → 目标完成 → 墙下叫琼开灯 → 20 s 跳闸），坐标见上一节。

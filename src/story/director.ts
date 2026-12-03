@@ -368,6 +368,8 @@ export class Director {
     const s = this.s, id = o.def.id;
     if (this.inPrologue()) return this.prologueInteract(o);
     if (id === 'inspect_gray_garage_enlarger' || id === 'inspect_gray_garage_tray') { this.garageInteract(id); return true; }
+    // P5 电线：关卡物件没写 dialogue 时补上，第一次播对白，之后按物件 text 显示
+    if (id === 'inspect_forest_floodlight_wire' && !o.def.props.dialogue) o.def.props.dialogue = 'dlg_ch1_forest_floodlight_wire';
 
     if (o.def.type === 'npc') {
       const ds = this.npcDialogues(id);
@@ -459,8 +461,9 @@ export class Director {
   onRepaired(o: WObj): void {
     const s = this.s;
     if (o.def.id === 'switch_forest_cabin_breaker') {
+      // 对白 dlg_ch1_breaker_fixed 也会 set_flags flag_breaker_repaired；这里先设上，对白缺失时目标照样完成
       this.st.setFlag('flag_breaker_repaired');
-      this.cut(async () => { await s.sayAsync('修好了。灯在铁丝网外面，现实里的灯，在那边会变成亮着的地方。你们到了墙下叫我。', 'char_june'); });
+      this.cut(async () => { await this.dlg('dlg_ch1_breaker_fixed'); });
     }
     if (o.def.id === 'gate_school_darkroom') {
       this.st.setFlag('flag_school_gate_repaired');
@@ -803,7 +806,7 @@ export class Director {
     // 机制裁决（mech-puzzles 52480cc）：6.1 挂到门上时消耗红色玻璃纸
     this.st.removeItem('item_red_cellophane');
     this.st.addObjective('obj_reply');
-    if (w.obj('switch_forest_cabin_breaker') && !this.flag('flag_floodlight_used')) this.st.addObjective('obj_floodlight');
+    if (w.obj('switch_forest_cabin_breaker') && !this.flag('flag_breaker_repaired')) this.st.addObjective('obj_floodlight');
     this.switchTo('char_theo');
     this.setupCabinGuard();
     s.setCheckpoint('cp_forest_cabin');

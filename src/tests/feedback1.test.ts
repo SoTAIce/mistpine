@@ -1,7 +1,7 @@
 import mainSrc from '../main.ts?raw';
 // 试玩反馈第一轮（GDD §11 #46–49）：出口寻路、目标数据、对话记录、调试面板开关
 import { describe, expect, it } from 'vitest';
-import { DATA } from '../data';
+import { AWAITING_LEVEL_OBJECTS, DATA } from '../data';
 import { parseTiledMap, type ParsedMap } from '../world/tiled';
 import { arrowPlacement, exitEdges, layoutOverview, nextExitToward, routeToMap, type ExitEdge } from '../world/guide';
 import { DialogueLog, LOG_LIMIT } from '../core/dialogue_log';
@@ -47,6 +47,7 @@ describe('目标 target', () => {
       expect(o.target, id).toBeTruthy();
       const m = byId.get(o.target!.map);
       expect(m, `${id} 地图`).toBeTruthy();
+      if (AWAITING_LEVEL_OBJECTS.has(`${o.target!.map}:${o.target!.object}`)) continue;
       expect([...m!.objects, ...m!.triggers].some((x) => x.id === o.target!.object), `${id} → ${o.target!.object}`).toBe(true);
     }
   });

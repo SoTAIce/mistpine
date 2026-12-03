@@ -98,6 +98,6 @@
     "garble": "auto"
   },
   "radio_ezra_echo_soda": {"speaker": "char_ezra", "lines": ["……汽水……底下……你拍……拍下来……"], "channel": "echo", "garble": "always", "give": []},
-  "radio_june_floodlight_on": {"speaker": "char_june", "lines": ["灯开了！你们那边亮了吗？"], "channel": "whisper", "garble": "never"},
-  "radio_june_breaker_tripped": {"speaker": "char_june", "lines": ["灯跳了！"], "channel": "whisper", "garble": "never"}
+  "radio_june_floodlight_on": {"speaker": "char_june", "lines": ["好，开了。旧闸撑不了多久，二十秒，抓紧。"], "channel": "whisper", "garble": "never"},
+  "radio_june_breaker_tripped": {"speaker": "char_june", "lines": ["灯跳了！要的话再叫我，我再推一次。"], "channel": "whisper", "garble": "never"}
 }
