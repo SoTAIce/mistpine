@@ -339,3 +339,7 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 | 松林边缘（暗面） | **围栏已去掉**（只剩几根立柱）。**岗亭仍在原位**（x≈25.75–29.1,y≈12.2–15.6，带窗和须根），暗面碰撞里这块**没有任何碰撞**（暗面碰撞比现实少 (26–28,13–14) 和第 12 行），**玩家能走进、穿过暗面岗亭**；NPC 吕蒂亚（29.5,14.5）也不在暗面 |
 
 截图（叠碰撞，现实和暗面各一张，1920×1080）在 scratchpad：`/tmp/claude-0/-home-user-mistpine/8ec4946c-0ea8-574d-8d51-10347cbfde82/scratchpad/shots/round2/` 下 `gray_house_{real,dark}_collision.png`、`school_…`、`northridge_outskirts_…`、`forest_edge_…`，另有 `outskirts_dock_zoom.png`、`outskirts_building_zoom.png`、`outskirts_van_zoom.png`（5 倍放大量偏差）和 `forest_booth_{real,dark}_art_only.png`（岗亭素材原图裁切，无叠层）。
+
+### 2026-12-03 程序会话收尾（用量约 66%，停下待命）
+- **当前进度**：分支 `claude/code-v3-background-57c440` 已含 `art-bg-rollout`（到 `bc011e6`），高清 / `?lowres`、对齐检查、通关分段回归都已完成并推送；`src/` 自接手后只改了低配和文字 resolution，80 项测试通过。
+- **下一步**：① 美术 / 关卡处理对齐清单后（北岭外围碰撞偏移、两处暗面岗亭碰撞、格雷家 Ruth 房间），合并 `claude/level-bg-align`（远端还没有）并重量后屋和这几张图；② 补 ?lowres 下 4.1、6.1 挂玻璃纸交互；③ 合并 main 前让用户亲自玩一遍。
