@@ -4,6 +4,7 @@ import { GameScene } from './scenes/GameScene';
 import { fetchManifest } from './assets/manifest';
 import { DATA, validateData } from './data';
 import { debugAllowed } from './ui/debug';
+import { hideLoading, setLoadLabel } from './ui/loading';
 
 import { CANVAS_H, CANVAS_W, VIEW_H, VIEW_W } from './core/units';
 export { VIEW_W, VIEW_H };
@@ -25,7 +26,9 @@ async function start(): Promise<void> {
   const warnings = validateData(DATA);
   warnings.forEach((w) => console.warn('[data]', w));
   // ?noart：跳过美术资源，只用占位图（调试用）
+  setLoadLabel('正在读素材清单……');
   const manifest = new URLSearchParams(location.search).has('noart') ? null : await fetchManifest();
+  if (!manifest) hideLoading();
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,

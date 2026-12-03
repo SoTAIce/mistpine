@@ -151,6 +151,11 @@ export interface ObjectiveDef {
   hints?: string[];
   /** 目标指引与手绘地图标记（GDD §11 #46）：地图 ID + 物件 ID */
   target?: { map: string; object: string };
+  /**
+   * 分步指引（GDD §11 #61）：按顺序取第一个 until 还没满足的步骤，用它的 text / object 代替上面的。
+   * until 是 flag 名或变量名（变量非 0 即满足）；object 在 target.map 上。
+   */
+  steps?: { until: string; text?: string; object?: string }[];
 }
 
 export interface RadioDef {

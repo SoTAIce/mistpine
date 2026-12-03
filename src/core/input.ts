@@ -118,6 +118,8 @@ export class InputMap {
   }
 
   isDown(a: Action): boolean { return this.down.has(a); }
+  /** 有任何动作按着（发呆检测用） */
+  anyDown(): boolean { return this.down.size > 0; }
   justDown(a: Action): boolean { return this.down.has(a) && !this.prev.has(a); }
   justUp(a: Action): boolean { return !this.down.has(a) && this.prev.has(a); }
   /** 当前按住了多久（ms），没按住返回 0 */

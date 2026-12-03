@@ -15,6 +15,11 @@
   "obj_prologue": {
     "text": "冲洗最后一张照片",
     "target": { "map": "map_school", "object": "inspect_darkroom_enlarger" },
+    "steps": [
+      { "until": "ev_prologue_enlarger", "text": "冲洗最后一张照片：先用放大机曝光相纸", "object": "inspect_darkroom_enlarger" },
+      { "until": "ev_prologue_trays", "text": "冲洗最后一张照片：把相纸泡进显影盘", "object": "inspect_darkroom_trays" },
+      { "until": "flag_prologue_done", "text": "照片洗好了，出门", "object": "door_school_darkroom" }
+    ],
     "complete_when": {
       "flag": "flag_prologue_done"
     },

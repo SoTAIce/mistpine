@@ -160,6 +160,7 @@ export function validateData(data: GameData = DATA): string[] {
     });
     walk(raw.layers);
     if (!names.has(o.target.object)) warnings.push(`目标 ${id} 的 target 物件不在 ${o.target.map} 里：${o.target.object}`);
+    for (const st of o.steps ?? []) if (st.object && !names.has(st.object)) warnings.push(`目标 ${id} 的分步物件不在 ${o.target.map} 里：${st.object}`);
   }
   return warnings;
 }

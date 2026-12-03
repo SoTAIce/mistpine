@@ -43,6 +43,15 @@ export class Hud {
   touchKeys = false;
   get partyEl(): HTMLElement { return this.party; }
 
+  /** 线索凑齐时的小标签（GDD #61），点它也能打开线索板 */
+  readonly clueBadge = h('div', { class: 'hud-cluebadge hidden' }, '📌 线索能连起来了');
+  setClueBadge(on: boolean): void {
+    if (!this.clueBadge.isConnected) this.el.append(this.clueBadge);
+    const text = this.touchKeys ? '📌 线索能连起来了（点我）' : '📌 线索能连起来了（C）';
+    if (this.clueBadge.textContent !== text) this.clueBadge.textContent = text;
+    this.clueBadge.classList.toggle('hidden', !on);
+  }
+
   setPrompt(html: string | null): void {
     if (html && this.touchKeys) html = touchPrompt(html);
     if ((html ?? '') === this.last.prompt) return;
@@ -57,6 +66,7 @@ export class Hud {
   }
 
   toast(text: string): void {
+    if (this.touchKeys) text = touchKeyText(text);
     const t = h('div', { class: 'toast' }, text);
     this.toasts.append(t);
     setTimeout(() => t.remove(), 2300);
@@ -76,6 +86,7 @@ export class Hud {
   }
 
   subtitle(text: string, sec = 4): void {
+    if (this.touchKeys) text = touchKeyText(text);
     this.sub.textContent = text;
     this.sub.classList.remove('hidden');
     this.subTimer = sec;
@@ -98,6 +109,17 @@ export class Hud {
 }
 
 /** 键盘提示 → 触屏按钮名 */
+/** 提示/字幕里的 [键] 和"按 X"换成触屏上的按钮名（GDD §11 #57、#61） */
+const TOUCH_KEY: Record<string, string> = {
+  E: '互动', R: '能力键', Q: '相机', F: '手电', C: '☰ → 线索板', I: '☰ → 背包', B: '骑车',
+  Tab: '点头像切人', X: '窥视', G: '等待/跟上', V: '对讲机', M: '小地图', Esc: '返回',
+};
+export function touchKeyText(s: string): string {
+  return s
+    .replace(/\[([A-Za-z]+)\]/g, (m, k: string) => (TOUCH_KEY[k] ? `[${TOUCH_KEY[k]}]` : m))
+    .replace(/(按住?|长按)\s?([A-Z]|Tab|Esc)(?![A-Za-z])\s?/g, (m, v: string, k: string) => (TOUCH_KEY[k] ? `${v}「${TOUCH_KEY[k]}」` : m));
+}
+
 export function touchPrompt(html: string): string {
   const map: Record<string, string> = { E: '互动', 'R/E': '确定', Esc: '返回', '方向键': '摇杆' };
   return html.replace(/<b>([^<]+)<\/b>/g, (m, k: string) => (map[k] ? `<b>${map[k]}</b>` : m));

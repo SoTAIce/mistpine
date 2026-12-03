@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { createManifestAnims, queueManifest, type Manifest } from '../assets/manifest';
 import { createPlaceholders } from '../assets/placeholders';
 import { clearDisplays, registerDisplay } from '../core/units';
+import { hideLoading, setLoadProgress } from '../ui/loading';
 
 /** 读 manifest 里的美术资源（有就用），缺的全部生成占位图。 */
 export class BootScene extends Phaser.Scene {
@@ -15,6 +16,7 @@ export class BootScene extends Phaser.Scene {
         this.failed.push(f.key);
         console.warn(`[assets] 加载失败，改用占位图：${f.key}（${f.src}）`);
       });
+      this.load.on(Phaser.Loader.Events.PROGRESS, (p: number) => setLoadProgress(p));
       queueManifest(this, m);
     }
   }
@@ -26,7 +28,10 @@ export class BootScene extends Phaser.Scene {
     createPlaceholders(this, m);
     this.setupFilters(m);
     this.registry.set('asset_source', m ? `manifest（${m.entries.length - this.failed.length}/${m.entries.length}）` : '占位图');
+    setLoadProgress(1, '准备开机……');
     this.scene.start('game');
+    // 等游戏场景画出第一帧再淡出
+    this.game.events.once(Phaser.Core.Events.POST_RENDER, () => hideLoading());
   }
 
   /**

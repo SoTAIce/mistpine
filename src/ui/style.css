@@ -149,3 +149,12 @@ body.touch-ui .hud-toasts { right: auto; left: 50%; transform: translateX(-50%);
 body.touch-ui .hud-member { pointer-events: auto; }
 body.touch-ui .hud-prompt { bottom: calc(var(--z) * 14px); }
 body.touch-ui { touch-action: none; }
+/* 线索板指示（GDD #61） */
+.hud-cluebadge { position: absolute; right: calc(var(--z) * 3px); top: calc(var(--z) * 28px); font-size: calc(var(--z) * 6.5px);
+  background: rgba(120, 24, 16, 0.85); color: #ffe6c8; padding: calc(var(--z) * 1px) calc(var(--z) * 4px);
+  border: calc(var(--z) * 0.5px) solid #ff8a6a; pointer-events: auto; cursor: pointer; animation: clue-pulse 1.6s ease-in-out infinite; }
+@keyframes clue-pulse { 0%, 100% { box-shadow: 0 0 0 rgba(255, 110, 80, 0); } 50% { box-shadow: 0 0 calc(var(--z) * 6px) rgba(255, 110, 80, 0.9); } }
+body.touch-ui .hud-cluebadge { right: calc(var(--z) * 20px); top: calc(var(--z) * 92px); }
+.menu.clueboard .item.picked { color: #ffb4a4; background: rgba(200, 50, 30, 0.22); border-left: calc(var(--z) * 1.5px) solid #e0442c; }
+.menu.clueboard .item.disabled { opacity: 0.55; }
+.menu.clueboard .desc { white-space: pre-line; }

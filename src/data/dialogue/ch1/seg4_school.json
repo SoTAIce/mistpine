@@ -173,6 +173,42 @@
         "n4": { "speaker": "char_felix", "text": "你手里就有。相机，胶卷。以斯拉拍灰斑是有原因的：照片能拍到那边。", "emotion": "neutral", "next": "n5" },
         "n5": { "speaker": "char_theo", "text": "去派克照相馆。把胶卷交给哈维。", "emotion": "neutral", "set_flags": ["flag_school_dark_done"], "next": null }
       }
+    },
+
+    "dlg_ch1_otis_spotted_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "又是你们！我拖把都还没放下！", "next": null }
+      }
+    },
+
+    "dlg_ch1_otis_spotted_3": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "第三次了。要不要我给你们办张年卡？出去。", "next": "n2" },
+        "n2": { "speaker": "char_felix", "text": "（小声）……年卡多少钱？", "emotion": "neutral", "next": null }
+      }
+    },
+
+    "dlg_ch1_otis_taunt_sneak": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "（老校工靠在门框上，拖把杵在地上。）哟。原来体育馆那个铃是自己响的。真稀奇。", "next": "n2" },
+        "n2": { "speaker": "char_felix", "text": "……它，呃，年久失修？", "emotion": "worried", "next": "n3" },
+        "n3": { "speaker": "npc_otis_miller", "text": "三十年了，孩子。这楼里哪块地板会响，我闭着眼都知道。下回走正门，至少别踩我刚拖的地。", "next": "n4" },
+        "n4": { "speaker": "npc_otis_miller", "text": "（他看了看你们发白的脸，硬币在指间停住。）……天快黑了。回家去。今天谁也没来过。", "next": null }
+      }
+    },
+
+    "dlg_ch1_otis_taunt_let_in": {
+      "start": "n1",
+      "nodes": {
+        "n1": { "speaker": "npc_otis_miller", "text": "（老校工抬手看了看表。）十分钟。我说的是十分钟。你们这是在暗房里冲了一整卷胶卷？", "next": "n2" },
+        "n2": { "speaker": "char_june", "text": "差不多吧。", "emotion": "neutral", "next": "n3" },
+        "n3": { "speaker": "npc_otis_miller", "text": "脸白得跟粉笔似的。回家喝点热的。还有——今天你们没来过，我也一直在厕所里拖地。", "next": "n4" },
+        "n4": { "speaker": "char_theo", "text": "谢谢您，米勒先生。", "emotion": "neutral", "next": "n5" },
+        "n5": { "speaker": "npc_otis_miller", "text": "谢什么。厕所真的很脏。", "next": null }
+      }
     }
   }
 }

@@ -280,6 +280,11 @@
     "owner": "code",
     "type": "int"
   },
+  "var_otis_caught": {
+    "desc": "被奥蒂斯抓到的次数（台词越来越不耐烦）",
+    "owner": "code",
+    "type": "int"
+  },
   "flag_all_photos_developed": {
     "desc": "两张必需的照片都冲洗出来了",
     "owner": "code"

@@ -221,6 +221,16 @@ export class Director {
         return false;
       }
     }
+    // 小俏皮（GDD #61）：从学校出来，奥蒂斯在门口损你们两句
+    if (id === 'exit_school_to_main_street' && this.flag('flag_school_dark_done') && this.once('otis_taunt')) {
+      const t = s.world?.parsed.triggers.find((z) => z.id === id);
+      const layer = s.active.layer;
+      this.cut(async () => {
+        await this.dlg(this.flag('flag_otis_let_in') ? 'dlg_ch1_otis_taunt_let_in' : 'dlg_ch1_otis_taunt_sneak');
+        if (t) await s.transitionTo(String(t.props.to_map), String(t.props.to_spawn), layer);
+      });
+      return false;
+    }
     if (id === 'exit_forest_to_outskirts') {
       // 琼留在小屋守门：外围只有西奥和菲利克斯
       s.setRoster(['char_theo', 'char_felix'], s.active.id === 'char_june' ? 'char_theo' : s.active.id);
@@ -547,7 +557,10 @@ export class Director {
   onSpotted(w: Watcher, _who: string): void {
     const s = this.s;
     this.cut(async () => {
-      await this.dlg('dlg_ch1_otis_spotted', 'dlg_ch1_otis_caught');
+      // 被抓次数越多，奥蒂斯越不耐烦（GDD #61）
+      this.st.incVar('var_otis_caught');
+      const n = Number(this.st.getVar('var_otis_caught'));
+      await this.dlg(...(n >= 3 ? ['dlg_ch1_otis_spotted_3'] : n === 2 ? ['dlg_ch1_otis_spotted_2'] : []), 'dlg_ch1_otis_spotted', 'dlg_ch1_otis_caught');
       const west = s.active.x < w.home.x - px(48);
       const spawn = west ? 'spawn_from_main_street' : 'spawn_school_gym_side';
       s.cameras.main.fadeOut(200);
@@ -696,6 +709,8 @@ export class Director {
     const june = s.memberById('char_june');
     s.gatePower = june ? Math.max(june.battery, 1) : 100;
     this.st.setFlag('flag_made_red_gate');
+    // 机制裁决（mech-puzzles 52480cc）：6.1 挂到门上时消耗红色玻璃纸
+    this.st.removeItem('item_red_cellophane');
     this.st.addObjective('obj_reply');
     this.switchTo('char_theo');
     this.setupCabinGuard();

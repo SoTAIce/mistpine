@@ -27,13 +27,28 @@ export function displayName(mapId: string): string {
   return String(m?.props.display_name ?? mapId);
 }
 
-/** 当前要指的目标：第一个带 target 的进行中目标 */
-export function currentTarget(activeObjectives: string[]): { obj: string; map: string; object: string } | null {
-  for (const id of activeObjectives) {
-    const t = DATA.objectives[id]?.target;
-    if (t && allParsed().has(t.map)) return { obj: id, map: t.map, object: t.object };
+export interface ActiveObjective { obj: string; text: string; target: { map: string; object: string } | null }
+
+/**
+ * 当前目标（GDD §11 #61）：HUD 文字和箭头/地图标记**用同一个**，免得字说一件事、箭头指另一件。
+ * 取最早加入、还没完成的目标（同时有两个时先做先加的，比如先拍卧室照片再去学校），有分步就取第一个没完成的步骤。
+ * done(key)：flag 已设或变量非 0。
+ */
+export function activeObjective(active: string[], done: (key: string) => boolean): ActiveObjective | null {
+  for (const id of active) {
+    const d = DATA.objectives[id];
+    if (!d) continue;
+    const step = d.steps?.find((s) => !done(s.until));
+    const t = d.target && allParsed().has(d.target.map) ? { map: d.target.map, object: step?.object ?? d.target.object } : null;
+    return { obj: id, text: step?.text ?? d.text, target: t };
   }
   return null;
+}
+
+/** 当前要指的目标（兼容旧调用） */
+export function currentTarget(active: string[], done: (key: string) => boolean): { obj: string; map: string; object: string } | null {
+  const a = activeObjective(active, done);
+  return a?.target ? { obj: a.obj, ...a.target } : null;
 }
 
 export interface GuidePoint { x: number; y: number; kind: 'target' | 'exit'; exit?: ExitEdge; label: string }

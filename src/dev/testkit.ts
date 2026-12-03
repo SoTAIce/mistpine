@@ -127,7 +127,7 @@ export function installTestkit(game: Phaser.Game): void {
   const caught = () => Number(S().state.d.vars.var_catch_count ?? 0);
   /** 当前目标的指引点（目标物件或通往它的出口），格坐标 */
   const target = () => {
-    const s = S(); const t = currentTarget(s.state.d.objectives.active);
+    const s = S(); const t = currentTarget(s.state.d.objectives.active, s.objDone);
     const gp = s.world ? guidePoint(s.world.id, t, (f) => s.state.hasFlag(f)) : null;
     return { obj: t?.obj ?? null, map: t?.map ?? null, object: t?.object ?? null, kind: gp?.kind ?? null, tx: gp ? Math.floor(gp.x / TILE) : null, ty: gp ? Math.floor(gp.y / TILE) : null };
   };

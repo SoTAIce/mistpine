@@ -15,7 +15,7 @@ import { WorldMap, otherLayer, type WObj } from '../game/world';
 import { Member } from '../game/member';
 import { Monster, STATE_COLOR, STATE_LABEL } from '../game/monster';
 import { Lighting, conePolygon, type LightShape } from '../game/lighting';
-import { Hud } from '../ui/hud';
+import { Hud, touchKeyText } from '../ui/hud';
 import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '../ui/modals';
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
@@ -23,12 +23,13 @@ import { dirToFacing } from '../game/facing';
 import { Director } from '../story/director';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
+import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, WRONG_LINK_QUIPS, pick } from '../story/quips';
 import { DialogueLog } from '../core/dialogue_log';
 import { LogModal, type PortraitLook } from '../ui/log_view';
 import { SketchMapModal } from '../ui/sketch_map';
 import { Minimap } from '../ui/minimap';
 import { TouchControls, type TouchMode } from '../ui/touch';
-import { allEdges, allParsed, currentTarget, displayName, guidePoint, overviewLayout } from '../game/guide_runtime';
+import { activeObjective, allEdges, allParsed, currentTarget, displayName, guidePoint, overviewLayout } from '../game/guide_runtime';
 import { arrowPlacement } from '../world/guide';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
@@ -106,6 +107,15 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   get crossingNow(): boolean { return this.crossing; }
   /** >0 时锁住玩家操作（过场） */
   cutscene = 0;
+  /** 线索板：看过的卡（新卡标"·新"）、已经提醒过的推论（GDD #61） */
+  private seenCards = new Set<string>();
+  private announcedReady = new Set<string>();
+  private clueCheckT = 0;
+  /** 分步目标的完成判断：flag 已设或变量非 0 */
+  readonly objDone = (k: string): boolean => this.state.hasFlag(k) || !!this.state.getVar(k);
+  private idleT = 0;
+  private idleGap = 0;
+  private idlePos = { x: 0, y: 0 };
   /** 所有创建过的角色（队伍 roster 是其中一部分） */
   private allMembers = new Map<string, Member>();
   watchers: Watcher[] = [];
@@ -166,6 +176,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (i >= 0 && i < 3) this.touch.tap((['switch_1', 'switch_2', 'switch_3'] as const)[i]);
     });
     this.minimap.el.addEventListener('pointerdown', () => { if (this.touch.active) this.touch.tap('map'); });
+    this.hud.clueBadge.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.touch.tap('clue_board'); });
 
     const ev = this.state.events;
     ev.on('clue', ({ id }) => this.hud.toast(`📌 已钉到线索板：${DATA.clues[id]?.title ?? id}`));
@@ -194,6 +205,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.playTime = 0; this.gatePower = null; this.gatePowerLocked = false; this.gateLowWarned = false;
     this.todOverride = null; this.extraLights = []; this.cutscene = 0; this.cameraUp = false;
     this.burnProgress.clear();
+    this.seenCards.clear(); this.announcedReady.clear();
     // 上一段排的定时回调（追逐起跑、对讲机延迟回话等）和没消失的提示一起清掉，免得在新场景里触发
     // removeAllEvents 不含本帧刚排上、还没进 active 的事件，要一起清
     this.time.clearPendingEvents();
@@ -378,6 +390,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.peekCooldown = Math.max(0, this.peekCooldown - dt);
     this.hideExitLock = Math.max(0, this.hideExitLock - dt);
     this.members.forEach((m) => (m.ability_cooldown = Math.max(0, m.ability_cooldown - dt)));
+    if ((this.clueCheckT -= dt) <= 0) { this.clueCheckT = 1; this.checkClueReady(); }
+    this.updateIdleQuip(dt);
 
     // ── 菜单类按键 ──
     const ctl = this.cutscene <= 0;
@@ -1476,7 +1490,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   openMap(): void {
     if (!this.world) return;
-    const t = currentTarget(this.state.d.objectives.active);
+    const t = currentTarget(this.state.d.objectives.active, this.objDone);
     this.modals.push(new SketchMapModal(this.modals, {
       curMap: this.world.id, dark: this.active.layer === 'layer_dark', player: { x: this.active.x, y: this.active.y },
       visited: new Set([...this.visitedMaps, this.world.id]), target: t ? { map: t.map, object: t.object } : null,
@@ -1516,7 +1530,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (!shown || !this.minimap.on) return;
     const m = allParsed().get(this.world!.id);
     if (!m) return;
-    const t = currentTarget(this.state.d.objectives.active);
+    const t = currentTarget(this.state.d.objectives.active, this.objDone);
     const gp = guidePoint(this.world!.id, t, (f) => this.state.hasFlag(f));
     this.minimap.update(dt, {
       map: m, dark: this.viewLayer === 'layer_dark', player: { x: this.active.x, y: this.active.y },
@@ -1528,7 +1542,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 目标指引箭头（GDD §11 #46）：屏幕边缘指向目标；目标在别的地图时指向出口；靠近后消失 */
   private drawGuideArrow(g: Phaser.GameObjects.Graphics): void {
     if (!this.guideOn || !this.world || this.cutscene > 0 || this.cameraUp || this.aim || this.transitioning) return;
-    const t = currentTarget(this.state.d.objectives.active);
+    const t = currentTarget(this.state.d.objectives.active, this.objDone);
     const gp = guidePoint(this.world.id, t, (f) => this.state.hasFlag(f));
     if (!gp) return;
     const a = this.active;
@@ -1630,6 +1644,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const menu: ListMenu = new ListMenu(this.modals, () => {
       const why = this.canManualSave();
       const items: MenuItem[] = [{ label: '继续', action: () => menu.close() }, { label: '对话记录', right: 'L', action: () => this.openLog() }, { label: '地图', right: 'M', action: () => this.openMap() }];
+      if (this.state.hasFlag('flag_clueboard_unlocked')) items.splice(1, 0, { label: this.readyDeductions().length ? '线索板 📌' : '线索板', right: 'C', action: () => { menu.close(); this.openClueBoard(); } });
+      items.splice(2, 0, { label: '背包', right: 'I', action: () => { menu.close(); this.openInventory(); } });
       for (const slot of ['1', '2', '3'] as SaveSlot[]) {
         const s = this.safeRead(slot);
         items.push({ label: `存档到 ${slot}`, right: s ? new Date(s.saved_at).toLocaleString() : '空', disabled: !!why, desc: why ?? '', action: () => { writeSave(slot, this.buildSave(this.checkpoint?.id ?? null)); this.hud.toast(`已存到槽位 ${slot}`); } });
@@ -1668,24 +1684,113 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   openClueBoard(): void {
     if (!this.state.hasFlag('flag_clueboard_unlocked')) { this.hud.toast('线索板还没解锁'); return; }
-    const picked = new Set<string>();
-    const cards = (): string[] => [
-      ...this.state.d.clues,
-      ...Object.keys(this.state.d.inventory.items).filter((i) => DATA.items[i]?.clue_card),
-      ...this.state.d.deductions,
-    ];
-    const menu: ListMenu = new ListMenu(this.modals, () => [
-      { label: `【连线】${picked.size ? `（已选 ${picked.size} 张）` : ''}`, desc: '依次选 2–4 张卡，再选这一项把它们连起来。', action: () => { this.tryDeduce([...picked]); picked.clear(); } },
-      ...cards().map((id) => {
+    // 选中顺序有意义（红线按顺序连），所以用数组
+    const picked: string[] = [];
+    const NUM = ['①', '②', '③', '④'];
+    const titleOf = (id: string): string => id.startsWith('deduce_') ? DATA.deductions[id]?.title ?? id : id.startsWith('item_') ? DATA.items[id]?.name ?? id : this.state.clueDetail(id).title;
+    let hintNote = '';
+    const menu: ListMenu = new ListMenu(this.modals, () => {
+      const ready = this.readyDeductions();
+      const chain = picked.map((id, i) => `${NUM[i]} ${titleOf(id)}`).join('\n   ┃ 红线\n');
+      const items: MenuItem[] = [
+        {
+          label: picked.length >= 2 ? `【连线】把 ${picked.length} 张卡连起来 ←` : `【连线】${picked.length ? '再选至少 1 张' : '先在下面选 2–4 张卡'}`,
+          disabled: picked.length < 2,
+          desc: picked.length ? `现在的红线：\n${chain}` : '依次选 2–4 张卡（E 选中，再按一次取消），选好后回到这一项确认。',
+          action: () => { this.tryDeduce([...picked]); picked.length = 0; hintNote = ''; },
+        },
+      ];
+      if (ready.length) items.push({
+        label: '【想不通？】看看以斯拉会怎么想',
+        right: `提示 ${Math.min(3, this.deduceHintTier(ready[0]) + 1)}/3`,
+        desc: hintNote || '给一条提示。多看几次会越来越直白。',
+        action: () => { hintNote = this.nextDeduceHint(ready[0]); },
+      });
+      items.push(...this.clueCards().map((id) => {
         const isDed = id.startsWith('deduce_');
         const isItem = id.startsWith('item_');
         const c = isDed ? { title: DATA.deductions[id]?.title ?? id, summary: '推论', detail: '' } : isItem ? { title: DATA.items[id].name, summary: '资料', detail: DATA.items[id].desc } : this.state.clueDetail(id);
         const type = isDed ? '推论' : isItem ? '资料' : ({ testimony: '证词', evidence: '物证', photo: '照片', symbol: '符号', reference: '资料', deduction: '推论' } as Record<string, string>)[DATA.clues[id]?.type ?? ''] ?? '';
-        return { label: c.title, right: type, picked: picked.has(id), desc: [c.summary, c.detail].filter(Boolean).join('\n'), action: () => { if (picked.has(id)) picked.delete(id); else if (picked.size < 4) picked.add(id); } } as MenuItem;
-      }),
-    ], { title: '线索板', foot: '↑↓ 选择　E 选中/取消　选【连线】确认　Esc 关闭' });
+        const n = picked.indexOf(id);
+        const isNew = !this.seenCards.has(id);
+        return {
+          label: `${n >= 0 ? NUM[n] + ' ' : ''}${c.title}${isNew ? ' ·新' : ''}`, right: type, picked: n >= 0,
+          desc: [c.summary, c.detail].filter(Boolean).join('\n'),
+          action: () => { if (n >= 0) picked.splice(n, 1); else if (picked.length < 4) picked.push(id); else this.hud.toast('最多连 4 张'); },
+        } as MenuItem;
+      }));
+      return items;
+    }, {
+      title: this.readyDeductions().length ? `线索板 · 📌 有线索能连起来了` : '线索板',
+      foot: '↑↓ 选择　E 选中/取消（编号是红线顺序）　选【连线】确认　Esc 关闭',
+      cls: 'clueboard',
+      onCancel: () => { for (const id of this.clueCards()) this.seenCards.add(id); },
+    });
+    menu.sel = 0;
     this.modals.push(menu);
+    this.hud.setClueBadge(false);
   }
+
+  /** 线索板上现有的卡（线索 + 资料类道具 + 已得出的推论） */
+  private clueCards(): string[] {
+    return [
+      ...this.state.d.clues,
+      ...Object.keys(this.state.d.inventory.items).filter((i) => DATA.items[i]?.clue_card),
+      ...this.state.d.deductions,
+    ];
+  }
+
+  /** 卡已经凑齐、但还没想通的推论 */
+  readyDeductions(): string[] {
+    const have = new Set(this.clueCards());
+    return Object.entries(DATA.deductions)
+      .filter(([id, d]) => !this.state.d.deductions.includes(id) && d.inputs.every((i) => have.has(i)))
+      .sort(([, a], [, b]) => Number(!!a.optional) - Number(!!b.optional))
+      .map(([id]) => id);
+  }
+
+  private deduceHintTier(id: string): number { return this.state.d.hints[id]?.tier ?? 0; }
+
+  private nextDeduceHint(id: string): string {
+    const hs = (DATA.deductions[id] as { hints?: string[] }).hints ?? [];
+    if (!hs.length) return '再翻翻手上的卡，哪几张说的是同一件事？';
+    const h = (this.state.d.hints[id] ??= { tier: 0, last_at: 0, started_at: this.playTime });
+    const text = hs[Math.min(h.tier, hs.length - 1)];
+    h.tier = Math.min(h.tier + 1, hs.length - 1);
+    h.last_at = this.playTime;
+    return `💭 ${text}`;
+  }
+
+  /** 每秒查一次：有新的推论凑齐了卡，就提醒去线索板（GDD #61） */
+  private checkClueReady(): void {
+    if (!this.state.hasFlag('flag_clueboard_unlocked')) { this.hud.setClueBadge(false); return; }
+    const ready = this.readyDeductions();
+    const fresh = ready.filter((id) => !this.announcedReady.has(id));
+    if (fresh.length && !this.modals.open && this.cutscene <= 0 && !this.transitioning) {
+      fresh.forEach((id) => this.announcedReady.add(id));
+      this.hud.toast(`📌 线索好像能连起来了——按 ${this.clueKeyName()} 打开线索板`);
+    }
+    this.hud.setClueBadge(ready.length > 0);
+  }
+
+  /** 站着发呆时队友插一句（GDD #61）：只在现实层、地图上没有叠影、没有过场时 */
+  private updateIdleQuip(dt: number): void {
+    const a = this.active;
+    const moved = Math.hypot(a.x - this.idlePos.x, a.y - this.idlePos.y) > 1;
+    this.idlePos = { x: a.x, y: a.y };
+    this.idleGap = Math.max(0, this.idleGap - dt);
+    const calm = this.cutscene <= 0 && !this.cameraUp && !this.aim && !a.hidden && a.layer === 'layer_real' && this.monsters.length === 0 && !this.inp.anyDown();
+    if (moved || !calm) { this.idleT = 0; return; }
+    this.idleT += dt;
+    if (this.idleT < IDLE_AFTER || this.idleGap > 0) return;
+    const others = this.members.filter((m) => m !== a && IDLE_QUIPS[m.id]);
+    if (!others.length) return;
+    this.hud.subtitle(pick(IDLE_QUIPS[pick(others).id]), 4);
+    this.idleT = 0;
+    this.idleGap = IDLE_GAP;
+  }
+
+  private clueKeyName(): string { return this.hud.touchKeys ? '☰ → 线索板' : 'C'; }
 
   /** 推论匹配（systems §6.3）：输入集合完全相同才成功；真子集且 ≥2 → "还差点什么" */
   tryDeduce(sel: string[]): void {
@@ -1702,7 +1807,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       }
     }
     if (Object.values(DATA.deductions).some((d) => sel.every((s) => d.inputs.includes(s)))) this.hud.toast('好像有关系……还差点什么。');
-    else { this.hud.toast('这几条好像连不上。'); this.state.incVar('var_wrong_links'); }
+    else {
+      this.state.incVar('var_wrong_links');
+      this.hud.toast('这几条好像连不上。');
+      // 连错两次起，队友吐槽一句，再提醒有提示可看
+      const n = Number(this.state.getVar('var_wrong_links'));
+      if (n >= 2) this.hud.subtitle(pick(WRONG_LINK_QUIPS), 3.5);
+      if (n === 3 && this.readyDeductions().length) this.hud.toast('想不通的话，试试【想不通？】那一项。');
+    }
   }
 
   // ═════════════════════════════ HUD / 渲染 ═════════════════════════════
@@ -1715,7 +1827,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       cooldown: m.ability_cooldown,
       extra: m === a && m.swapping > 0 ? '换电池…' : undefined,
     })));
-    const objective = this.state.d.objectives.active.map((o) => DATA.objectives[o]?.text ?? o)[0] ?? '';
+    const objective = activeObjective(this.state.d.objectives.active, this.objDone)?.text ?? '';
     // 拍照/烧印的取景提示由 render 覆盖
     this.hud.setTop(this.viewLayer === 'layer_dark', this.world!.displayName, objective, this.peek ? '窥视中' : '');
     let prompt: string | null = null;
@@ -2139,6 +2251,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const obj = this.currentHintObjective();
     if (!obj) { if (!auto) this.hud.subtitle('📻 琼：……现在没什么要说的。', 3); return; }
     const hints = DATA.objectives[obj].hints!;
+    // 分步目标：提示直接对应当前这一步（不按时间升级），免得人已经在显影盘了还在说放大机
+    const steps = DATA.objectives[obj].steps;
+    if (steps && hints.length >= steps.length) {
+      const i = steps.findIndex((s) => !this.objDone(s.until));
+      this.speakHint(hints[i < 0 ? hints.length - 1 : i]);
+      return;
+    }
     const R = TU.radio;
     const h = this.hintState(obj);
     const since = this.playTime - h.last_at;
@@ -2158,6 +2277,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   /** 提示的说话人是琼：同层跟随 → 当面耳语；她是当前角色 → 自言自语；否则走对讲机（暗面会乱码、有声音） */
   private speakHint(text: string): void {
+    if (this.hud.touchKeys) text = touchKeyText(text);
+    // 序章只有以斯拉一个人，琼还没登场
+    if (this.director.inPrologue()) { this.hud.subtitle(`以斯拉（自言自语）：${text}`, 6); this.dlog.line('char_ezra', '以斯拉（自言自语）', text); return; }
     const a = this.active, june = this.memberById('char_june');
     if (june && (june === a || (june.layer === a.layer && june.mode === 'follow'))) { this.hud.subtitle(`${june === a ? '琼（自言自语）' : '琼（小声）'}：${text}`, 6); this.dlog.line('char_june', june === a ? '琼（自言自语）' : '琼（小声）', text); return; }
     if (this.radioMuted) { this.hud.toast('🔇 对讲机静音中（长按 V 打开）'); return; }
