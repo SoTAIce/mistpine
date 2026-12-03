@@ -84,7 +84,8 @@
 - **收尾（用量约 91%）**：
   - 美术 `claude/art-ride-closeups`（已推送）：5 个孩子骑车动作完成——独立条目 `spr_<name>_c_ride` / `spr_<name>_c_dark_ride`，帧 **128×176**，4 行 × 2 列，display 32×44，origin [0.5,1]，**人车一体**（骑车时换这张贴图、隐藏 `obj_bike_c`），动画 `spr_<name>_c_ride_<dir>`（2 帧，6 fps）；特写 9 张（序章 cg 4 张、`cu_backroom_clue_board`、`cu_daniel_badge_photo`、`cu_ezra_desk_notebook`、`cu_missing_poster`、`cu_dark_blackboard_tower`）。未做：其余 P0 特写、线索卡图、P1，谜题状态图、学校 7 扇门、体育馆铃、素材自查。
   - 关卡 `claude/level-puzzles`：P2/P3/P5 物件 + 松林树碰撞对齐，**本地提交 339b6ae、2e39075 未推送**，等用户在关卡会话窗口确认。
-  - 程序：谜题 P2/P3/P5 实现中，收尾时推送，进度见 `code_handover.md` 末尾。
+  - 程序：**谜题 P2/P3/P5 逻辑完成**（7aa9827，123 项测试），浏览器里用临时物件跑通三个谜题的正常解法和错误顺序。等关卡分支推上来后合并联调，届时把 `obj_floodlight` 的 target 从 `obj_cabin_hook` 改回 `switch_forest_cabin_breaker`。
+  - 总控裁决（程序提的）：只有带 `requires_item` 或 `pull_cord` 的灯能拉灯绳，其余灯行为不变（防止玩家关掉 4.3 放映机等），采纳；`obj_find_fourth_spot` 的指引指向后屋线索板，采纳；车库局部暗房遮罩是全屏的（站门口时厨房也变暗），先按规格保留，用户试玩觉得别扭再改；红纸"背包里有就自动包上"，采纳。P5 的两条提示和"灯开了！你们那边亮了吗？"是程序按草稿写的，**待剧情过目**（下次新开 Sonnet 剧情会话时一起审）。
   - **下一轮顺序**：用户确认关卡推送 → 程序合并 `claude/level-puzzles` 和 `claude/art-ride-closeups`，接骑车贴图（换贴图、隐藏车、按 display 缩放）、完成谜题联调 → 美术继续特写和状态图 → 用户试玩后合 main。
 
 ### 0.12 本地第五轮（2026-12-03，本地总控 · 用量已超 70%，收尾）⚠ 最新，冲突时以这里为准
