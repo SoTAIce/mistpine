@@ -10042,6 +10042,33 @@
     "h": 48
    },
    "note": "叠影，风格 C 试点，只有暗面层。帧布局同孩子（4 行 × 5 列）；listen/focus/recoil/stun 暂用站立帧。"
+  },
+  {
+   "key": "bg_map_backroom_real",
+   "type": "image",
+   "file": "backgrounds/map_backroom_real.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "real",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "note": "map_backroom 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_backroom_dark",
+   "type": "image",
+   "file": "backgrounds/map_backroom_dark.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "dark",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "dark_of": "bg_map_backroom_real",
+   "note": "map_backroom 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
   }
  ],
  "named_frames": {
