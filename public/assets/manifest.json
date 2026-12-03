@@ -11460,6 +11460,702 @@
    },
    "note": "80 年代儿童 BMX 自行车（C 图画风，用户画图接口出图），只有车、不含骑车人。帧 128×96（display 32×24），4 帧一行：down（车头朝镜头）/left/right（侧面）/up（车尾朝镜头）；底边中点为锚点，车轮触地在帧底。 暗面版：去饱和 75%、偏青灰、亮度 ×0.55（比孩子 _dark 更暗，去掉红色）。",
    "dark_of": "obj_bike_c"
+  },
+  {
+   "key": "spr_theo_c_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo_c_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_theo_c_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_theo_c 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。"
+  },
+  {
+   "key": "spr_theo_c_dark_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo_c_dark_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_theo_c_dark_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_theo_c_dark_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_theo_c_dark 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_theo_c_ride"
+  },
+  {
+   "key": "spr_june_c_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_june_c_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_june_c_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_c_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_c_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_c_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_june_c 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。"
+  },
+  {
+   "key": "spr_june_c_dark_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_june_c_dark_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_june_c_dark_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_c_dark_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_c_dark_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_june_c_dark_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_june_c_dark 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_june_c_ride"
+  },
+  {
+   "key": "spr_felix_c_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix_c_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_felix_c_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_felix_c 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。"
+  },
+  {
+   "key": "spr_felix_c_dark_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix_c_dark_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_felix_c_dark_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_felix_c_dark_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_felix_c_dark 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_felix_c_ride"
+  },
+  {
+   "key": "spr_ezra_c_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_c_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_ezra_c_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_ezra_c 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。"
+  },
+  {
+   "key": "spr_ezra_c_dark_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_c_dark_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_ezra_c_dark_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_dark_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_ezra_c_dark 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_ezra_c_ride"
+  },
+  {
+   "key": "spr_wren_c_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_wren_c 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。"
+  },
+  {
+   "key": "spr_wren_c_dark_ride",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_dark_ride.png",
+   "frame_width": 128,
+   "frame_height": 176,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_dark_ride_down",
+     "name": "ride_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_ride_left",
+     "name": "ride_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_ride_right",
+     "name": "ride_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_wren_c_dark_ride_up",
+     "name": "ride_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 44
+   },
+   "note": "spr_wren_c_dark 的骑车动作（人 + 自行车一起画，用户画图接口出图）。帧 128×176（display 32×44，和孩子同为 1/4 缩放），4 行 × 2 列：行 = down/left/right/up，列 = 蹬车两帧。侧面整车宽 122 px、车轮触地在帧底，和 obj_bike_c 底边中点对齐后完全盖住它。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_wren_c_ride"
+  },
+  {
+   "key": "cg_prologue_enlarger",
+   "type": "image",
+   "file": "closeups/cg_prologue_enlarger.png",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cg_prologue_print_back",
+   "type": "image",
+   "file": "closeups/cg_prologue_print_back.png",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cg_prologue_print_figure",
+   "type": "image",
+   "file": "closeups/cg_prologue_print_figure.png",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cg_prologue_print_closer",
+   "type": "image",
+   "file": "closeups/cg_prologue_print_closer.png",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_backroom_clue_board",
+   "type": "image",
+   "file": "closeups/cu_backroom_clue_board.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_daniel_badge_photo",
+   "type": "image",
+   "file": "closeups/cu_daniel_badge_photo.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_ezra_desk_notebook",
+   "type": "image",
+   "file": "closeups/cu_ezra_desk_notebook.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_missing_poster",
+   "type": "image",
+   "file": "closeups/cu_missing_poster.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_dark_blackboard_tower",
+   "type": "image",
+   "file": "closeups/cu_dark_blackboard_tower.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
   }
  ],
  "named_frames": {
