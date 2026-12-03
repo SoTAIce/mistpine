@@ -34,6 +34,9 @@ interface MossCell { lit: number; open: number; regrow: number }
 export const layerKey = (l: LayerId): 'real' | 'dark' => (l === 'layer_real' ? 'real' : 'dark');
 export const otherLayer = (l: LayerId): LayerId => (l === 'layer_real' ? 'layer_dark' : 'layer_real');
 
+/** 通用贴图 → 状态后缀 */
+export const OWN_STATE: Record<string, string> = { obj_door_open: 'open', obj_door_closed: 'closed', obj_lamp_on: 'on', obj_lamp_off: 'off', obj_lamp_broken: 'broken' };
+
 export class WorldMap {
   readonly id: string;
   readonly w: number;
@@ -233,12 +236,26 @@ export class WorldMap {
       case 'door_locked': tex = o.s.open ? 'obj_door_open' : 'obj_door_closed'; break;
       default: visible = false;
     }
-    if (t !== 'npc') {
+    // 每个物件自己的状态图（GDD §11 #58）：st_<物件id>_<open|closed|on|off|broken>，暗面优先 _dark；底边中点对齐物件格子的下沿
+    const own = t !== 'npc' ? this.ownStateTex(o, tex, view) : null;
+    if (own) {
+      if (sp.texture.key !== own) sp.setTexture(own).setScale(texScale(own)).setOrigin(0.5, 1).setPosition(o.def.x, o.def.y + px(8));
+    } else if (t !== 'npc') {
       tex = pickTex(this.scene, tex);
-      if (sp.texture.key !== tex) sp.setTexture(tex).setScale(texScale(tex));
+      if (sp.texture.key !== tex) sp.setTexture(tex).setScale(texScale(tex)).setOrigin(0.5, 0.5).setPosition(o.def.x, o.def.y);
     }
     sp.setVisible(visible);
     sp.setDepth(t === 'door' ? 2 : sp.y + (t === 'npc' ? 0 : -px(8)));
+  }
+
+  /** 物件专属状态图的贴图名，没有就返回 null（继续用通用贴图） */
+  private ownStateTex(o: WObj, generic: string, view: LayerId): string | null {
+    const st = OWN_STATE[generic];
+    if (!st) return null;
+    const k = `st_${o.def.id}_${st}`;
+    const tx = this.scene.textures;
+    if (view === 'layer_dark' && tx.exists(`${k}_dark`)) return `${k}_dark`;
+    return tx.exists(k) ? k : null;
   }
 
   // ───────── 碰撞 ─────────
