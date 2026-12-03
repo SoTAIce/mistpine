@@ -10,12 +10,12 @@
 | 序章 | 学校暗房 `map_school`（只开暗房） | 现实 | 1.5 min | 移动、交互 | 2 |
 | 1 | 街机厅后屋 `map_backroom` | 现实 | 3 min | 对话、线索板、切换角色 | 1 |
 | 2 | 主街 `map_main_street` | 现实 | 4.5 min | 自行车、d20、西奥标记 | 1 |
-| 3 | 格雷家 `map_gray_house` | 现实 | 4 min | 琼修理、拍照（费恩来访为过场） | 2 |
+| 3 | 格雷家 `map_gray_house` | 现实 | 6 min | 琼修理、拍照、**红光下显影**、线索板推拍照点（费恩来访为过场） | 2 |
 | 4 | 学校 `map_school` | 现实 → 暗面 → 现实 | 7.5 min | 人类看守（唯一一处）、红光点、手电、声波、感光苔、躲藏、叠影、弹弓引怪、聚光僵直 | 4 |
 | 5 | 照相馆 → 后屋 `map_main_street` | 现实 | 3 min | 冲洗、线索板推论链 | 1 |
-| 6 | 松林边缘 `map_forest_edge` → 北岭外围 `map_northridge_outskirts` | 现实 → 暗面 | 6 min | 琼调频扫描、守门、烧印、分头行动、两只叠影 | 5 |
+| 6 | 松林边缘 `map_forest_edge` → 北岭外围 `map_northridge_outskirts` | 现实 → 暗面 | 6 min | 琼调频扫描、守门、烧印、分头行动、两只叠影；可选：探照灯电闸 | 5 |
 | 尾声 | 后屋 | 现实 | 1.5 min | — | 3（演出） |
-| | | | **约 31 min**（熟练玩家约 23 min） | | |
+| | | | **约 33.5 min**（熟练玩家约 25 min；GDD §11 #60 放宽） | | |
 
 ### 难度曲线
 
@@ -64,7 +64,7 @@
 - **资源**：五金店 `item_battery` ×2（对话后自动给）。
 - **可选**：玛琳 → `clue_red_bulbs`。
 - **解锁**：拿到 `clue_darkroom_locked` 后格雷家解锁（推论之外的直接解锁，由对白 `set_flags` 驱动）。直接去学校 → 奥蒂斯挡门（提示需要相机，见第 3 段）。
-- **汽水招牌**：`gate_main_street_soda`（`unstable`），走近时 `peek` 提示可窥视 2 s 看到暗面街道（第一次让玩家瞥见暗面，没有危险）。拿到相机后这里是拍照点 `photo_soda_sign`。
+- **汽水招牌**：`gate_main_street_soda`（`unstable`），走近时 `peek` 提示可窥视 2 s 看到暗面街道（第一次让玩家瞥见暗面，没有危险）。拿到相机后这里是拍照点 `photo_soda_sign`，但**拍照点要等 `flag_knows_soda_spot` 才高亮**（第 3 段 P3，GDD §11 #60）。另有回声点 `echo_main_street_soda`（`requires_tune`）：琼在招牌附近调频后走过去，播放以斯拉的回声并设 `flag_knows_soda_spot`（P3 路线 B）。
 
 ### 第 3 段 · 格雷家（4 min）
 - **目标**：拿到 `item_gm_notebook`、`item_spell_cards`、`clue_father_badge`、`item_dad_camera`、`item_red_cellophane`；拍下 `photo_ezra_room`。
@@ -72,9 +72,29 @@
   0. **费恩来访（纯过场，约 30 s，可跳过）**：进院门自动播放小队躲在窗下偷听的过场（GDD §11 #14），结束时自动获得 `clue_fenn_visit`。不做潜行操作。
   1. **琼修理**：露丝拿出相机 → 强制切换到琼 → 对相机按住 `interact` 3 s 修好快门（进度圈教学，§2.3）。
   2. **拍照（Q）**：在卧室书桌那面墙（`photo_spot` 高亮）拍一张。取景框教学：中心对准高亮点才是"有效照片"。
-- **可调查物**：卧室书桌、抽屉、墙上照片；车库冲洗间的红色玻璃纸。全部带交互提示，没有谜题，是"收集段"。
+- **可调查物**：卧室书桌、抽屉、墙上照片；客厅、厨房的氛围调查点。
 - **资源**：车库里 `item_battery` ×1（藏在架子上，西奥标记会显形；不标记也能直接交互找到）。
-- **解锁**：学校（奥蒂斯的说服选项出现）、汽水招牌拍照点生效。
+- **解锁**：学校（奥蒂斯的说服选项出现）。汽水招牌拍照点从 `flag_has_camera` 起就**有效**，但要 `flag_knows_soda_spot` 才**高亮**（见下方 P3）。
+
+**3.1 车库暗房：红灯下显影（P2，主线，有保底；GDD §11 #60）**
+- **位置**：车库 x32..37 y9..16，门洞 (31,12)。触发区 `trg_gray_garage`（带 `dark_room_circuit: circuit_gray_garage`）。
+- **前置**：`flag_met_ruth`。和卧室收集、费恩过场的顺序无关。
+- **进来时**：白顶灯 `lamp_gray_garage` 开着；墙上小安全灯 `lamp_gray_safelight` 关着、灯泡是白的；冲洗台上有红玻璃纸；放大机下压着一张曝过光的相纸。第一次进车库时琼说一句 ✎"这是以斯拉的小暗房。放大机下面好像还压着一张没冲的相纸。"，并加附属目标 `obj_garage_darkroom`。
+- **解法**：拿 `item_red_cellophane` → 对安全灯使用（包上）→ 门口开关 `switch_gray_garage` 关顶灯 → 拉安全灯开红灯 → 放大机取 `item_exposed_paper` → 对显影盘使用 → 获得 `clue_ezra_contact_sheet`。每一步的判定和错误反馈见 systems §8.3。
+- **教学点**：开着白灯取相纸，相纸会变黑（可以无限重来）。玩家由此自己发现"红光下底片会显影、白光会毁掉它"，第 4.2 段的暗房红灯和第 6.1 段的红光门都更好懂。
+- **提示（琼，挂在 `obj_garage_darkroom`）✎**：①"相纸怕光。以斯拉在家冲照片的时候，这屋里只会开哪盏灯？" ②"把红玻璃纸包在小安全灯上，再把顶灯关了。" ③"包灯 → 关顶灯 → 开安全灯 → 从放大机取相纸 → 放进显影盘。"
+- **失败前进**：不解 P2 也能离开格雷家，主线目标照常完成（`obj_visit_gray_house` 只看相机）；红玻璃纸**拿了就有**，包在灯上不消耗。P2 只产出 P3 的一条输入，P3 另有两条保底。
+- **时长**：约 1.5 min。
+
+**3.2 第四个灰斑：下一张照片拍哪里（P3，主线，三层保底；GDD §11 #60）**
+- **触发**：拿到 `clue_ezra_contact_sheet` 后（线索板随时可开），或第 2 段起在汽水招牌调频（路线 B）。
+- **路线 A（线索板）**：`clue_gray_spot_photos` + `clue_ezra_contact_sheet` → 推论 `deduce_fourth_gray_spot` ✎"汽水招牌下面也有一块灰斑：以斯拉知道那里也有'门'。"
+- **路线 B（调频）**：琼在汽水招牌 12 格内调频 → `echo_main_street_soda` 亮起 → 走到 2 格内自动播放 `radio_ezra_echo_soda` ✎"……汽水……底下……你拍……拍下来……"
+- **效果**（两条路线相同）：设 `flag_knows_soda_spot`；加附属目标 `obj_photo_soda`（`target`: `map_main_street` / `photo_spot_soda_sign`），小地图和边缘箭头指过去；举相机时拍照点开始高亮。
+- **附属目标 `obj_find_fourth_spot`** ✎"以斯拉圈出来的'第四个'在哪？"：显影完成（`flag_contact_sheet_developed`）时加上，`flag_knows_soda_spot` 时完成，随即换成 `obj_photo_soda`。走路线 B 的玩家不会看到它。
+- **提示（琼，挂在 `obj_find_fourth_spot`）✎**：①"以斯拉为什么要圈出那块灰斑？哈维那卷照片里的灰斑都在哪？" ②"把哈维的灰斑照片和这张印样连起来。" ③"灰斑照片 + 以斯拉的印样。"
+- **保底**：①两条路线任选；②P2 完成后 240 s 没推出来，自动提示（systems §9.2）；③第 5 段漏拍保护不变：进后屋时琼指出缺的拍照点，哈维可以随时再冲洗。最坏就是多跑一趟主街。
+- **时长**：+0.5–1 min。
 
 ### 第 4 段 · 学校（7.5 min，核心潜行段）
 
@@ -134,7 +154,7 @@ d 小节三种解法（chapter1 4.3.5）：
 
 - 干扰项：板上此时约 8–11 张卡，玩家可能连错。"差一张"提示（§6.3）对 4 卡推论特别有用：选了三个符号但没选笔记时会提示"还差点什么"。
 - 提示三级：①"以斯拉的笔记里有图例。" ②"把三个符号和主持人笔记连在一起。" ③"塔 + 水滴 + 向下 + 笔记。"
-- **漏拍保护**：若玩家没拍到 `photo_ezra_room` 或 `photo_soda_sign`，进后屋时琼提醒"我们还差照片"，指出缺的拍照点；哈维可以随时再冲洗（无限胶卷）。
+- **漏拍保护**：若玩家没拍到 `photo_ezra_room` 或 `photo_soda_sign`，进后屋时琼提醒"我们还差照片"，指出缺的拍照点；哈维可以随时再冲洗（无限胶卷）。缺 `photo_soda_sign` 时，这一步同时设 `flag_knows_soda_spot`（拍照点开始高亮，P3 的最后一层保底）。
 
 ### 第 6 段 · 松林边缘 → 北岭外围（6 min，终局）
 
@@ -147,6 +167,7 @@ d 小节三种解法（chapter1 4.3.5）：
 - 资源：小屋里 `item_battery` ×1、石子堆 1 个。
 - 检查点 `cp_forest_cabin`。
 - **踩点（推荐但不强制）**：琼在穿越前可以调频扫描（§2.3），看到暗面松林里叠影的位置。
+- **探照灯电闸（P5，可选；GDD §11 #60）**：小屋里有一根旧电线 `inspect_forest_floodlight_wire` ✎"一根旧电线从小屋顶上一路拉到铁丝网那边的探照灯。电闸锈死了。"，电闸 `switch_forest_cabin_breaker` 是 `broken`。琼修 3 s → 设 `flag_breaker_repaired`，琼说 ✎"修好了。灯在铁丝网外面，现实里的灯，在那边会变成亮着的地方。你们到了墙下叫我。"，加附属目标 `obj_floodlight`。挂手电之前、之后都能修（之后要从暗面红光点 8 格内跨层切到琼，systems §1.3）。规则见 systems §1.6。
 
 **6.2 暗面松林（2 min）**
 - 一只叠影，巡逻一个环形路线。地面有 2 片 `noisy` 枯枝区。琼守门 → HUD 边缘箭头显示叠影方向（§2.3 守门监听）。
@@ -156,6 +177,8 @@ d 小节三种解法（chapter1 4.3.5）：
   2. 聚光照墙 3 s（15 电量）。期间站着不动，叠影巡逻线离墙约 7 格：要等它走远再烧，或者先用弹弓把它引开。
   3. 正确 → `flag_reply_key_sent`；错误 → "他好像没看懂"，可重烧。
   - 提示三级：①"他说'我在塔下的水里'，我们要告诉他什么？" ②"图例里哪个符号是'营救'？" ③"钥匙。"
+  - **P5 解法（修过电闸时）**：走到墙下，先看琼的边缘箭头确认环线叠影在远处，再用对讲机 `叫琼：开灯`（64 px 声波）。探照灯 `lamp_forest_floodlight` (33,7) 亮 20 s，暗面墙下出现半径 48 px 的白洞安全区，罩住站位 (33,6) 和墙 (33,5)，站在里面照满 3 s 不会被抓。环线最近点 (26,7) 离白洞中心 112 px，巡逻不受影响。20 s 后跳闸，琼说 `radio_june_breaker_tripped` ✎"灯跳了！"；可以再叫一次（又是 64 px）。叠影被叫灯的声音引过来时，只会在白洞边上 EDGE_WAIT 6 s、SEARCH 5 s，然后走开。
+  - 提示（挂在 `obj_floodlight`）✎：①"探照灯的光会落在墙那边。" ②"到了墙下，用对讲机叫我开灯。" ③"对讲机 → 叫琼：开灯 → 在亮处烧印。"
 - 检查点 `cp_dark_forest_wall`（烧印成功后）。
 
 **6.3 北岭外围暗面 · 水塔（2.5 min）**
@@ -318,10 +341,14 @@ d 小节三种解法（chapter1 4.3.5）：
 |---|---|---|
 | `obj_find_out` | 弄清以斯拉出了什么事 | `any_flags`：`flag_sheriff_check_pass` 或 `flag_sheriff_check_fail` |
 | `obj_visit_gray_house` | 去以斯拉家 | 拿到 `item_dad_camera` |
+| `obj_garage_darkroom`（附属） | 冲出以斯拉留下的相纸 | `flag_contact_sheet_developed` |
+| `obj_find_fourth_spot`（附属） | 以斯拉圈出来的"第四个"在哪？ | `flag_knows_soda_spot` |
+| `obj_photo_soda`（附属） | 去汽水招牌下面拍一张 | 拿到 `photo_soda_sign` 的有效照片（或冲洗后获得 `clue_symbol_arrow_down`） |
 | `obj_enter_school` | 进学校看看暗房 | 进入学校走廊 |
 | `obj_school_dark` | 找到以斯拉留下的痕迹 | `flag_school_dark_done` |
 | `obj_develop` | 把胶卷交给哈维冲洗 | 拿到照片卡 |
 | `obj_decode` | 读懂以斯拉的符号 | `flag_deduced_tower` |
+| `obj_floodlight`（附属，可选） | 到墙下叫琼开探照灯 | `flag_reply_key_sent`（烧印完成就不再需要） |
 | `obj_reply` | 回答以斯拉 | `flag_reply_key_sent` |
 | `obj_find_ezra` | 到水塔下面去 | `flag_found_ezra` |
 | `obj_escape` | 回到小屋！ | 穿过 `gate_forest_cabin` |
@@ -339,3 +366,25 @@ d 小节三种解法（chapter1 4.3.5）：
 9. 已裁决（#34a）：§2 第 2 段的成功率例子改为菲利克斯 75%。
 10. 已裁决（#35）：检查点 ID 以本文 §4 为准。
 11. 已裁决（#37）：4.4 拐角拦截叠影 ≥ 96 px 外可见，聚光定住和冲刺跑过两种解法都成立。
+
+## 7. 第一章解谜补充（GDD §11 #60，2026-12-03）
+
+采纳 `puzzles_ch1.md` 的 P2（第 3.1 段）、P3（第 3.2 段、第 2 段汽水招牌）、P5（第 6.1、6.2 段）。P1、P4、P6 暂缓。
+
+**附属目标**：`obj_garage_darkroom`、`obj_find_fourth_spot`、`obj_photo_soda`、`obj_floodlight` 是 `optional: true` 的附属目标，不替换主目标：任务栏里显示成灰色小字；按 V 求提示时，先给主目标的提示，主目标的提示用完（或者主目标当时没有卡住的步骤）才轮到附属目标。完成条件见 §5。
+
+**新 flag**
+
+| flag | 设置时机 |
+|---|---|
+| `flag_lamp_gray_safelight_fitted` | 对车库安全灯使用红玻璃纸 |
+| `flag_contact_sheet_developed` | 车库显影完成 |
+| `flag_knows_soda_spot` | `deduce_fourth_gray_spot` 完成；或回声 `echo_main_street_soda` 触发；或第 5 段漏拍保护缺 `photo_soda_sign` 时 |
+| `flag_breaker_repaired` | 琼修好小屋电闸 |
+
+**检查点**：不新增。P2、P3 在现实层，没有危险；P5 的风险在 6.2 原有的检查点 `cp_dark_forest_entry` / `cp_dark_forest_wall` 内。
+
+**资源**：不变（P4 暂缓，没有额外电池）。
+
+**时长**：第 3 段 4 → 6 min，全章约 31 → 33.5 min。
+

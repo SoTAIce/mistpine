@@ -2,6 +2,8 @@
 
 > 机制会话产出，2026-12-03。**这一轮只是设计方案，代码、数据、地图都没改。**
 > 依据：GDD §2、§4、§5、§11；`systems.md`；`slice_flow.md`；`docs/story/world.md` §5；`docs/story/chapter1.md`；`src/tools/levels/maps/*.mjs`。
+> **采纳状态（GDD §11 #60，2026-12-03 用户拍板）**：**P2、P3、P5 已采纳**，正式规格已写进 `systems.md`（§1.6、§3.5、§8.1、§8.3、§9.1、§9.3）和 `slice_flow.md`（第 2 段汽水招牌、第 3.1/3.2 段、第 5 段漏拍保护、第 6.1/6.2 段、§5 目标表、§7）。**P1、P4、P6 暂缓**，本文保留方案备查。三条裁决：主线时长放宽到约 33.5 min；拍照点高亮改为 `flag_knows_soda_spot`；图例表补"熊"（P1 暂缓，这条留给以后）。
+> 实现分工清单见文末 §7。本文和正式规格冲突时，以 systems / slice_flow 为准。
 > 引号里的对白、线索卡文字、符号含义都是**草稿，待剧情会话定稿**（文中标 ✎）。
 > 坐标单位是格（16 世界单位一格），`(x,y)` 与地图脚本一致。
 
@@ -50,7 +52,7 @@
 > 每个谜题的字段：位置 / 触发 / 玩家要做什么 / 解法 / 提示链 / 失败后果 / 新数据与物件 / 新美术 / 程序改动 / 时长。
 > 提示链沿用 systems §9.2：每个谜题挂在一个 `objective` 下，3 级提示（方向 → 具体 → 答案），说话人是琼（同层耳语 / 不同层走对讲机 / 琼是当前角色时自言自语）。可选谜题不占主目标，提示挂在"附属目标"上（见 §4.2 的数据约定）。
 
-### P1 · 上周没解开的谜语（后屋，可选）
+### P1 · 上周没解开的谜语（后屋，可选）（⏸ 暂缓）
 
 **用意**：在玩家拿到主持人笔记之前，先用一个零风险的小谜题预习"符号要组合着读"这条语法。第 5 段的核心推论（塔 + 水滴 + 向下 = 我在塔下的水里）是全章最关键的推理，现在玩家第一次接触这种读法就是在那里。
 
@@ -72,7 +74,7 @@
 | 新美术注意 | "熊"是 world.md §5.1 提到的图例符号，但 chapter1 §4.3 的符号表里没有它。剧情会话需要在图例表里补上"熊 = 强敌"✎；第一章只出现在文字里，不需要画 |
 | 致敬边界 | 两个**图形符号**，按图例读成一句话，不涉及字母和拼字 |
 
-### P2 · 车库暗房：红灯下显影（格雷家，主线，有保底）
+### P2 · 车库暗房：红灯下显影（格雷家，主线，有保底）（✅ 已采纳）
 
 **用意**：①让第 3 段有一个真正的谜题；②让玩家**亲手发现**"红光下底片会显影、白光会毁掉它"，给第 4.2 段（暗房红灯 → 穿越）和第 6.1 段（红玻璃纸 → 自制红光门）打下规则基础；③产出 P3 需要的线索。全程在现实层，没有危险。
 
@@ -95,7 +97,7 @@
 | 时长 | 约 1.5 min（第一次做的玩家 2 min） |
 | 致敬边界 | 暗房冲洗是本作原创的"底片"意象（world.md §0），和原著无关 |
 
-### P3 · 第四个灰斑：下一张照片拍哪里（线索板 + 主街，主线，有保底）
+### P3 · 第四个灰斑：下一张照片拍哪里（线索板 + 主街，主线，有保底）（✅ 已采纳）
 
 **用意**：现在拿到相机后，系统直接告诉玩家"汽水招牌下可以拍照"，而这张照片是第 5 段核心推论的输入。改成玩家自己推理出"该去哪里拍"，让"拍照 → 冲洗 → 读符号"这条沟通链的第一环也需要动脑。
 
@@ -117,7 +119,7 @@
 | 时长 | +0.5–1 min（推理 20–40 s；拍照本来就要做） |
 | 致敬边界 | 无风险 |
 
-### P4 · 我们自己也能造一扇门（第 5 段线索板，可选）
+### P4 · 我们自己也能造一扇门（第 5 段线索板，可选）（⏸ 暂缓）
 
 **用意**：让第 5 段的推理链多一步，并把第 6.1 段"挂红光手电造门"从"剧情安排"变成"玩家自己想到的"。保持可选，不加主线卡点。
 
@@ -135,7 +137,7 @@
 | 新美术 / 程序 | 无美术；程序只需要支持"多条推论设同一个 flag"（现有结构已经可以） |
 | 时长 | +0.5 min |
 
-### P5 · 探照灯电闸：现实修闸，叫琼开灯（松林，可选）
+### P5 · 探照灯电闸：现实修闸，叫琼开灯（松林，可选）（✅ 已采纳）
 
 **用意**：GDD §5 写了"在一层做的改动会影响另一层"，但第一章目前只有"红光点"这一种双层联动。这个谜题用现有的三条规则组合出一个真正的双层解法：**现实的灯 = 暗面的白洞安全区**（systems §1.2、§3.3）、**琼修理**（§2.3）、**对讲机叫待命队员开灯**（§9.3，规则写好了但第一章还没有剧情用到）。而且它**降低** 6.2 烧印时的风险，不会让终局更卡。
 
@@ -158,7 +160,7 @@
 | 时长 | 约 ±0：修电闸 +15 s，但烧印时不用再等叠影走远，能省 10–30 s |
 | 致敬边界 | 无风险 |
 
-### P6 · 电话亭串线：琼第一次调频（主街，可选）
+### P6 · 电话亭串线：琼第一次调频（主街，可选）（⏸ 暂缓）
 
 **用意**：①琼的调频现在第一次真正有用是在第 6.1 段"踩点"（还是可选的），玩家很可能整章都没用过 R 键。在没有危险的主街先教一次；②把"标记警长的文件夹"从系统直接提示改成玩家听来的情报，d20 的准备变成一个小调查；③和 P3 的路线 B（汽水招牌回声）用同一个操作，第 2 段学会、第 3→4 段再用。
 
@@ -312,3 +314,99 @@
 | 各谜题的琼提示 | 见各节"提示链" |
 
 剧情会话可以改措辞、改谜语的符号组合（P1 只要求"两个图形符号、组合起来是一句话"，并且**不要用"手"或"钥匙"**，以免和 6.2 的烧印答案抢），但请保留：①P2 里"第四个"这个数字（P3 的推理靠它）；②P6 串线里"文件夹"这个词。
+
+---
+
+## 7. 实现分工清单（P2、P3、P5，2026-12-03）
+
+> 规则以 `systems.md` §1.6、§3.5、§8.1、§8.3、§9.1、§9.3 和 `slice_flow.md` 第 3.1、3.2、6.1、6.2 段、§5、§7 为准。下面只列"谁要动什么"。P3 路线 B 的回声点会用到琼的调频，但不依赖暂缓的 P6。
+
+### 7.1 关卡（`src/tools/levels/maps/*.mjs`，然后重新生成 `src/data/maps/ch1/`）
+
+**格雷家 `gray_house.mjs`（P2）**
+
+| ID | 类型 | 格坐标 | 属性 | 备注 |
+|---|---|---|---|---|
+| `lamp_gray_garage` | `lamp` | (34,12) | `layer: real`、`sync: layer_only`、`state: on`、`radius: 64`、`circuit: circuit_gray_garage` | 车库白顶灯，不挡路 |
+| `switch_gray_garage` | `switch` | (32,12) | `layer: real`、`sync: layer_only`、`circuit: circuit_gray_garage` | 门洞 (31,12) 一进来右手边；不挡路 |
+| `lamp_gray_safelight` | `lamp` | 以整图背景里小安全灯的位置为准（旧瓦片在 (37,8)） | `layer: real`、`sync: layer_only`、`state: off`、`radius: 40`、`color: red`、`requires_item: item_red_cellophane`、`requires_item_text: "灯泡是白的，开了也是白光。"` | **必须有一个相邻空格能交互**。(37,9) 被冲洗台挡住；如果背景里灯在 (37,8)，请把交互点挪到 (35,8)（从 (35,9) 交互），并告诉美术状态图画在 (35,8)。删掉现在纯装饰的 `darkroom_safelight_off` 瓦片 |
+| `inspect_gray_garage_enlarger` | `inspect`（已有） | (36,9) 不变 | 去掉固定文本以外的东西不用加，交互结果由程序按 systems §8.3 判定 | 从 (35,9) 交互 |
+| `inspect_gray_garage_tray` | `inspect`（新） | (37,10) | `text: "三只显影盘，药水还没倒掉。"`✎ | 从 (37,11) 交互 |
+| `inspect_gray_garage_cellophane` | `inspect`（已有） | (37,10) → **(36,10)** | 不变 | 给显影盘让位置；从 (36,11) 交互 |
+| `trg_gray_garage` | `trigger` | x32..37 y9..16 | `dark_room_circuit: circuit_gray_garage` | 第一次进入：琼的台词 + 附属目标 |
+
+**主街 `main_street.mjs`（P3）**
+
+| ID | 类型 | 格坐标 | 属性 | 备注 |
+|---|---|---|---|---|
+| `photo_spot_soda_sign` | `photo_spot`（已有） | (27,7) 不变 | 加 `highlight_flag: flag_knows_soda_spot`；`requires_flag: flag_has_camera` 不变 | |
+| `echo_main_street_soda` | `echo_spot`（新） | (27,8) | `layer: real`、`sync: layer_only`、`requires_tune: true`、`radio: radio_ezra_echo_soda`、`once: true`、`set_flags: [flag_knows_soda_spot]` | 在马路上，不挡路 |
+
+**松林 `forest_edge.mjs`（P5）**
+
+| ID | 类型 | 格坐标 | 属性 | 备注 |
+|---|---|---|---|---|
+| `switch_forest_cabin_breaker` | `switch` | (16,16) | `layer: real`、`sync: layer_only`、`state: broken`、`repaired_state: off`、`circuit: circuit_forest_floodlight`、`auto_off_s: 20`、`on_auto_off_radio: radio_june_breaker_tripped` | **到 `spawn_forest_june_guard` (18,15) 的距离必须 ≤ 40 px**（现在约 36 px）。如果碰撞对位后要挪，保持这个约束 |
+| `lamp_forest_floodlight` | `lamp` | (33,7) | `layer: real`、`sync: real_to_dark`、`state: off`、`radius: 48`、`circuit: circuit_forest_floodlight` | 铁丝网北侧的灯杆，现实里够不着没关系。暗面白洞罩住烧印站位 (33,6) |
+| `inspect_forest_floodlight_wire` | `inspect` | (17,13)（小屋北墙内侧，挨着吊钩） | `layer: real`、`text` 见 §7.4 | 可选调查 |
+
+**自检（加进 `build_ch1.mjs`）**
+1. `switch_forest_cabin_breaker` 到 `spawn_forest_june_guard` ≤ 40 px。
+2. `lamp_forest_floodlight` 的 48 px 圆：包含 `burn_tower_wall` 的站位 (33,6)；不碰 `path_forest_dark_loop` 的任何一段（现在最近 112 px）。
+3. 车库里 `lamp_gray_safelight`、`inspect_gray_garage_enlarger`、`inspect_gray_garage_tray`、`inspect_gray_garage_cellophane`、`switch_gray_garage` 各有至少一个相邻可走格。
+
+### 7.2 程序
+
+| # | 内容 | 复用 | 用在 |
+|---|---|---|---|
+| 1 | **局部暗房遮罩**：触发区带 `dark_room_circuit` 时，当前角色在区里、电路关着 → 现实层黑暗遮罩 alpha 0.85（`GameScene` 灯光部分现在只按 `time_of_day` 给 alpha，在这里多加一个条件）。亮着的灯照常画光圈；`color: red` 的灯光圈画成暗红色 | 现有光照合成 | P2 |
+| 2 | **灯的 `requires_item`**：交互 `lamp` 时，没设 `flag_<lamp_id>_fitted` 就只 toast `requires_item_text`。背包对灯"使用"该道具 → 设 flag，不消耗道具（`item_red_cellophane.use_on` 加 `lamp_gray_safelight`）。现在 `case 'lamp'` 只处理 `broken`，要加"拉绳开关"（不接电路的灯直接切 on/off） | 现有 `use_on` 自动使用提示 | P2 |
+| 3 | **车库显影判定**：director 里按 systems §8.3 的表写放大机、显影盘的交互结果（看 `circuit_gray_garage`、`lamp_gray_safelight` 的状态和背包里的 `item_exposed_paper`）。显影演出约 3 s：画面泛红 + 卡片浮出。离开格雷家时，如果 `circuit_gray_garage` 关着就恢复成开 | `onInspect` / 对白 / `give_clue` | P2 |
+| 4 | **拍照点 `highlight_flag`**：`GameScene` 画拍照点高亮的地方（现在在约 1818 行，条件只有 `requires_flag`）加上 `highlight_flag` 判断；`photoSpotInView`（约 1921 行）不改，有效照片仍只看 `requires_flag` | 现有拍照点 | P3 |
+| 5 | **回声点 `requires_tune` + `set_flags`**：`updateEchoSpots` 里，`requires_tune` 的回声点只在 `markedUntil > now` 时触发；触发时执行 `set_flags`。现在的回声点逻辑不分层，现实层可以直接用 | 现有调频标亮 `markedUntil` | P3 |
+| 6 | **推论与 flag**：`deduce_fourth_gray_spot` 走现有推论流程；`flag_knows_soda_spot` 设上时，完成 `obj_find_fourth_spot`（如果有）、加 `obj_photo_soda`。第 5 段漏拍保护缺 `photo_soda_sign` 时也设这个 flag | 现有 `effects` | P3 |
+| 7 | **附属目标**：`objectives.json` 支持 `optional: true`（任务栏灰色小字；求提示时排在主目标之后，slice_flow §7）。小地图 / 边缘箭头照常用 `target` | 现有目标 + GDD #46/#56 指引 | P2、P3、P5 |
+| 8 | **修理适用 `switch`**：`startRepair` 和交互分支里，`switch` 的 `state: broken` 走修理（3 s，被标记 1.5 s），修好后进入 `repaired_state`（默认 `off`）。坏的开关不能拉，交互提示"坏了。也许琼能修好。" | 现有修理 | P5 |
+| 9 | **开关 `auto_off_s`**：开关打开时记下到期时间（存进对象状态，随存档）；到期自动关回，整条电路熄灭，播 `on_auto_off_radio`。计时中再下"开灯"指令就重新计满；手动再拉一次就是关 | 现有 `setCircuit` | P5 |
+| 10 | **对讲机开灯找到坏开关**：systems §9.3 第 1 条找开关时，`broken` 的开关回答"这灯坏了。"（现在只有坏灯这样回答）。成功时照常 `onCommandLight`，director 在这里加附属目标完成判断即可 | 现有 §9.3 指令 | P5 |
+| 11 | **HUD 倒计时**：暗面里有 `auto_off_s` 电路亮着时，在门电量条旁显示灯泡图标 + 剩余秒数，最后 5 s 闪 | 现有门电量 HUD | P5 |
+| 12 | **白洞**：`real_to_dark` 的 `lamp` 在暗面投安全区，现在已经实现（光照约 1748 行、`safeZones`）。只需确认**电路驱动**的现实灯开关后，暗面安全区缓存（`safeCache`）当帧刷新，"脚下亮灯 → RETREAT"对它生效 | 现有 | P5 |
+| 13 | 测试：①车库 6 步的每种错误顺序都不会卡（相纸能无限重来）；②两条路线都能设 `flag_knows_soda_spot`，没设时拍照点不高亮但拍了有效；③6.2 叫灯后站在 (33,6) 不会被抓，20 s 后跳闸；守门锁定（#40）下"叫琼：回来"仍然置灰 | vitest + 手动 | 全部 |
+
+不需要：新地图、新怪物、新检查点、推箱子、新 d20。
+
+### 7.3 美术
+
+| 素材 | 规格 | 优先级 |
+|---|---|---|
+| `st_lamp_gray_safelight_on` / `_off` | 车库墙上的小安全灯。`on`：暗红灯罩 + 小范围红色光晕（光晕画在图里，manifest 写 `origin: [0.5, 0.5]` 让光晕以格子中心铺开，GDD #58）；`off`：灯罩灰白。每格 64 像素，图约 128×128（display 32×32）。只有现实层 | 必需 |
+| `st_lamp_forest_floodlight_on` / `_off` | 铁丝网北侧的探照灯杆，约 1×3 格高（图 64×192，display 16×48），底边中点对齐 (33,7) 格下沿。`on`：灯头亮、朝南有一道光束（画在图里）；`off`：灯头暗。只有现实层（暗面白洞由程序画）。如果整图背景里已经画了灯杆，只要灯头的 on/off 两种 | 必需 |
+| 背景补画 | 只在整图背景里没有探照灯杆时，按 GDD #59 第 (5) 条在 `bg_map_forest_edge_real` 的 (33,5)–(33,7) 补一根灯杆，再由状态图盖住灯头。暗面背景不用改 | 视情况 |
+| `st_lamp_gray_garage_on` / `_off` | 车库顶灯。可以先用通用吊灯贴图，不急 | 可选 |
+| `icon_item_exposed_paper` | 背包图标：一张白色相纸。和其他道具图标同规格。没有时先借用 `icon_item_film_roll` | 可选 |
+| 线索卡图 `photo_ezra_contact_sheet` | 汽水招牌的黑白照片，人行道上一块灰斑被红蜡笔圈出，旁边一行看不清的手写字（**图里不放可读文字**，GDD #59 第 (3) 条）。没有图时线索卡只用文字 | 可选 |
+
+### 7.4 剧情（要定稿的 ✎ 文字）
+
+| 条目 | 用在 | 草稿 |
+|---|---|---|
+| 琼进车库台词 | P2 | "这是以斯拉的小暗房。放大机下面好像还压着一张没冲的相纸。" |
+| `inspect_gray_garage_tray` | P2 | "三只显影盘，药水还没倒掉。" |
+| 放大机取相纸（成功 / 开着白灯） | P2 | "放大机下压着一张曝过光的相纸。" / "白光一照，相纸一下子全黑了。" |
+| 显影盘（太黑 / 太亮 / 显影演出） | P2 | "太黑了，什么都看不见。" / "白光一照，相纸一下子全黑了。" / 显影演出 2–3 句 |
+| 安全灯没包红纸 | P2 | "灯泡是白的，开了也是白光。" |
+| `clue_ezra_contact_sheet` | P2 | 标题"以斯拉的最后一张"；摘要"汽水招牌下的灰斑，被圈了出来，写着'第四个'"；详情见 §2 P2 |
+| `clue_gray_spot_photos` 详情（改一句） | P3 | 写明"三块灰斑都在学校暗房附近"，"第四个"才读得通 |
+| `deduce_fourth_gray_spot` 标题 + 3 级提示 | P3 | "汽水招牌下面也有一块灰斑：以斯拉知道那里也有'门'。" 提示见 slice_flow 第 3.2 段 |
+| `radio_ezra_echo_soda` | P3 | "……汽水……底下……你拍……拍下来……" |
+| 目标文本 | P2、P3、P5 | `obj_garage_darkroom`"冲出以斯拉留下的相纸"；`obj_find_fourth_spot`"以斯拉圈出来的'第四个'在哪？"；`obj_photo_soda`"去汽水招牌下面拍一张"；`obj_floodlight`"到墙下叫琼开探照灯" |
+| 车库 3 级提示 | P2 | 见 slice_flow 第 3.1 段 |
+| `inspect_forest_floodlight_wire` | P5 | "一根旧电线从小屋顶上一路拉到铁丝网那边的探照灯。电闸锈死了。" |
+| 琼修好电闸 | P5 | "修好了。灯在铁丝网外面，现实里的灯，在那边会变成亮着的地方。你们到了墙下叫我。" |
+| `radio_june_breaker_tripped` | P5 | "灯跳了！" |
+| 探照灯 3 级提示 | P5 | 见 slice_flow 第 6.2 段 |
+| 第 3 段大纲 | P2、P3 | chapter1 第 3 段第 6 条（车库冲洗间）、"解锁"一行改成：红玻璃纸在车库暗房里用一次；汽水招牌拍照点要推出来（`flag_knows_soda_spot`）才高亮 |
+| 图例表补"熊" | （P1，暂缓） | chapter1 §4.3 加一行"熊 `sym_bear` = 强敌"。P1 暂缓，这条可以等以后 |
+
+请保留：印样上的"第四个"这个说法（P3 的推理靠它）。
+
