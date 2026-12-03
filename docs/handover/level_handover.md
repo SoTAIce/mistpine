@@ -42,3 +42,47 @@
 **浏览器验证**（`?debug` + testkit 的 jump / target()）：11 个段落开头的 HUD 文字和箭头目标一致；seg4d 依次走出暗房 → 南走廊 → 西走廊 → 长走廊 → 读黑板，文字和箭头逐步切换；4.4 之后在现实暗房、走廊里指向正门，到前院后改指主街出口。
 
 **已知风险**：`ev_felix_lured` 要两只叠影同时在灯下 EDGE_WAIT 才会设。如果玩家只引开一只就走，箭头会一直停在路灯上（目标照样能完成，只是箭头没跟上）。
+---
+
+# 谜题 P2 / P3 / P5 的关卡物件（2026-12-03，分支 `claude/level-puzzles`）
+
+依据：`docs/mechanics/puzzles_ch1.md` §7.1、GDD §11 #60。改的是 `src/tools/levels/maps/{gray_house,main_street,forest_edge}.mjs` 和 `build_ch1.mjs`（自检），JSON 由 `npm run maps:ch1` 重新生成。
+
+## 对位方法（整图背景）
+背景每格 64 像素 = 世界 16 单位（1 单位 = 4 像素），左上角对齐地图原点。脚本里点对象写 `格×16+8`，可以写小数格。偏差 ≤ 2 单位算对上。
+**交互距离**：`GameScene.findCandidate` 是"物件点离玩家，或离玩家朝向前方 12 单位的点 ≤ 14 单位"。所以物件点画在墙上、玩家站不到旁边时，就算 `validate` 说"相邻格可达"也可能按不到；新加的自检按这条真实规则算。
+验证：`build_ch1.mjs` 全 OK → `npm test` → `node docs/story/tools/validate_story.mjs` → `npm run build` + `npx vite preview` → `/?debug&testkit`，标题界面 `tap('E')` 几次开局，`jump('seg1')`，再 `S().loadMap(地图, null, 'layer_real')`、`S().showCollision = true` 截图对照背景。
+
+## 新增 / 改动的物件
+
+| 地图 | ID | 类型 | 格坐标（世界单位） | 说明 |
+|---|---|---|---|---|
+| 格雷家 | `lamp_gray_garage` | lamp | (34,12) → (552,200) | 白顶灯，layer_only，on，r64，`circuit_gray_garage` |
+| 格雷家 | `switch_gray_garage` | switch | (32,12) → (520,200) | 门洞右手边，从 (32,11) 交互 |
+| 格雷家 | `lamp_gray_safelight` | lamp | **(35,8)** → (568,136) | 红安全灯，off，r40，`color: red`，`requires_item`。**背景里灯画在北墙 (37,7)**，下面是冲洗台，玩家够不着；按机制清单放 (35,8)，从 (35,9) 朝上交互。删掉了旧的 `darkroom_safelight_off` 装饰瓦片 |
+| 格雷家 | `inspect_gray_garage_enlarger` | inspect（已有） | (36,9) → **(36,8.5)** = (584,144) | 背景里放大机在冲洗台左上（约 36.4, 8.9 格），y 上移半格；从 (35,9) 朝右交互，不和安全灯抢 |
+| 格雷家 | `inspect_gray_garage_tray` | inspect（新） | **(37.25,9.75)** = (604,164) | 背景里青色药盘约在 (37.5, 9.7)；从 (37,11) 朝上交互。x 用 37.25 是为了让 validate 的格坐标仍落在 (37,10) |
+| 格雷家 | `inspect_gray_garage_cellophane` | inspect（已有） | (37,10) → **(36,10)** | 给显影盘让位；从 (35,10)/(36,11) 交互 |
+| 格雷家 | `trg_gray_garage` | trigger | x32..37 y9..16 | `dark_room_circuit: circuit_gray_garage` |
+| 主街 | `photo_spot_soda_sign` | photo_spot（已有） | (27,7) 不变 | 加 `highlight_flag: flag_knows_soda_spot`；背景里是人行道边，对得上 |
+| 主街 | `echo_main_street_soda` | echo_spot（新） | (27,8) | 马路上；`requires_tune`、`radio_ezra_echo_soda`、`once`、`set_flags: [flag_knows_soda_spot]` |
+| 松林 | `switch_forest_cabin_breaker` | switch（新） | (16,16) | broken → off，`circuit_forest_floodlight`，`auto_off_s: 20`，`on_auto_off_radio: radio_june_breaker_tripped`。到琼守门位 35.8 px |
+| 松林 | `lamp_forest_floodlight` | lamp（新） | (33,7) | real_to_dark，off，r48，`unreachable_ok`（铁丝网北侧，现实够不着）。白洞罩住烧印站位 (33,6)，离环线最近 112 px |
+| 松林 | `inspect_forest_floodlight_wire` | inspect（新） | **(19,13)**（清单写 17,13） | (17,14) 是工作台，站不到旁边，(17,13) 按不到；挪到 (19,13)，从 (19,14) 朝上交互，不和吊钩 (18,13) 抢 |
+
+## 自检（`build_ch1.mjs` 末尾"谜题自检 P2/P3/P5"）
+1. 电闸 ↔ 琼守门位 ≤ 40 px（现在 35.8）。
+2. 探照灯 48 px 圆包含 (33,6)，和 `path_forest_dark_loop` 每段的距离 > 48（现在 112）。
+3. 车库 5 个物件 + 电闸 + 电线：至少有一个非实心格，按 findCandidate 规则交互得到（`--preview` 会打印站位）。
+
+## 和背景对不上、要美术补的
+- **车库安全灯**：背景画在北墙 (37,7)，交互点在 (35,8)。请在 (35,7)–(35,8) 的北墙上重画安全灯，或者把背景里那盏去掉，状态图 `st_lamp_gray_safelight_on/_off` 画在 (35,8)。
+- **车库墙与碰撞**：背景里车库北墙下沿在 y=8.0，(34,8)、(35,8) 画的是地板，碰撞把第 8 行整行算墙；冲洗台画在 (36–37, 8–10.3)。格雷家正在返工，等美术定稿再一起对。
+- **车库顶灯、开关、松林电闸**：背景里都没画，用对象精灵叠加（顶灯有 `st_lamp_gray_garage_*`，电闸和车库开关目前没有专门的状态图，要美术补）。
+- **探照灯杆**：松林背景 (33,5)–(33,7) 是空草地，需要按 GDD #59 (5) 补画灯杆；注意 (33.8–35, 4.6–5.8) 有块石头，(29.5–32.6, 4–8) 有棵松树。
+- 顺带记一笔，没改：松林背景里的树和脚本 `pine()` 碰撞位置不全对应（例如背景 (30.5, 7.8) 有树，碰撞的松树在 (37,9)、(39,3)、(11,6)），之后整张图对位时再处理。
+
+## 其他
+- 剧情校验报 1 个错误：`echo_main_street_soda` 引用的对讲机 `radio_ezra_echo_soda` 还不存在（剧情会话写文本、数据加进 radio 表后就会消失）。`radio_june_breaker_tripped` 校验器不检查，同样还没有。
+- 本分支没有之前 `claude/level-bg-align` 的后屋/照相馆/松林铁丝网对位（总控说那条分支已被重做替代）。
+- 2026-12-03 补记：按总控重新派单，本批改到基于 `origin/claude/code-v3-background-57c440` 0e94930 的新分支 `claude/level-puzzles` 上（cherry-pick，旧的 `claude/mech-puzzles` 基线不用了）。HANDOVER 0.11 的三条提示待办（`obj_school_darkroom` 方位、`obj_school_dark` 柜门、`obj_find_out` 警局门口）在上面"提示和指引修正"一节已处理，本批跳过。`check_guides.mjs`：0 个 ✗。
