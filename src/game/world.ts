@@ -70,6 +70,13 @@ export class WorldMap {
     this.buildTilemap();
     this.buildBackgrounds();
     for (const def of parsed.objects) this.addObject(def);
+    // 开关没写 on：按电路上的灯推断默认值（车库开关和开着的顶灯一致），存档差量也按这个默认算
+    for (const o of this.objects.values()) {
+      if (o.def.type !== 'switch' || 'on' in o.def.props || !o.def.props.circuit) continue;
+      const lit = [...this.objects.values()].some((l) => l.def.type === 'lamp' && l.def.props.circuit === o.def.props.circuit && l.defaults.state === 'on');
+      o.defaults.on = lit;
+      if (!('on' in o.s)) o.s.on = lit;
+    }
     parsed.tiles.dark_moss?.forEach((v, i) => { if (v >= 0) this.moss.set(i, { lit: 0, open: 0, regrow: 0 }); });
   }
 

@@ -1131,7 +1131,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       case 'switch': {
         // P5：坏开关走修理（systems §2.3）；不会修的人只看一眼
         if (o.s.state === 'broken') { this.startRepair(o); break; }
-        this.flipSwitch(o, !o.s.on, v);
+        this.flipSwitch(o, !this.switchOn(o), v);
         this.hud.toast(o.s.on ? '啪——灯亮了' : '灯灭了');
         break;
       }
@@ -1151,6 +1151,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         break;
       }
     }
+  }
+
+  /** 开关当前是否合上：地图没写 on 时，按这条电路上有没有灯亮着推断（车库开关和亮着的顶灯一致） */
+  switchOn(o: WObj): boolean {
+    if (typeof o.s.on === 'boolean') return o.s.on;
+    const c = o.def.props.circuit;
+    return !!c && [...this.world!.objects.values()].some((l) => l.def.type === 'lamp' && l.def.props.circuit === c && l.s.state === 'on');
   }
 
   /** 拉开关：切整条电路；带 auto_off_s 的开关（P5 电闸）记下跳闸时间（按游戏时间，随存档） */
@@ -2322,7 +2329,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (sw) {
       if (sw.s.state === 'broken') { say('这灯坏了。'); return; }
       // 计时中再叫"开灯"：重新计满（P5）
-      if (!!sw.s.on === on && !(on && sw.def.props.auto_off_s)) { say(on ? '已经开着了。' : '已经关了。'); return; }
+      if (this.switchOn(sw) === on && !(on && sw.def.props.auto_off_s)) { say(on ? '已经开着了。' : '已经关了。'); return; }
       this.flipSwitch(sw, on, m.layer);
       if (m.layer === 'layer_dark' || w.existsIn(sw, 'layer_dark')) this.noise.emit(sw.def.x, sw.def.y, 'layer_dark', TU.noise.door, sw.def.id);
       say(on ? '好，开了。' : '好，关了。');

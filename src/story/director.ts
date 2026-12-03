@@ -794,7 +794,7 @@ export class Director {
   private restoreGarage(): void {
     const w = this.s.world;
     const sw = w?.obj('switch_gray_garage');
-    if (sw && !sw.s.on && sw.def.props.circuit) this.s.flipSwitch(sw, true, this.s.viewLayer);
+    if (sw && !this.s.switchOn(sw) && sw.def.props.circuit) this.s.flipSwitch(sw, true, this.s.viewLayer);
   }
 
   private makeCabinGate(): void {

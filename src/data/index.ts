@@ -118,7 +118,7 @@ export type GameData = typeof DATA;
  * 关卡分支（claude/level-puzzles）还没合进来时，目标暂时指向的物件。
  * 合并关卡后删掉这几项，让"目标物件存在"的检查照常生效。
  */
-export const AWAITING_LEVEL_OBJECTS = new Set<string>(['map_forest_edge:switch_forest_cabin_breaker']);
+export const AWAITING_LEVEL_OBJECTS = new Set<string>(); // 2026-12-03 关卡 P2/P3/P5 物件已合并，清空
 
 export function validateData(data: GameData = DATA): string[] {
   const warnings: string[] = [...mapCollect.warnings];
