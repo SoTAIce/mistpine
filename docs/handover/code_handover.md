@@ -216,3 +216,24 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 5. 学校地图左上角有一块黑色区域，是该地图本身没有瓦片的区域，不是这次改动造成的。
 6. 世界里的 `add.text`（烧印符号缺帧时的 fallback）在 6 倍镜头下会偏糊，目前只有美术缺帧时才用到。
 7. 没做低配机降分辨率的选项（固定 1920×1080 渲染再缩放）。
+
+### 2026-12-03 程序会话：合并美术铺开分支 + 已知问题补完（分支 `claude/code-v3-background-57c440`）
+**已知问题 1、2、6、7 已解决；3 补了抽查。** 构建、`npx tsc --noEmit` 通过，`npm test` 80 项全过（新增 5 项）。
+
+| 项 | 做法 / 结果 |
+|---|---|
+| 合并 `claude/art-bg-rollout` | 无冲突。琼现在用 `spr_june_c*`（现实和暗面都生效），后屋 `bg_map_backroom_real/dark`（1280×768，display 320×192）正常加载，无警告 |
+| 后屋验证 | 生产构建 `vite preview` + Playwright 1920×1080 + `?testkit`，`jump('seg1')`。打开 `S().showCollision`：台球桌、街机、凳子、木箱、四面墙边、后门缺口、右墙门洞都和碰撞格吻合，没有错位。现实 / 暗面切换正常，三人暗面精灵（`_c_dark`）正常，比例一致（24×36） |
+| 给美术的清单（已发总控） | ① `lamp_backroom_ceiling` 是旧美术的黄色落地灯方块，立在台球桌上沿，和背景不搭，应改成顶灯光晕；② 管理员 `npc_gus_albright` 还是旧像素人；③ 后门 / 前门（`door_locked`）没有门板叠加精灵；④ 暗面背景很黑，街机和木箱几乎看不见；⑤（关卡）线索板和台球桌的 inspect 点比物体中心偏左约半格 |
+| 拍照取景框 | 在主街第 2 段给 `item_dad_camera` 后 `S().toggleCamera()`，截图确认：四角框 + 十字准心居中于瞄准点（角色前方 28 世界单位、手的高度），提示条正常。1920×1080 和 1280×720（`?lowres`）都验证过 |
+| 世界文字 | `monster.ts` 的"））））"和 `GameScene` 的烧印符号 fallback 文字，`resolution` 从 4 改成 `ZOOM`（高清 6，低配 4），文字贴图和屏幕像素一一对应 |
+| 低配选项 `?lowres` | `core/units.ts`：`canvasSpec(lowres)` 纯函数 + `lowResForced()`；`CANVAS_W/H`、`ZOOM`、`SCREEN_OX/OY` 随档位在启动时算一次。`?lowres` 开启并写入 localStorage（`mistpine_lowres`），`?lowres=0` 关闭并清除，没参数读记忆。低配 = 1280×720，ZOOM = 4，视野仍是 320×180 世界单位。换档要刷新页面。设置菜单里没有开关（游戏里还没有设置界面）。屏幕空间偏移公式和光照遮罩（画布分辨率 RenderTexture 缩 1/ZOOM 摆在 SCREEN_O）两档都通过单测，并在浏览器里看过：低配主街的取景框、暗面光圈、目标箭头位置都对 |
+| 单测 | `v3.test.ts` 新增 5 项：两档规格（视野不变、ZOOM 整数）、两档屏幕空间偏移、光照遮罩公式、`?lowres` 网址和记忆、单测环境默认高清档 |
+| 回归抽查 | `jump` 到 seg3（格雷家）、seg5（照相馆）、seg6o（北岭外围，暗面）：地图正常加载，旧瓦片 + 新角色精灵，控制台无报错。交互：seg3 `door_gray_front`、`inspect_gray_phone` 能用；seg5 柜台 inspect 弹出对白；seg6o 暗面电池拾取、水塔 inspect 对白正常。seg3 的 `inspect_gray_kitchen_table`、`inspect_gray_flyers`、`inspect_ezra_*` 被 testkit 判"不可达"（房间在门后），**对 main 的构建跑同样脚本结果一致，不是回归**，只是没打开门所以没走进去 |
+
+### 仍然没做
+- 没做完整通关回归，也没测 6.3 追逐和尾声。
+- seg3 门后房间的交互没测（要先开门，testkit 的 `use` 不会开门）。
+- 设置菜单里没有低配开关（游戏里还没有设置界面）；目前只能用网址。
+- 旧美术的门、灯、NPC 仍和新背景风格不一致，等美术铺开。
+- 低配档没在真正的低配机上测过帧率，只验证了画面和公式。
