@@ -52,15 +52,26 @@ export class Minimap {
   constructor() {
     this.canvas = h('canvas', { width: String(CW), height: String(CH), class: 'mm-canvas' });
     this.label = h('div', { class: 'mm-label' });
-    this.el = h('div', { class: 'hud-minimap' }, this.canvas, this.label);
-    uiRoot().append(this.el);
+    // 右上角的 ×：直接点掉小地图；关掉后右下角留一个小按钮，点它或按 N 再打开（GDD #62）
+    const close = h('div', { class: 'mm-close', title: '隐藏小地图（N）' }, '×');
+    close.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.toggle(); });
+    this.el = h('div', { class: 'hud-minimap' }, this.canvas, close, this.label);
+    this.chip = h('div', { class: 'mm-chip hidden', title: '显示小地图（N）' }, '🗺 小地图 N');
+    this.chip.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.toggle(); });
+    uiRoot().append(this.el, this.chip);
     this.setShown(false);
   }
 
-  toggle(): boolean { this.on = !this.on; writeMinimapSetting(this.on); return this.on; }
+  private chip: HTMLElement;
+  private shown = false;
+  toggle(): boolean { this.on = !this.on; writeMinimapSetting(this.on); this.setShown(this.shown); return this.on; }
 
   /** shown：当前场景允许显示（有地图、没有过场等）；最终是否可见还要看玩家开关 */
-  setShown(shown: boolean): void { this.el.classList.toggle('hidden', !(shown && this.on)); }
+  setShown(shown: boolean): void {
+    this.shown = shown;
+    this.el.classList.toggle('hidden', !(shown && this.on));
+    this.chip.classList.toggle('hidden', !(shown && !this.on));
+  }
 
   update(dt: number, info: MinimapInfo): void {
     this.el.classList.toggle('negative', info.dark);

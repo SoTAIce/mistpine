@@ -24,6 +24,7 @@ import { Director } from '../story/director';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
 import { CloseupModal } from '../ui/closeup';
+import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, WRONG_LINK_QUIPS, pick } from '../story/quips';
 import { DialogueLog } from '../core/dialogue_log';
 import { LogModal, type PortraitLook } from '../ui/log_view';
@@ -57,6 +58,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   inp!: InputMap;
   hud!: Hud;
   minimap!: Minimap;
+  keyGuide!: KeyGuide;
   touch!: TouchControls;
   modals!: ModalStack;
   debug!: DebugPanel;
@@ -155,6 +157,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.inp = new InputMap(this.input.keyboard!, DATA.bindings, debugAllowed());
     this.hud = new Hud();
     this.minimap = new Minimap();
+    this.keyGuide = new KeyGuide();
     this.modals = new ModalStack();
     this.lighting = new Lighting(this);
     this.cameras.main.setZoom(ZOOM);
@@ -1541,6 +1544,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private updateMinimap(dt: number): void {
     const shown = !!this.world && this.hud.visible && !this.modals.open && this.cutscene <= 0 && !this.transitioning && !this.cameraUp && !this.aim;
     this.minimap.setShown(shown);
+    this.keyGuide.setShown(shown && !this.hud.touchKeys);
     if (!shown || !this.minimap.on) return;
     const m = allParsed().get(this.world!.id);
     if (!m) return;
@@ -1670,11 +1674,18 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       }
       items.push({ label: `目标指引：${this.guideOn ? '开' : '关'}`, desc: '箭头指向当前目标，目标在画面里时头顶有标记', action: () => { this.guideOn = !this.guideOn; writeGuideSetting(this.guideOn); } });
       items.push({ label: `小地图：${this.minimap.on ? '开' : '关'}`, right: 'N', desc: '右下角的手绘小地图', action: () => { this.minimap.toggle(); } });
+      items.push({ label: `按键提示：${this.keyGuide.on ? '开' : '关'}`, desc: '左下角的常用按键提示条（触屏时不显示）', action: () => { this.keyGuide.toggle(); } });
+      items.push({ label: '操作说明', desc: '所有按键和触屏按钮', action: () => this.openControls() });
       items.push({ label: `轻松潜行：${this.easyStealth ? '开' : '关'}`, desc: '叠影速度 −20%，声波扩张 −25%', action: () => { this.easyStealth = !this.easyStealth; } });
       items.push({ label: '回到标题', action: () => { this.modals.closeAll(); this.showTitle(); } });
       return items;
     }, { title: '暂停' });
     this.modals.push(menu);
+  }
+
+  private openControls(): void {
+    const touch = this.hud.touchKeys;
+    this.modals.push(new ListMenu(this.modals, () => CONTROLS.map(([k, t, what]) => ({ label: touch ? t : k, right: what } as MenuItem)), { title: touch ? '操作说明（触屏）' : '操作说明（键盘）', foot: touch ? '点 返回 关闭' : 'Esc 关闭　手柄：左摇杆移动，A 互动，Start 暂停' }));
   }
 
   private openInventory(): void {
