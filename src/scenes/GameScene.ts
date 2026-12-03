@@ -21,6 +21,7 @@ import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { dirToFacing } from '../game/facing';
 import { canSwitchAcross, crossGoers, strandedMembers } from '../game/party_rules';
+import { autoOffDue, echoArmed, lampPull, photoHighlighted, pickHintObjective, roomDarkAlpha } from '../game/puzzles';
 import { Director } from '../story/director';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
@@ -32,7 +33,7 @@ import { LogModal, type PortraitLook } from '../ui/log_view';
 import { SketchMapModal } from '../ui/sketch_map';
 import { Minimap } from '../ui/minimap';
 import { TouchControls, type TouchMode } from '../ui/touch';
-import { activeObjective, allEdges, allParsed, currentTarget, displayName, guidePoint, overviewLayout } from '../game/guide_runtime';
+import { activeObjective, allEdges, allParsed, currentTarget, displayName, guidePoint, mainFirst, overviewLayout, sideObjectives } from '../game/guide_runtime';
 import { arrowPlacement } from '../world/guide';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
@@ -433,6 +434,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const locked = !ctl || !!this.aim || !!this.channel || !!this.hold || !!this.peek || a.hidden || a.swapping > 0;
     this.moveActive(dt, locked);
     this.recallStranded();
+    this.updateAutoOff();
     this.updateFollowers(dt);
     this.updateGuard();
 
@@ -1037,10 +1039,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       case 'pickup': return s.taken ? null : '拾取';
       case 'pebble_pile': return '捡石子';
       case 'door': return s.open ? '关门' : '开门';
-      case 'switch': return '拉开关';
+      case 'switch': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : '拉开关';
       case 'hide_spot': return '躲藏';
       case 'gate': return s.state === 'open' ? '穿过' : s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : '查看';
-      case 'lamp': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : null;
+      case 'lamp': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : o.def.props.requires_item || o.def.props.pull_cord ? '拉灯绳' : null;
       case 'door_locked': return s.open ? null : '查看';
       case 'device': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : null;
       case 'burn_spot': return '查看';
@@ -1059,9 +1061,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         this.hold.noiseT -= dt;
         if (a.layer === 'layer_dark' && this.hold.noiseT <= 0) { this.noise.emit(a.x, a.y, 'layer_dark', DATA.abilities.ability_tune.repair.noise_per_sec_in_dark, 'repair'); this.hold.noiseT = 1; }
         if (this.hold.t >= this.hold.need) {
-          const st = String(o.def.props.repaired_state ?? (o.def.type === 'gate' ? 'open' : 'on'));
-          this.world!.setObj(o.def.id, { state: st }, this.viewLayer);
-          this.hud.toast(`${a.name}修好了${o.def.type === 'gate' ? '红光点' : o.def.type === 'device' ? '它' : '灯'}`);
+          const st = String(o.def.props.repaired_state ?? (o.def.type === 'gate' ? 'open' : o.def.type === 'switch' ? 'off' : 'on'));
+          // 开关修好后不算"坏"了，开 / 关看 on（repaired_state: on 就直接合闸）
+          this.world!.setObj(o.def.id, o.def.type === 'switch' ? { state: 'ok', on: st === 'on' } : { state: st }, this.viewLayer);
+          this.hud.toast(`${a.name}修好了${o.def.type === 'gate' ? '红光点' : o.def.type === 'device' ? '它' : o.def.type === 'switch' ? '电闸' : '灯'}`);
           this.hold = null;
           this.director.onRepaired(o);
         }
@@ -1126,18 +1129,53 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         break;
       }
       case 'switch': {
-        const on = !o.s.on;
-        w.setObj(o.def.id, { on }, v);
-        w.setCircuit(String(p.circuit), on, v);
-        this.hud.toast(on ? '啪——灯亮了' : '灯灭了');
+        // P5：坏开关走修理（systems §2.3）；不会修的人只看一眼
+        if (o.s.state === 'broken') { this.startRepair(o); break; }
+        this.flipSwitch(o, !o.s.on, v);
+        this.hud.toast(o.s.on ? '啪——灯亮了' : '灯灭了');
         break;
       }
       case 'hide_spot': this.enterHide(a, o); break;
       case 'gate': this.interactGate(o); break;
-      case 'lamp':
-        if (o.s.state === 'broken') this.startRepair(o);
+      case 'lamp': {
+        if (o.s.state === 'broken') { this.startRepair(o); break; }
+        if (!p.requires_item && !p.pull_cord) break;
+        // P2：带 requires_item 的灯（车库安全灯）先要装上道具；拉绳直接开关（不接电路）
+        const item = p.requires_item ? String(p.requires_item) : undefined;
+        const fittedFlag = `flag_${o.def.id}_fitted`;
+        const act = lampPull(item, this.state.hasFlag(fittedFlag), !!item && this.state.itemCount(item) > 0);
+        if (act === 'need_item') { this.say(String(p.requires_item_text ?? '缺了点什么。')); break; }
+        if (act === 'fit') { this.state.setFlag(fittedFlag); this.director.onLampFitted(o); break; }
+        w.setObj(o.def.id, { state: o.s.state === 'on' ? 'off' : 'on' }, v);
+        this.director.onLampPulled(o);
         break;
+      }
     }
+  }
+
+  /** 拉开关：切整条电路；带 auto_off_s 的开关（P5 电闸）记下跳闸时间（按游戏时间，随存档） */
+  flipSwitch(o: WObj, on: boolean, view: LayerId): void {
+    const w = this.world!;
+    const sec = Number(o.def.props.auto_off_s ?? 0);
+    w.setObj(o.def.id, { on, off_at: on && sec > 0 ? Math.round((this.playTime + sec) * 10) / 10 : undefined }, view);
+    w.setCircuit(String(o.def.props.circuit), on, view);
+  }
+
+  /** 到期自动跳闸（P5）：整条电路熄灭，播 on_auto_off_radio */
+  private updateAutoOff(): void {
+    const w = this.world!;
+    for (const o of w.objects.values()) {
+      if (o.def.type !== 'switch' || !autoOffDue(!!o.s.on, o.s.off_at as number | undefined, this.playTime)) continue;
+      this.flipSwitch(o, false, this.viewLayer);
+      const r = o.def.props.on_auto_off_radio;
+      if (r) this.radio(String(r));
+    }
+  }
+
+  /** 正在倒计时的自动跳闸开关（HUD 用） */
+  private autoOffRemaining(): number | null {
+    for (const o of this.world?.objects.values() ?? []) if (o.def.type === 'switch' && o.s.on && typeof o.s.off_at === 'number') return Math.max(0, (o.s.off_at as number) - this.playTime);
+    return null;
   }
 
   private startRepair(o: WObj): void {
@@ -1879,9 +1917,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       cooldown: m.ability_cooldown,
       extra: m === a && m.swapping > 0 ? '换电池…' : undefined,
     })));
-    const objective = activeObjective(this.state.d.objectives.active, this.objDone)?.text ?? '';
+    const cur = activeObjective(this.state.d.objectives.active, this.objDone);
+    const objective = cur ? `${DATA.objectives[cur.obj]?.optional ? '（可选）' : ''}${cur.text}` : '';
     // 拍照/烧印的取景提示由 render 覆盖
-    this.hud.setTop(this.viewLayer === 'layer_dark', this.world!.displayName, objective, this.peek ? '窥视中' : '');
+    this.hud.setTop(this.viewLayer === 'layer_dark', this.world!.displayName, objective, this.peek ? '窥视中' : '', sideObjectives(this.state.d.objectives.active, this.objDone));
     let prompt: string | null = null;
     if (this.aim) prompt = `<b>方向键</b> 移动准星　<b>R/E</b> ${this.aim.ability === 'ability_mark' ? '标记' : '发射'}　<b>Esc</b> 取消${this.aim.snap ? '　→ 已锁定目标' : ''}`;
     else if (this.hold) prompt = `修理中…… ${Math.floor((this.hold.t / this.hold.need) * 100)}%`;
@@ -1902,7 +1941,16 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
     // ── 灯光 ──
     const tod = this.todOverride ?? w.timeOfDay;
-    const alpha = dark ? 0.93 : tod === 'night' ? 0.8 : tod === 'prologue' ? 0.9 : tod === 'dusk' || tod === 'evening' ? 0.45 : 0;
+    let alpha = dark ? 0.93 : tod === 'night' ? 0.8 : tod === 'prologue' ? 0.9 : tod === 'dusk' || tod === 'evening' ? 0.45 : 0;
+    // P2：现实层局部暗房（触发区写 dark_room_circuit，电路上没有灯亮着时套 0.85 黑暗）
+    if (!dark) {
+      const room = w.parsed.triggers.find((t) => t.props.dark_room_circuit && this.inRect(this.active, t));
+      if (room) {
+        const c = String(room.props.dark_room_circuit);
+        const lit = [...w.objects.values()].some((o) => o.def.type === 'lamp' && o.def.props.circuit === c && o.s.state === 'on');
+        alpha = roomDarkAlpha(alpha, true, lit);
+      }
+    }
     const shapes: LightShape[] = [];
     const red: { x: number; y: number; r: number }[] = [];
     for (const m of this.members) if (m.layer === view && !m.hidden) shapes.push({ kind: 'circle', x: m.x, y: m.y - Math.round(m.height * 0.35), r: TU.flashlight.ambient_radius, strength: 0.8 });
@@ -1914,7 +1962,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     for (const o of w.objects.values()) {
       const t = o.def.type, r = Number(o.def.props.radius ?? px(48));
       const exists = w.existsIn(o, view);
-      if ((t === 'lamp' || t === 'lamp_faulty') && o.s.state === 'on' && (exists || (dark && o.def.sync === 'real_to_dark'))) shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r });
+      if ((t === 'lamp' || t === 'lamp_faulty') && o.s.state === 'on' && (exists || (dark && o.def.sync === 'real_to_dark'))) {
+        shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r });
+        if (o.def.props.color === 'red' && exists) red.push({ x: o.def.x, y: o.def.y, r }); // 红色安全灯：光圈画成暗红
+      }
       if (t === 'lamp_faulty' && o.flicker > 0 && exists && Math.floor(this.now * 8) % 3 !== 0) shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r, strength: 0.7 });
       if (t === 'gate' && exists && (o.s.state === 'open' || o.s.state === 'unstable')) { shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r: TU.gate.radius }); red.push({ x: o.def.x, y: o.def.y, r: TU.gate.radius + px(6) }); }
     }
@@ -1984,7 +2035,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     // 拍照点（相机举起时高亮）、回声点（调频后显示）、烧印进度
     for (const o of w.objects.values()) {
-      if (o.def.type === 'photo_spot' && this.cameraUp && w.existsIn(o, view) && (!o.def.props.requires_flag || this.state.hasFlag(String(o.def.props.requires_flag)))) {
+      if (o.def.type === 'photo_spot' && this.cameraUp && w.existsIn(o, view) && photoHighlighted(!o.def.props.requires_flag || this.state.hasFlag(String(o.def.props.requires_flag)), o.def.props.highlight_flag ? String(o.def.props.highlight_flag) : undefined, (f) => this.state.hasFlag(f))) {
         g.lineStyle(1, 0xffe080, 0.5 + 0.4 * Math.sin(this.now * 6)).strokeCircle(o.def.x, o.def.y, px(6));
       }
       if (o.def.type === 'echo_spot' && !o.s.done && o.markedUntil > this.now && w.existsIn(o, view)) g.lineStyle(1, 0x9fd0ff, 0.8).strokeCircle(o.def.x, o.def.y, px(4) + px(2) * Math.sin(this.now * 5));
@@ -2143,8 +2194,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     for (const o of w.objects.values()) {
       if (o.def.type !== 'echo_spot' || o.s.done || !w.existsIn(o, a.layer)) continue;
       if (Math.hypot(o.def.x - a.x, o.def.y - a.y) > px(32)) continue;
+      // P3：requires_tune 的回声点要先被琼的调频标亮
+      if (!echoArmed(!!o.def.props.requires_tune, o.markedUntil, this.now)) continue;
       if (!this.director.allowEcho(o)) continue;
       if (o.def.props.once !== false) w.setObj(o.def.id, { done: true });
+      for (const f of (o.def.props.set_flags as string[] | undefined) ?? []) this.state.setFlag(f);
       this.radio(String(o.def.props.radio));
       this.director.onEcho(o);
     }
@@ -2179,7 +2233,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.gatePower = p;
     const june = this.allMembers.get('char_june');
     if (june) june.battery = p;
-    this.hud.setGateBar(anyDark ? `红光门（琼的手电）${Math.ceil(p)}%${p <= 0 ? ' · 闪烁！' : ''}` : null);
+    const lamp = this.autoOffRemaining();
+    const lampTxt = lamp !== null && anyDark ? ` · 💡 探照灯 ${Math.ceil(lamp)}s${lamp <= 5 && Math.floor(this.now * 4) % 2 ? ' ！' : ''}` : '';
+    this.hud.setGateBar(anyDark ? `红光门（琼的手电）${Math.ceil(p)}%${p <= 0 ? ' · 闪烁！' : ''}${lampTxt}` : null);
   }
 
   // ═════════════════════════════ 人类看守（systems §4.8） ═════════════════════════════
@@ -2263,9 +2319,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const lamp = near.find((o) => o.def.type === 'lamp' && !o.def.props.circuit);
     const say = (t: string) => this.time.delayedCall(700, () => this.hud.subtitle(`📻 ${m.name}：${t}`, 3));
     if (sw) {
-      if (!!sw.s.on === on) { say(on ? '已经开着了。' : '已经关了。'); return; }
-      w.setObj(sw.def.id, { on }, m.layer);
-      w.setCircuit(String(sw.def.props.circuit), on, m.layer);
+      if (sw.s.state === 'broken') { say('这灯坏了。'); return; }
+      // 计时中再叫"开灯"：重新计满（P5）
+      if (!!sw.s.on === on && !(on && sw.def.props.auto_off_s)) { say(on ? '已经开着了。' : '已经关了。'); return; }
+      this.flipSwitch(sw, on, m.layer);
       if (m.layer === 'layer_dark' || w.existsIn(sw, 'layer_dark')) this.noise.emit(sw.def.x, sw.def.y, 'layer_dark', TU.noise.door, sw.def.id);
       say(on ? '好，开了。' : '好，关了。');
       this.director.onCommandLight(m.id, sw.def.id, on);
@@ -2290,8 +2347,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.time.delayedCall(700, () => this.hud.subtitle(`📻 ${m.name}：来了。`, 2));
   }
 
+  /** 求提示的目标：主目标优先；主目标的提示已经给到最后一级、或没有主目标时，才轮到附属目标（slice_flow §7） */
   currentHintObjective(): string | null {
-    return this.state.d.objectives.active.find((o) => (DATA.objectives[o]?.hints?.length ?? 0) > 0) ?? null;
+    const withHints = mainFirst(this.state.d.objectives.active).filter((o) => (DATA.objectives[o]?.hints?.length ?? 0) > 0);
+    return pickHintObjective(withHints, (o) => !!DATA.objectives[o]?.optional, (o) => {
+      const d = DATA.objectives[o];
+      if (d.steps && (d.hints?.length ?? 0) >= d.steps.length) return false; // 分步提示不会"用完"
+      return (this.state.d.hints[o]?.tier ?? 0) >= (d.hints?.length ?? 0);
+    });
   }
 
   private hintState(obj: string): { tier: number; last_at: number; started_at: number } {

@@ -157,6 +157,8 @@ export interface ObjectiveDef {
    * 有 steps 时 hints 按步骤一一对应（第 i 步给第 i 条），不再按时间升级。
    */
   steps?: { until: string; text?: string; object?: string; map?: string }[];
+  /** 附属目标（GDD #60 可选谜题）：任务栏灰色小字；指路和求提示都排在主目标之后 */
+  optional?: boolean;
 }
 
 export interface RadioDef {

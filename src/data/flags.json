@@ -288,5 +288,11 @@
   "flag_all_photos_developed": {
     "desc": "两张必需的照片都冲洗出来了",
     "owner": "code"
-  }
+  },
+  "flag_garage_safelight_wrapped": {"desc": "P2：车库安全灯包上了红玻璃纸", "owner": "code"},
+  "flag_lamp_gray_safelight_fitted": {"desc": "P2：安全灯装好了 requires_item（程序通用名，和上一条同时设）", "owner": "code"},
+  "flag_contact_sheet_developed": {"desc": "P2：以斯拉的相纸冲出来了", "owner": "code"},
+  "flag_knows_soda_spot": {"desc": "P3：知道汽水招牌下有第四块灰斑（推论或调频回声）", "owner": "code"},
+  "flag_breaker_repaired": {"desc": "P5：小屋电闸修好了", "owner": "code"},
+  "flag_floodlight_used": {"desc": "P5：叫琼开过一次探照灯", "owner": "code"}
 }

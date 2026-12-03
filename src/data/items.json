@@ -31,12 +31,13 @@
   "item_red_cellophane": {
     "name": "红色玻璃纸", "desc": "安全灯用的滤片。",
     "category": "key", "icon": "icon_item_red_cellophane",
-    "use_on": ["obj_cabin_hook"]
+    "use_on": ["obj_cabin_hook", "lamp_gray_safelight"]
   },
   "item_walkie_talkie": { "name": "对讲机", "desc": "琼改装的，天线很长。", "category": "key", "icon": "icon_item_walkie_talkie" },
   "item_clipboard": { "name": "西奥的写字板", "desc": "线索都记在这里。按 C 打开。", "category": "key", "icon": "icon_item_clipboard" },
   "item_soda": {
     "name": "汽水", "desc": "第二章起：雷恩头痛 −30。", "category": "consumable", "stack_max": 3,
     "use": { "type": "reduce_strain", "amount": 30, "target": "char_wren" }
-  }
+  },
+  "item_exposed_paper": {"name": "曝过光的相纸", "desc": "以斯拉在放大机下压着的最后一张。还没显影，别见白光。", "category": "key", "icon": "icon_item_film_roll", "use_on": ["inspect_gray_garage_tray"]}
 }

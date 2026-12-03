@@ -67,6 +67,7 @@
     "steps": [
       { "until": "flag_met_ruth", "text": "去以斯拉家，和露丝谈谈", "object": "npc_ruth_gray" },
       { "until": "flag_ruth_camera_offered", "text": "看看以斯拉的卧室（书桌、抽屉、墙上的照片），看完回来找露丝", "object": "inspect_ezra_desk" },
+      { "until": "flag_contact_sheet_developed", "text": "在车库暗房冲出以斯拉留下的相纸", "object": "inspect_gray_garage_enlarger" },
       { "until": "flag_has_camera", "text": "让琼修好露丝拿出来的相机", "object": "npc_ruth_gray" }
     ],
     "complete_when": {
@@ -75,6 +76,7 @@
     "hints": [
       "格雷家在主街西头。",
       "先看看以斯拉的卧室，再和露丝聊聊。",
+      "车库在房子东头，是以斯拉的小暗房。把红玻璃纸包在小安全灯上，关掉顶灯再冲。",
       "卧室里的东西都看过之后再找露丝。相机要琼来修。"
     ]
   },
@@ -247,5 +249,9 @@
       "被追上之前，按住 [F] 聚光照它。",
       "冲进小屋，在红光点按 [E]。"
     ]
-  }
+  },
+  "obj_garage_darkroom": {"text": "冲出以斯拉留下的相纸", "optional": true, "target": {"map": "map_gray_house", "object": "inspect_gray_garage_enlarger"}, "complete_when": {"flag": "flag_contact_sheet_developed"}, "hints": ["相纸怕光。以斯拉在家冲照片的时候，这屋里只会开哪盏灯？", "把红玻璃纸包在小安全灯上，再把顶灯关了。", "包灯 → 关顶灯 → 开安全灯 → 从放大机取相纸 → 放进显影盘。"]},
+  "obj_find_fourth_spot": {"text": "以斯拉圈出来的“第四个”在哪？", "target": {"map": "map_backroom", "object": "inspect_backroom_clue_board"}, "complete_when": {"flag": "flag_knows_soda_spot"}, "hints": ["以斯拉为什么要圈出那块灰斑？哈维那卷照片里的灰斑都在哪？", "把哈维的灰斑照片和这张相纸连起来。按 [C] 打开线索板。", "灰斑照片 + 以斯拉的最后一张。"]},
+  "obj_photo_soda": {"text": "去汽水招牌下面拍一张", "optional": true, "target": {"map": "map_main_street", "object": "photo_spot_soda_sign"}, "complete_when": {"flag": "flag_photo_soda_sign"}, "hints": ["汽水招牌在主街中段，冷饮店门口。", "站到招牌下面，按 [Q] 举起相机。", "招牌下面按 [Q]，让取景框中间对准发亮的点，再按 [E]。"]},
+  "obj_floodlight": {"text": "到墙下叫琼开探照灯", "optional": true, "target": {"map": "map_forest_edge", "object": "obj_cabin_hook"}, "steps": [{"until": "flag_breaker_repaired", "text": "让琼修好小屋里的电闸", "object": "obj_cabin_hook"}, {"until": "flag_floodlight_used", "text": "到墙下叫琼开探照灯", "object": "burn_tower_wall"}], "complete_when": {"flag": "flag_floodlight_used"}, "hints": ["那根电线通到铁丝网外的探照灯。现实里的灯，在那边会变成亮着的地方。切到我，按住 [E] 修电闸。", "到了墙下按 [V]，叫我开灯，在亮处烧印。"]}
 }

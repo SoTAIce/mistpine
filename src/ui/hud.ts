@@ -30,13 +30,15 @@ export class Hud {
     }
   }
 
-  setTop(layerDark: boolean, mapName: string, objective: string, extra: string): void {
-    const key = `${layerDark}|${mapName}|${objective}|${extra}`;
+  setTop(layerDark: boolean, mapName: string, objective: string, extra: string, side: string[] = []): void {
+    const key = `${layerDark}|${mapName}|${objective}|${extra}|${side.join('/')}`;
     if (key === this.last.top) return;
     this.last.top = key;
     this.top.innerHTML = '';
     this.top.append(h('span', { class: `layer${layerDark ? ' dark' : ''}` }, `${mapName} · ${layerDark ? '暗面' : '现实'}${extra ? ' · ' + extra : ''}`));
     if (objective) this.top.append(h('div', { class: 'obj' }, `◆ ${objective}`));
+    // 附属目标（可选谜题）：灰色小字
+    for (const t of side) this.top.append(h('div', { class: 'obj side' }, `◇ ${t}`));
   }
 
   /** 触屏时把提示里的键名换成按钮名（GDD §11 #57） */

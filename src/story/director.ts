@@ -7,6 +7,7 @@ import type { Watcher } from '../game/watcher';
 import type { LayerId } from '../types/data';
 import { DATA, isPlaceholderDialogue } from '../data';
 import { HALF_TILE, TILE, px } from '../core/units';
+import { garageEnlarger, garageTray } from '../game/puzzles';
 
 const T = (x: number, y: number) => ({ x: x * TILE + HALF_TILE, y: y * TILE + HALF_TILE });
 
@@ -213,7 +214,8 @@ export class Director {
       if (!this.st.itemCount('item_gm_notebook')) miss.push('书桌上的主持人笔记');
       if (!this.st.itemCount('item_spell_cards')) miss.push('抽屉里的法术卡');
       if (!this.st.hasClue('clue_father_badge')) miss.push('墙上那张照片');
-      if (!this.st.itemCount('item_red_cellophane')) miss.push('车库冲洗台上的东西');
+      if (!this.st.itemCount('item_red_cellophane')) miss.push('车库冲洗台上的红玻璃纸');
+      else if (!this.flag('flag_contact_sheet_developed')) miss.push('车库放大机下那张相纸');
       if (!this.flag('flag_has_camera')) miss.push('露丝说的事');
       else if (!this.flag('flag_photo_ezra_room')) miss.push('在卧室拍张照片');
       if (miss.length && this.once(`gray_leave_remind_${miss.length}`)) {
@@ -221,6 +223,8 @@ export class Director {
         return false;
       }
     }
+    // P2：离开格雷家时，车库顶灯关着就恢复成开（systems §8.3）
+    if (id === 'exit_gray_house_to_main_street') this.restoreGarage();
     // 小俏皮（GDD #61）：从学校出来，奥蒂斯在门口损你们两句
     if (id === 'exit_school_to_main_street' && this.flag('flag_school_dark_done') && this.once('otis_taunt')) {
       const t = s.world?.parsed.triggers.find((z) => z.id === id);
@@ -242,9 +246,17 @@ export class Director {
   onTrigger(id: string, _type: string): void {
     const s = this.s;
     switch (id) {
+      case 'trg_gray_garage':
+        // P2：第一次进车库（露丝同意孩子们随便看之后）
+        if (this.flag('flag_met_ruth') && !this.flag('flag_contact_sheet_developed') && this.once('garage_enter')) this.cut(async () => {
+          await s.sayAsync('这是以斯拉的小暗房。放大机下面还压着一张没冲的相纸。', 'char_june');
+          this.st.addObjective('obj_garage_darkroom');
+        });
+        break;
       case 'trg_main_street_soda_peek':
         if (this.once('soda_peek_hint')) s.hud.toast('招牌的红光一闪一闪……站在这儿按住 X，能窥视另一边。');
-        if (this.flag('flag_has_camera') && !this.flag('flag_photo_soda_sign') && this.once('soda_photo_hint')) s.hud.toast('以斯拉在这儿拍过照。按 Q 举起相机试试。');
+        // P3：推出"第四个"之后才提示，免得剧透（story_handover 交给程序 #1）
+        if (this.flag('flag_knows_soda_spot') && this.flag('flag_has_camera') && !this.flag('flag_photo_soda_sign') && this.once('soda_photo_hint')) s.hud.toast('就是这儿：以斯拉圈出来的第四块灰斑。按 Q 举起相机。');
         break;
       case 'trg_gray_fenn_cutscene':
         if (this.once('fenn_cutscene')) this.cut(async () => {
@@ -355,6 +367,7 @@ export class Director {
   onInteract(o: WObj): boolean {
     const s = this.s, id = o.def.id;
     if (this.inPrologue()) return this.prologueInteract(o);
+    if (id === 'inspect_gray_garage_enlarger' || id === 'inspect_gray_garage_tray') { this.garageInteract(id); return true; }
 
     if (o.def.type === 'npc') {
       const ds = this.npcDialogues(id);
@@ -445,6 +458,10 @@ export class Director {
 
   onRepaired(o: WObj): void {
     const s = this.s;
+    if (o.def.id === 'switch_forest_cabin_breaker') {
+      this.st.setFlag('flag_breaker_repaired');
+      this.cut(async () => { await s.sayAsync('修好了。灯在铁丝网外面，现实里的灯，在那边会变成亮着的地方。你们到了墙下叫我。', 'char_june'); });
+    }
     if (o.def.id === 'gate_school_darkroom') {
       this.st.setFlag('flag_school_gate_repaired');
       this.cut(async () => {
@@ -525,8 +542,62 @@ export class Director {
     return null;
   }
 
-  /** 对讲机指令让待命队员开关了灯（systems §9.3）；第一章没有依赖它的剧情，留作挂钩 */
-  onCommandLight(_who: string, _obj: string, _on: boolean): void {}
+  /** 对讲机指令让待命队员开关了灯（systems §9.3）。P5：琼守门时叫她合上探照灯电闸 */
+  onCommandLight(_who: string, obj: string, on: boolean): void {
+    if (obj === 'switch_forest_cabin_breaker' && on) {
+      this.st.setFlag('flag_floodlight_used');
+      this.s.radio('radio_june_floodlight_on');
+    }
+  }
+
+  /** 带 requires_item 的灯装上了道具（P2：安全灯包上红玻璃纸，不消耗） */
+  onLampFitted(o: WObj): void {
+    if (o.def.id === 'lamp_gray_safelight') {
+      this.st.setFlag('flag_garage_safelight_wrapped');
+      this.s.say('剪下一小块包在灯泡上，大半卷还在。', 'char_june');
+    }
+  }
+
+  onLampPulled(_o: WObj): void { /* 预留 */ }
+
+  /** P2 车库：放大机 / 显影盘（systems §8.3 的判定表，见 game/puzzles.ts） */
+  private garageInteract(id: string): void {
+    const s = this.s, w = s.world!;
+    const white = [...w.objects.values()].some((o) => o.def.type === 'lamp' && o.def.props.circuit === 'circuit_gray_garage' && o.s.state === 'on');
+    const red = w.obj('lamp_gray_safelight')?.s.state === 'on' && this.flag('flag_garage_safelight_wrapped');
+    const st = { whiteOn: white, redOn: !!red, hasPaper: this.st.itemCount('item_exposed_paper') > 0, developed: this.flag('flag_contact_sheet_developed') };
+    const say = (t: string, who = 'narrator') => s.say(t, who);
+    if (id === 'inspect_gray_garage_enlarger') {
+      switch (garageEnlarger(st)) {
+        case 'done': say('放大机里还夹着以斯拉的底片。'); break;
+        case 'have_paper': say('相纸已经在手里了。放进显影盘吧。'); break;
+        case 'ruined': say('白光一照，相纸一下子全黑了。……放大机里还夹着底片，再放一张。'); break;
+        case 'take': this.st.giveItem('item_exposed_paper', 1); say('放大机下压着一张曝过光的相纸。'); break;
+        default: break;
+      }
+      return;
+    }
+    switch (garageTray(st)) {
+      case 'done': say('显影盘里的药水还在。相纸已经冲好了。'); break;
+      case 'no_paper': say('三只显影盘，药水还没倒掉。'); break;
+      case 'too_bright': this.st.removeItem('item_exposed_paper'); say('太亮了，什么都显不出来。……白光一照，相纸一下子全黑了。'); break;
+      case 'too_dark': say('太黑了，什么都看不见。'); break;
+      case 'develop':
+        this.st.removeItem('item_exposed_paper');
+        this.cut(async () => {
+          s.extraLights.push({ x: w.obj('inspect_gray_garage_tray')!.def.x, y: w.obj('inspect_gray_garage_tray')!.def.y, r: px(20), red: true });
+          await s.sayAsync('相纸在红光下慢慢浮出图像：主街，汽水招牌。');
+          await s.sayAsync('招牌下的人行道上有一块灰斑，被红蜡笔圈了起来。');
+          await s.sayAsync('旁边写着字……"第四个"。', 'char_june');
+          s.extraLights.pop();
+          this.st.setFlag('flag_contact_sheet_developed');
+          this.st.giveClue('clue_ezra_contact_sheet');
+          if (!this.flag('flag_knows_soda_spot')) this.st.addObjective('obj_find_fourth_spot');
+        });
+        break;
+      default: break;
+    }
+  }
 
   onFlag(id: string, value: boolean): void {
     if (!value) return;
@@ -538,6 +609,11 @@ export class Director {
         break;
       case 'flag_school_blackout': this.s.todOverride = 'prologue'; break;
       case 'flag_film_handed': this.handFilm(); break;
+      case 'flag_knows_soda_spot':
+        // P3：两条路线（推论 / 调频回声）都走这里；拍照点从此高亮
+        if (!this.flag('flag_photo_soda_sign')) this.st.addObjective('obj_photo_soda');
+        break;
+      case 'flag_breaker_repaired': break;
       case 'flag_met_wren': {
         const p = s.world?.spawn('spawn_from_main_street');
         if (p && this.mapId === 'map_backroom') s.addActor('wren', 'spr_wren', { x: p.x, y: p.y + px(6) });
@@ -700,6 +776,8 @@ export class Director {
     const missing = !this.flag('flag_developed_photo_ezra_room') || !this.flag('flag_developed_photo_soda_sign');
     if (missing) {
       // 漏拍保护（slice_flow 第 5 段）：提醒缺哪张；哈维可以再冲（无限胶卷）
+      // P3 第三层保底：缺汽水招牌那张时，等于告诉玩家位置
+      if (!this.flag('flag_developed_photo_soda_sign')) this.st.setFlag('flag_knows_soda_spot');
       await this.dlg('dlg_ch1_photos_missing', 'dlg_ch1_backroom_missing_photos');
       this.st.addObjective('obj_retake_photos');
       return;
@@ -710,6 +788,12 @@ export class Director {
   }
 
   // ═════════════════════════════ 第 6 段：小屋红光门 / 烧印 / 外围 ═════════════════════════════
+  private restoreGarage(): void {
+    const w = this.s.world;
+    const sw = w?.obj('switch_gray_garage');
+    if (sw && !sw.s.on && sw.def.props.circuit) this.s.flipSwitch(sw, true, this.s.viewLayer);
+  }
+
   private makeCabinGate(): void {
     const s = this.s, w = s.world!;
     w.setObj('gate_forest_cabin', { state: 'open' }, s.viewLayer);
@@ -719,6 +803,7 @@ export class Director {
     // 机制裁决（mech-puzzles 52480cc）：6.1 挂到门上时消耗红色玻璃纸
     this.st.removeItem('item_red_cellophane');
     this.st.addObjective('obj_reply');
+    if (w.obj('switch_forest_cabin_breaker') && !this.flag('flag_floodlight_used')) this.st.addObjective('obj_floodlight');
     this.switchTo('char_theo');
     this.setupCabinGuard();
     s.setCheckpoint('cp_forest_cabin');
@@ -743,6 +828,7 @@ export class Director {
       if (correct) {
         await this.dlg('dlg_ch1_burn_right', 'dlg_ch1_burn_correct');
         this.st.setFlag('flag_reply_key_sent');
+        if (this.st.d.objectives.active.includes('obj_floodlight')) this.st.completeObjective('obj_floodlight');
         this.st.addObjective('obj_find_ezra');
         s.setCheckpoint('cp_dark_forest_wall');
         if (this.once('echo_forest')) s.radio('radio_ezra_echo_forest');

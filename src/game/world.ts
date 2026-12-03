@@ -12,7 +12,7 @@ import { npcPose, propFacing } from './facing';
 import type { Facing } from '../types/data';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
-const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned'];
+const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned', 'off_at'];
 
 export interface WObj {
   def: MapObject;

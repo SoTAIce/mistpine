@@ -108,5 +108,6 @@
     "detail": "图例：眼睛 = 守卫，断桥 = 不能通过。合起来是\"守卫在桥上，不要过来\"。可北岭根本没有桥。",
     "image": "card_ezra_warning",
     "symbol": "sym_broken_bridge"
-  }
+  },
+  "clue_ezra_contact_sheet": {"type": "photo", "title": "以斯拉的最后一张", "summary": "汽水招牌下的灰斑，被圈了出来，写着“第四个”。", "detail": "以斯拉出门前在家放大的最后一张：主街的汽水招牌。招牌下面的人行道上有一块灰斑，被他用红蜡笔圈了起来，旁边写着“第四个”。"}
 }

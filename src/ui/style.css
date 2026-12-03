@@ -23,6 +23,7 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .hud-top .layer { display: inline-block; padding: 0 calc(var(--z) * 3px); background: rgba(0,0,0,0.6); }
 .hud-top .layer.dark { color: #9fd0ff; }
 .hud-top .obj { margin-top: calc(var(--z) * 2px); background: rgba(0,0,0,0.5); padding: 0 calc(var(--z) * 3px); color: var(--ink); }
+.hud-top .obj.side { margin-top: calc(var(--z) * 1px); color: var(--dim); font-size: calc(var(--z) * 6px); background: rgba(0,0,0,0.35); }
 .hud-prompt { position: absolute; left: 50%; bottom: calc(var(--z) * 6px); transform: translateX(-50%); background: rgba(0,0,0,0.7); padding: calc(var(--z) * 1px) calc(var(--z) * 5px); font-size: calc(var(--z) * 7px); white-space: nowrap; }
 .hud-prompt b { color: var(--gold); font-weight: normal; }
 .hud-toasts { position: absolute; right: calc(var(--z) * 3px); top: calc(var(--z) * 40px); display: flex; flex-direction: column; gap: calc(var(--z) * 2px); align-items: flex-end; }

@@ -35,7 +35,8 @@ export interface ActiveObjective { obj: string; text: string; target: { map: str
  * done(key)：flag 已设或变量非 0。
  */
 export function activeObjective(active: string[], done: (key: string) => boolean): ActiveObjective | null {
-  for (const id of active) {
+  // 附属目标（optional，GDD #60）排在所有主目标之后：主目标做完了才轮到它指路
+  for (const id of mainFirst(active)) {
     const d = DATA.objectives[id];
     if (!d) continue;
     const step = d.steps?.find((s) => !done(s.until));
@@ -44,6 +45,21 @@ export function activeObjective(active: string[], done: (key: string) => boolean
     return { obj: id, text: step?.text ?? d.text, target: t };
   }
   return null;
+}
+
+/** 主目标在前、附属目标在后（各自保持加入顺序） */
+export function mainFirst(active: string[]): string[] {
+  const opt = (id: string) => !!DATA.objectives[id]?.optional;
+  return [...active.filter((id) => !opt(id)), ...active.filter(opt)];
+}
+
+/** 任务栏里灰色小字显示的附属目标（当前在指路的那个除外） */
+export function sideObjectives(active: string[], done: (key: string) => boolean): string[] {
+  const cur = activeObjective(active, done)?.obj;
+  return active.filter((id) => DATA.objectives[id]?.optional && id !== cur).map((id) => {
+    const d = DATA.objectives[id];
+    return d.steps?.find((st) => !done(st.until))?.text ?? d.text;
+  });
 }
 
 /** 当前要指的目标（兼容旧调用） */

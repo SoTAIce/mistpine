@@ -36,5 +36,6 @@
       "反锁的门 + 被按进水面的底片。",
       "红灯亮了一整夜，他就是在红灯下面过去的。"
     ]
-  }
+  },
+  "deduce_fourth_gray_spot": {"title": "汽水招牌下面也有一块灰斑：以斯拉知道那里也有“门”。", "inputs": ["clue_gray_spot_photos", "clue_ezra_contact_sheet"], "effects": [{"type": "set_flag", "flag": "flag_knows_soda_spot"}], "hints": ["以斯拉为什么要圈出那块灰斑？哈维那卷照片里的灰斑都在哪？", "把哈维的灰斑照片和这张相纸连起来。", "灰斑照片 + 以斯拉的最后一张。"]}
 }
