@@ -2,6 +2,8 @@
 
 分支 `claude/art-pilot-c-dd11a5`。全部用 `img-gen` 出图，生成的图直接当成品用，不再缩成小像素后手修。脚本只做三件事：准备参考图、对齐构图、抠图切帧。
 
+> 2026-12-03：琼的精灵 key 统一改为 `spr_june_c*`（对应 characters.json 的 `spr_june`）。脚本内部仍用 "joan" 作中间名；重跑 `add_manifest.py` / `slice_chars.py` 后需把输出的 joan 改名为 june。
+
 ## 2026-12-02 第二轮改进（当前版本）
 
 1. **西奥重画**：原来的眉毛又粗又黑，像戴了大眼镜，人中的阴影像胡子。改了提示词，写明没有眼镜、没有胡子、细眉、表情担忧，重新生成 1 次，全部帧和暗面版都更新了。其他四个孩子的脸检查过，没有类似问题（琼的眼镜是设定）。另外修了所有角色边缘的品红残色（去掉 R、B 同时高于 G 的那部分）。
@@ -32,7 +34,7 @@
 |---|---|
 | `public/assets/backgrounds/map_main_street_real.png` | 现实层，1536×480（64×20 格 × 24） |
 | `public/assets/backgrounds/map_main_street_dark.png` | 暗面层，同尺寸，构图和现实层逐像素对齐 |
-| `public/assets/sprites/spr_{theo,joan,felix,ezra,wren}_c.png` | 孩子，每帧 36×54，5 列 × 4 行 |
+| `public/assets/sprites/spr_{theo,june,felix,ezra,wren}_c.png` | 孩子，每帧 36×54，5 列 × 4 行 |
 | `public/assets/sprites/spr_*_c_dark.png` | 孩子暗面版：保持原色，整体 ×0.78 压暗 |
 | `public/assets/sprites/spr_afterimage_c.png` | 叠影，每帧 48×72，只有暗面层 |
 | `public/assets/manifest.json` | 末尾追加 13 条：`bg_map_main_street_real/_dark`、`spr_<name>_c`、`spr_<name>_c_dark`、`spr_afterimage_c`。旧条目没动 |
