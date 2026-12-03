@@ -10096,6 +10096,33 @@
    },
    "dark_of": "bg_map_photo_shop_real",
    "note": "map_photo_shop 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_hardware_store_real",
+   "type": "image",
+   "file": "backgrounds/map_hardware_store_real.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "real",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "note": "map_hardware_store 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_hardware_store_dark",
+   "type": "image",
+   "file": "backgrounds/map_hardware_store_dark.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "dark",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "dark_of": "bg_map_hardware_store_real",
+   "note": "map_hardware_store 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
   }
  ],
  "named_frames": {
