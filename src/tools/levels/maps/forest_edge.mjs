@@ -17,9 +17,11 @@ real.rect(6, 13, 38, 26, '.');                 // 小屋前空地
 real.rect(22, 0, 24, 35, ':');                 // 林间土路（南北贯通）
 real.rect(25, 27, 39, 29, ':');                // 去黑色轿车的岔路
 real.rect(36, 26, 41, 30, '.');
-for (const [x, y] of [[8, 25], [11, 22], [30, 22], [34, 19], [36, 24], [37, 9], [39, 3], [11, 6]]) real.pine(x, y);
 real.rect(26, 20, 28, 24, ';');
 real.rect(15, 8, 18, 10, ';');
+// 松树碰撞（树干那一格）按整图背景里实际的树对齐（2026-12-03，现实/暗面背景树位一致）。放在铺地面之后，否则 rect 会把树干格冲掉：
+// 北边空地 (11,7) (18,8) (30,7) (37,9) (38,4)；小屋南边 (11,22) (8,25) (17,26)；岗亭南边 (34,19) (30,23) (36,25)
+for (const [x, y] of [[11, 7], [18, 8], [30, 7], [37, 9], [38, 4], [11, 22], [8, 25], [17, 26], [34, 19], [30, 23], [36, 25]]) real.pine(x, y);
 // 铁丝网 + 大门（现实）：两侧是密林，空地和土路那段用铁丝网瓦片
 real.rect(10, 12, 40, 12, '.');
 real.rect(22, 12, 24, 12, ':');
@@ -60,6 +62,12 @@ const objects = [
   { type: 'inspect', id: 'inspect_forest_no_entry_sign', layer: 'real', text: '铁丝网上挂着牌子："联邦设施 禁止入内"。', x: 25, y: 12 },
   { type: 'inspect', id: 'inspect_forest_fence', layer: 'real', text: '铁丝网很高，顶上还有一圈刺。刺上挂着一只小孩的毛线手套，颜色褪得发灰。', x: 23, y: 12 },
   { type: 'inspect', id: 'inspect_forest_black_sedan', layer: 'real', text: '远处停着一辆黑色轿车。车里的人影一动不动。后视镜上挂着一片崭新的松树味空气清新剂——在松林里。', x: 38, y: 28 },
+  { type: 'switch', id: 'switch_forest_cabin_breaker', layer: 'real', sync: 'layer_only', state: 'broken', repaired_state: 'off', circuit: 'circuit_forest_floodlight',
+    auto_off_s: 20, on_auto_off_radio: 'radio_june_breaker_tripped', x: 16, y: 16, note: 'P5：小屋西墙边的旧电闸。到琼守门位 spawn_forest_june_guard ≤ 40 px（自检）。背景没画电闸' },
+  { type: 'lamp', id: 'lamp_forest_floodlight', layer: 'real', sync: 'real_to_dark', state: 'off', radius: 48, circuit: 'circuit_forest_floodlight', x: 33, y: 7, unreachable_ok: true,
+    note: 'P5：铁丝网北侧的探照灯杆，现实够不着；暗面白洞罩住烧印站位 (33,6)。整图背景里没有灯杆，待美术在 (33,5)–(33,7) 补画' },
+  { type: 'inspect', id: 'inspect_forest_floodlight_wire', layer: 'real', text: '一根旧电线从小屋顶上一路拉到铁丝网那边的探照灯。电闸锈死了。', x: 19, y: 13,
+    note: 'P5 可选调查。清单写 (17,13)，但 (17,14) 是工作台，站不到旁边；挪到 (19,13)，从 (19,14) 朝上交互，不和吊钩 (18,13) 抢' },
   { type: 'inspect', id: 'obj_cabin_hook', text: '房梁上有一只铁吊钩，正好能挂一支手电。', x: 18, y: 13, note: 'item_red_cellophane.use_on；只有琼能挂（GDD §11 #21）' },
   { type: 'gate', id: 'gate_forest_cabin', state: 'covered', repaired_state: 'open', powered_by: 'char_june_flashlight', x: 18, y: 14 },
   { type: 'pickup', id: 'pickup_forest_cabin_battery', layer: 'real', item: 'item_battery', count: 1, x: 20, y: 14 },

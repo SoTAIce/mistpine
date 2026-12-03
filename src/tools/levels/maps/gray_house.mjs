@@ -55,7 +55,7 @@ real.piece(36, 9, FU, 'table', 1, 2);        // 冲洗台（小暗房）
 real.piece(36, 10, FU, 'table', 1, 2);
 real.put(36, 9, gid('tiles_school', 'darkroom_enlarger'), true);   // 家用放大机
 real.put(37, 10, gid('tiles_school', 'darkroom_tray_dev'), true);
-real.put(37, 8, gid('tiles_school', 'darkroom_safelight_off'));     // 墙上的小安全灯
+// 墙上的小安全灯改成对象 lamp_gray_safelight（P2），旧的纯装饰瓦片删掉
 real.put(32, 15, gid(FU, 'crate'), true).put(33, 15, gid(FU, 'crate'), true); // 杂物
 // 后门 (8,13)，后院
 real.set(8, 13, 'U');
@@ -101,9 +101,20 @@ const objects = [
   { type: 'inspect', id: 'inspect_gray_phone', text: '电话旁边记满了号码，都被划掉了。最下面一行没划："学校暗房——问谁？"', x: 9, y: 10 },
   { type: 'inspect', id: 'inspect_gray_kitchen_table', text: '桌上摆着三副碗筷，有一副没动过。两年了，她还是习惯摆三副。', x: 27, y: 13 },
   // 车库冲洗间
-  { type: 'inspect', id: 'inspect_gray_garage_cellophane', text: '冲洗台上有一卷红色玻璃纸，安全灯用的滤片。', on_interact: [{ type: 'give_item', item: 'item_red_cellophane' }], x: 37, y: 10 },
+  { type: 'inspect', id: 'inspect_gray_garage_cellophane', text: '冲洗台上有一卷红色玻璃纸，安全灯用的滤片。', on_interact: [{ type: 'give_item', item: 'item_red_cellophane' }], x: 36, y: 10,
+    note: 'P2：从 (37,10) 挪来给显影盘让位；从 (36,11) 交互' },
   { type: 'pickup', id: 'pickup_gray_garage_battery', item: 'item_battery', count: 1, x: 33, y: 10, note: '架子边上；西奥标记会高亮，不标记也能直接捡' },
-  { type: 'inspect', id: 'inspect_gray_garage_enlarger', text: '一台家用放大机，罩着防尘布。', x: 36, y: 9 },
+  { type: 'inspect', id: 'inspect_gray_garage_enlarger', text: '一台家用放大机，罩着防尘布。', x: 36, y: 8.5,
+    note: 'P2：交互结果由程序按 systems §8.3 判定。整图背景里放大机画在冲洗台左上（约 36.4,8.9 格），y 上移半格对上；从 (35,9) 朝右交互' },
+  { type: 'inspect', id: 'inspect_gray_garage_tray', text: '三只显影盘，药水还没倒掉。', x: 37.25, y: 9.75,
+    note: 'P2：整图背景里显影盘（青色那叠）在冲洗台右侧约 (37.5,9.7) 格；从 (37,11) 朝上交互' },
+  { type: 'lamp', id: 'lamp_gray_garage', layer: 'real', sync: 'layer_only', state: 'on', radius: 64, circuit: 'circuit_gray_garage', x: 34, y: 12,
+    note: 'P2：车库白顶灯，不挡路。背景是俯视图没画顶灯，状态图待美术' },
+  { type: 'switch', id: 'switch_gray_garage', layer: 'real', sync: 'layer_only', circuit: 'circuit_gray_garage', x: 32, y: 12,
+    note: 'P2：门洞 (31,12) 一进来右手边，不挡路。背景没画开关' },
+  { type: 'lamp', id: 'lamp_gray_safelight', layer: 'real', sync: 'layer_only', state: 'off', radius: 40, color: 'red',
+    requires_item: 'item_red_cellophane', requires_item_text: '灯泡是白的，开了也是白光。', x: 35, y: 8,
+    note: 'P2：整图背景里安全灯画在北墙 (37,7)，玩家够不着（下方是冲洗台）；交互点按机制清单放在 (35,8)，从 (35,9) 朝上交互。待美术：把背景里的灯挪到 (35,7–8) 的北墙上，状态图画在 (35,8)' },
   // 后院
   { type: 'inspect', id: 'inspect_gray_clothesline', text: '晾衣绳上夹着几张晾干的相纸，全是雾。', x: 3, y: 9 },
   { type: 'hide_spot', id: 'hide_gray_backyard_bush', layer: 'real', sync: 'layer_only', capacity: 2, x: 2, y: 15 },
@@ -114,6 +125,7 @@ const triggers = [
   { type: 'exit', id: 'exit_gray_house_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_gray_house', x: 39, y: 21, w: 1, h: 3 },
   { type: 'checkpoint', cp_id: 'cp_gray_house', id: 'cp_gray_house', x: 18, y: 18, w: 4, h: 2 },
   { type: 'trigger', id: 'trg_gray_fenn_cutscene', x: 18, y: 18, w: 4, h: 2, note: '第 3 段：进院门自动播放费恩来访过场（一次）' },
+  { type: 'trigger', id: 'trg_gray_garage', x: 32, y: 9, w: 6, h: 8, dark_room_circuit: 'circuit_gray_garage', note: 'P2：车库 x32..37 y9..16。第一次进入：琼的台词 + 附属目标；电路关着时套局部暗房遮罩' },
   { type: 'trigger', id: 'trg_gray_bedroom', x: 9, y: 4, w: 9, h: 5, note: '露丝让孩子们进卧室后的提示；拍照教学' },
 ];
 
