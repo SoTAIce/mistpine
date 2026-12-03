@@ -68,12 +68,15 @@ for y in range(H):
     for x in range(W):
         g = cell("real_ground", x, y)
         b = [x * T, y * T, x * T + T - 1, y * T + T - 1]
-        d.rectangle(b, fill=col(GROUND, g, (90, 90, 90)))
+        fc = col(GROUND, g, (90, 90, 90))
+        if name == "gray_house" and g.startswith("floor_b"):
+            fc = (96, 98, 104) if x >= 31 else (196, 206, 176)  # 车库：深灰混凝土；厨房：浅绿瓷砖
+        d.rectangle(b, fill=fc)
         if g.startswith("window"):
             d.rectangle([b[0] + 8, b[1] + 8, b[2] - 8, b[3] - 8], fill=(40, 60, 80), outline=(220, 210, 190), width=3)
         isdoor = g.startswith("door")
         if isdoor:
-            d.rectangle(b, fill=(24, 20, 20), outline=(210, 150, 70), width=5)
+            d.rectangle(b, fill=(24, 20, 20), outline=(70, 50, 40), width=4)
         coll = bool(L["real_collision"]["data"][y * W + x])
         dz.rectangle(b, fill=(230, 200, 40) if isdoor else ((200, 40, 40) if coll else (40, 160, 60)))
 for y in range(H):
@@ -87,6 +90,13 @@ for y in range(H):
             continue
         if n.startswith(("forest", "pine")):
             d.rectangle(b, fill=c)
+        elif n.startswith("bed"):
+            d.rectangle(b, fill=(60, 80, 140), outline=(15, 15, 15), width=2)
+            if n.endswith("0_0"):
+                d.rectangle([b[0] + 8, b[1] + 8, b[2] - 8, b[1] + 30], fill=(235, 235, 225))
+        elif n.startswith("sofa"):
+            d.rectangle(b, fill=(150, 70, 100), outline=(15, 15, 15), width=2)
+            d.line([b[0] + 32, b[1] + 6, b[0] + 32, b[3] - 6], fill=(100, 40, 70), width=3)
         else:
             d.rectangle([b[0] + 2, b[1] + 2, b[2] - 2, b[3] - 2], fill=c, outline=(15, 15, 15), width=2)
 for o in L["triggers"]["objects"]:

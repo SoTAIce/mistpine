@@ -27,4 +27,4 @@ def gen(out, prompt, refs, size="1536x1024"):
 
 if __name__ == "__main__":
     out, pf, *refs = sys.argv[1:]
-    sys.exit(0 if gen(out, open(pf, encoding="utf-8").read(), refs) else 1)
+    sys.exit(0 if gen(out, open(pf, encoding="utf-8").read(), refs, os.environ.get("SIZE", "1536x1024")) else 1)
