@@ -361,3 +361,20 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 格雷家 Ruth 房间的家具和围栏。
 
 叠图检查的做法（脚本在本地 scratchpad，未入库）：读 `*_collision` 图层，在背景上给每个实心格画红框，再加网格和坐标，按格裁切放大。
+
+## 2026-12-03 本地总控：小地图、触屏、状态图接口
+
+| 功能 | 做法 | 文件 |
+|---|---|---|
+| 悬浮小地图（GDD #56） | 铅笔风底图按"每张图每层"缓存；以玩家为中心 20×14 格，约 12 帧/秒刷新；目标不在视野里时边框画红箭头；暗面用 CSS 反色。显示条件写在 `GameScene.updateMinimap`（有地图、HUD 可见、没有菜单/过场/切图/相机/瞄准）。N 键和暂停菜单都能开关，设置存 localStorage `mistpine_minimap` | `src/ui/minimap.ts`，`sketch_map.ts` 导出了 `pencil`/`rngOf`/`solidOf` |
+| 指引加强 | 屏幕边缘箭头约放大 1.8 倍并呼吸缩放；画面内的头顶标记放大，脚下加一圈扩散光环 | `GameScene.ts` 的指引绘制部分 |
+| 触屏（GDD #57） | `TouchControls` 是 DOM 层，只产出动作名和摇杆向量；`InputMap.attachTouch` 每帧调用 `consume()` 合并结果，摇杆推过 0.5 也算方向键，推过 `RUN_AT=0.9` 算跑。`GameScene.updateTouch` 每帧传入情境，决定哪些情境键显示；模式分 play/dialog/menu/aim/hidden。点头像切人、点小地图开地图都转成 `touch.tap(动作)`。`Hud.touchKeys` 打开时，提示里的 `<b>E</b>` 换成 `<b>互动</b>` 等。CSS 里 `body.touch-ui` 让 HUD 让位 | `src/ui/touch.ts`、`core/input.ts`、`ui/hud.ts`、`ui/style.css` 末尾 |
+| 物件状态图（GDD #58） | `WorldMap.refreshSprite` 先算出通用贴图名，再用 `OWN_STATE` 映射成状态后缀，查找 `st_<id>_<状态>`，暗面优先查 `_dark`。manifest 条目有 `origin` 时以格子中心为锚点，否则底边中点对齐格子下沿 | `src/game/world.ts` 的 `ownStateTex` |
+
+测试：`src/tests/minimap.test.ts`、`src/tests/touch.test.ts`，全部 86 个通过。
+
+已知限制：
+- 触屏只在桌面浏览器用模拟事件测过（`?touch`，844×390），没在真手机上测。
+- iPhone Safari 不支持网页全屏。
+- 情境键里的"骑车"只按"现实层 + 室外"判断，不检查有没有车。
+- 菜单底部的提示文字仍写键盘键名。
