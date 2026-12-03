@@ -8,10 +8,13 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "art/pilot_c/scripts"))
 from slice_chars import figures, shrink  # noqa: E402
-FW, FH = 128, 160
+FW, FH = 128, 176
 name = sys.argv[1]; tag = sys.argv[2] if len(sys.argv) > 2 else ""
 grid = figures(ROOT / f"art/ride/work/{name}_ride_sheet{tag}.png")
 assert len(grid) == 2 and all(len(r) == 4 for r in grid), [len(r) for r in grid]
+FIX = {"felix": "mirror_right"}   # 费利克斯朝左一列脸朝右，用朝右一列翻转
+if FIX.get(name) == "mirror_right":
+    for r in (0, 1): grid[r][1] = grid[r][2].transpose(Image.FLIP_LEFT_RIGHT)
 side_w = np.mean([grid[r][c].width for r in (0, 1) for c in (1, 2)])
 k = 122 / side_w
 sheet = Image.new("RGBA", (FW * 2, FH * 4), (0, 0, 0, 0))

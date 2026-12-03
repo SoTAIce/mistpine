@@ -8,10 +8,10 @@ from gen import gen  # noqa: E402
 SHEET = {"theo": "theo", "june": "joan", "felix": "felix", "ezra": "ezra", "wren": "wren"}
 DESC = {
     "theo": "a small, skinny, worried-looking boy with a faded red baseball cap, a light blue zip-up windbreaker, khaki trousers, white sneakers and a brown canvas shoulder bag",
-    "june": "a Black girl with two long braids and round glasses, an orange turtleneck, blue denim overalls with rolled cuffs",
-    "felix": "a sturdy boy (match the reference outfit exactly)",
-    "ezra": "a slim boy (match the reference outfit exactly)",
-    "wren": "a quiet girl (match the reference outfit exactly)",
+    "june": "a Black girl with two long braids and round glasses, an orange turtleneck, blue denim overalls with rolled cuffs, a green pouch on a belt, a walkie-talkie with a long antenna, brown shoes",
+    "felix": "a tall skinny boy with spiky messy black hair, an open light-blue denim jacket over a cream t-shirt, dark jeans, red sneakers, a slingshot in his back pocket",
+    "ezra": "a boy with curly dark brown hair, a chunky grey knit cardigan, a camera on a red strap around his neck, dark brown trousers, brown shoes",
+    "wren": "a pale girl with long grey hair under a yellow raincoat hood, a long yellow raincoat with big pockets, white rubber boots",
 }
 name = sys.argv[1]; tag = sys.argv[2] if len(sys.argv) > 2 else ""
 p = (ROOT / "art/ride/work/ride_base.txt").read_text(encoding="utf-8").replace("CHARACTER", DESC[name])
