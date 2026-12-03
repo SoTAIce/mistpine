@@ -10231,6 +10231,136 @@
    },
    "dark_of": "bg_map_northridge_outskirts_real",
    "note": "map_northridge_outskirts 整图背景（GDD §11 #54），素材每格 64 像素（40×22 格 → 2560×1408），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "st_door_backroom_back_closed",
+   "type": "image",
+   "file": "states/st_door_backroom_back_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），底边中点对齐门格下沿；整图背景门洞同位重绘后裁出"
+  },
+  {
+   "key": "st_door_backroom_back_open",
+   "type": "image",
+   "file": "states/st_door_backroom_back_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），底边中点对齐门格下沿；整图背景门洞同位重绘后裁出"
+  },
+  {
+   "key": "st_door_backroom_front_closed",
+   "type": "image",
+   "file": "states/st_door_backroom_front_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），底边中点对齐门格下沿；整图背景门洞同位重绘后裁出"
+  },
+  {
+   "key": "st_door_backroom_front_open",
+   "type": "image",
+   "file": "states/st_door_backroom_front_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），底边中点对齐门格下沿；整图背景门洞同位重绘后裁出"
+  },
+  {
+   "key": "st_lamp_backroom_ceiling_off",
+   "type": "image",
+   "file": "states/st_lamp_backroom_ceiling_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
+   "key": "st_lamp_backroom_ceiling_on",
+   "type": "image",
+   "file": "states/st_lamp_backroom_ceiling_on.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
+   "key": "st_lamp_hardware_off",
+   "type": "image",
+   "file": "states/st_lamp_hardware_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
+   "key": "st_lamp_hardware_on",
+   "type": "image",
+   "file": "states/st_lamp_hardware_on.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
+   "key": "st_lamp_photo_shop_off",
+   "type": "image",
+   "file": "states/st_lamp_photo_shop_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
+   "key": "st_lamp_photo_shop_on",
+   "type": "image",
+   "file": "states/st_lamp_photo_shop_on.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
   }
  ],
  "named_frames": {
