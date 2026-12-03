@@ -10363,6 +10363,58 @@
    "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
   },
   {
+   "key": "st_lamp_school_dark_hall_faulty_off",
+   "type": "image",
+   "file": "states/st_lamp_school_dark_hall_faulty_off.png",
+   "width": 192,
+   "height": 128,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 32
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
+   "key": "st_lamp_school_dark_hall_faulty_on",
+   "type": "image",
+   "file": "states/st_lamp_school_dark_hall_faulty_on.png",
+   "width": 192,
+   "height": 128,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 32
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
+   "key": "st_lamp_school_dark_projector_off",
+   "type": "image",
+   "file": "states/st_lamp_school_dark_projector_off.png",
+   "width": 160,
+   "height": 128,
+   "layer": "real",
+   "display": {
+    "w": 40,
+    "h": 32
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
+   "key": "st_lamp_school_dark_projector_on",
+   "type": "image",
+   "file": "states/st_lamp_school_dark_projector_on.png",
+   "width": 160,
+   "height": 128,
+   "layer": "real",
+   "display": {
+    "w": 40,
+    "h": 32
+   },
+   "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
    "key": "spr_npc_gus_albright_c",
    "type": "image",
    "file": "sprites/spr_npc_gus_albright_c.png",

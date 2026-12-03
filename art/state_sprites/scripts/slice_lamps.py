@@ -44,24 +44,29 @@ def glow(size, cx, cy, rx, ry, color, strength):
     return Image.fromarray(g, "RGBA")
 
 
-sheet = key(np.asarray(Image.open(W / "lamps_sheet.png").convert("RGB")))
-al = sheet[..., 3] > 0
-rows = spans(al, 1); cols = spans(al, 0)
-assert len(rows) == 2 and len(cols) == 3, (rows, cols)
-for r, state in enumerate(["on", "off"]):
-    for c, oid in enumerate(IDS):
-        y0, y1 = rows[r]; x0, x1 = cols[c]
-        cell = sheet[y0:y1, x0:x1]
-        ys, xs = np.where(cell[..., 3] > 0)
-        im = Image.fromarray(cell[ys.min():ys.max() + 1, xs.min():xs.max() + 1], "RGBA")
-        s = SHADE_W / im.width
-        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-        canvas = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
-        px, py = (CW - im.width) // 2, BOTTOM - im.height
-        if state == "on":
-            bulb_y = BOTTOM - round(im.height * 0.12)
-            canvas.alpha_composite(glow((CW, CH), CW / 2, bulb_y, 92, 40, (255, 200, 120), 0.8))
-            canvas.alpha_composite(glow((CW, CH), CW / 2, bulb_y, 46, 22, (255, 225, 160), 0.75))
-        canvas.alpha_composite(im, (px, py))
-        canvas.save(OUT / f"st_{oid}_{state}.png")
-        print(oid, state, im.size)
+def main():
+    sheet = key(np.asarray(Image.open(W / "lamps_sheet.png").convert("RGB")))
+    al = sheet[..., 3] > 0
+    rows = spans(al, 1); cols = spans(al, 0)
+    assert len(rows) == 2 and len(cols) == 3, (rows, cols)
+    for r, state in enumerate(["on", "off"]):
+        for c, oid in enumerate(IDS):
+            y0, y1 = rows[r]; x0, x1 = cols[c]
+            cell = sheet[y0:y1, x0:x1]
+            ys, xs = np.where(cell[..., 3] > 0)
+            im = Image.fromarray(cell[ys.min():ys.max() + 1, xs.min():xs.max() + 1], "RGBA")
+            s = SHADE_W / im.width
+            im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+            canvas = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+            px, py = (CW - im.width) // 2, BOTTOM - im.height
+            if state == "on":
+                bulb_y = BOTTOM - round(im.height * 0.12)
+                canvas.alpha_composite(glow((CW, CH), CW / 2, bulb_y, 92, 40, (255, 200, 120), 0.8))
+                canvas.alpha_composite(glow((CW, CH), CW / 2, bulb_y, 46, 22, (255, 225, 160), 0.75))
+            canvas.alpha_composite(im, (px, py))
+            canvas.save(OUT / f"st_{oid}_{state}.png")
+            print(oid, state, im.size)
+
+
+if __name__ == "__main__":
+    main()

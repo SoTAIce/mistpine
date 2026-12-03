@@ -131,3 +131,27 @@ NPC 精灵、各场景专属瓦片 / 道具、照片、对话头像、标题卡�
 5. **格雷家前院围栏**：两段石板行（x70–1152、x1405–2497 px，y≈19 行）两层都换成白色尖头木栅栏（柱子 + 7 根尖桩一个单元）。img-gen 只重绘了左边一块（1 次），从里面切一个单元平铺，末端补柱子（`scripts/fence_tile.py`）；暗面是同一条栅栏按两层颜色统计换成暗面色调，所以两层完全对齐。暗面里跨过围栏行的藤蔓被栅栏盖住了一段。
 
 本批出图共 8 次（松林 1、北岭岗亭 1、水塔支腿 1、灌木 2、Ruth 房间 2、栅栏 1），全部用分区图叠加和两层 50% 混合检查过。没动 src/、没合并 main。
+
+## 2026-12-03 状态精灵第一批（分支 `claude/art-state-sprites`，基于 87cd0b7）
+
+全部用 img-gen 出图（C 图画风），脚本和中间产物在 `art/state_sprites/`，`scripts/install.py` 把本批条目写进 manifest（重复跑会替换同 key）。素材每格 64 px，`display` = 像素 / 4，底边中点对齐物件格下沿（程序固定 origin 0.5,1）。
+
+| 贴图 | 尺寸（display） | 做法 |
+|---|---|---|
+| `st_door_backroom_front_open/closed` | 64×64（16×16） | 后屋整图门洞局部图生图（开 / 关各 1 次），裁出门格。注意：背景里黑色门洞画在 (19,5)，门格是 (19,4)，所以门板是从生成图 (19,5) 那格裁出来、贴在 (19,4) 上的；(19,5) 背景里仍是一块黑，**待主会话裁决**是否需要补背景 |
+| `st_door_backroom_back_open/closed` | 64×64（16×16） | 同上，门格 (3,11) 正好是背景门洞 |
+| `st_lamp_backroom_ceiling_on/off` | 192×192（48×48） | 绿色台球吊灯，替换台球桌上的黄色方块 |
+| `st_lamp_photo_shop_on/off` | 192×192（48×48） | 黄铜磨砂玻璃吊灯 |
+| `st_lamp_hardware_on/off` | 192×192（48×48） | 镀锌铁皮工业吊灯 |
+| `st_lamp_school_dark_projector_on/off` | 160×128（40×32） | 暗面色调，推车上的放映机，开灯时镜头冷白光 |
+| `st_lamp_school_dark_hall_faulty_on/off` | 192×128（48×32） | 暗面色调，吊链日光灯，程序在 on/off 间切就是闪 |
+| `spr_npc_gus_albright_c` 等 8 个 NPC | 96×144（24×36） | 一张 4×2 正面站姿表切出，统一缩放保留相对身高；单帧 image |
+
+- 吊灯：三盏吊灯一张表（开 / 关两排）出图，光晕是切图后叠的一圈柔和径向渐变。因为图的底边对齐灯格下沿，光晕只能画在灯格上方、在画布内淡出，照不到灯下面的台球桌 / 地面；想要往下照，建议程序给 st_ 贴图支持 manifest 的 `origin` 字段（**待主会话裁决**）。
+- NPC 贴图名按 `world.ts` 的取图规则：`spr_npc_gus_albright_c`、`spr_npc_harvey_pike_c`、`spr_npc_lydia_chen_c`、`spr_npc_otis_miller_c`、`spr_npc_ruth_gray_c`、`spr_npc_dr_fenn_c`，警长和玛琳走去前缀那条：`spr_sheriff_caldwell_c`、`spr_marlene_c`。body 同孩子（x28 y118 w40 h24）。
+- **待主会话裁决**：NPC 按规格用 96×144 帧，最高的大人（警长）和孩子一样高（孩子目标高 138，大人最高 140）。想让大人比孩子高一截，建议成人帧改 96×176、display 24×44（程序按 display 和底边对齐，不用改代码）。
+- 后屋暗面只在尾声照片里出现，后屋门和灯没做 `_dark`；学校两盏灯本身只在暗面层，也不需要 `_dark`。
+
+验证（`?testkit`，本地 dev）：`jump('seg1')` 后屋两扇门开 / 关、顶灯开 / 关都显示正确，位置正好在门格、灯格；`jump('seg5')` 照相馆灯开 / 关、五金店灯开 / 关正确；古斯在后屋显示为新精灵 24×36。学校两盏灯在 `jump('seg4d')` 里贴图名、显隐、闪烁切换和格子对齐都核对过，但截图时浏览器面板被隐藏、画面不刷新，没拿到画面截图。
+
+没做：学校各门（door_school_front / gym_back / gym_hall / real_fire / darkroom / dark_classroom_south / dark_darkroom_east，开 / 关，跨两层的还要 `_dark`）——按后屋门的做法每扇门开关各 1 次局部图生图即可；其余 NPC 的侧面 / 走路帧（现在只有朝下站立单帧，程序也只用单帧）。
