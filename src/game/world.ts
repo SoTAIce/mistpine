@@ -1,3 +1,4 @@
+import type { Manifest } from '../assets/manifest';
 // 运行时地图：两层瓦片、碰撞、对象状态（带存档差量）、安全区、感光苔。
 import Phaser from 'phaser';
 import type { LayerId } from '../types/data';
@@ -239,7 +240,13 @@ export class WorldMap {
     // 每个物件自己的状态图（GDD §11 #58）：st_<物件id>_<open|closed|on|off|broken>，暗面优先 _dark；底边中点对齐物件格子的下沿
     const own = t !== 'npc' ? this.ownStateTex(o, tex, view) : null;
     if (own) {
-      if (sp.texture.key !== own) sp.setTexture(own).setScale(texScale(own)).setOrigin(0.5, 1).setPosition(o.def.x, o.def.y + px(8));
+      if (sp.texture.key !== own) {
+        // manifest 写了 origin 就以格子中心为锚点（吊灯光晕可以向四周铺开）；没写就底边中点对齐格子下沿
+        const org = (this.scene.registry.get('manifest') as Manifest | null)?.byKey.get(own)?.origin;
+        sp.setTexture(own).setScale(texScale(own));
+        if (org) sp.setOrigin(org[0], org[1]).setPosition(o.def.x, o.def.y);
+        else sp.setOrigin(0.5, 1).setPosition(o.def.x, o.def.y + px(8));
+      }
     } else if (t !== 'npc') {
       tex = pickTex(this.scene, tex);
       if (sp.texture.key !== tex) sp.setTexture(tex).setScale(texScale(tex)).setOrigin(0.5, 0.5).setPosition(o.def.x, o.def.y);
