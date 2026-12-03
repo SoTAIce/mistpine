@@ -82,19 +82,24 @@ export class Member {
     const base = this.base;
     const dk = dark ? darkTex(scene, base) : null;
     const key = dk ?? (scene.textures.exists(base) ? base : sp.texture.key);
-    const sc = texScale(key);
+    // 骑车（人车一体贴图）：<key>_ride（暗面 <base>_dark_ride），动画 <key>_ride_<dir>；有它就换贴图并隐藏单独的自行车
+    const rideKey = `${key}_ride`;
+    const rideAnim = `${rideKey}_${this.facing}`;
+    const riding = this.onBike && scene.textures.exists(rideKey) && scene.anims.exists(rideAnim);
+    const sc = texScale(riding ? rideKey : key);
     if (sp.scaleX !== sc) sp.setScale(sc);
-    // 骑车：美术有 <key>_ride_<dir> 就播，否则退回站立帧（现素材没有骑车姿势）
-    const ride = `${key}_ride_${this.facing}`;
-    const anim = this.onBike && scene.anims.exists(ride) ? ride : `${key}_${this.moving && !this.onBike ? (this.running ? 'run' : 'walk') : 'idle'}_${this.facing}`;
+    const anim = riding ? rideAnim : `${key}_${this.moving && !this.onBike ? (this.running ? 'run' : 'walk') : 'idle'}_${this.facing}`;
     if (scene.anims.exists(anim)) {
       if (sp.anims.currentAnim?.key !== anim) sp.play(anim, true);
+      // 骑车停着时不蹬：停在第一帧
+      if (riding) { if (this.moving && sp.anims.isPaused) sp.anims.resume(); else if (!this.moving && !sp.anims.isPaused) { sp.anims.pause(sp.anims.currentAnim!.frames[0]); } }
+      else if (sp.anims.isPaused) sp.anims.resume();
       sp.setFlipX(false);
     } else {
       if (sp.texture.key !== key) sp.setTexture(key, scene.textures.get(key).has('0') ? 0 : undefined);
       sp.setFlipX(this.facing === 'left');
     }
-    const showBike = visible && this.onBike && !this.hidden;
+    const showBike = visible && this.onBike && !this.hidden && !riding;
     if (showBike) this.syncBike(scene, dark);
     this.bike.setPosition(snap(this.x), snap(y)).setDepth(y - 0.1).setVisible(showBike);
     this.label.setPosition(snap(this.x), snap(y - this.height - px(2))).setDepth(y + 0.1).setVisible(visible && active && !this.hidden);
