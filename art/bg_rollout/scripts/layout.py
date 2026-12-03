@@ -110,6 +110,28 @@ for y in range(H):
             d.line([b[0] + 32, b[1] + 6, b[0] + 32, b[3] - 6], fill=(100, 40, 70), width=3)
         else:
             d.rectangle([b[0] + 2, b[1] + 2, b[2] - 2, b[3] - 2], fill=c, outline=(15, 15, 15), width=2)
+
+if name == "gray_house":   # 厨房和车库画得更像成品，避免模型把房间用途画反
+    # 厨房台面 (22-26, 10)：水槽、灶台
+    d.rectangle([22*T + 4, 10 * T + 6, 27 * T - 4, 11 * T - 6], fill=(236, 236, 230), outline=(60, 60, 60), width=4)
+    d.ellipse([23 * T + 12, 10 * T + 14, 24 * T - 12, 10 * T + 46], fill=(120, 150, 175), outline=(30, 30, 40), width=3)
+    for cx in (25 * T + 18, 25 * T + 46):
+        for cy in (10 * T + 22, 10 * T + 42):
+            d.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=(20, 20, 20))
+    # 餐桌 (27-28, 13-14) 加四把椅子
+    d.rectangle([27 * T + 4, 13 * T + 4, 29 * T - 4, 15 * T - 4], fill=(150, 100, 60), outline=(40, 24, 12), width=4)
+    for (cx, cy) in [(27 * T + 32, 13 * T - 14), (28 * T + 32, 13 * T - 14), (27 * T + 32, 15 * T + 14), (28 * T + 32, 15 * T + 14)]:
+        d.rectangle([cx - 14, cy - 12, cx + 14, cy + 12], fill=(110, 70, 40), outline=(30, 20, 10), width=3)
+    # 车库：卷帘门 (33-36, 17)
+    for xx in range(33, 37):
+        d.rectangle([xx * T + 2, 17 * T + 2, xx * T + T - 3, 17 * T + T - 3], fill=(200, 200, 205), outline=(40, 40, 44), width=3)
+        for k in range(1, 5):
+            d.line([xx * T + 4, 17 * T + k * 12, xx * T + T - 5, 17 * T + k * 12], fill=(120, 120, 128), width=3)
+    # 暗房工作台 (36-37, 9-10)：放大机、托盘
+    d.rectangle([36 * T + 4, 9 * T + 4, 38 * T - 4, 11 * T - 4], fill=(110, 78, 50), outline=(30, 20, 10), width=4)
+    d.rectangle([36 * T + 12, 9 * T + 8, 36 * T + 44, 9 * T + 56], fill=(60, 60, 66), outline=(10, 10, 10), width=3)
+    for k in range(3):
+        d.rectangle([37 * T + 6 + k * 0, 10 * T + 8 + k * 16, 37 * T + 52, 10 * T + 20 + k * 16], fill=(90, 130, 140), outline=(10, 10, 10), width=2)
 for o in L["triggers"]["objects"]:
     if o["type"] == "exit":
         x0, y0 = o["x"] / 16 * T, o["y"] / 16 * T
