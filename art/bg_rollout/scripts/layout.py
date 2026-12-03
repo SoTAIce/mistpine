@@ -155,6 +155,12 @@ if name == "school":   # 体育馆：木地板、场地线、两端篮球架；�
         for x in range(W):
             if cell("real_deco", x, y).startswith("pine_top"):
                 d.ellipse([x * T - 30, y * T - 50, x * T + T + 30, y * T + T + 40], fill=(34, 62, 40), outline=(14, 30, 18), width=4)
+
+if name == "northridge_outskirts":   # 岗亭画成小屋：灰屋顶、窗、门
+    d.rectangle([25 * T + 2, 19 * T + 2, 28 * T - 3, 21 * T - 3], fill=(176, 146, 100), outline=(30, 20, 10), width=5)
+    d.rectangle([25 * T + 8, 19 * T + 8, 28 * T - 9, 20 * T + 14], fill=(110, 112, 118), outline=(30, 30, 34), width=3)
+    d.rectangle([25 * T + 20, 20 * T + 28, 25 * T + 80, 21 * T - 14], fill=(70, 100, 130), outline=(20, 20, 20), width=3)
+    d.rectangle([27 * T + 8, 20 * T + 22, 27 * T + 52, 21 * T - 3], fill=(40, 30, 24), outline=(20, 14, 10), width=3)
 for o in L["triggers"]["objects"]:
     if o["type"] == "exit":
         x0, y0 = o["x"] / 16 * T, o["y"] / 16 * T
