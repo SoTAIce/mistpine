@@ -29,7 +29,7 @@ import { allEdges, allParsed, currentTarget, displayName, guidePoint, overviewLa
 import { arrowPlacement } from '../world/guide';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
-import { HALF_TILE, TILE, px, texScale } from '../core/units';
+import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
 
 const TU = DATA.tuning;
 /** 自动检查点：slice_flow §4 的 ID（GDD §11 #35）；slice 没有的用 cp_<地图短名> */
@@ -139,10 +139,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.inp = new InputMap(this.input.keyboard!, DATA.bindings, debugAllowed());
     this.hud = new Hud();
     this.modals = new ModalStack();
-    this.lighting = new Lighting(this, this.scale.width, this.scale.height);
+    this.lighting = new Lighting(this);
+    this.cameras.main.setZoom(ZOOM);
     this.gRings = this.add.graphics().setDepth(20000);
     this.gOver = this.add.graphics().setDepth(20020);
-    this.gHud = this.add.graphics().setDepth(30000).setScrollFactor(0);
+    this.gHud = this.add.graphics().setDepth(30000).setScrollFactor(0).setPosition(SCREEN_OX, SCREEN_OY);
     this.director = new Director(this);
     this.audio = new GameAudio(this);
     this.setRoster(this.state.d.roster);
@@ -282,7 +283,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, w.w * TILE, w.h * TILE);
     this.follow(this.active, 0.2);
-    cam.setRoundPixels(true);
+    cam.setRoundPixels(false);
     this.viewKey = '';
     this.insideTriggers = new Set(parsed.triggers.filter((t) => this.inRect(this.active, t)).map((t) => t.id));
     this.visitedMaps.add(mapId);
@@ -487,7 +488,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   /** 相机对准角色身体中部（精灵锚点在脚底，所以向上偏半个身高） */
   private follow(m: Member, lerp: number): void {
-    this.cameras.main.startFollow(m.sprite, true, lerp, lerp, 0, Math.round(m.height / 2));
+    this.cameras.main.startFollow(m.sprite, false, lerp, lerp, 0, Math.round(m.height / 2));
   }
 
   private trailPoint(dist: number): Pt {
@@ -1740,7 +1741,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const pts = [new Phaser.Math.Vector2(wt.pos.x, wt.pos.y)];
       for (let i = 0; i <= 8; i++) { const an = wt.dir - wt.fov / 2 + (wt.fov * i) / 8; pts.push(new Phaser.Math.Vector2(wt.pos.x + Math.cos(an) * wt.range, wt.pos.y + Math.sin(an) * wt.range)); }
       g.fillStyle(wt.spot > 0 ? 0xff5040 : 0xffe080, wt.spot > 0 ? 0.28 : 0.14).fillPoints(pts, true);
-      if (wt.o.sprite) wt.o.sprite.setPosition(Math.round(wt.pos.x), Math.round(wt.pos.y + px(8))).setDepth(wt.pos.y);
+      if (wt.o.sprite) wt.o.sprite.setPosition(snap(wt.pos.x), snap(wt.pos.y + px(8))).setDepth(wt.pos.y);
     }
     // 拍照点（相机举起时高亮）、回声点（调频后显示）、烧印进度
     for (const o of w.objects.values()) {
@@ -1776,22 +1777,22 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         gh.lineBetween(x, y, x + dx * c, y); gh.lineBetween(x, y, x, y + dy * c);
       }
       gh.lineBetween(sx - px(3), sy, sx + px(3), sy); gh.lineBetween(sx, sy - px(3), sx, sy + px(3));
-      gh.fillStyle(0x000000, 0.35).fillRect(0, 0, this.scale.width, sy - H2).fillRect(0, sy + H2, this.scale.width, this.scale.height).fillRect(0, sy - H2, sx - W2, H2 * 2).fillRect(sx + W2, sy - H2, this.scale.width, H2 * 2);
+      gh.fillStyle(0x000000, 0.35).fillRect(0, 0, VIEW_W, sy - H2).fillRect(0, sy + H2, VIEW_W, VIEW_H).fillRect(0, sy - H2, sx - W2, H2 * 2).fillRect(sx + W2, sy - H2, VIEW_W, H2 * 2);
       const film = this.state.d.film;
       this.hud.setPrompt(`取景中　<b>E</b> 拍照　<b>Esc</b> 放下　（剩 ${TU.photo.roll_size - film.shots} 张）`);
     }
     this.drawGuideArrow(gh);
-    if (this.shutterFlash > 0) gh.fillStyle(0xffffff, this.shutterFlash * 3).fillRect(0, 0, this.scale.width, this.scale.height);
+    if (this.shutterFlash > 0) gh.fillStyle(0xffffff, this.shutterFlash * 3).fillRect(0, 0, VIEW_W, VIEW_H);
     const guard = this.members.some((m) => m.mode === 'guard');
     if (guard && a.layer === 'layer_dark') {
       const cam = this.cameras.main;
-      const cx = this.scale.width / 2, cy = this.scale.height / 2;
+      const cx = VIEW_W / 2, cy = VIEW_H / 2;
       for (const mo of this.monsters) {
         if (Math.hypot(mo.x - a.x, mo.y - a.y) > DATA.abilities.passive_gate_listen.monster_radius_tiles * TILE) continue;
         const sx = mo.x - cam.worldView.x, sy = mo.y - cam.worldView.y;
-        if (sx > px(8) && sy > px(8) && sx < this.scale.width - px(8) && sy < this.scale.height - px(8)) continue;
+        if (sx > px(8) && sy > px(8) && sx < VIEW_W - px(8) && sy < VIEW_H - px(8)) continue;
         const ang = Math.atan2(sy - cy, sx - cx);
-        const ex = Phaser.Math.Clamp(cx + Math.cos(ang) * px(200), px(6), this.scale.width - px(6)), ey = Phaser.Math.Clamp(cy + Math.sin(ang) * px(200), px(6), this.scale.height - px(6));
+        const ex = Phaser.Math.Clamp(cx + Math.cos(ang) * px(200), px(6), VIEW_W - px(6)), ey = Phaser.Math.Clamp(cy + Math.sin(ang) * px(200), px(6), VIEW_H - px(6));
         const col = mo.state === 'CHASE' || mo.state === 'SCRIPTED_CHASE' ? 0xff4040 : mo.state === 'ALERT' || mo.state === 'SEARCH' ? 0xffd84a : 0x9aa0aa;
         const k4 = px(4);
         gh.fillStyle(col, 1).fillTriangle(ex + Math.cos(ang) * k4, ey + Math.sin(ang) * k4, ex + Math.cos(ang + 2.4) * k4, ey + Math.sin(ang + 2.4) * k4, ex + Math.cos(ang - 2.4) * k4, ey + Math.sin(ang - 2.4) * k4);

@@ -5,7 +5,7 @@ import type { GameState } from '../core/state';
 import type { MapObject, ParsedMap } from '../world/tiled';
 import { nearestPassable, type Pt } from '../world/pathfinding';
 import { DATA } from '../data';
-import { HALF_TILE, TILE, bgKeys, bgTestForced, px, texScale } from '../core/units';
+import { HALF_TILE, TILE, bgKeys, bgTestForced, displaySize, px, texScale } from '../core/units';
 import { OLD_ART, pickTex } from '../assets/v3';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
@@ -101,10 +101,12 @@ export class WorldMap {
       if (!key && bgTestForced() && !OLD_ART) key = this.makeTestBackground(lk);
       if (!key) continue;
       const img = this.scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(-1);
-      if (img.width !== W || img.height !== H) {
-        console.warn(`[world] 背景 ${key} 是 ${img.width}×${img.height}，地图应为 ${W}×${H}（${this.w}×${this.h} 格 × ${TILE}），已拉伸`);
-        img.setDisplaySize(W, H);
+      // 素材每格 64 像素，世界里按 manifest 的 display（= 格数 × 16）贴；没有 display 的按地图尺寸拉伸
+      const d = displaySize(key);
+      if (d && (Math.abs(d.w - W) > 0.5 || Math.abs(d.h - H) > 0.5)) {
+        console.warn(`[world] 背景 ${key} 的 display 是 ${d.w}×${d.h}，地图应为 ${W}×${H}（${this.w}×${this.h} 格 × ${TILE}），按地图尺寸显示`);
       }
+      img.setDisplaySize(W, H);
       this.bg[lk] = img;
     }
   }

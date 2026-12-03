@@ -1,9 +1,23 @@
-// V3 规格（GDD §11 #53 #54）：画面 480×270，网格 24。纯常量，不依赖 Phaser。
-// 旧地图和旧美术是 16 像素格：加载地图时物件坐标 ×(24/16)，旧精灵和瓦片显示时放大 1.5 倍。
+// GDD §11 #55：逻辑和显示分离。纯常量，不依赖 Phaser。
+// 游戏逻辑（碰撞、数值、地图）仍用 16 个世界单位一格，视野约 20×11 格（VIEW_W×VIEW_H 个世界单位）。
+// 画布按高清渲染（CANVAS_W×CANVAS_H），镜头放大 ZOOM 倍；素材按"每格 64 像素"制作，
+// 在世界里按 manifest 的 display 尺寸贴进去，所以清晰度由素材决定。
 
-/** 原生分辨率 */
+/** 视野：逻辑上能看到多少世界单位 */
 export const VIEW_W = 320;
 export const VIEW_H = 180;
+/** 画布的内部分辨率（CSS 再缩放到窗口） */
+export const CANVAS_W = 1920;
+export const CANVAS_H = 1080;
+/** 镜头放大倍数：画布像素 / 世界单位 */
+export const ZOOM = CANVAS_W / VIEW_W;
+/**
+ * 屏幕空间对象（scrollFactor 0，如 HUD 图形、光照遮罩）的原点偏移。
+ * 镜头放大时 scrollFactor 0 的对象也会被放大（绕画布中心），所以要把它们摆在 (SCREEN_OX, SCREEN_OY)：
+ * 这样对象局部坐标 (0,0)–(VIEW_W,VIEW_H) 正好铺满画布，1 个局部单位 = 1 个世界单位。
+ */
+export const SCREEN_OX = (CANVAS_W / 2) * (1 - 1 / ZOOM);
+export const SCREEN_OY = (CANVAS_H / 2) * (1 - 1 / ZOOM);
 /** 运行时的网格尺寸（世界坐标里一格多少像素） */
 export const TILE = 16;
 export const HALF_TILE = TILE / 2;
@@ -24,14 +38,29 @@ export function oldArtForced(search: string = typeof location !== 'undefined' ? 
   return new URLSearchParams(search).has('oldart');
 }
 
-/** V3 原生尺寸的贴图（整图背景、_c 精灵），不需要再放大 */
+/** 新美术的贴图（整图背景、_c 精灵）：平滑缩放；旧像素贴图用最近邻 */
 export function isV3Texture(key: string): boolean {
   return key.startsWith('bg_') || /_c(_dark)?$/.test(key);
 }
 
-/** 贴图显示倍数：V3 原生贴图 1，旧贴图 1.5 */
+/** manifest 里带 display 的贴图：key → 世界里的显示尺寸（单帧）。启动时由 registerDisplays 填 */
+const displays = new Map<string, { w: number; h: number; fw: number; fh: number }>();
+
+export function registerDisplay(key: string, display: { w: number; h: number }, frameW: number, frameH: number): void {
+  displays.set(key, { w: display.w, h: display.h, fw: frameW, fh: frameH });
+}
+export function clearDisplays(): void { displays.clear(); }
+export function displaySize(key: string): { w: number; h: number } | null {
+  const d = displays.get(key);
+  return d ? { w: d.w, h: d.h } : null;
+}
+/** 该贴图是否按 display 显示（= 新美术，用平滑缩放） */
+export function hasDisplay(key: string): boolean { return displays.has(key); }
+
+/** 贴图显示倍数：有 display 的按 display 尺寸 / 帧尺寸（素材 96×144 → 24×36 是 0.25），没有的旧贴图 1 倍（PX） */
 export function texScale(key: string): number {
-  return isV3Texture(key) ? 1 : PX;
+  const d = displays.get(key);
+  return d ? d.w / d.fw : PX;
 }
 
 /** ?bgtest：没有背景图的地图用代码生成一张测试背景（渐变 + 网格 + 碰撞格），只用来调试整图背景 */
@@ -44,3 +73,6 @@ export function bgKeys(mapId: string, layer: 'real' | 'dark'): string[] {
   const short = mapId.replace(/^map_/, '');
   return [...new Set([`bg_${mapId}_${layer}`, `bg_${short}_${layer}`, `bg_map_${short}_${layer}`])];
 }
+
+/** 把世界坐标吸附到画布像素（1/ZOOM 个世界单位），避免高清画布上精灵按整数世界单位一格一格跳 */
+export const snap = (v: number): number => Math.round(v * ZOOM) / ZOOM;

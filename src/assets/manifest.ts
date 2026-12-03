@@ -20,6 +20,11 @@ export interface ManifestEntry {
   origin?: [number, number];
   /** 建议碰撞盒（相对帧左上角） */
   body?: { x: number; y: number; w: number; h: number };
+  /** 世界里的显示尺寸（世界单位，单帧）。有它就是新美术：按它缩放并用平滑过滤（GDD §11 #55） */
+  display?: { w: number; h: number };
+  /** 整张图的像素尺寸（image 类型用来算 display 倍数） */
+  width?: number;
+  height?: number;
 }
 
 export interface Manifest {
@@ -56,6 +61,8 @@ function normEntry(idHint: string, v: Record<string, unknown>): ManifestEntry | 
     dark_of: v.dark_of as string | undefined,
     origin: v.origin as [number, number] | undefined,
     body: v.body as ManifestEntry['body'],
+    display: v.display as ManifestEntry['display'],
+    width: num('width'), height: num('height'),
   };
 }
 

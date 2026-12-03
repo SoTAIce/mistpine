@@ -4,17 +4,20 @@ import { GameScene } from './scenes/GameScene';
 import { fetchManifest } from './assets/manifest';
 import { DATA, validateData } from './data';
 
-import { VIEW_H, VIEW_W } from './core/units';
+import { CANVAS_H, CANVAS_W, VIEW_H, VIEW_W } from './core/units';
 export { VIEW_W, VIEW_H };
 
-/** 整数倍缩放：canvas 保持 480×270（V3，GDD §11 #53），CSS 放大 n 倍；DOM UI 用 --z 同步缩放（1 游戏像素 = --z 屏幕像素）。 */
+/**
+ * 高清画布（GDD §11 #55）：画布内部固定 1920×1080，CSS 缩放到窗口里能放下的最大 16:9。
+ * DOM UI 用 --z 同步缩放：1 个世界单位（视野 320×180）= --z 屏幕像素，可以是小数。
+ */
 function applyZoom(game: Phaser.Game): void {
-  const z = Math.max(1, Math.floor(Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H)));
-  game.scale.setZoom(z);
+  const k = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H);
+  game.scale.setZoom(k);
   const stage = document.getElementById('stage')!;
-  stage.style.setProperty('--z', String(z));
-  stage.style.width = `${VIEW_W * z}px`;
-  stage.style.height = `${VIEW_H * z}px`;
+  stage.style.setProperty('--z', String((CANVAS_W * k) / VIEW_W));
+  stage.style.width = `${CANVAS_W * k}px`;
+  stage.style.height = `${CANVAS_H * k}px`;
 }
 
 async function start(): Promise<void> {
@@ -26,10 +29,12 @@ async function start(): Promise<void> {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    width: VIEW_W,
-    height: VIEW_H,
-    pixelArt: true,
-    roundPixels: true,
+    width: CANVAS_W,
+    height: CANVAS_H,
+    // 不全局 pixelArt：新素材平滑缩放，旧像素素材在 BootScene 里逐贴图设最近邻
+    pixelArt: false,
+    antialias: true,
+    roundPixels: false,
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.NONE, zoom: 1 },
     input: { gamepad: true },

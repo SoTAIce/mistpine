@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { createManifestAnims, queueManifest, type Manifest } from '../assets/manifest';
 import { createPlaceholders } from '../assets/placeholders';
+import { clearDisplays, registerDisplay } from '../core/units';
 
 /** 读 manifest 里的美术资源（有就用），缺的全部生成占位图。 */
 export class BootScene extends Phaser.Scene {
@@ -23,7 +24,27 @@ export class BootScene extends Phaser.Scene {
     for (const k of this.failed) if (this.textures.exists(k)) this.textures.remove(k);
     if (m) createManifestAnims(this, m);
     createPlaceholders(this, m);
+    this.setupFilters(m);
     this.registry.set('asset_source', m ? `manifest（${m.entries.length - this.failed.length}/${m.entries.length}）` : '占位图');
     this.scene.start('game');
+  }
+
+  /**
+   * 过滤方式（GDD §11 #55）：画布是高清的，不再全局 pixelArt。
+   * manifest 里带 display 的贴图是新美术：登记显示尺寸，用平滑缩放；其余（旧像素美术、占位图）用最近邻放大。
+   */
+  private setupFilters(m: Manifest | null): void {
+    clearDisplays();
+    for (const key of this.textures.getTextureKeys()) {
+      if (key.startsWith('__')) continue;
+      const tex = this.textures.get(key);
+      const e = m?.byKey.get(key);
+      if (e?.display && tex.source[0]) {
+        const src = tex.source[0];
+        const fw = e.frame_width ?? src.width, fh = e.frame_height ?? src.height;
+        registerDisplay(key, e.display, fw, fh);
+        tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+      } else tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
   }
 }

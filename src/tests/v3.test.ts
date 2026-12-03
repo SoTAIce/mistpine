@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseTiledMap } from '../world/tiled';
 import { footBox, parseManifest, DEFAULT_FOOT } from '../assets/manifest';
-import { PX, bgKeys, isV3Texture, texScale, oldArtForced } from '../core/units';
+import { PX, bgKeys, isV3Texture, texScale, oldArtForced, registerDisplay, clearDisplays, displaySize, hasDisplay, ZOOM, CANVAS_W, CANVAS_H, VIEW_W, VIEW_H, SCREEN_OX, SCREEN_OY, snap } from '../core/units';
 import { DATA } from '../data';
 
 // GDD §11 #53 #54：480×270、网格 24。旧地图（16 像素格）加载时物件坐标 ×1.5。
@@ -78,5 +78,46 @@ describe('V3 美术选择', () => {
     expect(footBox(m, 'spr_new_c', 1)).toEqual({ hw: 6, hh: 3.5, bottom_gap: 0 });
     expect(footBox(m, 'spr_missing')).toEqual(DEFAULT_FOOT);
     expect(DEFAULT_FOOT.hw * 2).toBe(12);
+  });
+});
+
+describe('GDD #55 高清画布与 display', () => {
+  it('画布 1920×1080，镜头放大 6 倍，视野 320×180 世界单位（约 20×11 格）', () => {
+    expect(CANVAS_W / ZOOM).toBe(VIEW_W);
+    expect(CANVAS_H / ZOOM).toBe(VIEW_H);
+    expect(VIEW_W / 16).toBe(20);
+  });
+  it('屏幕空间对象的原点偏移：scrollFactor 0 的对象绕画布中心被放大，(SCREEN_OX,SCREEN_OY) 让局部坐标铺满画布', () => {
+    // 屏幕位置 = (x - 中心) * ZOOM + 中心；局部 (0,0) 放在 (OX,OY) 应落在屏幕 (0,0)，局部 (VIEW_W,VIEW_H) 落在 (CANVAS_W,CANVAS_H)
+    const scr = (x: number, c: number) => (x - c) * ZOOM + c;
+    expect(scr(SCREEN_OX, CANVAS_W / 2)).toBeCloseTo(0);
+    expect(scr(SCREEN_OY, CANVAS_H / 2)).toBeCloseTo(0);
+    expect(scr(SCREEN_OX + VIEW_W, CANVAS_W / 2)).toBeCloseTo(CANVAS_W);
+    expect(scr(SCREEN_OY + VIEW_H, CANVAS_H / 2)).toBeCloseTo(CANVAS_H);
+  });
+  it('texScale 按 manifest display 算：96×144 → 24×36 是 0.25，背景 4096×1280 → 1024×320 是 0.25，旧贴图 1 倍', () => {
+    clearDisplays();
+    registerDisplay('spr_theo_c', { w: 24, h: 36 }, 96, 144);
+    registerDisplay('bg_map_main_street_real', { w: 1024, h: 320 }, 4096, 1280);
+    expect(texScale('spr_theo_c')).toBe(0.25);
+    expect(texScale('bg_map_main_street_real')).toBe(0.25);
+    expect(displaySize('spr_theo_c')).toEqual({ w: 24, h: 36 });
+    expect(hasDisplay('spr_theo_c')).toBe(true);
+    expect(hasDisplay('spr_theo')).toBe(false);
+    expect(texScale('spr_theo')).toBe(PX);
+    clearDisplays();
+  });
+  it('manifest 解析保留 display，脚部碰撞盒按显示倍数换算', () => {
+    const m = parseManifest({ assets: [{ key: 'spr_theo_c', file: 'sprites/x.png', type: 'spritesheet', frame_width: 96, frame_height: 144, display: { w: 24, h: 36 }, body: { x: 28, y: 118, w: 40, h: 24 } }] });
+    expect(m.byKey.get('spr_theo_c')!.display).toEqual({ w: 24, h: 36 });
+    const f = footBox(m, 'spr_theo_c', 0.25);
+    expect(f.hw).toBeCloseTo(5);
+    expect(f.hh).toBeCloseTo(3);
+    expect(f.bottom_gap).toBeCloseTo(0.5);
+  });
+  it('snap 吸附到画布像素（1/ZOOM 世界单位）', () => {
+    expect(snap(10.04)).toBeCloseTo(10 + 0 / ZOOM);
+    expect(snap(10.1)).toBeCloseTo(10 + 1 / ZOOM);
+    expect(Math.abs(snap(33.333) * ZOOM - Math.round(snap(33.333) * ZOOM))).toBeLessThan(1e-9);
   });
 });

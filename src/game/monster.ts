@@ -5,7 +5,7 @@ import type { MonsterDef } from '../types/data';
 import type { Pt } from '../world/pathfinding';
 import { footBox, type FootBox, type Manifest } from '../assets/manifest';
 import { pickTex } from '../assets/v3';
-import { px, texScale } from '../core/units';
+import { px, snap, texScale } from '../core/units';
 
 export const STATE_COLOR: Record<AIState, number> = {
   PATROL: 0x9aa0aa, ALERT: 0xffd84a, CHASE: 0xff4040, EDGE_WAIT: 0xff9a40, SEARCH: 0xffd84a,
@@ -57,7 +57,7 @@ export class Monster {
   sync(now: number, viewIsDark: boolean, showGhostFromReal: boolean): void {
     const b = this.brain;
     // 锚点：帧底部中央；(b.x,b.y) 是脚部中心
-    const x = Math.round(b.x), y = Math.round(b.y + this.foot.hh + this.foot.bottom_gap);
+    const x = snap(b.x), y = snap(b.y + this.foot.hh + this.foot.bottom_gap);
     const revealed = now < this.revealUntil;
     this.body.setPosition(x, y).setDepth(revealed ? 20005 : y).setVisible(viewIsDark);
     // 美术动画：wander/chase/listen/focus/stun（art/style_guide.md §7）

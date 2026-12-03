@@ -4,7 +4,7 @@ import type { CharacterDef, Facing, LayerId, PartyMode } from '../types/data';
 import type { MemberSave } from '../core/save';
 import { footBox, type FootBox, type Manifest } from '../assets/manifest';
 import { darkTex, pickTex } from '../assets/v3';
-import { px, texScale } from '../core/units';
+import { px, snap, texScale } from '../core/units';
 
 export class Member {
   layer: LayerId = 'layer_real';
@@ -72,7 +72,7 @@ export class Member {
     // (x,y) 是脚部碰撞盒中心；精灵锚点在帧底部中央
     const y = this.y + this.foot.hh + this.foot.bottom_gap;
     const sp = this.sprite;
-    sp.setPosition(Math.round(this.x), Math.round(y)).setDepth(y).setVisible(visible && !this.hidden);
+    sp.setPosition(snap(this.x), snap(y)).setDepth(y).setVisible(visible && !this.hidden);
     // 美术精灵：暗面用 <key>_dark；动画 <key>_<idle|walk|run>_<facing>（art/style_guide.md §6）
     const scene = sp.scene;
     const base = this.base;
@@ -88,8 +88,8 @@ export class Member {
       if (sp.texture.key !== key) sp.setTexture(key, scene.textures.get(key).has('0') ? 0 : undefined);
       sp.setFlipX(this.facing === 'left');
     }
-    this.bike.setPosition(Math.round(this.x), Math.round(y)).setDepth(y - 0.1).setVisible(visible && this.onBike && !this.hidden);
-    this.label.setPosition(Math.round(this.x), Math.round(y - this.height - px(2))).setDepth(y + 0.1).setVisible(visible && active && !this.hidden);
+    this.bike.setPosition(snap(this.x), snap(y)).setDepth(y - 0.1).setVisible(visible && this.onBike && !this.hidden);
+    this.label.setPosition(snap(this.x), snap(y - this.height - px(2))).setDepth(y + 0.1).setVisible(visible && active && !this.hidden);
   }
 
   toSave(): MemberSave {

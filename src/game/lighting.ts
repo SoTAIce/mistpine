@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import type { LayerId } from '../types/data';
 import type { WorldMap } from './world';
-import { TILE } from '../core/units';
+import { CANVAS_H, CANVAS_W, SCREEN_OX, SCREEN_OY, TILE, ZOOM } from '../core/units';
 
 export interface LightShape { kind: 'circle' | 'poly'; x: number; y: number; r?: number; pts?: { x: number; y: number }[]; soft?: boolean; strength?: number }
 
@@ -11,8 +11,9 @@ export class Lighting {
   private g: Phaser.GameObjects.Graphics;
   readonly glow: Phaser.GameObjects.Graphics;
 
-  constructor(private scene: Phaser.Scene, w: number, h: number) {
-    this.rt = scene.add.renderTexture(0, 0, w, h).setOrigin(0, 0).setScrollFactor(0).setDepth(10000);
+  /** 遮罩按画布分辨率画（光照边缘平滑），再缩回 1/ZOOM 摆进屏幕空间 */
+  constructor(private scene: Phaser.Scene) {
+    this.rt = scene.add.renderTexture(SCREEN_OX, SCREEN_OY, CANVAS_W, CANVAS_H).setOrigin(0, 0).setScale(1 / ZOOM).setScrollFactor(0).setDepth(10000);
     this.g = scene.make.graphics({ x: 0, y: 0 }, false);
     this.glow = scene.add.graphics().setDepth(10001).setBlendMode(Phaser.BlendModes.ADD);
   }
@@ -35,14 +36,14 @@ export class Lighting {
     for (const s of shapes) {
       const k = s.strength ?? 1;
       if (s.kind === 'circle' && s.r) {
-        const x = s.x - ox, y = s.y - oy;
+        const x = (s.x - ox) * ZOOM, y = (s.y - oy) * ZOOM, R = s.r * ZOOM;
         if (s.soft !== false) {
-          g.fillStyle(0xffffff, 0.35 * k).fillCircle(x, y, s.r);
-          g.fillStyle(0xffffff, 0.35 * k).fillCircle(x, y, s.r * 0.8);
-          g.fillStyle(0xffffff, 0.6 * k).fillCircle(x, y, s.r * 0.55);
-        } else g.fillStyle(0xffffff, k).fillCircle(x, y, s.r);
+          g.fillStyle(0xffffff, 0.35 * k).fillCircle(x, y, R);
+          g.fillStyle(0xffffff, 0.35 * k).fillCircle(x, y, R * 0.8);
+          g.fillStyle(0xffffff, 0.6 * k).fillCircle(x, y, R * 0.55);
+        } else g.fillStyle(0xffffff, k).fillCircle(x, y, R);
       } else if (s.kind === 'poly' && s.pts && s.pts.length > 2) {
-        const pts = s.pts.map((p) => new Phaser.Math.Vector2(p.x - ox, p.y - oy));
+        const pts = s.pts.map((p) => new Phaser.Math.Vector2((p.x - ox) * ZOOM, (p.y - oy) * ZOOM));
         g.fillStyle(0xffffff, 0.55 * k).fillPoints(pts, true);
         // 内层更亮：向原点收缩 70%
         const o = pts[0];
