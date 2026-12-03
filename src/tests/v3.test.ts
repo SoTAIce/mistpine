@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseTiledMap } from '../world/tiled';
 import { footBox, parseManifest, DEFAULT_FOOT } from '../assets/manifest';
-import { PX, bgKeys, isV3Texture, texScale, oldArtForced, registerDisplay, clearDisplays, displaySize, hasDisplay, ZOOM, CANVAS_W, CANVAS_H, VIEW_W, VIEW_H, SCREEN_OX, SCREEN_OY, snap } from '../core/units';
+import { PX, bgKeys, isV3Texture, texScale, oldArtForced, registerDisplay, clearDisplays, displaySize, hasDisplay, ZOOM, CANVAS_W, CANVAS_H, VIEW_W, VIEW_H, SCREEN_OX, SCREEN_OY, snap, canvasSpec, lowResForced, LOWRES } from '../core/units';
 import { DATA } from '../data';
 
 // GDD §11 #53 #54：480×270、网格 24。旧地图（16 像素格）加载时物件坐标 ×1.5。
@@ -119,5 +119,56 @@ describe('GDD #55 高清画布与 display', () => {
     expect(snap(10.04)).toBeCloseTo(10 + 0 / ZOOM);
     expect(snap(10.1)).toBeCloseTo(10 + 1 / ZOOM);
     expect(Math.abs(snap(33.333) * ZOOM - Math.round(snap(33.333) * ZOOM))).toBeLessThan(1e-9);
+  });
+});
+
+describe('低配模式 ?lowres（1280×720，镜头放大 4 倍）', () => {
+  const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
+  it('两档规格：视野都是 320×180 世界单位，ZOOM 为整数', () => {
+    for (const low of [false, true]) {
+      const c = canvasSpec(low);
+      expect(c.w / c.zoom).toBe(VIEW_W);
+      expect(c.h / c.zoom).toBe(VIEW_H);
+      expect(Number.isInteger(c.zoom)).toBe(true);
+    }
+    expect(canvasSpec(false)).toMatchObject({ w: 1920, h: 1080, zoom: 6, screenOx: 800, screenOy: 450 });
+    expect(canvasSpec(true)).toMatchObject({ w: 1280, h: 720, zoom: 4, screenOx: 480, screenOy: 270 });
+  });
+  it('两档下屏幕空间偏移都让局部 (0,0)–(VIEW_W,VIEW_H) 铺满画布（HUD 取景框、光照遮罩用的公式）', () => {
+    for (const low of [false, true]) {
+      const c = canvasSpec(low);
+      const scr = (x: number, center: number) => (x - center) * c.zoom + center;
+      expect(scr(c.screenOx, c.w / 2)).toBeCloseTo(0);
+      expect(scr(c.screenOy, c.h / 2)).toBeCloseTo(0);
+      expect(scr(c.screenOx + VIEW_W, c.w / 2)).toBeCloseTo(c.w);
+      expect(scr(c.screenOy + VIEW_H, c.h / 2)).toBeCloseTo(c.h);
+    }
+  });
+  it('光照遮罩：画布分辨率的 RenderTexture 缩 1/ZOOM 摆在 SCREEN_O，铺满画布；光斑坐标和半径乘 ZOOM', () => {
+    for (const low of [false, true]) {
+      const c = canvasSpec(low);
+      const scr = (x: number, center: number) => (x - center) * c.zoom + center;
+      // RT 局部 (0,0)–(w,h) × (1/zoom) 放在 screenO → 屏幕 (0,0)–(w,h)
+      expect(scr(c.screenOx + c.w / c.zoom, c.w / 2)).toBeCloseTo(c.w);
+      // 世界点 (wx,wy)，镜头左上 (ox,oy)：RT 里画在 ((wx-ox)*zoom)，缩放后回到屏幕同一位置
+      const ox = 100, oy = 40, wx = 160, wy = 90;
+      expect(scr(c.screenOx + ((wx - ox) * c.zoom) / c.zoom, c.w / 2)).toBeCloseTo((wx - ox) * c.zoom);
+      expect(scr(c.screenOy + ((wy - oy) * c.zoom) / c.zoom, c.h / 2)).toBeCloseTo((wy - oy) * c.zoom);
+    }
+  });
+  it('网址和记忆：?lowres 开并记住，?lowres=0 关并清除，没参数时读记忆', () => {
+    const st = mem();
+    expect(lowResForced('', st)).toBe(false);
+    expect(lowResForced('?lowres', st)).toBe(true);
+    expect(lowResForced('', st)).toBe(true);
+    expect(lowResForced('?testkit', st)).toBe(true);
+    expect(lowResForced('?lowres=0', st)).toBe(false);
+    expect(lowResForced('', st)).toBe(false);
+    expect(lowResForced('?lowres=1', null)).toBe(true);
+    expect(lowResForced('', null)).toBe(false);
+  });
+  it('单测环境默认是高清档（模块常量 ZOOM=6）', () => {
+    expect(LOWRES).toBe(false);
+    expect(ZOOM).toBe(6);
   });
 });

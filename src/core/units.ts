@@ -6,18 +6,51 @@
 /** 视野：逻辑上能看到多少世界单位 */
 export const VIEW_W = 320;
 export const VIEW_H = 180;
+/**
+ * 画布规格（纯函数，方便单测）：默认 1920×1080（镜头放大 6 倍）；低配 1280×720（放大 4 倍）。
+ * 视野恒为 VIEW_W×VIEW_H 世界单位，ZOOM 必须整除，屏幕空间偏移 = 画布中心 × (1 - 1/ZOOM)。
+ */
+export function canvasSpec(lowres: boolean): { w: number; h: number; zoom: number; screenOx: number; screenOy: number } {
+  const w = lowres ? 1280 : 1920;
+  const h = lowres ? 720 : 1080;
+  const zoom = w / VIEW_W;
+  return { w, h, zoom, screenOx: (w / 2) * (1 - 1 / zoom), screenOy: (h / 2) * (1 - 1 / zoom) };
+}
+
+/**
+ * 低配模式：网址 ?lowres（或 ?lowres=1）开启并记住；?lowres=0 关闭并清除记忆。
+ * 没带参数时读 localStorage 里的记忆。启动时决定一次，换档需要刷新页面。
+ */
+export function lowResForced(
+  search: string = typeof location !== 'undefined' ? location.search : '',
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null = safeStorage(),
+): boolean {
+  const q = new URLSearchParams(search);
+  if (q.has('lowres')) {
+    const on = q.get('lowres') !== '0';
+    try { if (on) storage?.setItem(LOWRES_KEY, '1'); else storage?.removeItem(LOWRES_KEY); } catch { /* 隐私模式等 */ }
+    return on;
+  }
+  try { return storage?.getItem(LOWRES_KEY) === '1'; } catch { return false; }
+}
+const LOWRES_KEY = 'mistpine_lowres';
+function safeStorage(): Storage | null { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } }
+
+/** 当前是否低配（1280×720、放大 4 倍） */
+export const LOWRES = lowResForced();
+const SPEC = canvasSpec(LOWRES);
 /** 画布的内部分辨率（CSS 再缩放到窗口） */
-export const CANVAS_W = 1920;
-export const CANVAS_H = 1080;
+export const CANVAS_W = SPEC.w;
+export const CANVAS_H = SPEC.h;
 /** 镜头放大倍数：画布像素 / 世界单位 */
-export const ZOOM = CANVAS_W / VIEW_W;
+export const ZOOM = SPEC.zoom;
 /**
  * 屏幕空间对象（scrollFactor 0，如 HUD 图形、光照遮罩）的原点偏移。
  * 镜头放大时 scrollFactor 0 的对象也会被放大（绕画布中心），所以要把它们摆在 (SCREEN_OX, SCREEN_OY)：
  * 这样对象局部坐标 (0,0)–(VIEW_W,VIEW_H) 正好铺满画布，1 个局部单位 = 1 个世界单位。
  */
-export const SCREEN_OX = (CANVAS_W / 2) * (1 - 1 / ZOOM);
-export const SCREEN_OY = (CANVAS_H / 2) * (1 - 1 / ZOOM);
+export const SCREEN_OX = SPEC.screenOx;
+export const SCREEN_OY = SPEC.screenOy;
 /** 运行时的网格尺寸（世界坐标里一格多少像素） */
 export const TILE = 16;
 export const HALF_TILE = TILE / 2;

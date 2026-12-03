@@ -8,7 +8,7 @@ import { CANVAS_H, CANVAS_W, VIEW_H, VIEW_W } from './core/units';
 export { VIEW_W, VIEW_H };
 
 /**
- * 高清画布（GDD §11 #55）：画布内部固定 1920×1080，CSS 缩放到窗口里能放下的最大 16:9。
+ * 高清画布（GDD §11 #55）：画布内部固定 1920×1080（低配 1280×720），CSS 缩放到窗口里能放下的最大 16:9（?lowres 时 1280×720）。
  * DOM UI 用 --z 同步缩放：1 个世界单位（视野 320×180）= --z 屏幕像素，可以是小数。
  */
 function applyZoom(game: Phaser.Game): void {

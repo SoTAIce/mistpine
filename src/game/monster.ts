@@ -5,7 +5,7 @@ import type { MonsterDef } from '../types/data';
 import type { Pt } from '../world/pathfinding';
 import { footBox, type FootBox, type Manifest } from '../assets/manifest';
 import { pickTex } from '../assets/v3';
-import { px, snap, texScale } from '../core/units';
+import { ZOOM, px, snap, texScale } from '../core/units';
 
 export const STATE_COLOR: Record<AIState, number> = {
   PATROL: 0x9aa0aa, ALERT: 0xffd84a, CHASE: 0xff4040, EDGE_WAIT: 0xff9a40, SEARCH: 0xffd84a,
@@ -42,7 +42,7 @@ export class Monster {
     this.ghost = scene.add.image(start.x, start.y, tex, scene.textures.get(tex).has('0') ? 0 : undefined).setOrigin(0.5, 1).setAlpha(0.35).setTint(0x9fd0ff).setVisible(false).setScale(texScale(tex));
     this.head = scene.add.circle(start.x, start.y, px(2), 0xffffff).setDepth(20010);
     this.stateDot = scene.add.circle(start.x, start.y, px(1.5), 0xffffff).setDepth(20011).setVisible(false);
-    this.heardText = scene.add.text(start.x, start.y, '）））', { fontFamily: 'monospace', fontSize: '12px', color: '#ffffff', resolution: 4 })
+    this.heardText = scene.add.text(start.x, start.y, '）））', { fontFamily: 'monospace', fontSize: '12px', color: '#ffffff', resolution: ZOOM })
       .setOrigin(0.5, 1).setDepth(20012).setVisible(false);
   }
 

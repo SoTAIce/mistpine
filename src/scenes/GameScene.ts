@@ -1813,7 +1813,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const m = this.registry.get('manifest') as import('../assets/manifest').Manifest | null;
       const fi = m?.byKey.get('tiles_dark_burn_mark')?.frame_names?.[`${sym}_glow`];
       if (fi !== undefined && this.textures.exists('tiles_dark_burn_mark')) mk = this.add.image(o.def.x, o.def.y - px(8), 'tiles_dark_burn_mark', fi).setScale(texScale('tiles_dark_burn_mark')).setDepth(o.def.y + 1);
-      else mk = this.add.text(o.def.x, o.def.y - px(8), DATA.symbols[sym]?.name ?? sym, { fontFamily: 'monospace', fontSize: '12px', color: '#fff3c0', resolution: 4 }).setOrigin(0.5).setDepth(o.def.y + 1);
+      else mk = this.add.text(o.def.x, o.def.y - px(8), DATA.symbols[sym]?.name ?? sym, { fontFamily: 'monospace', fontSize: '12px', color: '#fff3c0', resolution: ZOOM }).setOrigin(0.5).setDepth(o.def.y + 1);
       (mk as { symbol?: string }).symbol = sym;
       this.burnMarks.set(key, mk);
     }
