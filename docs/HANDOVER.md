@@ -83,7 +83,7 @@
 |---|---|---|
 | `main` | e53f3e0：GDD #61 全部、关卡提示修正、剧情俏皮台词、触屏键名 | 用户在试玩；Cloudflare 从这里部署 |
 | `claude/code-v3-background-57c440` | main 之后又加了：GDD #59 程序接口（ce54f07）、GDD #62 小地图 × 和按键指引（本节） | 已推送，**没合 main**，等用户看 |
-| `claude/story-closeups` | 剧情会话正在写特写/彩蛋/过场插图/出图清单（见下） | 本地剧情会话进行中，做完会推送 |
+| `claude/story-closeups` | d72b228：24 处特写文字、序章 4 张过场插图的 `cg`、线索卡图片名、16 处彩蛋、出图清单 `docs/story/closeup_art_list.md` | **已完成并推送**，没合进新画风分支；接手第一步先合它 |
 | `claude/art-ride-closeups` | 美术会话建了分支，**没开工**（接任务时 5 小时用量已 83%） | 本地，未推送 |
 
 **这一轮做了什么（总控）**
@@ -101,6 +101,11 @@
    - **5 个孩子的骑车动作**（用户点名要）：西奥、琼、菲利克斯、以斯拉、雷恩，四向，每向 2 帧蹬车交替，`<key>_ride.png` 帧 128×144，manifest 动画 `<key>_ride_<dir>`，对齐 `obj_bike_c` 锚点和侧面车宽 122 px，暗面 ×0.78。程序已接好。
    - 剧情的出图清单出来后，用 img-gen 出特写、过场插图、线索卡配图。
 3. 合并顺序建议：剧情分支 → 美术分支 → 新画风分支，测完请用户试玩，再合 main。
+
+**云端接手（2026-12-03 用户：本地停下，让云端继续）**
+1. 从 `claude/code-v3-background-57c440`（5c36a5b）开始，先合 `origin/claude/story-closeups`，跑 `npx tsc --noEmit`、`npx vitest run`、`npm run build`。
+2. 美术会话用用户给的私有出图接口（地址、密钥只在会话里给，**不要写进仓库**）：先做 5 个孩子的骑车帧，再按 `docs/story/closeup_art_list.md` 出特写、过场插图、线索卡图。本地的 `claude/art-ride-closeups` 是空分支，可以不用。
+3. 现在游戏里特写只显示文字卡（没图），骑车还是站立帧；这两样是用户最想看到的。
 
 **还欠的（之前记过）**：汽水招牌拍照提示改成 `flag_knows_soda_spot` 后出现（随 P3）；P2 做完后改离开格雷家的清单；学校 7 扇门的开关门板；P2/P3/P5 谜题的实现（规格在 `docs/mechanics/puzzles_ch1.md` §7，剧情文字已定稿在 `story_handover.md` 末尾）。
 
