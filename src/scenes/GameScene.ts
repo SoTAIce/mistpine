@@ -11,7 +11,7 @@ import { NoiseField, ringAlpha } from '../systems/noise';
 import type { BrainEnv } from '../systems/afterimage';
 import { findPath, nearestPassable, type Pt } from '../world/pathfinding';
 import { parseTiledMap } from '../world/tiled';
-import { WorldMap, otherLayer, type WObj } from '../game/world';
+import { NOISE_RING_S, WorldMap, otherLayer, type WObj } from '../game/world';
 import { Member } from '../game/member';
 import { Monster, STATE_COLOR, STATE_LABEL } from '../game/monster';
 import { Lighting, conePolygon, type LightShape } from '../game/lighting';
@@ -1423,6 +1423,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         else if (t === 'noise_target') {
           done(hit.def.x, hit.def.y, Number(hit.def.props.radius ?? N.pebble_target));
           this.hud.toast('哐——！');
+          hit.ring = NOISE_RING_S; w.refreshSprite(hit, this.viewLayer);
           if (p.layer === 'layer_real') {
             // systems §4.8：看守对被击中的 noise_target 有反应（不限距离）
             for (const wt of this.watchers) if (wt.enabled) { wt.hear({ x: hit.def.x, y: hit.def.y }, this.world!); this.director.onWatcherHear(wt); }

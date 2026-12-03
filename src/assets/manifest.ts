@@ -101,8 +101,12 @@ export async function fetchManifest(): Promise<Manifest | null> {
   }
 }
 
+/** 特写、过场插图、线索卡配图只在 DOM 里用 <img> 按需加载（src/ui/closeup.ts），开机不进 Phaser 的加载队列 */
+export function isDomOnlyAsset(file: string): boolean { return file.startsWith('closeups/'); }
+
 export function queueManifest(scene: Phaser.Scene, m: Manifest): void {
   for (const e of m.entries) {
+    if (isDomOnlyAsset(e.file)) continue;
     const url = /^(https?:)?\//.test(e.file) ? e.file : m.base + e.file;
     if (e.type === 'spritesheet' && e.frame_width && e.frame_height) scene.load.spritesheet(e.key, url, { frameWidth: e.frame_width, frameHeight: e.frame_height });
     else scene.load.image(e.key, url);

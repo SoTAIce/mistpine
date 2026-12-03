@@ -28,6 +28,8 @@ export interface WObj {
   justLit: boolean;
   markedUntil: number;
   occupants: string[];
+  /** 噪音目标（铃）被打中后还要显示 ring 图的秒数 */
+  ring?: number;
   /** 会走动的 NPC（看守）的当前位置；没有则用地图坐标 */
   pos?: { x: number; y: number };
 }
@@ -40,7 +42,12 @@ export const layerKey = (l: LayerId): 'real' | 'dark' => (l === 'layer_real' ? '
 export const otherLayer = (l: LayerId): LayerId => (l === 'layer_real' ? 'layer_dark' : 'layer_real');
 
 /** 通用贴图 → 状态后缀 */
-export const OWN_STATE: Record<string, string> = { obj_door_open: 'open', obj_door_closed: 'closed', obj_lamp_on: 'on', obj_lamp_off: 'off', obj_lamp_broken: 'broken' };
+export const OWN_STATE: Record<string, string> = {
+  obj_door_open: 'open', obj_door_closed: 'closed', obj_lamp_on: 'on', obj_lamp_off: 'off', obj_lamp_broken: 'broken',
+  obj_switch_on: 'on', obj_switch_off: 'off', obj_noise_target: 'idle',
+};
+/** 噪音目标被石子打中后显示 ring 图的秒数 */
+export const NOISE_RING_S = 1;
 
 export class WorldMap {
   readonly id: string;
@@ -266,7 +273,8 @@ export class WorldMap {
         const org = (this.scene.registry.get('manifest') as Manifest | null)?.byKey.get(own)?.origin;
         sp.setTexture(own).setScale(texScale(own));
         if (org) sp.setOrigin(org[0], org[1]).setPosition(o.def.x, o.def.y);
-        else sp.setOrigin(0.5, 1).setPosition(o.def.x, o.def.y + px(8));
+        // 噪音目标（体育馆铃）是壁挂的：物件格在墙脚下，图往上挪一格挂到墙上
+        else sp.setOrigin(0.5, 1).setPosition(o.def.x, o.def.y + (t === 'noise_target' ? -px(8) : px(8)));
       }
     } else if (t !== 'npc') {
       tex = pickTex(this.scene, tex);
@@ -278,12 +286,17 @@ export class WorldMap {
 
   /** 物件专属状态图的贴图名，没有就返回 null（继续用通用贴图） */
   private ownStateTex(o: WObj, generic: string, view: LayerId): string | null {
-    const st = OWN_STATE[generic];
-    if (!st) return null;
-    const k = `st_${o.def.id}_${st}`;
+    const base = OWN_STATE[generic];
+    if (!base) return null;
+    // 坏掉的开关（电闸）用 broken 图、刚被打响的铃用 ring 图；没有这张图就退回 on/off/idle
+    const special = o.def.type === 'switch' && o.s.state === 'broken' ? 'broken' : o.def.type === 'noise_target' && (o.ring ?? 0) > 0 ? 'ring' : null;
     const tx = this.scene.textures;
-    if (view === 'layer_dark' && tx.exists(`${k}_dark`)) return `${k}_dark`;
-    return tx.exists(k) ? k : null;
+    for (const st of special ? [special, base] : [base]) {
+      const k = `st_${o.def.id}_${st}`;
+      if (view === 'layer_dark' && tx.exists(`${k}_dark`)) return `${k}_dark`;
+      if (tx.exists(k)) return k;
+    }
+    return null;
   }
 
   // ───────── 碰撞 ─────────
@@ -411,6 +424,10 @@ export class WorldMap {
         if (o.flickerPulse <= 0) { o.flickerPulse = 1.0; onFlickerPulse(o); }
         this.refreshSprite(o, view);
         if (o.flicker <= 0) this.refreshSprite(o, view);
+      }
+      if (o.ring && o.ring > 0) {
+        o.ring -= dt;
+        if (o.ring <= 0) { o.ring = 0; this.refreshSprite(o, view); }
       }
     }
   }

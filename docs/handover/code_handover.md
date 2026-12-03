@@ -542,3 +542,18 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 1. 合并关卡分支，删掉 `AWAITING_LEVEL_OBJECTS` 里的电闸项，跑三项检查。
 2. 确认关卡的 `inspect_forest_floodlight_wire` 有没有自带 `dialogue`/`text`（没有 text 时第二次调查什么也不显示，可以补一句）。
 3. 用真实物件跑 P2（车库）、P3（汽水回声 / 线索板推论）、P5（电闸修好 → 对白 → 目标完成 → 墙下叫琼开灯 → 20 s 跳闸），坐标见上一节。
+
+### 2026-12-03 本地程序会话第二轮：合并美术状态图、开机加载体积
+**合并**：`origin/claude/art-ride-closeups`（146f86b、e2b5640）合进本分支，无冲突。
+
+**OWN_STATE**（`src/game/world.ts`）
+- 加 `obj_switch_on/off → on/off`、`obj_noise_target → idle`。`ownStateTex` 先试特殊状态再退回：`switch` 的 `state: broken` 用 `st_<id>_broken`，噪音目标被石子打中后 `WObj.ring = NOISE_RING_S`（1 s）期间用 `st_<id>_ring`，`world.update` 计时到了切回 idle。
+- 体育馆铃是壁挂铃，物件格 (43,28) 在墙脚的草地上，图原样贴会浮在草上：噪音目标的状态图改成底边对齐**格子上沿**（往上挪一格，挂在墙上）。命中判定仍按物件格。
+
+**开机加载**：`queueManifest` 跳过 `closeups/` 下的文件（`isDomOnlyAsset`）。特写、cg、线索卡 / 相片配图（`card_*`、`photo_*` 新图都在 `closeups/`）只在 DOM 里用 `<img>` 按需加载，Phaser 从不用这些纹理（查过 `closeupImg` 是唯一入口）。新测试 `src/tests/assets_load.test.ts`。
+- manifest 里开机加载的总量：main 81.7 MB → 上一提交 99.8 MB（含 16.3 MB 特写）→ 合并后不跳过会是 117.0 MB（特写 33.4 MB）→ **现在约 83.6 MB**。新状态图 + 门板只多约 0.24 MB（states 0.18 → 0.42 MB）。大头还是背景 75 MB，以后可以考虑按地图分批加载 / 手机版小背景。
+- BootScene 显示的"manifest（250/250）"计数仍按全部条目算，没改。
+
+**浏览器验证**（dev + `?debug`）：学校 7 扇门全部换上专属门板（4 扇两层的、火灾门、2 扇暗面单向门），开门后门洞变暗；铃 idle / ring 切换、挂在体育馆墙上；车库（临时物件，按关卡坐标）顶灯 on/off、开关 on/off、安全灯 off → 红色 on 带光晕；电闸 broken → 修好 on；探照灯杆 on。数据里引用的 43 个特写 / 线索卡 / cg 图名都有文件。
+- 安全灯 `_on` 在 manifest 写了 origin（以格子中心铺开），`_off` 没写（底边对齐格子下沿），两种状态有半格上下差，不明显，没改。
+- 谜题状态图的物件还要等 `claude/level-puzzles` 合进来才在地图里。
