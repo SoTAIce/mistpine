@@ -330,6 +330,10 @@
               ]
             },
             {
+              "text": "（菲利克斯）古斯，能赊几个代币吗？",
+              "next": "gus_tokens"
+            },
+            {
               "text": "（不打扰他了）",
               "next": null
             }
@@ -369,6 +373,22 @@
         "gus_front": {
           "speaker": "npc_gus_albright",
           "text": "镇上的人都在打听格雷家的孩子。你们从后门走，别让他们拉着问。",
+          "next": null
+        },
+        "gus_tokens": {
+          "speaker": "npc_gus_albright",
+          "text": "（他盯着菲利克斯看了很久，从脖子上的那串里摘下两枚，放在柜台上。）赊的。",
+          "next": "gus_tokens_2"
+        },
+        "gus_tokens_2": {
+          "speaker": "char_felix",
+          "text": "我什么时候还？",
+          "emotion": "happy",
+          "next": "gus_tokens_3"
+        },
+        "gus_tokens_3": {
+          "speaker": "npc_gus_albright",
+          "text": "等你打破《火箭邮差》的最高分。……所以，大概不用还。",
           "next": null
         }
       }

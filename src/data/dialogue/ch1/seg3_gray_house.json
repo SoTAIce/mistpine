@@ -79,9 +79,12 @@
           "choices": [
             { "text": "刚才那个穿开衫的人是谁？", "next": "fenn" },
             { "text": "您还好吗？", "next": "okay" },
+            { "text": "（菲利克斯）您家的花坛……刚才对不起。", "next": "flowers" },
             { "text": "（点点头，离开）", "next": null }
           ]
         },
+        "flowers": { "speaker": "npc_ruth_gray", "text": "我看见了。三个脚印，一个比一个深。", "next": "flowers_2" },
+        "flowers_2": { "speaker": "npc_ruth_gray", "text": "等他回来，你们四个一起来帮我重新种。谁也别想跑。", "next": null },
         "fenn": { "speaker": "npc_ruth_gray", "text": "费恩博士，北岭观测站的主任。丹尼尔死后，他们寄来一笔数目大得不正常的钱，还附了一份保密协议，要我保证\"不对外讨论丹尼尔的工作内容\"。", "next": "fenn_2" },
         "fenn_2": { "speaker": "npc_ruth_gray", "text": "我不信鬼，西奥。可我也不信一个死于车祸的人，需要他老板签保密协议。", "next": null },
         "okay": { "speaker": "npc_ruth_gray", "text": "我是护士。我见过很多家属在走廊里崩溃。还轮不到我。……等他回来，我会的。", "next": null }

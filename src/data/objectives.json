@@ -45,7 +45,7 @@
     "text": "弄清以斯拉出了什么事",
     "target": { "map": "map_main_street", "object": "npc_sheriff_caldwell" },
     "steps": [
-      { "until": "flag_has_gray_spot_photos", "text": "弄清以斯拉出了什么事：先去派克照相馆问问", "map": "map_photo_shop", "object": "npc_harvey_pike" },
+      { "until": "flag_has_gray_spot_photos", "text": "弄清以斯拉出了什么事：先去照相馆问问哈维", "map": "map_photo_shop", "object": "npc_harvey_pike" },
       { "until": "ev_marked_obj_sheriff_folder", "text": "弄清以斯拉出了什么事：让西奥标记警长的文件夹", "map": "map_main_street", "object": "obj_sheriff_folder" },
       { "until": "flag_sheriff_check_pass", "text": "弄清以斯拉出了什么事：说服警长", "map": "map_main_street", "object": "npc_sheriff_caldwell" }
     ],
@@ -64,6 +64,11 @@
   "obj_visit_gray_house": {
     "text": "去以斯拉家",
     "target": { "map": "map_gray_house", "object": "npc_ruth_gray" },
+    "steps": [
+      { "until": "flag_met_ruth", "text": "去以斯拉家，和露丝谈谈", "object": "npc_ruth_gray" },
+      { "until": "flag_ruth_camera_offered", "text": "看看以斯拉的卧室（书桌、抽屉、墙上的照片），看完回来找露丝", "object": "inspect_ezra_desk" },
+      { "until": "flag_has_camera", "text": "让琼修好露丝拿出来的相机", "object": "npc_ruth_gray" }
+    ],
     "complete_when": {
       "flag": "flag_has_camera"
     },

@@ -178,7 +178,9 @@
     "dlg_ch1_otis_spotted_2": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "npc_otis_miller", "text": "又是你们！我拖把都还没放下！", "next": null }
+        "n1": { "speaker": "npc_otis_miller", "text": "又是你们！我拖把都还没放下！", "next": "n2" },
+        "n2": { "speaker": "npc_otis_miller", "text": "（他用拖把指了指外面。）回去。这回我记住你们的脸了。尤其是那个高个子。", "next": "n3" },
+        "n3": { "speaker": "char_felix", "text": "（小声）为什么每次都是我……", "emotion": "worried", "next": null }
       }
     },
 
@@ -186,14 +188,15 @@
       "start": "n1",
       "nodes": {
         "n1": { "speaker": "npc_otis_miller", "text": "第三次了。要不要我给你们办张年卡？出去。", "next": "n2" },
-        "n2": { "speaker": "char_felix", "text": "（小声）……年卡多少钱？", "emotion": "neutral", "next": null }
+        "n2": { "speaker": "char_felix", "text": "（小声）……年卡多少钱？", "emotion": "neutral", "next": "n3" },
+        "n3": { "speaker": "npc_otis_miller", "text": "给你们打个折：再来一次，我就打电话给你们妈妈。", "next": null }
       }
     },
 
     "dlg_ch1_otis_taunt_sneak": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "npc_otis_miller", "text": "（老校工靠在门框上，拖把杵在地上。）哟。原来体育馆那个铃是自己响的。真稀奇。", "next": "n2" },
+        "n1": { "speaker": "npc_otis_miller", "text": "（老校工靠在门框上，拖把杵在地上。）哟。原来体育馆那个铃是自己响的。真稀奇，三十年头一回。", "next": "n2" },
         "n2": { "speaker": "char_felix", "text": "……它，呃，年久失修？", "emotion": "worried", "next": "n3" },
         "n3": { "speaker": "npc_otis_miller", "text": "三十年了，孩子。这楼里哪块地板会响，我闭着眼都知道。下回走正门，至少别踩我刚拖的地。", "next": "n4" },
         "n4": { "speaker": "npc_otis_miller", "text": "（他看了看你们发白的脸，硬币在指间停住。）……天快黑了。回家去。今天谁也没来过。", "next": null }
