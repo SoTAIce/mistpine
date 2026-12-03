@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[3]
 PUB = ROOT / "public/assets"
 MAN = PUB / "manifest.json"
 
+NPC_KEYS = ["spr_npc_gus_albright_c", "spr_npc_harvey_pike_c", "spr_npc_lydia_chen_c", "spr_npc_otis_miller_c",
+            "spr_npc_ruth_gray_c", "spr_sheriff_caldwell_c", "spr_npc_dr_fenn_c", "spr_marlene_c"]
+
 NOTES = {
     "door": "物件状态图（GDD §11 #58），底边中点对齐门格下沿；整图背景门洞同位重绘后裁出",
     "lamp": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿",
@@ -32,7 +35,7 @@ def entries():
 
 def npc_entries():
     out = []
-    for p in sorted((PUB / "sprites").glob("spr_npc_*_c.png")):
+    for p in [PUB / "sprites" / f"{k}.png" for k in NPC_KEYS]:
         k = p.stem
         w, h = Image.open(p).size
         out.append({"key": k, "type": "image", "file": f"sprites/{p.name}", "width": w, "height": h, "layer": "real",

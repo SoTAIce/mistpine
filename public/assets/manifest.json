@@ -10361,6 +10361,158 @@
     "h": 48
    },
    "note": "物件状态图（GDD §11 #58），吊灯 + 光晕画在图里，底边中点对齐灯格下沿"
+  },
+  {
+   "key": "spr_npc_gus_albright_c",
+   "type": "image",
+   "file": "sprites/spr_npc_gus_albright_c.png",
+   "width": 96,
+   "height": 144,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+  },
+  {
+   "key": "spr_npc_harvey_pike_c",
+   "type": "image",
+   "file": "sprites/spr_npc_harvey_pike_c.png",
+   "width": 96,
+   "height": 144,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+  },
+  {
+   "key": "spr_npc_lydia_chen_c",
+   "type": "image",
+   "file": "sprites/spr_npc_lydia_chen_c.png",
+   "width": 96,
+   "height": 144,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+  },
+  {
+   "key": "spr_npc_otis_miller_c",
+   "type": "image",
+   "file": "sprites/spr_npc_otis_miller_c.png",
+   "width": 96,
+   "height": 144,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+  },
+  {
+   "key": "spr_npc_ruth_gray_c",
+   "type": "image",
+   "file": "sprites/spr_npc_ruth_gray_c.png",
+   "width": 96,
+   "height": 144,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+  },
+  {
+   "key": "spr_sheriff_caldwell_c",
+   "type": "image",
+   "file": "sprites/spr_sheriff_caldwell_c.png",
+   "width": 96,
+   "height": 144,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+  },
+  {
+   "key": "spr_npc_dr_fenn_c",
+   "type": "image",
+   "file": "sprites/spr_npc_dr_fenn_c.png",
+   "width": 96,
+   "height": 144,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
+  },
+  {
+   "key": "spr_marlene_c",
+   "type": "image",
+   "file": "sprites/spr_marlene_c.png",
+   "width": 96,
+   "height": 144,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "note": "NPC 新精灵（img-gen，C 图画风），朝下站立，单帧；程序按 spr_<npc id> + pickTex 取 _c"
   }
  ],
  "named_frames": {
