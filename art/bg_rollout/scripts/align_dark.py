@@ -13,7 +13,7 @@ def edge(im):
     e = gx + gy; return (e - e.mean()) / (e.std() + 1e-6)
 er, ed = edge(R), edge(D)
 best = None
-m = 12
+m = 28
 for dy in range(-m, m + 1):
     for dx in range(-m, m + 1):
         a = er[m:-m, m:-m]; b = ed[m + dy:er.shape[0] - m + dy, m + dx:er.shape[1] - m + dx]
