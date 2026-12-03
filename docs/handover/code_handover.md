@@ -502,3 +502,18 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 已知：局部暗房遮罩是全屏的（站在车库门口时，旁边厨房也一起变暗），按规格"套 0.85 遮罩"实现。
 
 **还没做**：等关卡 `claude/level-puzzles` 推上来后合并联调（改回 `obj_floodlight` 的 target、用真实物件再跑三个谜题）；美术状态图（安全灯、探照灯杆）。
+
+### 2026-12-03 云端程序会话收尾（账号用量约 91%，停下）
+**做到哪**：① 合并 story-closeups、② 暗面留人 bug、③ 谜题 P2/P3/P5 逻辑都已提交推送（最新 `7aa9827`），123 项测试通过。
+
+**没做完 / 下一轮先做**
+1. **P5 文字按总控转来的云端剧情草稿替换**（还没改，现在数据里是程序按规格草稿写的）：
+   - `radio_june_floodlight_on` → "好，开了。旧闸撑不了多久，二十秒，抓紧。"；`radio_june_breaker_tripped` → "灯跳了！要的话再叫我，我再推一次。"
+   - `radio_ezra_echo_soda` 保持 `story_handover.md` 第 100 行版本（"……汽水……底下……你拍……拍下来……"），总控说二选一时用它。
+   - `obj_floodlight`：text "修好小屋里的旧电闸"，target `switch_forest_cabin_breaker`，`complete_when flag_breaker_repaired`，三级提示见总控消息（"那根电线通到铁丝网外的探照灯……""修好电闸以后，走到岗亭墙底下……""切到琼，按住 [E] 修电闸 → ……"）。**注意**：这样会去掉现在的 steps 和 `flag_floodlight_used` 完成条件，`director.onCommandLight` 里设 flag 可以保留但不再驱动目标。
+   - `seg6_forest.json` 新对白 `dlg_ch1_forest_floodlight_wire`（调查 `inspect_forest_floodlight_wire` 时播）和 `dlg_ch1_breaker_fixed`（修好电闸时播，`set_flags flag_breaker_repaired`）；改了后 `director.onRepaired` 里那句琼的台词换成播这段对白。
+   - `symbols.json` 如果还没有 `sym_bear`，按总控消息加。
+   - 这些文字来源是云端剧情会话草稿，待剧情过目。
+2. **合并 `claude/level-puzzles`**（等总控通知）：`obj_floodlight` 的 target 改回电闸；用真实物件把 P2/P3/P5 再跑一遍（关卡坐标：安全灯 (35,8)、顶灯 (34,12)、开关 (32,12)、`trg_gray_garage` x32–37 y9–16、汽水回声 (27,8)、电闸 (16,16)、探照灯 (33,7)、电线 (19,13)）。
+3. **合并美术 `claude/art-ride-closeups`**：骑车贴图是**独立条目** `spr_<name>_c_ride` / `spr_<name>_c_dark_ride`（帧 128×176，4 行 × 2 列，display 32×44，origin [0.5,1]，**人车一体**），动画 `spr_<name>_c_ride_<dir>` / `spr_<name>_c_dark_ride_<dir>`。现在 `member.ts` 预留的是在**原精灵表上**找 `<key>_ride_<dir>`，要改成：骑车时把孩子精灵换成 `<base>_ride`（暗面 `<base>_dark_ride`，即 `spr_<name>_c_dark_ride`），按它的 display 缩放、播 `_ride_<dir>`，并**隐藏 `obj_bike_c`**；下车换回原贴图。另有 9 张特写 / 序章插图在 `public/assets/closeups/`，合并后验证显示。
+4. 总控还没回复的确认项：拉灯绳只对 `requires_item` / `pull_cord` 的灯开放；`obj_find_fourth_spot` 指向后屋线索板。
