@@ -72,6 +72,7 @@
     "follow_gap": 20, "follow_teleport_tiles": 12
   },
   "party": { "max_size": 3, "switch_cooldown": 1.0, "cross_layer_switch_radius_tiles": 8 },
+  // gate.follow_radius_tiles：2026-12-03 废弃，不再使用（穿红光点带上同层所有跟随者，systems §1.1、§1.7）
   "gate": { "radius": 24, "cross_time": 1.5, "follow_radius_tiles": 6, "noise": 32,
             "cabin_drain_per_sec": 0.4, "cabin_low_warn": 20, "cabin_flicker_pulse_interval": 1.5 },
   "peek": { "radius_tiles": 4, "max_duration": 6, "cooldown": 3, "overlay_alpha": 0.3, "wren_strain_per_sec": 6 },
