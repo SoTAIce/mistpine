@@ -46,7 +46,7 @@ DECO = [
     ("shelf", (96, 66, 44)), ("counter", (190, 160, 120)),
     ("table", (150, 110, 70)), ("bed", (110, 120, 160)), ("sofa", (120, 80, 90)),
     ("darkroom", (120, 40, 40)), ("school_desk", (170, 140, 100)), ("locker", (70, 100, 120)),
-    ("blackboard", (30, 60, 50)), ("caution", (220, 190, 40)), ("chain_fence", (150, 150, 155)),
+    ("blackboard", (30, 60, 50)), ("caution", (220, 190, 40)), ("chain_fence", (150, 150, 155)), ("brick_x", (0,0,0)),
     ("picket", (230, 225, 215)), ("black_sedan", (30, 30, 36)), ("white_van", (225, 225, 230)),
     ("garage", (150, 150, 150)), ("clothesline", (200, 200, 190)), ("bush", (50, 82, 52)),
     ("guard_booth", (130, 110, 70)), ("cabin", (96, 66, 44)), ("pump_house", (120, 120, 126)),
@@ -68,12 +68,15 @@ for y in range(H):
     for x in range(W):
         g = cell("real_ground", x, y)
         b = [x * T, y * T, x * T + T - 1, y * T + T - 1]
-        d.rectangle(b, fill=col(GROUND, g, (90, 90, 90)))
+        fc = col(GROUND, g, (90, 90, 90))
+        if name == "gray_house" and g.startswith("floor_b"):
+            fc = (96, 98, 104) if x >= 31 else (196, 206, 176)  # 车库：深灰混凝土；厨房：浅绿瓷砖
+        d.rectangle(b, fill=fc)
         if g.startswith("window"):
             d.rectangle([b[0] + 8, b[1] + 8, b[2] - 8, b[3] - 8], fill=(40, 60, 80), outline=(220, 210, 190), width=3)
         isdoor = g.startswith("door")
         if isdoor:
-            d.rectangle(b, fill=(24, 20, 20), outline=(210, 150, 70), width=5)
+            d.rectangle(b, fill=(24, 20, 20), outline=(70, 50, 40), width=4)
         coll = bool(L["real_collision"]["data"][y * W + x])
         dz.rectangle(b, fill=(230, 200, 40) if isdoor else ((200, 40, 40) if coll else (40, 160, 60)))
 for y in range(H):
@@ -87,6 +90,24 @@ for y in range(H):
             continue
         if n.startswith(("forest", "pine")):
             d.rectangle(b, fill=c)
+        elif n.startswith("chain_fence"):
+            for k in range(0, T, 16):
+                d.line([b[0] + k, b[1], b[0] + k + 16, b[3]], fill=(190, 190, 195), width=2)
+                d.line([b[0] + k + 16, b[1], b[0] + k, b[3]], fill=(190, 190, 195), width=2)
+            d.line([b[0], b[1] + 6, b[2], b[1] + 6], fill=(120, 120, 125), width=4)
+        elif n.startswith("bush"):
+            d.ellipse([b[0] + 4, b[1] + 8, b[2] - 4, b[3] - 4], fill=(50, 84, 54), outline=(20, 40, 24), width=3)
+        elif n.startswith("locker"):
+            d.rectangle([b[0] + 8, b[1] + 2, b[2] - 8, b[3] - 2], fill=(70, 110, 130), outline=(20, 30, 40), width=3)
+        elif n.startswith("school_desk"):
+            d.rectangle([b[0] + 8, b[1] + 12, b[2] - 8, b[3] - 14], fill=(176, 142, 96), outline=(60, 40, 24), width=3)
+        elif n.startswith("bed"):
+            d.rectangle(b, fill=(60, 80, 140), outline=(15, 15, 15), width=2)
+            if n.endswith("0_0"):
+                d.rectangle([b[0] + 8, b[1] + 8, b[2] - 8, b[1] + 30], fill=(235, 235, 225))
+        elif n.startswith("sofa"):
+            d.rectangle(b, fill=(150, 70, 100), outline=(15, 15, 15), width=2)
+            d.line([b[0] + 32, b[1] + 6, b[0] + 32, b[3] - 6], fill=(100, 40, 70), width=3)
         else:
             d.rectangle([b[0] + 2, b[1] + 2, b[2] - 2, b[3] - 2], fill=c, outline=(15, 15, 15), width=2)
 for o in L["triggers"]["objects"]:

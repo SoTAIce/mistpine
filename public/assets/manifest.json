@@ -10069,6 +10069,168 @@
    },
    "dark_of": "bg_map_backroom_real",
    "note": "map_backroom 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_photo_shop_real",
+   "type": "image",
+   "file": "backgrounds/map_photo_shop_real.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "real",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "note": "map_photo_shop 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_photo_shop_dark",
+   "type": "image",
+   "file": "backgrounds/map_photo_shop_dark.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "dark",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "dark_of": "bg_map_photo_shop_real",
+   "note": "map_photo_shop 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_hardware_store_real",
+   "type": "image",
+   "file": "backgrounds/map_hardware_store_real.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "real",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "note": "map_hardware_store 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_hardware_store_dark",
+   "type": "image",
+   "file": "backgrounds/map_hardware_store_dark.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "dark",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "dark_of": "bg_map_hardware_store_real",
+   "note": "map_hardware_store 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_gray_house_real",
+   "type": "image",
+   "file": "backgrounds/map_gray_house_real.png",
+   "width": 2560,
+   "height": 1664,
+   "layer": "real",
+   "display": {
+    "w": 640,
+    "h": 416
+   },
+   "note": "map_gray_house 整图背景（GDD §11 #54），素材每格 64 像素（40×26 格 → 2560×1664），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_gray_house_dark",
+   "type": "image",
+   "file": "backgrounds/map_gray_house_dark.png",
+   "width": 2560,
+   "height": 1664,
+   "layer": "dark",
+   "display": {
+    "w": 640,
+    "h": 416
+   },
+   "dark_of": "bg_map_gray_house_real",
+   "note": "map_gray_house 整图背景（GDD §11 #54），素材每格 64 像素（40×26 格 → 2560×1664），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_school_real",
+   "type": "image",
+   "file": "backgrounds/map_school_real.png",
+   "width": 3584,
+   "height": 2560,
+   "layer": "real",
+   "display": {
+    "w": 896,
+    "h": 640
+   },
+   "note": "map_school 整图背景（GDD §11 #54），素材每格 64 像素（56×40 格 → 3584×2560），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_school_dark",
+   "type": "image",
+   "file": "backgrounds/map_school_dark.png",
+   "width": 3584,
+   "height": 2560,
+   "layer": "dark",
+   "display": {
+    "w": 896,
+    "h": 640
+   },
+   "dark_of": "bg_map_school_real",
+   "note": "map_school 整图背景（GDD §11 #54），素材每格 64 像素（56×40 格 → 3584×2560），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_forest_edge_real",
+   "type": "image",
+   "file": "backgrounds/map_forest_edge_real.png",
+   "width": 3072,
+   "height": 2304,
+   "layer": "real",
+   "display": {
+    "w": 768,
+    "h": 576
+   },
+   "note": "map_forest_edge 整图背景（GDD §11 #54），素材每格 64 像素（48×36 格 → 3072×2304），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_forest_edge_dark",
+   "type": "image",
+   "file": "backgrounds/map_forest_edge_dark.png",
+   "width": 3072,
+   "height": 2304,
+   "layer": "dark",
+   "display": {
+    "w": 768,
+    "h": 576
+   },
+   "dark_of": "bg_map_forest_edge_real",
+   "note": "map_forest_edge 整图背景（GDD §11 #54），素材每格 64 像素（48×36 格 → 3072×2304），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_northridge_outskirts_real",
+   "type": "image",
+   "file": "backgrounds/map_northridge_outskirts_real.png",
+   "width": 2560,
+   "height": 1408,
+   "layer": "real",
+   "display": {
+    "w": 640,
+    "h": 352
+   },
+   "note": "map_northridge_outskirts 整图背景（GDD §11 #54），素材每格 64 像素（40×22 格 → 2560×1408），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_northridge_outskirts_dark",
+   "type": "image",
+   "file": "backgrounds/map_northridge_outskirts_dark.png",
+   "width": 2560,
+   "height": 1408,
+   "layer": "dark",
+   "display": {
+    "w": 640,
+    "h": 352
+   },
+   "dark_of": "bg_map_northridge_outskirts_real",
+   "note": "map_northridge_outskirts 整图背景（GDD §11 #54），素材每格 64 像素（40×22 格 → 2560×1408），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
   }
  ],
  "named_frames": {
