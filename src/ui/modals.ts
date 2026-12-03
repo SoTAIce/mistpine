@@ -4,6 +4,10 @@ import type { DialogueRunner, DialogueView } from '../core/dialogue';
 import type { CheckPreview, CheckResult } from '../core/d20';
 import type { DialogueCheck, DialogueChoice } from '../types/data';
 import { h, uiRoot } from './dom';
+import { touchKeyText } from './hud';
+
+/** 触屏模式下把对白里的键名换成按钮名（GDD #61） */
+const keyText = (s: string): string => (document.body.classList.contains('touch-ui') ? touchKeyText(s) : s);
 
 export interface Modal {
   el: HTMLElement;
@@ -74,7 +78,7 @@ export class DialogueModal implements Modal {
     this.portraitEl.classList.toggle('hidden', sp === 'narrator' || sp === 'system');
     this.portraitEl.style.background = this.hooks.portraitColor(sp);
     this.textEl.style.color = sp === 'system' ? '#9fd0ff' : sp === 'narrator' ? '#c8c2b4' : '';
-    this.full = v.node.text;
+    this.full = keyText(v.node.text);
     this.hooks.onLine?.(sp, name, v.node.text);
     this.shown = 0;
     this.sel = 0;
@@ -90,7 +94,7 @@ export class DialogueModal implements Modal {
     if (!typing && v.kind === 'choices' && !this.choicesEl.childElementCount) {
       this.shownChoices = v.choices;
       v.choices.forEach((c, i) => {
-        const el = h('div', { class: 'choice' }, c.text);
+        const el = h('div', { class: 'choice' }, keyText(c.text));
         el.addEventListener('click', () => { this.sel = i; this.pick(); });
         el.addEventListener('mouseenter', () => { this.sel = i; this.renderSel(); });
         this.choicesEl.append(el);

@@ -112,11 +112,12 @@ export class Hud {
 /** 提示/字幕里的 [键] 和"按 X"换成触屏上的按钮名（GDD §11 #57、#61） */
 const TOUCH_KEY: Record<string, string> = {
   E: '互动', R: '能力键', Q: '相机', F: '手电', C: '☰ → 线索板', I: '☰ → 背包', B: '骑车',
-  Tab: '点头像切人', X: '窥视', G: '等待/跟上', V: '对讲机', M: '小地图', Esc: '返回',
+  Tab: '点头像切人', Shift: '摇杆推到底', '1': '点头像', '2': '点头像', '3': '点头像', X: '窥视', G: '等待/跟上', V: '对讲机', M: '小地图', Esc: '返回',
 };
 export function touchKeyText(s: string): string {
   return s
-    .replace(/\[([A-Za-z]+)\]/g, (m, k: string) => (TOUCH_KEY[k] ? `[${TOUCH_KEY[k]}]` : m))
+    .replace(/(\[[WASD]\]){2,4}/g, '[摇杆]')
+    .replace(/\[([A-Za-z0-9]+)\]/g, (m, k: string) => (TOUCH_KEY[k] ? `[${TOUCH_KEY[k]}]` : m))
     .replace(/(按住?|长按)\s?([A-Z]|Tab|Esc)(?![A-Za-z])\s?/g, (m, v: string, k: string) => (TOUCH_KEY[k] ? `${v}「${TOUCH_KEY[k]}」` : m));
 }
 

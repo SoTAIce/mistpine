@@ -28,5 +28,7 @@ describe('触屏操作（GDD #57）', () => {
     expect(touchKeyText('按 [Tab] 切到琼，再对后门按 [E]。')).toBe('按 [点头像切人] 切到琼，再对后门按 [互动]。');
     expect(touchKeyText('按住 X，能窥视另一边。按 Q 举起相机')).toBe('按住「窥视」，能窥视另一边。按「相机」举起相机');
     expect(touchKeyText('TV 和 [Zz] 不动')).toBe('TV 和 [Zz] 不动');
+    expect(touchKeyText('[W][A][S][D] 移动，按 [E] 调查')).toBe('[摇杆] 移动，按 [互动] 调查');
+    expect(touchKeyText('按住 [Shift] 跑步')).toBe('按住 [摇杆推到底] 跑步');
   });
 });

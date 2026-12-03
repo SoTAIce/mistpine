@@ -78,7 +78,8 @@
 
 ### 0.11 本地第四轮（2026-12-03，本地总控）⚠ 最新，冲突时以这里为准
 
-**合并**：本地把云端的 `claude/art-state-sprites`（b27c0ff：NPC 左右翻转、奥蒂斯 164 px、暗面自行车压暗、黑色轿车）和 `claude/mech-puzzles`（52480cc：P2/P3/P5 正式规格）合进了 `claude/code-v3-background-57c440`，没有冲突。**2026-12-03 用户同意后已快进合并进 main**，main 和新画风分支一致（含下面 GDD #61 的全部改动）。关卡（`claude/level-hint-fix`）和剧情（`claude/story-quips`）会话的后续修改在各自分支上，合并前先让用户看。
+**合并**：本地把云端的 `claude/art-state-sprites`（b27c0ff：NPC 左右翻转、奥蒂斯 164 px、暗面自行车压暗、黑色轿车）和 `claude/mech-puzzles`（52480cc：P2/P3/P5 正式规格）合进了 `claude/code-v3-background-57c440`，没有冲突。**2026-12-03 用户同意后已快进合并进 main**，main 和新画风分支一致（含下面 GDD #61 的全部改动）。之后关卡（`claude/level-hint-fix` 1d6a7d0：方位修正、7 个目标拆分步、`check_guides.mjs` 箭头检查）和剧情（`claude/story-quips` a639c73：俏皮台词扩充、古斯/哈维/玛琳/露丝闲聊选项、P2/P3 文字定稿）也已合并（`obj_find_out` 冲突取关卡的三步版），总控补了触屏键名：`[W][A][S][D]` → `[摇杆]`、`[Shift]`、数字键，对白框和选项也会替换。用户同意后已合进 main。
+**留给程序**（见 `story_handover.md` 末尾）：汽水招牌拍照提示改成 `flag_knows_soda_spot` 之后才出现（随 P3）；P2 做完后改离开格雷家的清单和 `obj_visit_gray_house` 的步骤。**关卡已知风险**：水塔下只引开一只叠影就走过去时，箭头会停在路灯上。
 
 **用户这轮要的，本地总控直接做了（GDD #61，做法见那一条）**：
 - 首屏加载画面（Cloudflare 上首次打开黑屏太久）：进度条 + 轮播俏皮话。素材仍是开机时全部加载（约 80 MB），以后可以考虑按地图分批加载、手机版用小背景。
