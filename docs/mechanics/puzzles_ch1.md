@@ -361,6 +361,7 @@
 |---|---|---|---|
 | 1 | **局部暗房遮罩**：触发区带 `dark_room_circuit` 时，当前角色在区里、电路关着 → 现实层黑暗遮罩 alpha 0.85（`GameScene` 灯光部分现在只按 `time_of_day` 给 alpha，在这里多加一个条件）。亮着的灯照常画光圈；`color: red` 的灯光圈画成暗红色 | 现有光照合成 | P2 |
 | 2 | **灯的 `requires_item`**：交互 `lamp` 时，没设 `flag_<lamp_id>_fitted` 就只 toast `requires_item_text`。背包对灯"使用"该道具 → 设 flag，不消耗道具（`item_red_cellophane.use_on` 加 `lamp_gray_safelight`）。现在 `case 'lamp'` 只处理 `broken`，要加"拉绳开关"（不接电路的灯直接切 on/off） | 现有 `use_on` 自动使用提示 | P2 |
+| 2b | **红玻璃纸的消耗**（2026-12-03 定）：全章只有一件 `item_red_cellophane`。P2 对安全灯使用 → 不消耗；第 6.1 段 `makeCabinGate` 挂上吊钩 → **从背包移除**（现在挂完还留在背包里，改这一行）。`items.json` 里它保持 `key` 类、数量 1 | — | P2、6.1 |
 | 3 | **车库显影判定**：director 里按 systems §8.3 的表写放大机、显影盘的交互结果（看 `circuit_gray_garage`、`lamp_gray_safelight` 的状态和背包里的 `item_exposed_paper`）。显影演出约 3 s：画面泛红 + 卡片浮出。离开格雷家时，如果 `circuit_gray_garage` 关着就恢复成开 | `onInspect` / 对白 / `give_clue` | P2 |
 | 4 | **拍照点 `highlight_flag`**：`GameScene` 画拍照点高亮的地方（现在在约 1818 行，条件只有 `requires_flag`）加上 `highlight_flag` 判断；`photoSpotInView`（约 1921 行）不改，有效照片仍只看 `requires_flag` | 现有拍照点 | P3 |
 | 5 | **回声点 `requires_tune` + `set_flags`**：`updateEchoSpots` 里，`requires_tune` 的回声点只在 `markedUntil > now` 时触发；触发时执行 `set_flags`。现在的回声点逻辑不分层，现实层可以直接用 | 现有调频标亮 `markedUntil` | P3 |
@@ -401,6 +402,7 @@
 | `radio_ezra_echo_soda` | P3 | "……汽水……底下……你拍……拍下来……" |
 | 目标文本 | P2、P3、P5 | `obj_garage_darkroom`"冲出以斯拉留下的相纸"；`obj_find_fourth_spot`"以斯拉圈出来的'第四个'在哪？"；`obj_photo_soda`"去汽水招牌下面拍一张"；`obj_floodlight`"到墙下叫琼开探照灯" |
 | 车库 3 级提示 | P2 | 见 slice_flow 第 3.1 段 |
+| 包灯时的一句 | P2 | "剪下一小块包在灯泡上，大半卷还在。"（说明红纸没用完，第 6 段还有） |
 | `inspect_forest_floodlight_wire` | P5 | "一根旧电线从小屋顶上一路拉到铁丝网那边的探照灯。电闸锈死了。" |
 | 琼修好电闸 | P5 | "修好了。灯在铁丝网外面，现实里的灯，在那边会变成亮着的地方。你们到了墙下叫我。" |
 | `radio_june_breaker_tripped` | P5 | "灯跳了！" |
