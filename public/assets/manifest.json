@@ -12131,165 +12131,6 @@
    "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
   },
   {
-   "key": "st_lamp_gray_safelight_on",
-   "type": "image",
-   "file": "states/st_lamp_gray_safelight_on.png",
-   "width": 192,
-   "height": 192,
-   "layer": "real",
-   "display": {
-    "w": 48,
-    "h": 48
-   },
-   "note": "谜题状态图（GDD §11 #58），车库墙上的红色安全灯，灯罩在画布中心，origin [0.5,0.5]，光晕画在图里；on = 红灯罩+红光晕，off = 灰白灯罩",
-   "origin": [
-    0.5,
-    0.5
-   ]
-  },
-  {
-   "key": "st_lamp_gray_safelight_off",
-   "type": "image",
-   "file": "states/st_lamp_gray_safelight_off.png",
-   "width": 192,
-   "height": 192,
-   "layer": "real",
-   "display": {
-    "w": 48,
-    "h": 48
-   },
-   "note": "谜题状态图（GDD §11 #58），车库墙上的红色安全灯，灯罩在画布中心，origin [0.5,0.5]，光晕画在图里；on = 红灯罩+红光晕，off = 灰白灯罩",
-   "origin": [
-    0.5,
-    0.5
-   ]
-  },
-  {
-   "key": "st_lamp_gray_garage_on",
-   "type": "image",
-   "file": "states/st_lamp_gray_garage_on.png",
-   "width": 256,
-   "height": 256,
-   "layer": "real",
-   "display": {
-    "w": 64,
-    "h": 64
-   },
-   "note": "谜题状态图（GDD §11 #58），车库顶灯，灯泡在画布中心，origin [0.5,0.5]，光晕铺到灯下地面",
-   "origin": [
-    0.5,
-    0.5
-   ]
-  },
-  {
-   "key": "st_lamp_gray_garage_off",
-   "type": "image",
-   "file": "states/st_lamp_gray_garage_off.png",
-   "width": 256,
-   "height": 256,
-   "layer": "real",
-   "display": {
-    "w": 64,
-    "h": 64
-   },
-   "note": "谜题状态图（GDD §11 #58），车库顶灯，灯泡在画布中心，origin [0.5,0.5]，光晕铺到灯下地面",
-   "origin": [
-    0.5,
-    0.5
-   ]
-  },
-  {
-   "key": "st_switch_gray_garage_on",
-   "type": "image",
-   "file": "states/st_switch_gray_garage_on.png",
-   "width": 64,
-   "height": 64,
-   "layer": "real",
-   "display": {
-    "w": 16,
-    "h": 16
-   },
-   "note": "谜题状态图（GDD §11 #58），车库墙上的墙壁开关，底边中点对齐开关格下沿；on = 扳手向上，off = 向下"
-  },
-  {
-   "key": "st_switch_gray_garage_off",
-   "type": "image",
-   "file": "states/st_switch_gray_garage_off.png",
-   "width": 64,
-   "height": 64,
-   "layer": "real",
-   "display": {
-    "w": 16,
-    "h": 16
-   },
-   "note": "谜题状态图（GDD §11 #58），车库墙上的墙壁开关，底边中点对齐开关格下沿；on = 扳手向上，off = 向下"
-  },
-  {
-   "key": "st_switch_forest_cabin_breaker_on",
-   "type": "image",
-   "file": "states/st_switch_forest_cabin_breaker_on.png",
-   "width": 64,
-   "height": 64,
-   "layer": "real",
-   "display": {
-    "w": 16,
-    "h": 16
-   },
-   "note": "谜题状态图（GDD §11 #58），松林小屋旧电闸，底边中点对齐电闸格下沿；on = 拉杆向上+绿灯，off = 拉杆向下，broken = 锈死、电线脱落"
-  },
-  {
-   "key": "st_switch_forest_cabin_breaker_off",
-   "type": "image",
-   "file": "states/st_switch_forest_cabin_breaker_off.png",
-   "width": 64,
-   "height": 64,
-   "layer": "real",
-   "display": {
-    "w": 16,
-    "h": 16
-   },
-   "note": "谜题状态图（GDD §11 #58），松林小屋旧电闸，底边中点对齐电闸格下沿；on = 拉杆向上+绿灯，off = 拉杆向下，broken = 锈死、电线脱落"
-  },
-  {
-   "key": "st_switch_forest_cabin_breaker_broken",
-   "type": "image",
-   "file": "states/st_switch_forest_cabin_breaker_broken.png",
-   "width": 64,
-   "height": 64,
-   "layer": "real",
-   "display": {
-    "w": 16,
-    "h": 16
-   },
-   "note": "谜题状态图（GDD §11 #58），松林小屋旧电闸，底边中点对齐电闸格下沿；on = 拉杆向上+绿灯，off = 拉杆向下，broken = 锈死、电线脱落"
-  },
-  {
-   "key": "st_lamp_forest_floodlight_on",
-   "type": "image",
-   "file": "states/st_lamp_forest_floodlight_on.png",
-   "width": 64,
-   "height": 192,
-   "layer": "real",
-   "display": {
-    "w": 16,
-    "h": 48
-   },
-   "note": "谜题状态图（GDD §11 #58），松林铁丝网北侧的探照灯杆，64×192（display 16×48），底边中点对齐 (33,7) 格下沿；on = 灯头亮+白光晕，off = 灯头暗"
-  },
-  {
-   "key": "st_lamp_forest_floodlight_off",
-   "type": "image",
-   "file": "states/st_lamp_forest_floodlight_off.png",
-   "width": 64,
-   "height": 192,
-   "layer": "real",
-   "display": {
-    "w": 16,
-    "h": 48
-   },
-   "note": "谜题状态图（GDD §11 #58），松林铁丝网北侧的探照灯杆，64×192（display 16×48），底边中点对齐 (33,7) 格下沿；on = 灯头亮+白光晕，off = 灯头暗"
-  },
-  {
    "key": "cu_darkroom_enlarger",
    "type": "image",
    "file": "closeups/cu_darkroom_enlarger.png",
@@ -12585,6 +12426,512 @@
    "height": 1024,
    "layer": "ui",
    "note": "GDD #59 线索卡，从 cu_dark_blackboard_tower 裁出的方图（暗面黑板上的塔）"
+  },
+  {
+   "key": "card_ezra_warning",
+   "type": "image",
+   "file": "closeups/card_ezra_warning.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "st_lamp_gray_safelight_on",
+   "type": "image",
+   "file": "states/st_lamp_gray_safelight_on.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "谜题状态图（GDD §11 #58），车库墙上的红色安全灯，灯罩在画布中心，origin [0.5,0.5]，光晕画在图里；on = 红灯罩+红光晕，off = 灰白灯罩",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_lamp_gray_safelight_off",
+   "type": "image",
+   "file": "states/st_lamp_gray_safelight_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "谜题状态图（GDD §11 #58），车库墙上的红色安全灯，灯罩在画布中心，origin [0.5,0.5]，光晕画在图里；on = 红灯罩+红光晕，off = 灰白灯罩",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_lamp_gray_garage_on",
+   "type": "image",
+   "file": "states/st_lamp_gray_garage_on.png",
+   "width": 256,
+   "height": 256,
+   "layer": "real",
+   "display": {
+    "w": 64,
+    "h": 64
+   },
+   "note": "谜题状态图（GDD §11 #58），车库顶灯，灯泡在画布中心，origin [0.5,0.5]，光晕铺到灯下地面",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_lamp_gray_garage_off",
+   "type": "image",
+   "file": "states/st_lamp_gray_garage_off.png",
+   "width": 256,
+   "height": 256,
+   "layer": "real",
+   "display": {
+    "w": 64,
+    "h": 64
+   },
+   "note": "谜题状态图（GDD §11 #58），车库顶灯，灯泡在画布中心，origin [0.5,0.5]，光晕铺到灯下地面",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_switch_gray_garage_on",
+   "type": "image",
+   "file": "states/st_switch_gray_garage_on.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），车库墙上的墙壁开关，底边中点对齐开关格下沿；on = 扳手向上，off = 向下"
+  },
+  {
+   "key": "st_switch_gray_garage_off",
+   "type": "image",
+   "file": "states/st_switch_gray_garage_off.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），车库墙上的墙壁开关，底边中点对齐开关格下沿；on = 扳手向上，off = 向下"
+  },
+  {
+   "key": "st_switch_forest_cabin_breaker_on",
+   "type": "image",
+   "file": "states/st_switch_forest_cabin_breaker_on.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），松林小屋旧电闸，底边中点对齐电闸格下沿；on = 拉杆向上+绿灯，off = 拉杆向下，broken = 锈死、电线脱落"
+  },
+  {
+   "key": "st_switch_forest_cabin_breaker_off",
+   "type": "image",
+   "file": "states/st_switch_forest_cabin_breaker_off.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），松林小屋旧电闸，底边中点对齐电闸格下沿；on = 拉杆向上+绿灯，off = 拉杆向下，broken = 锈死、电线脱落"
+  },
+  {
+   "key": "st_switch_forest_cabin_breaker_broken",
+   "type": "image",
+   "file": "states/st_switch_forest_cabin_breaker_broken.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "谜题状态图（GDD §11 #58），松林小屋旧电闸，底边中点对齐电闸格下沿；on = 拉杆向上+绿灯，off = 拉杆向下，broken = 锈死、电线脱落"
+  },
+  {
+   "key": "st_lamp_forest_floodlight_on",
+   "type": "image",
+   "file": "states/st_lamp_forest_floodlight_on.png",
+   "width": 64,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "谜题状态图（GDD §11 #58），松林铁丝网北侧的探照灯杆，64×192（display 16×48），底边中点对齐 (33,7) 格下沿；on = 灯头亮+白光晕，off = 灯头暗"
+  },
+  {
+   "key": "st_lamp_forest_floodlight_off",
+   "type": "image",
+   "file": "states/st_lamp_forest_floodlight_off.png",
+   "width": 64,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "谜题状态图（GDD §11 #58），松林铁丝网北侧的探照灯杆，64×192（display 16×48），底边中点对齐 (33,7) 格下沿；on = 灯头亮+白光晕，off = 灯头暗"
+  },
+  {
+   "key": "st_noise_school_gym_bell_idle",
+   "type": "image",
+   "file": "states/st_noise_school_gym_bell_idle.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "体育馆的铃 noise_school_gym_bell 的状态图（GDD §11 #58 约定的命名），64×64，底边中点对齐铃所在格下沿；idle = 静止，ring = 摇晃+声波弧线（程序在响铃那一刻切 ring，约 1 s 后回 idle；程序需要把 obj_noise_target 加进 OWN_STATE，见 art_handover）"
+  },
+  {
+   "key": "st_noise_school_gym_bell_ring",
+   "type": "image",
+   "file": "states/st_noise_school_gym_bell_ring.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "体育馆的铃 noise_school_gym_bell 的状态图（GDD §11 #58 约定的命名），64×64，底边中点对齐铃所在格下沿；idle = 静止，ring = 摇晃+声波弧线（程序在响铃那一刻切 ring，约 1 s 后回 idle；程序需要把 obj_noise_target 加进 OWN_STATE，见 art_handover）"
+  },
+  {
+   "key": "st_door_school_front_closed",
+   "type": "image",
+   "file": "states/st_door_school_front_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_front_open",
+   "type": "image",
+   "file": "states/st_door_school_front_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_front_closed_dark",
+   "type": "image",
+   "file": "states/st_door_school_front_closed_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_front_closed"
+  },
+  {
+   "key": "st_door_school_front_open_dark",
+   "type": "image",
+   "file": "states/st_door_school_front_open_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_front_open"
+  },
+  {
+   "key": "st_door_school_gym_back_closed",
+   "type": "image",
+   "file": "states/st_door_school_gym_back_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_gym_back_open",
+   "type": "image",
+   "file": "states/st_door_school_gym_back_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_gym_back_closed_dark",
+   "type": "image",
+   "file": "states/st_door_school_gym_back_closed_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_gym_back_closed"
+  },
+  {
+   "key": "st_door_school_gym_back_open_dark",
+   "type": "image",
+   "file": "states/st_door_school_gym_back_open_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_gym_back_open"
+  },
+  {
+   "key": "st_door_school_gym_hall_closed",
+   "type": "image",
+   "file": "states/st_door_school_gym_hall_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_gym_hall_open",
+   "type": "image",
+   "file": "states/st_door_school_gym_hall_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_gym_hall_closed_dark",
+   "type": "image",
+   "file": "states/st_door_school_gym_hall_closed_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_gym_hall_closed"
+  },
+  {
+   "key": "st_door_school_gym_hall_open_dark",
+   "type": "image",
+   "file": "states/st_door_school_gym_hall_open_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_gym_hall_open"
+  },
+  {
+   "key": "st_door_school_real_fire_closed",
+   "type": "image",
+   "file": "states/st_door_school_real_fire_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_real_fire_open",
+   "type": "image",
+   "file": "states/st_door_school_real_fire_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_darkroom_closed",
+   "type": "image",
+   "file": "states/st_door_school_darkroom_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_darkroom_open",
+   "type": "image",
+   "file": "states/st_door_school_darkroom_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_darkroom_closed_dark",
+   "type": "image",
+   "file": "states/st_door_school_darkroom_closed_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_darkroom_closed"
+  },
+  {
+   "key": "st_door_school_darkroom_open_dark",
+   "type": "image",
+   "file": "states/st_door_school_darkroom_open_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格",
+   "dark_of": "door_school_darkroom_open"
+  },
+  {
+   "key": "st_door_school_dark_classroom_south_closed",
+   "type": "image",
+   "file": "states/st_door_school_dark_classroom_south_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_dark_classroom_south_open",
+   "type": "image",
+   "file": "states/st_door_school_dark_classroom_south_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_dark_darkroom_east_closed",
+   "type": "image",
+   "file": "states/st_door_school_dark_darkroom_east_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "st_door_school_dark_darkroom_east_open",
+   "type": "image",
+   "file": "states/st_door_school_dark_darkroom_east_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "物件状态图（GDD §11 #58），门板，底边中点对齐门格下沿；整图背景局部图生图后裁出门格"
+  },
+  {
+   "key": "photo_fog_generic",
+   "type": "image",
+   "file": "closeups/photo_fog_generic.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "photo_dark_darkroom",
+   "type": "image",
+   "file": "closeups/photo_dark_darkroom.png",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "photos.json 冲洗结果用名，内容同 photo_darkroom（负片色暗房 + 黄雨衣人影）"
   }
  ],
  "named_frames": {

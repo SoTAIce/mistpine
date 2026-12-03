@@ -28,12 +28,12 @@ def names():
     for i, (x, y, layers, d) in DOORS.items():
         for l in layers:
             for s in ("closed", "open"):
-                yield f"{i}_{s}" + ("_dark" if l == "dark" and "dark" not in i and len(layers) > 1 else ""), i, l, s
+                yield f"{i}_{s}" + ("_dark" if l == "dark" and len(layers) > 1 else ""), i, l, s
 
 
 def prompt(i, l, s):
     d = DOORS[i][3]
-    tone = "cold teal-grey negative tones, dead grey vines, ghostly" if l == "dark" else "warm 1984 autumn school tones"
+    tone = "cold teal-grey negative tones, dead grey vines, ghostly" if l == "dark" else "warm 1984 autumn school tones, warm brown wood and orange-red paint, definitely NOT teal or blue-green"
     if s == "closed":
         t = f"a CLOSED {d}, the door fills the whole center cell, shut tight, fitted flush in the wall. Tone: {tone}."
     else:

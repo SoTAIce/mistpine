@@ -38,4 +38,5 @@ SPECS = {
 "photo_gray_spot": ("A stack of three black-and-white school corridor photos overlapping, each with a grey blotch, position getting closer to the darkroom door in each one. White borders.", ["public/assets/photos/photo_gray_spot.png"]),
 "photo_father_badge": ("A faded photograph of a man in his thirties with dark curly hair and a warm smile, a work badge clipped to his chest (illegible), a tall water tower behind him. White border.", ["public/assets/photos/photo_father_badge.png", W+"cu_daniel_badge_photo_raw.png"]),
 "photo_darkroom": ("A developed photograph in negative-film tones of a darkroom; beside the sink a small figure in a yellow raincoat, face invisible, only silhouette. White border.", ["public/assets/photos/photo_darkroom.png"]),
+"photo_fog_generic": ("A developed black-and-white photograph with white borders lying on a wooden table: nothing but thick featureless grey fog, with the faint vague suggestion of a tree line, a failed photo. Slightly curled corners, warm dim desk light.", []),
 }

@@ -117,6 +117,15 @@ def main():
         if st == "on":
             cv.alpha_composite(glow((64, 192), 32, y + 10, 22, 18, (255, 255, 255), 0.9))
         add(f"st_lamp_forest_floodlight_{st}", cv, "lamp", note="谜题状态图（GDD §11 #58），松林铁丝网北侧的探照灯杆，64×192（display 16×48），底边中点对齐 (33,7) 格下沿；on = 灯头亮+白光晕，off = 灯头暗")
+    # 体育馆的铃：64×64，底边对齐；idle / ring（两帧同一缩放，ring 带声波弧线）
+    idle, ring = cells("gym_bell", 2)
+    k = 58 / idle.height
+    for st, im in (("idle", idle), ("ring", ring)):
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        if im.width > 64: im = fit(im, w=64)
+        cv = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        cv.alpha_composite(im, ((64 - im.width) // 2, 62 - im.height))
+        add(f"st_noise_school_gym_bell_{st}", cv, "noise", note="体育馆的铃 noise_school_gym_bell 的状态图（GDD §11 #58 约定的命名），64×64，底边中点对齐铃所在格下沿；idle = 静止，ring = 摇晃+声波弧线（程序在响铃那一刻切 ring，约 1 s 后回 idle；程序需要把 obj_noise_target 加进 OWN_STATE，见 art_handover）")
     p = ROOT / "public/assets/manifest.json"
     m = json.loads(p.read_text(encoding="utf-8")); keys = {e["key"] for e in MAN}
     m["assets"] = [a for a in m["assets"] if a["key"] not in keys] + MAN
