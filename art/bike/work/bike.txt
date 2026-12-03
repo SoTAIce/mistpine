@@ -1,0 +1,6 @@
+Pixel art game sprites in exactly the art style of the reference images (crisp pixels, clean dark outlines, muted autumn palette, same pixel density as the kids' sprite sheet). Draw ONE kid's 1980s BMX bicycle, with NO rider, shown in 4 views side by side in a single row on a flat pure magenta (#FF00FF) background, evenly spaced and not touching, all the same scale with the wheels resting on the same baseline:
+1) front view: the bike seen head-on with the front wheel toward the viewer, handlebars across the top, narrow;
+2) left side view: full side profile, the front wheel on the LEFT;
+3) right side view: full side profile, the front wheel on the RIGHT;
+4) rear view: the bike seen from behind, rear wheel toward the viewer, seat on top, narrow.
+The bike: a small 20-inch BMX with a glossy red frame, black knobby tires, chrome handlebars with black grips and a padded crossbar on the handlebar, a black padded seat, a chain ring and pedals, a little rust and scuffs. Slightly elevated 3/4 game-sprite angle like the kids' sprites. No people, no shadows, no ground, no text, no logos, no letters.

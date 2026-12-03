@@ -11333,6 +11333,133 @@
     "h": 44
    },
    "note": "NPC 新精灵（C 图画风，用户画图接口出图）。大人帧 96×176（display 24×44），脚底在帧内 (48,174)。帧号 = 方向行 × 5 + 列，行顺序 down/left/right/up；第 0 列站立，1–4 列行走。"
+  },
+  {
+   "key": "obj_bike_c",
+   "type": "spritesheet",
+   "file": "sprites/obj_bike_c.png",
+   "frame_width": 128,
+   "frame_height": 96,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "obj_bike_c_down",
+     "name": "down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    },
+    {
+     "key": "obj_bike_c_left",
+     "name": "left",
+     "frames": [
+      1
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    },
+    {
+     "key": "obj_bike_c_right",
+     "name": "right",
+     "frames": [
+      2
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    },
+    {
+     "key": "obj_bike_c_up",
+     "name": "up",
+     "frames": [
+      3
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "down": 0,
+    "left": 1,
+    "right": 2,
+    "up": 3
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 24
+   },
+   "note": "80 年代儿童 BMX 自行车（C 图画风，用户画图接口出图），只有车、不含骑车人。帧 128×96（display 32×24），4 帧一行：down（车头朝镜头）/left/right（侧面）/up（车尾朝镜头）；底边中点为锚点，车轮触地在帧底。"
+  },
+  {
+   "key": "obj_bike_c_dark",
+   "type": "spritesheet",
+   "file": "sprites/obj_bike_c_dark.png",
+   "frame_width": 128,
+   "frame_height": 96,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "obj_bike_c_dark_down",
+     "name": "down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    },
+    {
+     "key": "obj_bike_c_dark_left",
+     "name": "left",
+     "frames": [
+      1
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    },
+    {
+     "key": "obj_bike_c_dark_right",
+     "name": "right",
+     "frames": [
+      2
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    },
+    {
+     "key": "obj_bike_c_dark_up",
+     "name": "up",
+     "frames": [
+      3
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    }
+   ],
+   "frame_names": {
+    "down": 0,
+    "left": 1,
+    "right": 2,
+    "up": 3
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 24
+   },
+   "note": "80 年代儿童 BMX 自行车（C 图画风，用户画图接口出图），只有车、不含骑车人。帧 128×96（display 32×24），4 帧一行：down（车头朝镜头）/left/right（侧面）/up（车尾朝镜头）；底边中点为锚点，车轮触地在帧底。 暗面版：整体 ×0.78 压暗（同孩子 _dark）。",
+   "dark_of": "obj_bike_c"
   }
  ],
  "named_frames": {
