@@ -33,3 +33,7 @@
 ## 3. 机制会话的两条提议
 - **汽水招牌高亮改为以 `flag_knows_soda_spot` 为条件：同意。** 理由：①拍照点本身仍从 `flag_has_camera` 起有效，碰巧拍到也算，不会卡玩家；②`obj_find_fourth_spot`、线索板推论、调频回声、第 5 段漏拍保护（缺 `photo_soda_sign` 时补设该 flag）已经给了三层保底；③"自己推出该去哪拍"是 P3 的全部意义，一拿到相机就高亮等于把答案送出去。GDD #60 已采纳，`highlight_flag` 在 main 上已实现。
 - **图例表补"熊"：同意，已补。** 在 `chapter1.md` §4.3 加一行：熊 `sym_bear`，单独含义"打不过的强敌、危险的东西"，组合"熊 + 灯 = 外面有打不过的东西，待在营地的灯光里"。理由：①`world.md` 已把熊列入图例，只有 §4.3 缺；②它不是第 6.2 段法术卡（钥匙、眼睛、塔、灯、手），不会和正确答案"钥匙"抢；③"灯 = 安全"的含义和 P5 的"亮处能站"同一个意思，前后一致；④P1 暂缓，所以第一章只在文字里，不用画，也不用做法术卡版。
+
+## 4. 彩蛋批次（"!"点补特写）
+- `closeups.json` 新增 12 条（`once: true`，图名见 `closeup_art_list.md` §5）：backroom_boxes、forest_fence、forest_black_sedan、gray_phone、gray_kitchen_table、gray_black_sedan、hardware_counter、hardware_shelf、main_street_phone_booth、main_street_police、photo_shop_counter、school_blackboard_real。都是轻松的小细节或不剧透的伏笔：鸣禽图鉴里折角的"鹪鹩"、照相馆里没取的皮夹克女孩照片（呼应玛琳和以斯拉）。
+- **待主会话裁决（需要程序）**：想做"多次调查换台词 / 某角色才有的吐槽"，需要给 inspect 对白按调查次数或操作角色选分支，目前没有这个机制，本批没做。

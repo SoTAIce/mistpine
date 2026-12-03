@@ -80,3 +80,24 @@
 - 过场插图 4 张（2 张是差分）。
 - 特写 24 张（P0 18 张，P1 6 张）。
 - 线索卡 15 张，其中 3 张已有旧版可以先用。
+
+## 5. 补充批次：12 个"!"点（2026-12-03，剧情会话，全部 P1）
+
+`closeups.json` 已写好文字，图还没画时只显示文字卡。尺寸都是 1536×1024，现实层，**图里不放可读文字**。
+
+| 文件名 | 物件 | 画面 |
+|---|---|---|
+| `cu_backroom_highscores` | `inspect_backroom_boxes` | 纸箱里堆着断了杆的摇杆，最底下一张手写的分数榜，第一行被涂了三层白色修正液，底下隐约透出深色笔迹（字画成笔画）。 |
+| `cu_forest_glove` | `inspect_forest_fence` | 铁丝网顶端的刺上挂着一只褪成灰色的小孩毛线手套，拇指处有一块颜色不同的补针；浓雾，水珠挂在线头上。 |
+| `cu_forest_sedan_freshener` | `inspect_forest_black_sedan` | 黑色轿车的后视镜上挂着一片崭新的松树形空气清新剂，背景是真的松林和雾，车里只能看到一个模糊的人影轮廓。 |
+| `cu_gray_phone_numbers` | `inspect_gray_phone` | 墙上的米色电话旁，便签纸上一排号码被横线划掉，最后一行没划，笔迹比别的更新更黑（字画成笔画）。 |
+| `cu_gray_kitchen_table` | `inspect_gray_kitchen_table` | 餐桌一角三副碗筷，两副有使用痕迹，一副干干净净，碗沿有一圈未干的水痕。窗外是秋天的下午光。 |
+| `cu_gray_sedan_birdbook` | `inspect_gray_black_sedan` | 黑色轿车仪表盘上摊开的鸟类图鉴，书页间夹满彩色书签，其中一页折了角，页上是一只小小的褐色鸟（只画鸟，不要字）。 |
+| `cu_hardware_counter_note` | `inspect_hardware_counter` | 五金店柜台：收银机上贴着黄色便签，一旁摊着写了一半的几何作业，几何图形可见，满桌橡皮屑，一块绿色围裙搭在椅背上。 |
+| `cu_hardware_tape` | `inspect_hardware_shelf` | 货架上一格乱糟糟的胶带，价签被反复涂改；最底下单独压着一卷，贴着一张小纸条（字画成笔画）。 |
+| `cu_main_street_phone_booth` | `inspect_main_street_phone_booth` | 老式公用电话亭的特写：听筒悬着，退币口里一枚两毛五硬币，微微反光；玻璃上有一点雾气。 |
+| `cu_main_street_police_board` | `inspect_main_street_police` | 警局门口的软木告示板，十几张寻狗启事（都是同一条毛茸茸的大狗），只有一张发黄的通缉令，被挤在角落。 |
+| `cu_photo_shop_pickup` | `inspect_photo_shop_counter` | 柜台上一沓牛皮纸照片袋，最上面一袋没封口，露出一角：一个穿黑皮夹克的短发女孩在五金店门口，侧脸，不看镜头。 |
+| `cu_school_blackboard_real` | `inspect_school_blackboard_real` | 擦得很干净的黑板一角，粉笔画着一个小哭脸，旁边又被人补了一个更大的哭脸（画成线条，不要字）。 |
+
+本批没做的 7 个点（`forest_floodlight_wire`、`forest_dark_booth_wall`、`gray_garage_cellophane`、`gray_garage_tray`、`hardware_bulbs`、`outskirts_dark_pool`、`outskirts_pump_house`）：前五个是谜题道具或主线图像，已有对白/状态图；后两个在章末暗面和后续章节，不适合先放彩蛋。
