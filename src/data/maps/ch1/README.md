@@ -114,3 +114,8 @@ node src/tools/levels/build_ch1.mjs --preview  # 另外打印每张图两层的 
 - `*.json`：8 张地图（生成物）
 - `missing_tiles.md`：需要美术补的瓦片
 - 生成脚本：`src/tools/levels/`（`lib.mjs` 图例和 Tiled 输出，`validate.mjs` 自检，`maps/*.mjs` 每张图一个文件，`build_ch1.mjs` 入口）
+
+## 7. 指引核对（2026-12-03）
+
+- `node src/tools/levels/check_guides.mjs`：逐个目标、逐步比较箭头方向和 BFS 实际走法，改地图或目标后跑一遍。
+- `map_school` 新增 `trg_school_yard_out`（现实，正门和体育馆侧门外 x24–33 y28–29）：4.4 之后经过这里，director 设 `ev_left_school_after_dark`，`obj_develop` 的箭头从"学校正门"切到"回主街"。

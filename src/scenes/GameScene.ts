@@ -1290,7 +1290,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         this.hud.toast('标记了叠影：20 秒内看得见它');
       } else if (aim.snap?.kind === 'object') {
         const o = w.obj(aim.snap.id)!;
-        if (o.def.props.mark_bonus) { this.markedTargets.add(o.def.id); this.hud.toast('标记了！队友下次相关检定 +2'); }
+        if (o.def.props.mark_bonus) { this.markedTargets.add(o.def.id); this.state.setVar(`ev_marked_${o.def.id}`, 1); this.hud.toast('标记了！队友下次相关检定 +2'); } // ev_marked_*：目标分步用
         if (o.def.props.hidden && !o.s.revealed) { w.setObj(o.def.id, { revealed: true }, this.viewLayer); this.hud.toast('发现了不对劲的地方'); }
         if (!o.def.props.mark_bonus && !o.def.props.hidden) { o.markedUntil = this.now + M.device_mark_time; this.hud.toast('标记了设备：30 秒内弹弓自动瞄准，修理更快'); }
         this.addMark({ kind: 'object', id: o.def.id, x: tx, y: ty });

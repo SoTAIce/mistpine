@@ -148,19 +148,35 @@ export function validateData(data: GameData = DATA): string[] {
   for (const [id, c] of Object.entries(data.clues)) {
     Object.keys(c.variants ?? {}).forEach((f) => flagOk(f, id));
   }
-  // 目标指引（GDD §11 #46）：target 的地图和物件要存在
-  for (const [id, o] of Object.entries(data.objectives)) {
-    if (!o.target) continue;
-    const raw = data.maps[o.target.map] as { layers?: { objects?: { name?: string; properties?: { name: string; value: unknown }[] }[]; layers?: unknown[] }[] } | undefined;
-    if (!raw) { warnings.push(`目标 ${id} 的 target 地图不存在：${o.target.map}`); continue; }
-    const names = new Set<string>();
+  // 目标指引（GDD §11 #46）：target 和各分步（steps）的地图、物件要存在
+  type RawMap = { layers?: { objects?: { name?: string; properties?: { name: string; value: unknown }[] }[]; layers?: unknown[] }[] };
+  const namesCache = new Map<string, Set<string>>();
+  const namesOf = (mapId: string): Set<string> | null => {
+    const raw = data.maps[mapId] as RawMap | undefined;
+    if (!raw) return null;
+    let names = namesCache.get(mapId);
+    if (names) return names;
+    names = new Set<string>();
+    const set = names;
     const walk = (ls: unknown[] | undefined) => (ls as { objects?: { name?: string; properties?: { name: string; value: unknown }[] }[]; layers?: unknown[] }[] | undefined)?.forEach((l) => {
       walk(l.layers);
-      l.objects?.forEach((ob) => { if (ob.name) names.add(ob.name); const pid = ob.properties?.find((p) => p.name === 'id'); if (pid) names.add(String(pid.value)); });
+      l.objects?.forEach((ob) => { if (ob.name) set.add(ob.name); const pid = ob.properties?.find((p) => p.name === 'id'); if (pid) set.add(String(pid.value)); });
     });
     walk(raw.layers);
+    namesCache.set(mapId, names);
+    return names;
+  };
+  for (const [id, o] of Object.entries(data.objectives)) {
+    if (!o.target) continue;
+    const names = namesOf(o.target.map);
+    if (!names) { warnings.push(`目标 ${id} 的 target 地图不存在：${o.target.map}`); continue; }
     if (!names.has(o.target.object)) warnings.push(`目标 ${id} 的 target 物件不在 ${o.target.map} 里：${o.target.object}`);
-    for (const st of o.steps ?? []) if (st.object && !names.has(st.object)) warnings.push(`目标 ${id} 的分步物件不在 ${o.target.map} 里：${st.object}`);
+    for (const st of o.steps ?? []) {
+      const m = st.map ?? o.target.map;
+      const sn = namesOf(m);
+      if (!sn) warnings.push(`目标 ${id} 的分步地图不存在：${m}`);
+      else if (st.object && !sn.has(st.object)) warnings.push(`目标 ${id} 的分步物件不在 ${m} 里：${st.object}`);
+    }
   }
   return warnings;
 }
