@@ -78,7 +78,7 @@
 
 ### 0.11 本地第四轮（2026-12-03，本地总控）⚠ 最新，冲突时以这里为准
 
-**合并**：本地把云端的 `claude/art-state-sprites`（b27c0ff：NPC 左右翻转、奥蒂斯 164 px、暗面自行车压暗、黑色轿车）和 `claude/mech-puzzles`（52480cc：P2/P3/P5 正式规格）合进了 `claude/code-v3-background-57c440`，没有冲突。**main 还没动**，等用户看过再合。
+**合并**：本地把云端的 `claude/art-state-sprites`（b27c0ff：NPC 左右翻转、奥蒂斯 164 px、暗面自行车压暗、黑色轿车）和 `claude/mech-puzzles`（52480cc：P2/P3/P5 正式规格）合进了 `claude/code-v3-background-57c440`，没有冲突。**2026-12-03 用户同意后已快进合并进 main**，main 和新画风分支一致（含下面 GDD #61 的全部改动）。关卡（`claude/level-hint-fix`）和剧情（`claude/story-quips`）会话的后续修改在各自分支上，合并前先让用户看。
 
 **用户这轮要的，本地总控直接做了（GDD #61，做法见那一条）**：
 - 首屏加载画面（Cloudflare 上首次打开黑屏太久）：进度条 + 轮播俏皮话。素材仍是开机时全部加载（约 80 MB），以后可以考虑按地图分批加载、手机版用小背景。
