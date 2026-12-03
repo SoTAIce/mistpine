@@ -40,6 +40,7 @@ real.piece(38, 28, FE, 'black_sedan', 1, 3);
 
 // ───── 暗面 ─────
 const dark = real.clone();
+for (let x = 10; x <= 40; x++) real.block(x, 11); // 整图背景里现实铁丝网约 1.8 格高（y≈10.3–12.9）：网面上沿补一行碰撞（只在现实层）
 for (let x = 10; x <= 40; x++) chain(dark, x, 12, false); // 铁丝网在暗面里不存在：只剩淡淡残影，不挡路
 dark.unput(25, 12); chain(dark, 25, 12, false);
 for (let y = 13; y <= 14; y++) for (let x = 26; x <= 28; x++) dark.unput(x, y); // 岗亭倒了……

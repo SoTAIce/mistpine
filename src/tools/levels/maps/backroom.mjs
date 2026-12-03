@@ -16,7 +16,7 @@ real.piece(9, 1, 'tiles_backroom', 'clue_board_wall', 1, 2, []); // 墙上线索
 for (const [x, y] of [[16, 8], [17, 8], [17, 9]]) real.put(x, y, gid('tiles_backroom', 'crate'), true); // 纸箱
 real.put(15, 2, gid('tiles_furniture', 'chair'), true);          // 旧椅子
 real.put(10, 4, gid('tiles_backroom', 'hanging_lamp'));          // 吊灯（不挡路）
-real.set(19, 5, 'U');                   // 前门（通大堂）
+real.set(19, 4, 'U');                   // 前门（通大堂；整图背景里门板画在 (19,4)）
 real.set(3, 11, 'U');                   // 后门（通主街）
 const dark = real.clone();
 
@@ -26,8 +26,8 @@ const objects = [
   { type: 'spawn', spawn_id: 'spawn_backroom_epilogue', x: 10, y: 8, note: '尾声：三人坐在台球桌边' },
   { type: 'spawn', spawn_id: 'spawn_backroom_seat_june', layer: 'real', x: 13, y: 6 },
   { type: 'spawn', spawn_id: 'spawn_backroom_seat_felix', layer: 'real', x: 7, y: 6 },
-  { type: 'npc', id: 'npc_gus_albright', npc: 'npc_gus_albright', dialogue: 'dlg_ch1_gus', body: 'adult', x: 18, y: 4 },
-  { type: 'door_locked', id: 'door_backroom_front', layer: 'real', sync: 'layer_only', open: false, text: '古斯说前门有客人，让我们走后门。', x: 19, y: 5 },
+  { type: 'npc', id: 'npc_gus_albright', npc: 'npc_gus_albright', dialogue: 'dlg_ch1_gus', body: 'adult', x: 18, y: 5 },
+  { type: 'door_locked', id: 'door_backroom_front', layer: 'real', sync: 'layer_only', open: false, text: '古斯说前门有客人，让我们走后门。', x: 19, y: 4 },
   { type: 'door_locked', id: 'door_backroom_back', open: false, event_open: true, text: '插销卡住了。', x: 3, y: 11,
     note: '第 1 段：只有琼能拉开插销（且至少切换过一次角色）。之后保持打开' },
   { type: 'inspect', id: 'inspect_backroom_pool_table', dialogue: 'dlg_ch1_backroom_open', text: '《灰塔编年史》的地图摊在台球桌上，主持人的位置空着。', x: 9, y: 6 },

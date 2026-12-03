@@ -17,15 +17,16 @@ real.rect(10, 17, 30, 20, '.');                // 铁丝网外的草地
 real.rect(10, 18, 30, 18, '.'); real.rect(22, 18, 24, 18, ':');
 for (let x = 10; x <= 30; x++) chain(real, x, 18, true);   // 铁丝网 + 栏杆（现实）
 real.piece(25, 19, 'tiles_forest_edge', 'guard_booth', 2, 3); // 外岗亭
-for (let y = 2; y <= 5; y++) for (let x = 3; x <= 11; x++) real.put(x, y, gid(NR, 'dock_edge'), true); // 卡车装卸区
+for (let y = 1; y <= 5; y++) for (let x = 3; x <= 11; x++) real.put(x, y, gid(NR, 'dock_edge'), true); // 卡车装卸区（整图背景里画在 y≈1.3–5.5，碰撞上移一行对齐）
 real.put(7, 5, gid(NR, 'dock_door'), true);
-real.rect(29, 2, 35, 6, 'B');                  // 水泵房
-real.piece(30, 5, NR, 'pump_house', 2, 2);
-real.set(32, 6, 'Q');
+real.rect(29, 1, 35, 5, 'B');                  // 水泵房（整图背景里画在 y≈1.2–5.9，碰撞上移一行对齐）
+real.piece(30, 4, NR, 'pump_house', 2, 2);
+real.set(32, 5, 'Q');
 for (const [x, y] of [[18, 8], [22, 8], [18, 11], [22, 11]]) { real.put(x, y, gid(NR, 'water_tower_leg_1_0'), true); real.put(x, y - 1, gid(NR, 'water_tower_leg_0_0')); } // 水塔支腿
 real.rect(11, 15, 12, 16, 'y');                // 路灯旁的灌木丛
 real.put(15, 12, gid(NR, 'broken_lamp_off_0_0')).put(15, 13, gid(NR, 'broken_lamp_off_1_0')); // 坏路灯（闪烁由程序换帧）
 real.piece(35, 13, NR, 'white_van', 2, 3);     // 白色厢式货车
+for (let x = 34; x <= 37; x++) real.block(x, 12); real.block(34, 13).block(34, 14); // 整图背景里货车画在 x≈34.2–37.7、y≈12.3–14.6：补车头和车顶碰撞
 
 const dark = real.clone();
 for (let x = 10; x <= 30; x++) chain(dark, x, 18, false); // 铁丝网不存在：只剩残影
@@ -46,7 +47,7 @@ const objects = [
   { type: 'pebble_pile', id: 'pebbles_outskirts_bush', layer: 'dark', x: 13, y: 17 },
   { type: 'pickup', id: 'pickup_outskirts_dark_battery', layer: 'dark', item: 'item_battery', count: 1, x: 26, y: 17 },
   { type: 'inspect', id: 'inspect_outskirts_dark_pool', layer: 'dark', text: '头顶倒挂着一口巨大的池子，池底朝下，像一滴悬着的水。', x: 20, y: 7 },
-  { type: 'inspect', id: 'inspect_outskirts_pump_house', text: '水泵房的门锁着。', x: 32, y: 6, optional_reach: true },
+  { type: 'inspect', id: 'inspect_outskirts_pump_house', text: '水泵房的门锁着。', x: 32, y: 5, optional_reach: true },
   { type: 'monster', id: 'afterimage_outskirts_a', monster: 'monster_afterimage', patrol_path: 'path_outskirts_dark_a', start_state: 'PATROL', x: 10, y: 9 },
   { type: 'monster', id: 'afterimage_outskirts_b', monster: 'monster_afterimage', patrol_path: 'path_outskirts_dark_b', start_state: 'PATROL', x: 20, y: 2 },
 ];
