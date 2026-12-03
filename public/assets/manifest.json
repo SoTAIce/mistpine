@@ -10125,33 +10125,6 @@
    "note": "map_hardware_store 整图背景（GDD §11 #54），素材每格 64 像素（20×12 格 → 1280×768），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
   },
   {
-   "key": "bg_map_school_real",
-   "type": "image",
-   "file": "backgrounds/map_school_real.png",
-   "width": 3584,
-   "height": 2560,
-   "layer": "real",
-   "display": {
-    "w": 896,
-    "h": 640
-   },
-   "note": "map_school 整图背景（GDD §11 #54），素材每格 64 像素（56×40 格 → 3584×2560），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
-  },
-  {
-   "key": "bg_map_school_dark",
-   "type": "image",
-   "file": "backgrounds/map_school_dark.png",
-   "width": 3584,
-   "height": 2560,
-   "layer": "dark",
-   "display": {
-    "w": 896,
-    "h": 640
-   },
-   "dark_of": "bg_map_school_real",
-   "note": "map_school 整图背景（GDD §11 #54），素材每格 64 像素（56×40 格 → 3584×2560），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
-  },
-  {
    "key": "bg_map_forest_edge_real",
    "type": "image",
    "file": "backgrounds/map_forest_edge_real.png",
@@ -10231,6 +10204,33 @@
    },
    "dark_of": "bg_map_gray_house_real",
    "note": "map_gray_house 整图背景（GDD §11 #54），素材每格 64 像素（40×26 格 → 2560×1664），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_school_real",
+   "type": "image",
+   "file": "backgrounds/map_school_real.png",
+   "width": 3584,
+   "height": 2560,
+   "layer": "real",
+   "display": {
+    "w": 896,
+    "h": 640
+   },
+   "note": "map_school 整图背景（GDD §11 #54），素材每格 64 像素（56×40 格 → 3584×2560），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
+  },
+  {
+   "key": "bg_map_school_dark",
+   "type": "image",
+   "file": "backgrounds/map_school_dark.png",
+   "width": 3584,
+   "height": 2560,
+   "layer": "dark",
+   "display": {
+    "w": 896,
+    "h": 640
+   },
+   "dark_of": "bg_map_school_real",
+   "note": "map_school 整图背景（GDD §11 #54），素材每格 64 像素（56×40 格 → 3584×2560），在世界里按 display 显示（= 格数 × 16）。左上角对齐地图原点。门板、灯光、红光点、可拾取物不在图里，另用精灵叠加。"
   }
  ],
  "named_frames": {

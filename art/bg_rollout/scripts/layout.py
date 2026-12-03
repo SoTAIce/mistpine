@@ -132,6 +132,29 @@ if name == "gray_house":   # 厨房和车库画得更像成品，避免模型把
     d.rectangle([36 * T + 12, 9 * T + 8, 36 * T + 44, 9 * T + 56], fill=(60, 60, 66), outline=(10, 10, 10), width=3)
     for k in range(3):
         d.rectangle([37 * T + 6 + k * 0, 10 * T + 8 + k * 16, 37 * T + 52, 10 * T + 20 + k * 16], fill=(90, 130, 140), outline=(10, 10, 10), width=2)
+
+if name == "school":   # 体育馆：木地板、场地线、两端篮球架；松树画成树冠
+    gx = [(x, y) for y in range(H) for x in range(W) if cell("real_ground", x, y).startswith("floor_b") and 30 <= x <= 45 and 17 <= y <= 27]
+    x0, x1 = min(x for x, y in gx), max(x for x, y in gx) + 1
+    y0, y1 = min(y for x, y in gx), max(y for x, y in gx) + 1
+    d.rectangle([x0 * T, y0 * T, x1 * T - 1, y1 * T - 1], fill=(206, 160, 100))
+    for k in range(0, (x1 - x0) * T, 24):
+        d.line([x0 * T + k, y0 * T, x0 * T + k, y1 * T - 1], fill=(190, 142, 84), width=2)
+    cx0, cx1, cy0, cy1 = x0 * T + 40, x1 * T - 40, y0 * T + 40, y1 * T - 40
+    d.rectangle([cx0, cy0, cx1, cy1], outline=(245, 245, 235), width=6)
+    mx = (cx0 + cx1) // 2
+    d.line([mx, cy0, mx, cy1], fill=(245, 245, 235), width=6)
+    d.ellipse([mx - 70, (cy0 + cy1) // 2 - 70, mx + 70, (cy0 + cy1) // 2 + 70], outline=(245, 245, 235), width=6)
+    for hx in (cx0 - 26, cx1 + 8):
+        d.rectangle([hx, (cy0 + cy1) // 2 - 36, hx + 18, (cy0 + cy1) // 2 + 36], fill=(235, 235, 235), outline=(40, 40, 40), width=3)
+        d.ellipse([hx + (18 if hx < mx else -22), (cy0 + cy1) // 2 - 12, hx + (40 if hx < mx else 0), (cy0 + cy1) // 2 + 12], outline=(230, 90, 30), width=5)
+    d.rectangle([x0 * T, (y0 - 1) * T, x1 * T - 1, y0 * T - 1], fill=(150, 100, 60))   # 北墙上折起的看台
+    for k in range(1, 4):
+        d.line([x0 * T, (y0 - 1) * T + k * 16, x1 * T - 1, (y0 - 1) * T + k * 16], fill=(100, 64, 36), width=3)
+    for y in range(H):
+        for x in range(W):
+            if cell("real_deco", x, y).startswith("pine_top"):
+                d.ellipse([x * T - 30, y * T - 50, x * T + T + 30, y * T + T + 40], fill=(34, 62, 40), outline=(14, 30, 18), width=4)
 for o in L["triggers"]["objects"]:
     if o["type"] == "exit":
         x0, y0 = o["x"] / 16 * T, o["y"] / 16 * T
