@@ -1,9 +1,157 @@
 {
-  "_note": "特写图（GDD §11 #59）：以物件 ID 为键。调查时先弹特写（图 + 标题 + 说明），关掉后再接原来的调查对白。image 对应 public/assets/closeups/<image>.png，图还没画时只显示文字卡。文字归剧情，图归美术。可选：requires_flag（满足才弹）、once（只弹第一次）。",
+  "_note": "特写图（GDD §11 #59）：以物件 ID 为键。调查时先弹特写（图 + 标题 + 说明），关掉后再接原来的调查对白。image 对应 public/assets/closeups/<image>.png，图还没画时只显示文字卡。文字归剧情，图归美术（清单见 docs/story/closeup_art_list.md）。可选：requires_flag（满足才弹）、once（只弹第一次）。图里不要出现能读的文字。",
+
   "inspect_darkroom_enlarger": {
     "image": "cu_darkroom_enlarger",
     "title": "放大机",
     "text": "底片还夹在片夹里。红灯下，相纸白得发亮。",
+    "once": true
+  },
+  "inspect_darkroom_trays": {
+    "image": "cu_darkroom_trays",
+    "title": "三只显影盘",
+    "text": "最右边那只盘底，还沉着一张全黑的相纸。药水冷得像井水。",
+    "requires_flag": "flag_prologue_done",
+    "once": true
+  },
+  "inspect_darkroom_sink": {
+    "image": "cu_darkroom_sink",
+    "title": "水槽",
+    "text": "半槽水，平得像一块黑玻璃。盯久了，倒影里的天花板好像比真的高一点。",
+    "requires_flag": "flag_prologue_done",
+    "once": true
+  },
+  "inspect_darkroom_floor_tile": {
+    "image": "cu_darkroom_floor_tile",
+    "title": "摔过相机的地砖",
+    "text": "地砖裂了一道细缝，缝里卡着一小片黑色塑料：镜头盖的边。",
+    "once": true
+  },
+  "inspect_school_police_tape": {
+    "image": "cu_school_police_tape",
+    "title": "警戒线",
+    "text": "黄色的胶带横过门口，门锁的位置只剩一个被撬开的窟窿。",
+    "once": true
+  },
+  "inspect_school_dark_blackboard": {
+    "image": "cu_dark_blackboard_tower",
+    "title": "粉笔画的塔",
+    "text": "塔顶有一面小旗。线条有点抖，像是画的人手很冷。",
+    "once": true
+  },
+  "inspect_school_dark_hanging_film": {
+    "image": "cu_dark_hanging_film",
+    "title": "垂下来的底片",
+    "text": "一长条底片，每一格都是同一间暗房。越往下，暗房里的人影越近。",
+    "once": true
+  },
+
+  "inspect_backroom_pool_table": {
+    "image": "cu_backroom_campaign_map",
+    "title": "《灰塔编年史》",
+    "text": "手绘的地图摊在台球桌上，骰子还停在上周的点数。主持人那把椅子是空的。",
+    "requires_flag": "flag_backroom_open_done",
+    "once": true
+  },
+  "inspect_backroom_clue_board": {
+    "image": "cu_backroom_clue_board",
+    "title": "线索板",
+    "text": "软木板上钉满了图钉。红毛线是从古斯的毛衣上拆下来的，他还不知道。",
+    "requires_flag": "flag_clueboard_unlocked",
+    "once": true
+  },
+  "inspect_backroom_arcade": {
+    "image": "cu_backroom_arcade",
+    "title": "《火箭邮差》",
+    "text": "小火箭在星星之间送信。最高分榜第一名的缩写，是以斯拉的。",
+    "once": true
+  },
+
+  "inspect_main_street_soda_sign": {
+    "image": "cu_soda_sign_neon",
+    "title": "汽水招牌",
+    "text": "红霓虹灯管一半亮一半灭，嗡嗡作响。底下的人行道被映成了暗红色。",
+    "once": true
+  },
+  "obj_sheriff_folder": {
+    "image": "cu_sheriff_folder",
+    "title": "牛皮纸文件夹",
+    "text": "警长的指节攥得发白。文件夹边上露出半张照片的白边。",
+    "once": true
+  },
+  "inspect_photo_shop_frames": {
+    "image": "cu_pike_window_fog",
+    "title": "橱窗里的旧相框",
+    "text": "镇子 1950 年的大雾。照片里的主街和现在几乎一样，只是雾里多了一个说不清的影子。",
+    "once": true
+  },
+  "inspect_photo_shop_samples": {
+    "image": "cu_pike_sample_wall",
+    "title": "样品墙",
+    "text": "婚礼、毕业照、全家福。右下角那张全家福里，有一块灰斑正好落在一个人的位置上。",
+    "once": true
+  },
+  "npc_marlene": {
+    "image": "cu_marlene_name_tag",
+    "title": "五金店的名牌",
+    "text": "绿色围裙上别着一块名牌，边角被指甲抠得翘了起来。",
+    "once": true
+  },
+
+  "inspect_ezra_desk": {
+    "image": "cu_ezra_desk_notebook",
+    "title": "主持人笔记",
+    "text": "厚厚一本，封面画着一座灰色的塔。页边写满了只有主持人才看得懂的小记号。",
+    "once": true
+  },
+  "inspect_ezra_drawer": {
+    "image": "cu_ezra_spell_cards",
+    "title": "法术卡",
+    "text": "硬纸板剪的卡片，中间镂空成符号。对着台灯一照，墙上就印出一个影子。",
+    "once": true
+  },
+  "inspect_ezra_wall_photo": {
+    "image": "cu_daniel_badge_photo",
+    "title": "丹尼尔·格雷",
+    "text": "胸前别着北岭观测站的工作证，身后是一座水塔。他笑得和以斯拉一模一样。",
+    "once": true
+  },
+  "inspect_ezra_bed": {
+    "image": "cu_ezra_character_sheet",
+    "title": "跑团角色卡",
+    "text": "枕头底下压着一张新角色卡，职业一栏写着\"守门人\"，名字还空着。",
+    "once": true
+  },
+  "inspect_gray_flyers": {
+    "image": "cu_missing_poster",
+    "title": "寻人启事",
+    "text": "复印得有点歪。照片上的以斯拉挂着相机，眯着眼，像是嫌阳光太亮。",
+    "once": true
+  },
+  "inspect_gray_garage_enlarger": {
+    "image": "cu_gray_garage_darkroom",
+    "title": "车库里的小暗房",
+    "text": "家用放大机罩着防尘布，墙上一盏小安全灯，灯泡是白的。以斯拉在这里学会了冲照片。",
+    "once": true
+  },
+  "inspect_gray_clothesline": {
+    "image": "cu_gray_clothesline_fog",
+    "title": "晾着的相纸",
+    "text": "每一张拍的都是雾。只有一张，雾里隐约有一座水塔的轮廓。",
+    "once": true
+  },
+
+  "inspect_forest_no_entry_sign": {
+    "image": "cu_northridge_sign",
+    "title": "铁丝网上的牌子",
+    "text": "白底红字的警告牌，螺丝锈得发黑。牌子背后有人用小刀刻了一道又一道，像在数日子。",
+    "once": true
+  },
+  "npc_lydia_chen": {
+    "image": "cu_lydia_keycard",
+    "title": "门禁卡",
+    "text": "她脖子上挂着一张门禁卡，照片里的她比现在年轻，也比现在睡得好。",
+    "requires_flag": "flag_lydia_badge_shown",
     "once": true
   }
 }
