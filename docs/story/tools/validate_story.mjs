@@ -187,7 +187,9 @@ for (const [id, o] of Object.entries(objectives)) {
   const cw = o.complete_when ?? {};
   if (cw.flag) read(cw.flag, `objectives.json ${id}`);
   cw.any_flags?.forEach((f) => read(f, `objectives.json ${id}`));
-  if (!o.hints || o.hints.length < 3) warn(`objectives.json ${id}：提示少于 3 级`);
+  // 有分步（steps）时每步一条提示即可；没有分步时至少 3 级
+  const need = o.steps?.length ? o.steps.length : 3;
+  if (!o.hints || o.hints.length < need) warn(`objectives.json ${id}：提示 ${o.hints?.length ?? 0} 条，少于 ${need}`);
 }
 for (const [id, r] of Object.entries(radio)) {
   if (!speakersAll[r.speaker] && !characters[r.speaker]) err(`radio.json ${id}：未知说话人 ${r.speaker}`);

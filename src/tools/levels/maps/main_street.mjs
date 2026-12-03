@@ -76,8 +76,8 @@ const objects = [
   { type: 'gate', id: 'gate_main_street_soda', state: 'unstable', x: 27, y: 6 },
   { type: 'photo_spot', id: 'photo_spot_soda_sign', photo_id: 'photo_soda_sign', requires_flag: 'flag_has_camera', x: 27, y: 7 },
   { type: 'inspect', id: 'inspect_main_street_soda_sign', text: '红色霓虹的"汽水"招牌，一半的灯管坏了，一闪一闪。', x: 28, y: 5 },
-  { type: 'inspect', id: 'inspect_main_street_phone_booth', text: '公用电话亭。听筒里只有沙沙声。', x: 13, y: 5 },
-  { type: 'inspect', id: 'inspect_main_street_police', text: '雾松镇警局。', x: 46, y: 5 },
+  { type: 'inspect', id: 'inspect_main_street_phone_booth', text: '公用电话亭。听筒里只有沙沙声。……沙沙声底下，好像有人在很远的地方慢慢数数。', x: 13, y: 5 },
+  { type: 'inspect', id: 'inspect_main_street_police', text: '雾松镇警局。门口的告示板上，寻狗启事比通缉令还多。', x: 46, y: 5 },
 ];
 
 const triggers = [

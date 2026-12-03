@@ -5,7 +5,7 @@
     "title": "以斯拉失踪了",
     "summary": "警察在学校。以斯拉没来跑团。",
     "detail": "琼的对讲机串进了警用频道：\"雾松初中……失踪……格雷家的孩子。\"以斯拉从来不迟到。",
-    "image": null
+    "image": "card_ezra_missing"
   },
   "clue_darkroom_locked": {
     "type": "evidence",
@@ -18,7 +18,8 @@
       "flag_sheriff_check_fail": {
         "detail": "警长什么都没说，只是她的文件夹里滑出了一张现场照片：空荡荡的暗房，门闩从里面插着，红灯亮着，水槽边的地上有一块相机形状的空印子。"
       }
-    }
+    },
+    "image": "card_darkroom_locked"
   },
   "clue_gray_spot_photos": {
     "type": "photo",
@@ -32,14 +33,14 @@
     "title": "一整箱红灯泡",
     "summary": "北岭的人每周三来五金店买一整箱红灯泡。",
     "detail": "玛琳说他们付现金、不要收据。冲洗照片用不了这么多红灯。",
-    "image": null
+    "image": "card_red_bulbs"
   },
   "clue_fenn_visit": {
     "type": "testimony",
     "title": "穿开衫的男人",
     "summary": "北岭的费恩博士来格雷家\"慰问\"。",
     "detail": "\"如果以斯拉回来的时候说了什么奇怪的话，请您第一时间告诉我们。\"他好像早就知道以斯拉会说什么。",
-    "image": null
+    "image": "card_fenn_visit"
   },
   "clue_father_badge": {
     "type": "evidence",
@@ -53,6 +54,7 @@
     "title": "符号：塔",
     "summary": "暗面教室黑板上的粉笔画，粉笔头还是温的。",
     "detail": "《灰塔编年史》的图例符号。以斯拉每次开场都先画它。",
+    "image": "card_sym_tower",
     "symbol": "sym_tower"
   },
   "clue_how_ezra_vanished": {
@@ -60,13 +62,14 @@
     "title": "晾挂的底片",
     "summary": "底片上，叠影把以斯拉按进了显影盘的水面。",
     "detail": "那是周五晚上的暗房，红灯亮着。水面没有溅起一点水花，他就像被冲洗掉了一样。",
-    "image": null
+    "image": "card_hanging_film"
   },
   "clue_symbol_drop": {
     "type": "symbol",
     "title": "符号：水滴",
     "summary": "照片里，以斯拉卧室暗面那面墙上的粉笔画。",
     "detail": "只有冲洗出来的照片上才看得见。他回过自己的房间——在另一边。",
+    "image": "photo_dark_ezra_room",
     "symbol": "sym_drop"
   },
   "clue_symbol_arrow_down": {
@@ -74,6 +77,7 @@
     "title": "符号：向下箭头",
     "summary": "照片里，汽水招牌下面的地上画着一个朝下的箭头。",
     "detail": "暗面的主街上，红霓虹的位置是一团暗红的雾。箭头就画在雾的旁边。",
+    "image": "photo_dark_soda_sign",
     "symbol": "sym_arrow_down"
   },
   "clue_yellow_figure": {
@@ -88,20 +92,21 @@
     "title": "别靠近水塔",
     "summary": "北岭的技术员莉迪亚曾是丹尼尔的助手。",
     "detail": "\"他把我推出去，自己留在里面关阀门。……别靠近水塔。\"还有：\"千万别让手电灭了。\"",
-    "image": null
+    "image": "card_lydia_booth"
   },
   "clue_keycard_exists": {
     "type": "evidence",
     "title": "莉迪亚的门禁卡",
     "summary": "她脖子上挂着北岭的门禁卡，看见我们就把它藏进了领口。",
     "detail": "以后也许用得上。",
-    "image": null
+    "image": "card_lydia_keycard"
   },
   "clue_ezra_warning": {
     "type": "symbol",
     "title": "以斯拉的警告：眼睛 + 断桥",
     "summary": "以斯拉在薄膜内侧画的两个符号。",
     "detail": "图例：眼睛 = 守卫，断桥 = 不能通过。合起来是\"守卫在桥上，不要过来\"。可北岭根本没有桥。",
+    "image": "card_ezra_warning",
     "symbol": "sym_broken_bridge"
   }
 }

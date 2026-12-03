@@ -54,7 +54,8 @@
         "enlarger_001": {
           "speaker": "narrator",
           "text": "放大机的灯亮了十二秒，又灭了。相纸上还什么都看不出来，要泡进药水里才会出来。",
-          "next": "enlarger_002"
+          "next": "enlarger_002",
+          "cg": "cg_prologue_enlarger"
         },
         "enlarger_002": {
           "speaker": "char_ezra",
@@ -65,7 +66,8 @@
         "enlarger_003": {
           "speaker": "system",
           "text": "去显影盘。",
-          "next": null
+          "next": null,
+          "cg": null
         }
       }
     },
@@ -75,12 +77,14 @@
         "trays_001": {
           "speaker": "narrator",
           "text": "相纸沉进显影盘。图像一点一点浮出来：是这间暗房，是以斯拉自己的背影。",
-          "next": "trays_002"
+          "next": "trays_002",
+          "cg": "cg_prologue_print_back"
         },
         "trays_002": {
           "speaker": "narrator",
           "text": "他的背后站着一个很高的人影。拍糊了，好几层重影叠在一起，像有人站着不动，却又一直在动。",
-          "next": "trays_003"
+          "next": "trays_003",
+          "cg": "cg_prologue_print_figure"
         },
         "trays_003": {
           "speaker": "char_ezra",
@@ -91,12 +95,14 @@
         "trays_004": {
           "speaker": "narrator",
           "text": "以斯拉回头。身后只有晾相纸的绳子，和红灯照着的墙。",
-          "next": "trays_005"
+          "next": "trays_005",
+          "cg": null
         },
         "trays_005": {
           "speaker": "narrator",
           "text": "红灯开始闪。他再低头看显影盘时，相纸上的人影离他更近了。第二张更近。第三张，它的手已经搭在他肩上。",
-          "next": "trays_006"
+          "next": "trays_006",
+          "cg": "cg_prologue_print_closer"
         },
         "trays_006": {
           "speaker": "char_ezra",
@@ -107,7 +113,8 @@
         "trays_007": {
           "speaker": "system",
           "text": "去门口。",
-          "next": null
+          "next": null,
+          "cg": null
         }
       }
     },

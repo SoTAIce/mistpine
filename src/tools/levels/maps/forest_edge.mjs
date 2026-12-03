@@ -58,8 +58,8 @@ const objects = [
   // 6.1 现实
   { type: 'npc', id: 'npc_lydia_chen', npc: 'npc_lydia_chen', dialogue: 'dlg_ch1_lydia', body: 'adult', x: 29, y: 14 },
   { type: 'inspect', id: 'inspect_forest_no_entry_sign', layer: 'real', text: '铁丝网上挂着牌子："联邦设施 禁止入内"。', x: 25, y: 12 },
-  { type: 'inspect', id: 'inspect_forest_fence', layer: 'real', text: '铁丝网很高，顶上还有一圈刺。', x: 23, y: 12 },
-  { type: 'inspect', id: 'inspect_forest_black_sedan', layer: 'real', text: '远处停着一辆黑色轿车。车里的人影一动不动。', x: 38, y: 28 },
+  { type: 'inspect', id: 'inspect_forest_fence', layer: 'real', text: '铁丝网很高，顶上还有一圈刺。刺上挂着一只小孩的毛线手套，颜色褪得发灰。', x: 23, y: 12 },
+  { type: 'inspect', id: 'inspect_forest_black_sedan', layer: 'real', text: '远处停着一辆黑色轿车。车里的人影一动不动。后视镜上挂着一片崭新的松树味空气清新剂——在松林里。', x: 38, y: 28 },
   { type: 'inspect', id: 'obj_cabin_hook', text: '房梁上有一只铁吊钩，正好能挂一支手电。', x: 18, y: 13, note: 'item_red_cellophane.use_on；只有琼能挂（GDD §11 #21）' },
   { type: 'gate', id: 'gate_forest_cabin', state: 'covered', repaired_state: 'open', powered_by: 'char_june_flashlight', x: 18, y: 14 },
   { type: 'pickup', id: 'pickup_forest_cabin_battery', layer: 'real', item: 'item_battery', count: 1, x: 20, y: 14 },
