@@ -27,7 +27,7 @@ import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
 import { CloseupModal } from '../ui/closeup';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
-import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, WRONG_LINK_QUIPS, pick } from '../story/quips';
+import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, pick, wrongLinkQuip } from '../story/quips';
 import { DialogueLog } from '../core/dialogue_log';
 import { LogModal, type PortraitLook } from '../ui/log_view';
 import { SketchMapModal } from '../ui/sketch_map';
@@ -1910,7 +1910,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       this.hud.toast('这几条好像连不上。');
       // 连错两次起，队友吐槽一句，再提醒有提示可看
       const n = Number(this.state.getVar('var_wrong_links'));
-      if (n >= 2) this.hud.subtitle(pick(WRONG_LINK_QUIPS), 3.5);
+      if (n >= 2) {
+        const name = (id: string) => DATA.characters[id]?.name ?? id;
+        const others = this.members.filter((m) => m !== this.active).map((m) => name(m.id));
+        this.hud.subtitle(wrongLinkQuip(name(this.active.id), others), 3.5);
+      }
       if (n === 3 && this.readyDeductions().length) this.hud.toast('想不通的话，试试【想不通？】那一项。');
     }
   }
