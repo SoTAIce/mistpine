@@ -432,3 +432,11 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 3. **跳段后旧 toast / 旧 delayedCall**：已修（见上）。
 4. **挂玻璃纸后背包里仍有 1 张红色玻璃纸**（`makeCabinGate` 没移除物品）。设计文档没写要不要消耗；如果应消耗，在 `makeCabinGate` 里 `removeItem` 一行即可。**待裁决**。
 5. 体育馆的铃 `noise_school_gym_bell` 还是灰色占位方块（美术，可选）。
+
+### 2026-12-03 云端程序会话（接手 0.12）：① 合并 `claude/story-closeups`
+从 `0e94930` 继续，合并 `origin/claude/story-closeups`（d72b228），无冲突。`tsc`、build 通过，106 项测试全过。
+浏览器（生产构建 + `?debug`）抽查：
+- 特写文字卡：后屋线索板、街机《火箭邮差》、照相馆橱窗相框都弹出"标题 + 说明"的纸质卡（没图），按 E 关闭后接原来的调查对白。格雷家传单在门后，testkit 走不到，没测。
+- 序章 cg：`dlg_ch1_prologue_enlarger` 第 1 句挂 `cg_prologue_enlarger`，`"cg": null` 那句收起；`dlg_ch1_prologue_trays` 依次 `print_back → print_figure → 收起 → print_closer`，对白结束 cg 层移除。L 键回看正常。
+- `public/assets/closeups/` 目录还不存在。预览服务器（和 Cloudflare Pages 一样）对缺失文件回退成 index.html，`<img>` 触发 error 后自动隐藏，所以只显示文字卡，控制台没有报错。
+- 注意：`drv` 测试网址现在要用 `?debug`（`?testkit` 单独不再加载测试工具）。
