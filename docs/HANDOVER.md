@@ -81,6 +81,11 @@
 - 现役云端会话：程序 `session_01YKb66fiWgrVa9cAPiXtMa3`（Opus）、美术 `session_01YKb66fUkwnDsJgjeJjFCwY`（Sonnet）、关卡 `session_01YKb66fvaxcZEEh6UAyCNwU`（Sonnet）。
 - 云端剧情会话归档前写好但没提交的 P5 文字（探照灯电线、电闸修好两段对白，三条对讲机，obj_floodlight 提示，"熊"符号）已由总控摘出转给程序会话，随谜题实现写进数据，标注"待剧情过目"。
 - 暗面留人 bug 已修（程序 718bf08），机制已按新规则改 systems.md §1.1/§1.3/§1.7（`claude/mech-puzzles` 95cab5d）。
+- **收尾（用量约 91%）**：
+  - 美术 `claude/art-ride-closeups`（已推送）：5 个孩子骑车动作完成——独立条目 `spr_<name>_c_ride` / `spr_<name>_c_dark_ride`，帧 **128×176**，4 行 × 2 列，display 32×44，origin [0.5,1]，**人车一体**（骑车时换这张贴图、隐藏 `obj_bike_c`），动画 `spr_<name>_c_ride_<dir>`（2 帧，6 fps）；特写 9 张（序章 cg 4 张、`cu_backroom_clue_board`、`cu_daniel_badge_photo`、`cu_ezra_desk_notebook`、`cu_missing_poster`、`cu_dark_blackboard_tower`）。未做：其余 P0 特写、线索卡图、P1，谜题状态图、学校 7 扇门、体育馆铃、素材自查。
+  - 关卡 `claude/level-puzzles`：P2/P3/P5 物件 + 松林树碰撞对齐，**本地提交 339b6ae、2e39075 未推送**，等用户在关卡会话窗口确认。
+  - 程序：谜题 P2/P3/P5 实现中，收尾时推送，进度见 `code_handover.md` 末尾。
+  - **下一轮顺序**：用户确认关卡推送 → 程序合并 `claude/level-puzzles` 和 `claude/art-ride-closeups`，接骑车贴图（换贴图、隐藏车、按 display 缩放）、完成谜题联调 → 美术继续特写和状态图 → 用户试玩后合 main。
 
 ### 0.12 本地第五轮（2026-12-03，本地总控 · 用量已超 70%，收尾）⚠ 最新，冲突时以这里为准
 
