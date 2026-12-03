@@ -1,0 +1,100 @@
+"""通用布局参考图：从 Tiled 地图导出（每格 64 px）。
+输出 art/bg_rollout/work/<map>_mock.png（色块构图参考，不含文字）、<map>_zones.png（红=碰撞 绿=可走 黄=门/出口）。
+用法：python layout.py <map_id 如 backroom>
+"""
+import json, sys
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[3]
+T = 64
+name = sys.argv[1]
+m = json.loads((ROOT / f"src/data/maps/ch1/map_{name}.json").read_text(encoding="utf-8"))
+man = json.loads((ROOT / "public/assets/manifest.json").read_text(encoding="utf-8"))
+fn = {a["key"]: {v: k for k, v in a.get("frame_names", {}).items()} for a in man["assets"]}
+ts = sorted((t["firstgid"], t["name"]) for t in m["tilesets"])
+W, H = m["width"], m["height"]
+L = {l["name"]: l for l in m["layers"]}
+
+
+def nm(g):
+    if not g:
+        return ""
+    for fg, n in reversed(ts):
+        if g >= fg:
+            return fn.get(n, {}).get(g - fg, str(g - fg))
+    return ""
+
+
+def cell(layer, x, y):
+    return nm(L[layer]["data"][y * W + x])
+
+
+GROUND = [  # (前缀, 颜色)
+    ("wall_top", (38, 32, 36)), ("wall_face", (122, 90, 62)), ("wall_face_school", (150, 140, 110)),
+    ("wall_face_base", (196, 178, 140)),
+    ("floor_a", (150, 112, 74)), ("floor_b", (128, 130, 120)), ("rug", (130, 50, 48)),
+    ("doorframe", (28, 22, 20)), ("door_", (28, 22, 20)),
+    ("grass", (92, 96, 62)), ("dirt", (120, 96, 66)), ("asphalt", (58, 56, 58)),
+    ("sidewalk", (168, 160, 150)), ("brick", (140, 74, 54)), ("roof", (66, 60, 62)),
+    ("foundation", (110, 104, 98)), ("siding_cream", (196, 178, 140)), ("siding_red", (150, 62, 56)),
+    ("window", (50, 70, 90)),
+]
+DECO = [
+    ("forest", (30, 50, 38)), ("pine", (34, 56, 40)), ("arcade", (70, 60, 130)), ("pool_table", (40, 110, 70)),
+    ("clue_board", (190, 150, 100)), ("crate", (170, 130, 80)), ("chair", (120, 70, 50)),
+    ("shelf", (96, 66, 44)), ("counter", (190, 160, 120)),
+    ("table", (150, 110, 70)), ("bed", (110, 120, 160)), ("sofa", (120, 80, 90)),
+    ("darkroom", (120, 40, 40)), ("school_desk", (170, 140, 100)), ("locker", (70, 100, 120)),
+    ("blackboard", (30, 60, 50)), ("caution", (220, 190, 40)), ("chain_fence", (150, 150, 155)),
+    ("picket", (230, 225, 215)), ("black_sedan", (30, 30, 36)), ("white_van", (225, 225, 230)),
+    ("garage", (150, 150, 150)), ("clothesline", (200, 200, 190)), ("bush", (50, 82, 52)),
+    ("guard_booth", (130, 110, 70)), ("cabin", (96, 66, 44)), ("pump_house", (120, 120, 126)),
+    ("water_tower", (110, 90, 70)), ("dock", (90, 90, 96)), ("broken_lamp", (60, 60, 64)),
+]
+
+
+def col(table, n, default):
+    for p, c in table:
+        if n.startswith(p):
+            return c
+    return default
+
+
+img = Image.new("RGB", (W * T, H * T))
+zn = Image.new("RGB", (W * T, H * T))
+d, dz = ImageDraw.Draw(img), ImageDraw.Draw(zn)
+for y in range(H):
+    for x in range(W):
+        g = cell("real_ground", x, y)
+        b = [x * T, y * T, x * T + T - 1, y * T + T - 1]
+        d.rectangle(b, fill=col(GROUND, g, (90, 90, 90)))
+        if g.startswith("window"):
+            d.rectangle([b[0] + 8, b[1] + 8, b[2] - 8, b[3] - 8], fill=(40, 60, 80), outline=(220, 210, 190), width=3)
+        isdoor = g.startswith("door")
+        if isdoor:
+            d.rectangle(b, fill=(24, 20, 20), outline=(210, 150, 70), width=5)
+        coll = bool(L["real_collision"]["data"][y * W + x])
+        dz.rectangle(b, fill=(230, 200, 40) if isdoor else ((200, 40, 40) if coll else (40, 160, 60)))
+for y in range(H):
+    for x in range(W):
+        n = cell("real_deco", x, y)
+        if not n:
+            continue
+        c = col(DECO, n, (140, 140, 140))
+        b = [x * T, y * T, x * T + T - 1, y * T + T - 1]
+        if n.startswith("hanging"):
+            continue
+        if n.startswith(("forest", "pine")):
+            d.rectangle(b, fill=c)
+        else:
+            d.rectangle([b[0] + 2, b[1] + 2, b[2] - 2, b[3] - 2], fill=c, outline=(15, 15, 15), width=2)
+for o in L["triggers"]["objects"]:
+    if o["type"] == "exit":
+        x0, y0 = o["x"] / 16 * T, o["y"] / 16 * T
+        dz.rectangle([x0, y0, x0 + o["width"] / 16 * T - 1, y0 + o["height"] / 16 * T - 1], fill=(230, 200, 40))
+out = ROOT / "art/bg_rollout/work"
+out.mkdir(parents=True, exist_ok=True)
+img.save(out / f"{name}_mock.png")
+zn.save(out / f"{name}_zones.png")
+print(name, img.size)
