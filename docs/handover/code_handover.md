@@ -188,9 +188,31 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 ### 2026-12-02 恢复后（GDD §11 #55）· 进度：第 1、2 步完成，第 3 步未开始
 - 已合并 `main` 和美术试点 `claude/art-pilot-c-dd11a5`（151db9c，带主街背景 4096×1280、孩子 96×144、叠影 128×192、manifest `display` 字段）。
 - 已撤回：`units.ts` 里 `TILE = 16`、`VIEW 320×180`（所以 `PX = 1`，`px()` 恒等、地图坐标换算系数为 1）；tuning / monsters / abilities 三个 JSON 和 `style.css` 恢复成 main 的版本；`afterimage.scriptedSpeed` 回到 72。`v3.test.ts` 改为显式传 24 检验换算逻辑。构建通过，70 项单测通过。
-- **还没做（下一步，按 #55）**：
-  1. `main.ts`：画布 1920×1080 随窗口缩放（`Scale.FIT` 或按窗口算尺寸），`pixelArt` 关掉改为逐贴图设过滤；DOM UI 的 `--z` 改成"画布像素 / 320"。
-  2. 镜头 `cam.setZoom(画布宽 / 320)`，视野保持 20×11 格。注意 `Lighting` 的 RenderTexture 和 `gHud` 是屏幕空间：RT 尺寸用画布尺寸，`draw()` 里世界坐标 → 屏幕要乘 zoom（现在只减了 worldView 原点）；`drawGuideArrow`、守门箭头、相机取景框也按屏幕像素算，要乘 zoom 或改画到世界空间。
-  3. 贴图缩放：把 `units.texScale(key)` 换成按 manifest `display` 算（`display.w / frame_width`），有 display 的贴图设 `Phaser.Textures.FilterMode.LINEAR`，旧像素贴图用 `NEAREST`、倍数 1。背景用 `display` 尺寸（1024×320 = 64×20 格 × 16）。`footBox` 的 scale 同样用 display 倍数。
-  4. `isV3Texture` / `pickTex` 已经支持 `_c` 和 `bg_`，`?oldart` 已有，不用改。
-  5. 验证：主街第 2 段（背景与碰撞对齐、人物比例、暗面切换），再走一张旧美术地图。
+### 2026-12-03 GDD #55 第 3 步完成（云端总控会话，分支 `claude/code-v3-background-57c440`）
+**状态：已实现并在浏览器里验证，等用户看效果后再合并 main。**
+
+| 项 | 做法 | 位置 |
+|---|---|---|
+| 高清画布 | 画布内部固定 1920×1080（`CANVAS_W/H`），`pixelArt:false`、`roundPixels:false`；CSS 缩放到窗口里最大的 16:9（`game.scale.setZoom(小数)`）；DOM UI 的 `--z` = 显示宽度 / 320，可以是小数 | `src/main.ts`、`src/ui/style.css`（canvas 不再 `image-rendering: pixelated`） |
+| 镜头放大 | `cam.setZoom(ZOOM = 6)`，视野 320×180 世界单位（约 20×11 格）。`startFollow` 的取整关掉（否则相机按世界单位一格 6 像素地跳）；精灵位置用 `snap()` 吸附到画布像素，不再 `Math.round` 到整数世界单位 | `GameScene`、`member.ts`、`monster.ts`、`core/units.ts` |
+| 屏幕空间对象 | scrollFactor 0 的对象在镜头放大时也会绕画布中心放大。约定：把它们放在 `(SCREEN_OX, SCREEN_OY)` = (800, 450)，局部坐标 (0,0)–(320,180) 正好铺满画布，1 单位 = 1 世界单位。`gHud`（取景框、守门箭头、目标指引箭头、快门闪光）按这个画，原来的 `this.scale.width/height` 换成 `VIEW_W/VIEW_H` | `GameScene` |
+| 光照遮罩 | RenderTexture 改成画布分辨率（1920×1080），缩 1/ZOOM 摆在 SCREEN_O；画光时坐标和半径都乘 ZOOM，光区边缘平滑 | `src/game/lighting.ts` |
+| display | manifest 条目的 `display`（单帧世界尺寸）。`BootScene.setupFilters`：有 display 的贴图登记到 `units.registerDisplay` 并设 LINEAR，其余（旧像素美术、占位图）设 NEAREST。`texScale(key)` = `display.w / 帧宽`（96×144 → 24×36 是 0.25，背景 4096×1280 → 1024×320 也是 0.25），没有 display 的是 1 倍 | `core/units.ts`、`assets/manifest.ts`、`scenes/BootScene.ts` |
+| 整图背景 | 有 `bg_<map_id>_real/dark` 就显示背景、隐藏瓦片层，层切换换背景；背景一律按"地图格数 × 16"贴（display 与之不符会警告）。其余地图继续用旧瓦片 | `src/game/world.ts` |
+| 新旧美术 | 有 `spr_<角色>_c` 用新精灵；没有的角色和 NPC 用旧精灵；`?oldart` 强制全部旧美术 | `assets/v3.ts` 没改 |
+
+### 验证（生产构建 `vite preview` + Playwright chromium + `?testkit`）
+- `npx tsc --noEmit`、`npm run build` 通过；`npm test` 75 项全过（新增 5 项：画布和视野比例、屏幕空间偏移公式、texScale 按 display、manifest 解析 display 与脚部盒、snap）。
+- 主街第 2 段（1280×720 和 1920×1080 两种窗口，`--z` 分别为 4 和 6）：背景整图显示，HUD 字体随 `--z` 缩放；打开碰撞调试，墙格、触发区、人物脚部盒与背景里的建筑、人行道、马路对齐；新西奥 24×36 与背景比例协调；连续行走时相机和精灵位置逐帧平滑变化。
+- 暗面层：强制把三人切到暗面，背景换成暗面版，遮罩和光圈正常；目标指引箭头贴屏幕右边缘，位置正确（说明 gHud 的偏移对）。
+- 旧美术：第 4 段学校（无背景图）瓦片最近邻放大、清晰、无缝隙；`?oldart` 下主街回到瓦片 + 旧精灵。
+- 控制台没有错误（只有 SwiftShader 的 GPU 提示）。
+
+### 已知问题 / 没做
+1. **琼还是旧精灵**：角色数据里是 `spr_june`，美术试点的 manifest 用的是 `spr_joan_c*`，对不上。已通知美术会话在 `claude/art-bg-rollout` 上改成 `spr_june_c*`，合并后才会生效（程序这边不改）。
+2. 拍照取景框没有截图确认（testkit 里没有合适的相机入口）；它和守门箭头、目标指引用同一套 gHud 偏移，后两者已验证。
+3. 没做完整通关回归，也没测 6.3 和尾声。视野和原来一致（20×11 格），数值没动，所以只抽查了主街和学校。合并前建议用户自己玩一遍。
+4. 暗面里的叠影、门、灯等仍是旧美术，要等美术铺开后再换。新旧精灵同屏时风格差异明显（琼最明显）。
+5. 学校地图左上角有一块黑色区域，是该地图本身没有瓦片的区域，不是这次改动造成的。
+6. 世界里的 `add.text`（烧印符号缺帧时的 fallback）在 6 倍镜头下会偏糊，目前只有美术缺帧时才用到。
+7. 没做低配机降分辨率的选项（固定 1920×1080 渲染再缩放）。
