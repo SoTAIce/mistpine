@@ -26,6 +26,7 @@ import { DialogueLog } from '../core/dialogue_log';
 import { LogModal, type PortraitLook } from '../ui/log_view';
 import { SketchMapModal } from '../ui/sketch_map';
 import { Minimap } from '../ui/minimap';
+import { TouchControls, type TouchMode } from '../ui/touch';
 import { allEdges, allParsed, currentTarget, displayName, guidePoint, overviewLayout } from '../game/guide_runtime';
 import { arrowPlacement } from '../world/guide';
 export { mapCheckpointId };
@@ -53,6 +54,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   inp!: InputMap;
   hud!: Hud;
   minimap!: Minimap;
+  touch!: TouchControls;
   modals!: ModalStack;
   debug!: DebugPanel;
   rng: Rng = rngFromUrl();
@@ -152,6 +154,17 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.setRoster(this.state.d.roster);
     this.debug = new DebugPanel(this);
     if (this.input.gamepad) this.inp.attachGamepad(this.input.gamepad);
+    // 触屏（GDD §11 #57）：虚拟摇杆和按钮；点队伍头像切人，点小地图开地图
+    this.touch = new TouchControls();
+    this.inp.attachTouch(this.touch);
+    this.touch.onActiveChange((on) => { this.hud.touchKeys = on; });
+    this.hud.partyEl.addEventListener('pointerdown', (e) => {
+      if (!this.touch.active) return;
+      const m = (e.target as HTMLElement).closest('.hud-member');
+      const i = m ? [...this.hud.partyEl.children].indexOf(m) : -1;
+      if (i >= 0 && i < 3) this.touch.tap((['switch_1', 'switch_2', 'switch_3'] as const)[i]);
+    });
+    this.minimap.el.addEventListener('pointerdown', () => { if (this.touch.active) this.touch.tap('map'); });
 
     const ev = this.state.events;
     ev.on('clue', ({ id }) => this.hud.toast(`📌 已钉到线索板：${DATA.clues[id]?.title ?? id}`));
@@ -341,6 +354,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (this.inp.justDown('dialogue_log') && this.canOpenOverlay() && !(this.modals.top instanceof LogModal)) { this.openLog(); this.render(); return; }
     this.hud.update(dt);
     this.updateMinimap(dt);
+    this.updateTouch();
     this.debug.update(dt);
     if (this.modals.open) { this.modals.update(this.inp, dt); this.render(); return; }
     if (!this.world) return;
@@ -1462,6 +1476,31 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       visited: new Set([...this.visitedMaps, this.world.id]), target: t ? { map: t.map, object: t.object } : null,
       maps: allParsed(), edges: allEdges(), layout: overviewLayout(this.world.id), name: displayName,
     }));
+  }
+
+  /** 触屏按钮的情境（GDD §11 #57）：只显示现在用得上的按钮 */
+  private updateTouch(): void {
+    if (!this.touch.active) return;
+    const top = this.modals.top;
+    let mode: TouchMode = 'play';
+    if (top) mode = top instanceof DialogueModal ? 'dialog' : 'menu';
+    else if (!this.world || this.cutscene > 0 || this.transitioning) mode = 'hidden';
+    else if (this.cameraUp || this.aim) mode = 'aim';
+    const a = this.world ? this.active : null;
+    const P = TU.peek;
+    const nearGate = !!a && !!this.world && [...this.world.objects.values()].some((o) => o.def.type === 'gate' && o.s.state !== 'closed' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= P.radius_tiles * TILE);
+    const ab = a?.def.ability;
+    this.touch.setContext({
+      mode,
+      flashlight: !!a && !!a.def.has_flashlight && !a.flashlightLent,
+      camera: !!a && this.state.itemCount('item_dad_camera') > 0 && a.layer === 'layer_real',
+      ability: ab ? ({ ability_mark: '标记', ability_tune: '调频', ability_slingshot: '弹弓', ability_emp: '干扰', ability_crowbar: '撬棍' } as Record<string, string>)[ab] ?? '能力' : null,
+      peek: nearGate || !!this.peek,
+      bike: !!a && a.layer === 'layer_real' && !!this.world?.outdoor,
+      onBike: !!a?.onBike,
+      wait: this.members.length > 1,
+      radio: this.radioMuted || this.radioQueue.length > 0,
+    });
   }
 
   /** 悬浮小地图（GDD §11 #56）：有地图、HUD 可见、没有菜单/过场/切图时显示 */

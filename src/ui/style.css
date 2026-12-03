@@ -110,3 +110,42 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .hud-minimap .mm-label { margin-top: calc(var(--z) * 1px); text-align: right; font-size: calc(var(--z) * 6px); color: #ffd0c0; text-shadow: 0 0 calc(var(--z) * 1px) #000; min-height: calc(var(--z) * 7px); }
 .hud-minimap.negative .mm-canvas { filter: invert(1) hue-rotate(180deg) contrast(0.6) brightness(0.85); }
 .hud-minimap.hidden { display: none; }
+
+/* 触屏操作层（GDD §11 #57）。按钮尺寸用屏幕像素（手指大小和画面缩放无关），铅笔手绘风 */
+.touch-root { position: fixed; inset: 0; z-index: 50; pointer-events: none; font-family: inherit; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.touch-root.hidden { display: none; }
+.touch-root .tc-zone, .touch-root .tc-btn { pointer-events: auto; touch-action: none; }
+.tc-zone { position: absolute; left: 0; top: 30%; width: 45%; bottom: 0; }
+.tc-base { position: absolute; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid rgba(236,226,198,0.55); background: rgba(20,18,14,0.25); }
+.tc-base.hidden { display: none; }
+.tc-base.run { border-color: rgba(255,208,120,0.85); }
+.tc-knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; border-radius: 50%; background: rgba(236,226,198,0.8); box-shadow: 0 0 0 2px rgba(52,48,44,0.7); transform: translate(-50%, -50%); }
+.tc-btn { position: absolute; display: flex; align-items: center; justify-content: center; color: #34302c; background: rgba(236,226,198,0.82); border: 2px solid rgba(52,48,44,0.85); border-radius: 50%; font-size: 14px; box-shadow: 1px 2px 0 rgba(0,0,0,0.45); }
+.tc-btn.down { background: rgba(255,214,140,0.95); transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,0.45); }
+.tc-btn.off { display: none; }
+.tc-right { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: 18px; width: 170px; height: 170px; }
+.tc-big { right: 0; bottom: 0; width: 78px; height: 78px; font-size: 17px; }
+.tc-mid { width: 54px; height: 54px; font-size: 13px; }
+.tc-ability { right: 90px; bottom: 4px; }
+.tc-flash { right: 12px; bottom: 90px; }
+.tc-camera { right: 78px; bottom: 66px; }
+.tc-ctx { position: absolute; right: calc(196px + env(safe-area-inset-right)); bottom: 20px; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 8px; }
+.tc-ctx .tc-btn { position: static; }
+.tc-pill { border-radius: 18px; height: 36px; padding: 0 14px; font-size: 13px; transform: rotate(-1deg); }
+.tc-menu { top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); width: 44px; height: 44px; border-radius: 10px; font-size: 18px; }
+.tc-pad { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: 18px; width: 138px; height: 138px; display: none; }
+.tc-arrow { width: 46px; height: 46px; border-radius: 10px; font-size: 16px; }
+.tc-a-up { left: 46px; top: 0; } .tc-a-down { left: 46px; bottom: 0; } .tc-a-left { left: 0; top: 46px; } .tc-a-right { right: 0; top: 46px; }
+.tc-rotate { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: #111; color: #ece2c6; font-size: 20px; pointer-events: auto; }
+@media (orientation: portrait) { .tc-rotate { display: flex; } }
+/* 不同模式下显示哪些控件 */
+.touch-root[data-mode="hidden"] .tc-zone, .touch-root[data-mode="hidden"] .tc-right, .touch-root[data-mode="hidden"] .tc-ctx, .touch-root[data-mode="hidden"] .tc-menu { display: none; }
+.touch-root[data-mode="dialog"] .tc-zone, .touch-root[data-mode="menu"] .tc-zone { display: none; }
+.touch-root[data-mode="menu"] .tc-pad { display: block; }
+/* 触屏时 HUD 让位：目标挪开菜单键，小地图挪到右上，提示文字抬高；头像和小地图可以点 */
+body.touch-ui .hud-top { right: calc(var(--z) * 20px); }
+body.touch-ui .hud-minimap { bottom: auto; top: calc(var(--z) * 26px); right: calc(var(--z) * 3px); width: calc(var(--z) * 64px); pointer-events: auto; }
+body.touch-ui .hud-toasts { right: auto; left: 50%; transform: translateX(-50%); top: calc(var(--z) * 14px); align-items: center; }
+body.touch-ui .hud-member { pointer-events: auto; }
+body.touch-ui .hud-prompt { bottom: calc(var(--z) * 14px); }
+body.touch-ui { touch-action: none; }

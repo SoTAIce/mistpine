@@ -39,7 +39,12 @@ export class Hud {
     if (objective) this.top.append(h('div', { class: 'obj' }, `◆ ${objective}`));
   }
 
+  /** 触屏时把提示里的键名换成按钮名（GDD §11 #57） */
+  touchKeys = false;
+  get partyEl(): HTMLElement { return this.party; }
+
   setPrompt(html: string | null): void {
+    if (html && this.touchKeys) html = touchPrompt(html);
     if ((html ?? '') === this.last.prompt) return;
     this.last.prompt = html ?? '';
     this.prompt.classList.toggle('hidden', !html);
@@ -83,4 +88,10 @@ export class Hud {
 
   setVisible(v: boolean): void { this.el.classList.toggle('hidden', !v); }
   get visible(): boolean { return !this.el.classList.contains('hidden'); }
+}
+
+/** 键盘提示 → 触屏按钮名 */
+export function touchPrompt(html: string): string {
+  const map: Record<string, string> = { E: '互动', 'R/E': '确定', Esc: '返回', '方向键': '摇杆' };
+  return html.replace(/<b>([^<]+)<\/b>/g, (m, k: string) => (map[k] ? `<b>${map[k]}</b>` : m));
 }

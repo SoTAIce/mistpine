@@ -7,6 +7,8 @@ export type Action =
   | 'flashlight' | 'ability' | 'peek' | 'switch_next' | 'switch_prev' | 'switch_1' | 'switch_2' | 'switch_3'
   | 'party_wait' | 'bike' | 'radio' | 'clue_board' | 'inventory' | 'pause' | 'debug' | 'map' | 'minimap' | 'dialogue_log';
 
+export interface TouchSource { consume(): { down: Set<Action>; stick: { x: number; y: number } } }
+
 export class InputMap {
   private keys = new Map<string, Phaser.Input.Keyboard.Key[]>();
   private down = new Set<string>();
@@ -21,7 +23,8 @@ export class InputMap {
   private gp: Phaser.Input.Gamepad.GamepadPlugin | null = null;
   private stick = { x: 0, y: 0 };
   /** 最后一次输入来自哪种设备（UI 提示用） */
-  lastDevice: 'keyboard' | 'gamepad' = 'keyboard';
+  lastDevice: 'keyboard' | 'gamepad' | 'touch' = 'keyboard';
+  private touch: TouchSource | null = null;
   private escWas = false;
 
   private bindings: InputBindings;
@@ -46,6 +49,24 @@ export class InputMap {
   }
 
   attachGamepad(gp: Phaser.Input.Gamepad.GamepadPlugin): void { this.gp = gp; }
+  /** 触屏层（GDD §11 #57）：和手柄一样只给动作名和摇杆 */
+  attachTouch(t: TouchSource): void { this.touch = t; }
+
+  private pollTouch(): void {
+    if (!this.touch) return;
+    const t = this.touch.consume();
+    if (t.down.size || t.stick.x || t.stick.y) this.lastDevice = 'touch';
+    for (const a of t.down) this.down.add(a);
+    if (t.stick.x || t.stick.y) { this.stick = { ...t.stick }; this.stickToDigital(); }
+  }
+
+  /** 摇杆推过一半也算方向键按下（菜单靠 move_* 选择） */
+  private stickToDigital(): void {
+    if (this.stick.y < -0.5) this.down.add('move_up');
+    if (this.stick.y > 0.5) this.down.add('move_down');
+    if (this.stick.x < -0.5) this.down.add('move_left');
+    if (this.stick.x > 0.5) this.down.add('move_right');
+  }
 
   /** 手柄（controls.md §2）：标准布局按钮编号 */
   private static PAD: Record<string, number> = {
@@ -65,10 +86,7 @@ export class InputMap {
       const b = i !== undefined ? pad.buttons[i] : undefined;
       if (b && (b.pressed || b.value > 0.5)) { this.down.add(action); this.lastDevice = 'gamepad'; }
     }
-    if (this.stick.y < -0.5) this.down.add('move_up');
-    if (this.stick.y > 0.5) this.down.add('move_down');
-    if (this.stick.x < -0.5) this.down.add('move_left');
-    if (this.stick.x > 0.5) this.down.add('move_right');
+    this.stickToDigital();
     // 手柄 B 在没菜单时也算 cancel；START 是 pause
   }
 
@@ -81,6 +99,7 @@ export class InputMap {
     if (this.ctrl) this.down.delete('map');
     if (this.down.size) this.lastDevice = 'keyboard';
     this.pollGamepad();
+    this.pollTouch();
     const escKey = this.keys.get('cancel')?.[0];
     const esc = !!escKey && (escKey.isDown || this.tapped.has(escKey.keyCode));
     this.tapped.clear();
