@@ -23,6 +23,7 @@ import { dirToFacing } from '../game/facing';
 import { Director } from '../story/director';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
+import { CloseupModal } from '../ui/closeup';
 import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, WRONG_LINK_QUIPS, pick } from '../story/quips';
 import { DialogueLog } from '../core/dialogue_log';
 import { LogModal, type PortraitLook } from '../ui/log_view';
@@ -1053,8 +1054,21 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   private interact(o: WObj): void {
-    const a = this.active, w = this.world!, p = o.def.props, v = this.viewLayer;
+    const a = this.active;
     if (a.hidden) { if (this.hideExitLock <= 0) this.exitHide(a); return; }
+    // 特写图（GDD #59）：先弹特写，关掉后再接原来的调查
+    const cu = DATA.closeups[o.def.id];
+    const seenKey = `ev_cu_${o.def.id}`;
+    if (cu && (!cu.requires_flag || this.state.hasFlag(cu.requires_flag)) && !(cu.once && this.state.getVar(seenKey))) {
+      this.state.setVar(seenKey, 1);
+      this.modals.push(new CloseupModal(this.modals, cu, () => this.time.delayedCall(0, () => this.interactNow(o))));
+      return;
+    }
+    this.interactNow(o);
+  }
+
+  private interactNow(o: WObj): void {
+    const a = this.active, w = this.world!, p = o.def.props, v = this.viewLayer;
     if (o.def.type !== 'npc') this.setBike(false);
     if (this.director.onInteract(o)) return;
     switch (o.def.type) {
@@ -1715,6 +1729,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const isNew = !this.seenCards.has(id);
         return {
           label: `${n >= 0 ? NUM[n] + ' ' : ''}${c.title}${isNew ? ' ·新' : ''}`, right: type, picked: n >= 0,
+          image: isDed ? null : isItem ? (DATA.items[id] as { card_image?: string }).card_image : DATA.clues[id]?.image,
           desc: [c.summary, c.detail].filter(Boolean).join('\n'),
           action: () => { if (n >= 0) picked.splice(n, 1); else if (picked.length < 4) picked.push(id); else this.hud.toast('最多连 4 张'); },
         } as MenuItem;

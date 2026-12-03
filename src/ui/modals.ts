@@ -5,6 +5,7 @@ import type { CheckPreview, CheckResult } from '../core/d20';
 import type { DialogueCheck, DialogueChoice } from '../types/data';
 import { h, uiRoot } from './dom';
 import { touchKeyText } from './hud';
+import { closeupImg, setCg } from './closeup';
 
 /** 触屏模式下把对白里的键名换成按钮名（GDD #61） */
 const keyText = (s: string): string => (document.body.classList.contains('touch-ui') ? touchKeyText(s) : s);
@@ -69,9 +70,13 @@ export class DialogueModal implements Modal {
     this.render();
   }
 
+  /** 被直接关掉（跳段、closeAll）时也收起过场插图 */
+  onClose(): void { setCg(null); }
+
   private render(): void {
     const v = this.view;
-    if (v.kind === 'end') { this.stack.close(this); this.hooks.onEnd(); return; }
+    if (v.kind === 'end') { setCg(null); this.stack.close(this); this.hooks.onEnd(); return; }
+    if ('cg' in v.node) setCg(v.node.cg ?? null);
     const sp = v.node.speaker;
     const name = this.hooks.speakerName(sp);
     this.nameEl.textContent = name;
@@ -226,6 +231,8 @@ export interface MenuItem {
   desc?: string;
   disabled?: boolean;
   picked?: boolean;
+  /** 说明栏里配的图（线索卡配图，GDD #59） */
+  image?: string | null;
   action?: () => void;
 }
 
@@ -275,6 +282,9 @@ export class ListMenu implements Modal {
     [...this.listEl.children].forEach((c, i) => c.classList.toggle('sel', i === this.sel));
     const it = this.items[this.sel];
     this.descEl.textContent = it?.desc ?? '';
+    const img = closeupImg(it?.image, 'desc-img');
+    if (img) this.descEl.prepend(img);
+    this.descEl.classList.toggle('with-img', !!img);
     this.descEl.classList.toggle('hidden', !this.items.some((i) => i.desc));
     (this.listEl.children[this.sel] as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
   }

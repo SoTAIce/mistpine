@@ -158,3 +158,16 @@ body.touch-ui .hud-cluebadge { right: calc(var(--z) * 20px); top: calc(var(--z) 
 .menu.clueboard .item.picked { color: #ffb4a4; background: rgba(200, 50, 30, 0.22); border-left: calc(var(--z) * 1.5px) solid #e0442c; }
 .menu.clueboard .item.disabled { opacity: 0.55; }
 .menu.clueboard .desc { white-space: pre-line; }
+
+/* 特写图、过场插图、线索卡配图（GDD #59） */
+.closeup { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.72); z-index: 40; pointer-events: auto; animation: cu-in 0.25s ease-out; }
+@keyframes cu-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+.cu-card { background: #efe6d0; color: #2a241b; padding: calc(var(--z) * 4px); box-shadow: 0 calc(var(--z) * 2px) calc(var(--z) * 10px) rgba(0,0,0,0.7); transform: rotate(-1.2deg); max-width: calc(var(--z) * 230px); text-align: center; }
+.cu-card.noimg { padding: calc(var(--z) * 8px) calc(var(--z) * 10px); min-width: calc(var(--z) * 120px); }
+.cu-img { display: block; max-width: calc(var(--z) * 222px); max-height: calc(var(--z) * 130px); margin: 0 auto calc(var(--z) * 3px); }
+.cu-title { font-size: calc(var(--z) * 8px); font-weight: bold; letter-spacing: 0.1em; }
+.cu-text { font-size: calc(var(--z) * 6.5px); margin-top: calc(var(--z) * 2px); line-height: 1.5; }
+.cu-foot { font-size: calc(var(--z) * 5px); color: #7a6f5c; margin-top: calc(var(--z) * 3px); }
+.cg-layer { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; animation: cu-in 0.6s ease-out; }
+.cg-img { width: 100%; height: 100%; object-fit: cover; }
+.menu .desc .desc-img { float: right; max-width: 40%; max-height: calc(var(--z) * 46px); margin-left: calc(var(--z) * 3px); border: calc(var(--z) * 1px) solid #efe6d0; }

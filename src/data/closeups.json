@@ -1,0 +1,9 @@
+{
+  "_note": "特写图（GDD §11 #59）：以物件 ID 为键。调查时先弹特写（图 + 标题 + 说明），关掉后再接原来的调查对白。image 对应 public/assets/closeups/<image>.png，图还没画时只显示文字卡。文字归剧情，图归美术。可选：requires_flag（满足才弹）、once（只弹第一次）。",
+  "inspect_darkroom_enlarger": {
+    "image": "cu_darkroom_enlarger",
+    "title": "放大机",
+    "text": "底片还夹在片夹里。红灯下，相纸白得发亮。",
+    "once": true
+  }
+}

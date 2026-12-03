@@ -16,6 +16,8 @@ import flagsJson from './flags.json';
 import objectivesJson from './objectives.json';
 import radioJson from './radio.json';
 import photosJson from './photos.json';
+import closeupsJson from './closeups.json';
+import type { CloseupDef } from '../ui/closeup';
 
 function strip<T>(obj: Record<string, unknown>): Record<string, T> {
   const out: Record<string, T> = {};
@@ -96,6 +98,8 @@ export const DATA = {
   objectives: strip<ObjectiveDef>(withFallback(objectivesJson, 'objectives')),
   radio: strip<RadioDef>(withFallback(radioJson, 'radio')),
   photos: strip<PhotoDef>(withFallback(photosJson, 'photos')),
+  /** 特写图（GDD #59），以物件 ID 为键 */
+  closeups: strip<CloseupDef>(closeupsJson),
   dialogues,
   speakers,
   maps,
