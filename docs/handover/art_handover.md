@@ -163,3 +163,12 @@ NPC 精灵、各场景专属瓦片 / 道具、照片、对话头像、标题卡�
 
 验证：`jump('seg1')` 截图——(19,5) 是墙、前门门板衔接自然、吊灯光晕铺到台球桌、古斯 24×44 比西奥高一截；`jump('seg5')` 截图——照相馆吊灯光晕铺到地毯，哈维是新精灵。
 没做：学校 7 扇门（额度接近 70%，按规则停下）。做法同后屋门：每扇门开 / 关各 1 次局部图生图，裁门格；跨两层的门暗面再各 1 次。
+
+## 2026-12-03 NPC 四向走路帧 + 自行车（云端，分支 `claude/art-state-sprites`）
+出图用用户私有画图接口（密钥只放环境变量 `IMG_KEY`，不进仓库）。脚本：`art/npc_walk/scripts/npc.py`（ref / gen / slice / manifest），`art/bike/scripts/gen_bike.sh` + `slice_bike.py`；中间产物在各自 `work/`（`*_sheet.png` 原图、`*_check.png` 四向对比图、`*_front_orig.png` 旧单帧备份）。
+
+**NPC**：8 个都从单帧 image 改成 spritesheet：帧 96×176，5 列 × 4 行 = 20 帧，行 down/left/right/up，第 0 列站立、1–4 列走路；display 24×44、body {x28,y150,w40,h24}、origin [0.5,1]，脚底在帧内 y=174。动画 `<key>_idle_<dir>`（1 帧）和 `<key>_walk_<dir>`（4 帧，frame_rate 8）。每人一次图生图（参考 = 旧正面帧放大到品红底 + C1），四个方向都由模型各自画（道具不对称：奥蒂斯拖把、古斯抹布、芬恩文件夹、玛琳撬棍、露丝传单，都没做镜像），身高统一到旧正面帧的身高。奥蒂斯背面站立帧拖把画在另一侧，镜像了这一帧（`FLIP`）。
+key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright_c`、`spr_npc_harvey_pike_c`、`spr_npc_lydia_chen_c`、`spr_npc_ruth_gray_c`、`spr_npc_dr_fenn_c`、`spr_marlene_c`。出图 8 次，全部一次通过。
+已知：正面帧也换成了新生成的（和旧单帧是同一个人，但细节略有不同）；奥蒂斯因为拖把宽，身高 146 px，比其他大人矮一些（沿用旧帧的缩放）。
+
+**自行车**：`obj_bike_c` / `obj_bike_c_dark`，spritesheet 4 帧一行，帧 128×96（display 32×24），顺序 down（车头朝镜头）/ left / right（侧面）/ up（车尾朝镜头），origin [0.5,1]，车轮触地在帧底；`frame_names` 和单帧动画 `obj_bike_c_<dir>`。红色车架 20 寸 BMX，只有车。一次出图，侧面车宽 122 px。暗面 = 整体 ×0.78（同孩子 _dark）。辐条间是透明的。
