@@ -12932,6 +12932,114 @@
    "height": 1024,
    "layer": "ui",
    "note": "photos.json 冲洗结果用名，内容同 photo_darkroom（负片色暗房 + 黄雨衣人影）"
+  },
+  {
+   "key": "cu_backroom_highscores",
+   "type": "image",
+   "file": "closeups/cu_backroom_highscores.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_forest_glove",
+   "type": "image",
+   "file": "closeups/cu_forest_glove.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_forest_sedan_freshener",
+   "type": "image",
+   "file": "closeups/cu_forest_sedan_freshener.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_gray_phone_numbers",
+   "type": "image",
+   "file": "closeups/cu_gray_phone_numbers.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_gray_kitchen_table",
+   "type": "image",
+   "file": "closeups/cu_gray_kitchen_table.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_gray_sedan_birdbook",
+   "type": "image",
+   "file": "closeups/cu_gray_sedan_birdbook.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_hardware_counter_note",
+   "type": "image",
+   "file": "closeups/cu_hardware_counter_note.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_hardware_tape",
+   "type": "image",
+   "file": "closeups/cu_hardware_tape.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_main_street_phone_booth",
+   "type": "image",
+   "file": "closeups/cu_main_street_phone_booth.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_main_street_police_board",
+   "type": "image",
+   "file": "closeups/cu_main_street_police_board.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_photo_shop_pickup",
+   "type": "image",
+   "file": "closeups/cu_photo_shop_pickup.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_school_blackboard_real",
+   "type": "image",
+   "file": "closeups/cu_school_blackboard_real.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
   }
  ],
  "named_frames": {

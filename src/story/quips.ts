@@ -40,3 +40,16 @@ export const IDLE_AFTER = 25;
 export const IDLE_GAP = 90;
 
 export function pick<T>(arr: T[], rnd = Math.random): T { return arr[Math.floor(rnd() * arr.length) % arr.length]; }
+
+/** 台词开头"名字："里的名字 */
+export function quipSpeaker(line: string): string { return line.split('：')[0]; }
+
+/**
+ * 连错线索时挑一句：不让当前操作的角色吐槽自己。
+ * 优先挑在场队友（others，显示名）的台词；没有就挑"不是 active 说的"；还不剩就退回全部台词。
+ */
+export function wrongLinkQuip(active: string, others: string[], rnd = Math.random, lines = WRONG_LINK_QUIPS): string {
+  const present = lines.filter((l) => others.includes(quipSpeaker(l)) && quipSpeaker(l) !== active);
+  const notSelf = lines.filter((l) => quipSpeaker(l) !== active);
+  return pick(present.length ? present : notSelf.length ? notSelf : lines, rnd);
+}
