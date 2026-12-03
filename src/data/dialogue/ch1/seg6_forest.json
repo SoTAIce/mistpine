@@ -316,23 +316,23 @@
       }
     },
     "dlg_ch1_forest_floodlight_wire": {
-      "_note": "P5 文字：云端剧情草稿，待剧情过目",
+      "_note": "P5 文字：剧情会话已审读润色（docs/story/review_p5_quips.md）",
       "start": "ffw_001",
       "nodes": {
         "ffw_001": {
           "speaker": "narrator",
-          "text": "一根旧电线从小屋顶上一路拉到铁丝网那边的探照灯。电闸锈死了。",
+          "text": "一根旧电线从小屋的房梁上拉出去，翻过松林，一直通到铁丝网那边的探照灯杆。墙边的电闸锈住了，扳不动。",
           "next": null
         }
       }
     },
     "dlg_ch1_breaker_fixed": {
-      "_note": "P5 文字：云端剧情草稿，待剧情过目",
+      "_note": "P5 文字：剧情会话已审读润色（docs/story/review_p5_quips.md）",
       "start": "bfx_001",
       "nodes": {
         "bfx_001": {
           "speaker": "char_june",
-          "text": "修好了。灯在铁丝网外面，现实里的灯，在那边会变成亮着的地方。你们到了墙下叫我。",
+          "text": "好了。灯杆在铁丝网那边，现实里亮着的灯，到暗面就是一块能站的亮处。你们到了墙下再叫我——这老闸只撑得住二十秒，别叫早了。",
           "emotion": "neutral",
           "set_flags": [
             "flag_breaker_repaired"

@@ -198,8 +198,8 @@
       "nodes": {
         "n1": { "speaker": "npc_otis_miller", "text": "（老校工靠在门框上，拖把杵在地上。）哟。原来体育馆那个铃是自己响的。真稀奇，三十年头一回。", "next": "n2" },
         "n2": { "speaker": "char_felix", "text": "……它，呃，年久失修？", "emotion": "worried", "next": "n3" },
-        "n3": { "speaker": "npc_otis_miller", "text": "三十年了，孩子。这楼里哪块地板会响，我闭着眼都知道。下回走正门，至少别踩我刚拖的地。", "next": "n4" },
-        "n4": { "speaker": "npc_otis_miller", "text": "（他看了看你们发白的脸，硬币在指间停住。）……天快黑了。回家去。今天谁也没来过。", "next": null }
+        "n3": { "speaker": "npc_otis_miller", "text": "孩子，这楼里哪块地板会响，我闭着眼都知道。下回走正门，至少别踩我刚拖的地。", "next": "n4" },
+        "n4": { "speaker": "npc_otis_miller", "text": "（他看了看你们发白的脸，硬币在指间停住。）……回家去吧。今天谁也没来过。", "next": null }
       }
     },
 
