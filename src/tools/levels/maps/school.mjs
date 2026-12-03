@@ -112,7 +112,7 @@ const objects = [
   { type: 'noise_target', id: 'noise_school_gym_bell', layer: 'real', sync: 'layer_only', radius: 80, x: 43, y: 28, note: '体育馆的铃：打响后奥蒂斯离开正门查看 10 s' },
   { type: 'pebble_pile', id: 'pebbles_school_gym_side', layer: 'real', x: 40, y: 30 },
   { type: 'hide_spot', id: 'hide_school_yard_bush', layer: 'real', sync: 'layer_only', capacity: 1, x: 34, y: 30, note: '侧门外的灌木：等奥蒂斯转头' },
-  { type: 'door_locked', id: 'door_school_real_fire', layer: 'real', sync: 'layer_only', open: false, text: '防火门锁着。周六北翼不开。', x: 5, y: 19 },
+  { type: 'door_locked', id: 'door_school_real_fire', layer: 'real', sync: 'layer_only', open: false, text: '防火门锁着。周六北翼不开。门上还贴着去年科学展的海报，第二名是一座会冒烟的火山。', x: 5, y: 19 },
 
   // 4.2 暗房（现实）/ 序章
   { type: 'door', id: 'door_school_darkroom', open: false, x: 23, y: 19, note: '序章：交互固定返回"门打不开"（程序脚本）' },
@@ -137,7 +137,7 @@ const objects = [
   { type: 'lamp', id: 'lamp_school_dark_projector', layer: 'dark', sync: 'layer_only', state: 'on', radius: 40, x: 12, y: 11, note: '教室 A 里自己亮着的放映机：绕行路线上的安全区' },
   { type: 'lamp_faulty', id: 'lamp_school_dark_hall_faulty', layer: 'dark', sync: 'layer_only', state: 'faulty', radius: 32, x: 25, y: 6, note: '解法 B：聚光 1 s → 闪 8 s，叠影在灯下停 6 s，玩家走教室穿堂绕过' },
   { type: 'noise_target', id: 'noise_school_dark_lockers', layer: 'dark', sync: 'layer_only', radius: 80, x: 33, y: 3, note: '解法 A：北侧死胡同尽头的一排柜门，从走廊 (30..34, 6..8) 打得到' },
-  { type: 'inspect', id: 'inspect_school_blackboard_real', layer: 'real', text: '黑板擦得很干净。', x: 45, y: 2 },
+  { type: 'inspect', id: 'inspect_school_blackboard_real', layer: 'real', text: '黑板擦得很干净。角落里有人用很小的字写着"星期一小测"，旁边画了个哭脸。', x: 45, y: 2 },
   { type: 'inspect', id: 'inspect_school_dark_blackboard', layer: 'dark', dialogue: 'dlg_ch1_school_dark_blackboard', text: '黑板上用粉笔画着一个符号：一座塔。旁边的粉笔头还是温的。', on_interact: [{ type: 'give_clue', clue: 'clue_symbol_tower' }], x: 45, y: 2 },
   { type: 'inspect', id: 'inspect_school_dark_hanging_film', layer: 'dark', text: '天花板垂下一条底片。', on_interact: [{ type: 'give_clue', clue: 'clue_how_ezra_vanished' }], x: 46, y: 11, note: '拿到后触发 4.4 强制追逐' },
   // 4.4 追逐：两扇卡死的门由程序在追逐开始时打开（event_open）

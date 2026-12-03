@@ -89,7 +89,7 @@ const objects = [
   { type: 'npc', id: 'npc_ruth_gray', npc: 'npc_ruth_gray', dialogue: 'dlg_ch1_ruth', body: 'adult', x: 17, y: 11 },
   { type: 'door', id: 'door_gray_front', open: false, x: 19, y: 17 },
   { type: 'door', id: 'door_gray_back', open: false, x: 8, y: 13 },
-  { type: 'door_locked', id: 'door_gray_ruth_room', layer: 'real', sync: 'layer_only', open: false, text: '露丝的房间。门关着，还是别进去了。', x: 19, y: 9 },
+  { type: 'door_locked', id: 'door_gray_ruth_room', layer: 'real', sync: 'layer_only', open: false, text: '露丝的房间。门关着，还是别进去了。门把手上挂着她的护士外套，口袋里插着三支笔。', x: 19, y: 9 },
   // 以斯拉卧室
   { type: 'inspect', id: 'inspect_ezra_desk', text: '书桌上摊着《灰塔编年史》主持人笔记。', on_interact: [{ type: 'give_item', item: 'item_gm_notebook' }], x: 10, y: 4 },
   { type: 'inspect', id: 'inspect_ezra_drawer', text: '抽屉里是一叠镂空的法术卡。', on_interact: [{ type: 'give_item', item: 'item_spell_cards' }], x: 12, y: 4 },
@@ -98,8 +98,8 @@ const objects = [
   { type: 'photo_spot', id: 'photo_spot_ezra_room', photo_id: 'photo_ezra_room', requires_flag: 'flag_has_camera', x: 11, y: 4, note: '拍照教学：对准书桌那面墙' },
   // 客厅、厨房
   { type: 'inspect', id: 'inspect_gray_flyers', text: '茶几上一沓寻人启事，照片上是以斯拉。', x: 14, y: 14 },
-  { type: 'inspect', id: 'inspect_gray_phone', text: '电话旁边记满了号码，都被划掉了。', x: 9, y: 10 },
-  { type: 'inspect', id: 'inspect_gray_kitchen_table', text: '桌上摆着三副碗筷，有一副没动过。', x: 27, y: 13 },
+  { type: 'inspect', id: 'inspect_gray_phone', text: '电话旁边记满了号码，都被划掉了。最下面一行没划："学校暗房——问谁？"', x: 9, y: 10 },
+  { type: 'inspect', id: 'inspect_gray_kitchen_table', text: '桌上摆着三副碗筷，有一副没动过。两年了，她还是习惯摆三副。', x: 27, y: 13 },
   // 车库冲洗间
   { type: 'inspect', id: 'inspect_gray_garage_cellophane', text: '冲洗台上有一卷红色玻璃纸，安全灯用的滤片。', on_interact: [{ type: 'give_item', item: 'item_red_cellophane' }], x: 37, y: 10 },
   { type: 'pickup', id: 'pickup_gray_garage_battery', item: 'item_battery', count: 1, x: 33, y: 10, note: '架子边上；西奥标记会高亮，不标记也能直接捡' },
@@ -107,7 +107,7 @@ const objects = [
   // 后院
   { type: 'inspect', id: 'inspect_gray_clothesline', text: '晾衣绳上夹着几张晾干的相纸，全是雾。', x: 3, y: 9 },
   { type: 'hide_spot', id: 'hide_gray_backyard_bush', layer: 'real', sync: 'layer_only', capacity: 2, x: 2, y: 15 },
-  { type: 'inspect', id: 'inspect_gray_black_sedan', text: '一辆黑色轿车，车窗贴着膜。', x: 6, y: 21 },
+  { type: 'inspect', id: 'inspect_gray_black_sedan', text: '一辆黑色轿车，车窗贴着膜。仪表盘上摊着一本鸣禽图鉴，夹满了书签。', x: 6, y: 21 },
 ];
 
 const triggers = [

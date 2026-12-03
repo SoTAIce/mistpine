@@ -20,6 +20,7 @@
   "item_gm_notebook": {
     "name": "主持人笔记", "desc": "《灰塔编年史》的图例符号表。",
     "category": "key", "icon": "icon_item_gm_notebook",
+    "card_image": "card_gm_legend",
     "clue_card": { "type": "reference", "image": "card_gm_legend" }
   },
   "item_spell_cards": {
