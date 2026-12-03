@@ -20,10 +20,12 @@ SPR = ROOT / "public/assets/sprites"
 C1 = ROOT / "art/concepts/style/style_c1_blend_real.png"
 FW, FH = 96, 176
 DIRS = ["down", "left", "right", "up"]
-FLIP = {"spr_npc_otis_miller_c": [(3, 0)]}
+FLIP = {"spr_npc_otis_miller_c": [(3, 0)]}  # 背面站立帧拖把画在另一侧
+MIX = {"spr_npc_otis_miller_c": ("", [3])}  # v2 背面行有双拖把杂讯，背面用 v1
+TARGET = {"spr_npc_otis_miller_c": 164}  # 旧帧被拖把宽度压矮到 146，按其他大人（157–172）取 164
 
 DESC = {
-    "spr_npc_otis_miller_c": "a stocky bald older school janitor with white side hair, a pencil behind his ear, a blue-grey work coverall with a brown belt and a big ring of keys on the belt, black work boots, carrying a wooden string mop in his left hand (the mop is held upright beside him)",
+    "spr_npc_otis_miller_c": "a stocky bald older school janitor with white side hair, a pencil behind his ear, a blue-grey work coverall with a brown belt and a big ring of keys on the belt, black work boots, holding a wooden string mop with a SMALL NARROW mop head, the mop handle held tight and straight against his body so the mop never sticks out sideways beyond his shoulders",
     "spr_sheriff_caldwell_c": "a grey-haired middle-aged woman sheriff with a brown campaign hat with a gold star, a dark brown uniform shirt with a gold star badge and name plate, khaki trousers, a black duty belt with a holstered pistol and handcuffs, black boots",
     "spr_npc_gus_albright_c": "a heavyset bearded man in his thirties with shaggy brown hair, an olive-green army jacket over a black T-shirt with a small rocket print, a wooden bead necklace, blue jeans, worn sneakers, holding a white cleaning rag in his right hand",
     "spr_npc_harvey_pike_c": "an old man with a bushy white beard and round glasses, a brown felt fedora hat, a beige shirt with rolled sleeves, a stained brown leather work apron, grey trousers, brown shoes",
@@ -35,7 +37,7 @@ DESC = {
 LAYOUT = (
     "Layout: a sprite sheet of exactly 4 rows by 5 columns on a flat pure magenta (#FF00FF) background. "
     "Row 1: facing down toward the viewer (front view). Row 2: facing left (side profile, walking toward the left edge of the image). "
-    "Row 3: facing right (side profile, walking toward the right edge). Row 4: facing up, away from the viewer (back view). "
+    "Row 3: facing right (strict side profile, walking toward the right edge). Row 4: facing up, away from the viewer (back view). "
     "In every row, column 1 is a neutral standing pose and columns 2-5 are a 4-frame walk cycle (contact, passing, opposite contact, passing). "
     "Exactly the same person, same proportions, same size, same clothes, same props and same colors in all 20 frames; full body visible; "
     "all figures evenly spaced, not touching, feet on the same baseline within a row. No shadows, no ground, no text, no labels."
@@ -64,6 +66,12 @@ def gen(key, tag=""):
 def slice_(key, fix=None, tag=""):
     grid = figures(WORK / f"{key}_sheet{tag}.png")
     assert len(grid) == 4 and all(len(r) == 5 for r in grid), [len(r) for r in grid]
+    kmul = [1.0] * 4
+    if key in MIX:   # 某些行改用另一张表（按两张表正面站立帧的身高换算缩放）
+        src, rows = MIX[key]
+        g2 = figures(WORK / f"{key}_sheet{src}.png")
+        for r in rows:
+            grid[r] = g2[r]; kmul[r] = grid[0][0].height / g2[0][0].height
     if fix == "mirror_left":
         grid[2] = [im.transpose(Image.FLIP_LEFT_RIGHT) for im in grid[1]]
     elif fix == "mirror_right":
@@ -74,17 +82,17 @@ def slice_(key, fix=None, tag=""):
         r, c = rc
         grid[r][c] = grid[r][c].transpose(Image.FLIP_LEFT_RIGHT)
     # 目标身高 = 现有正面帧的身高
-    cur = np.asarray(Image.open(SPR / f"{key}.png").convert("RGBA").crop((0, 0, FW, FH)))[..., 3]
+    cur = np.asarray(Image.open(WORK / f"{key}_front_orig.png").convert("RGBA").crop((0, 0, FW, FH)))[..., 3]
     ys = np.where(cur.any(axis=1))[0]
-    target = ys[-1] - ys[0] + 1
+    target = TARGET.get(key, ys[-1] - ys[0] + 1)
     k = target / grid[0][0].height
     sheet = Image.new("RGBA", (FW * 5, FH * 4), (0, 0, 0, 0))
     for r, row in enumerate(grid):
         for c, im in enumerate(row):
-            s = shrink(im, k)
+            s = shrink(im, k * kmul[r])
             if s.height > FH - 2 or s.width > FW:
                 kk = min((FH - 2) / s.height, FW / s.width)
-                s = shrink(im, k * kk)
+                s = shrink(im, k * kmul[r] * kk)
             a = np.asarray(s)[..., 3]
             top = a[: max(1, int(s.height * 0.4))]
             xs = np.where(top.any(axis=0))[0]
