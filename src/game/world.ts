@@ -269,7 +269,8 @@ export class WorldMap {
       case 'pickup': tex = 'obj_pickup'; visible &&= !o.s.taken; break;
       case 'pebble_pile': tex = 'obj_pebble_pile'; break;
       case 'noise_target': tex = 'obj_noise_target'; break;
-      case 'inspect': tex = 'obj_inspect'; visible &&= this.bangFor ? this.bangFor(o) : true; break;
+      // 调查点：有自己的状态图（D5 擦拭 / 翻页 / 开合，st_<id>_<state>）就一直显示它，否则按分级决定画不画"!"
+      case 'inspect': tex = 'obj_inspect'; visible &&= this.inspectStateTex(o, view) !== null || (this.bangFor ? this.bangFor(o) : true); break;
       case 'npc': tex = sp.texture.key; break;
       case 'device': tex = 'obj_device'; break;
       case 'door_locked': tex = o.s.open ? 'obj_door_open' : 'obj_door_closed'; break;
@@ -295,7 +296,16 @@ export class WorldMap {
   }
 
   /** 物件专属状态图的贴图名，没有就返回 null（继续用通用贴图） */
+  /** 调查点的状态图（GDD #64 D5）：o.s.state 为 wiped / open / closed / p1… 且有 st_<id>_<state> 图 */
+  private inspectStateTex(o: WObj, view: LayerId): string | null {
+    if (o.def.type !== 'inspect' || typeof o.s.state !== 'string') return null;
+    const k = `st_${o.def.id}_${o.s.state}`, tx = this.scene.textures;
+    return view === 'layer_dark' && tx.exists(`${k}_dark`) ? `${k}_dark` : tx.exists(k) ? k : null;
+  }
+
   private ownStateTex(o: WObj, generic: string, view: LayerId): string | null {
+    const ins = this.inspectStateTex(o, view);
+    if (ins) return ins;
     const base = OWN_STATE[generic];
     if (!base) return null;
     // 坏掉的开关（电闸）用 broken 图、刚被打响的铃用 ring 图；没有这张图就退回 on/off/idle

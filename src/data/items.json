@@ -39,5 +39,6 @@
     "name": "汽水", "desc": "第二章起：雷恩头痛 −30。", "category": "consumable", "stack_max": 3,
     "use": { "type": "reduce_strain", "amount": 30, "target": "char_wren" }
   },
-  "item_exposed_paper": {"name": "曝过光的相纸", "desc": "以斯拉在放大机下压着的最后一张。还没显影，别见白光。", "category": "key", "icon": "icon_item_film_roll", "use_on": ["inspect_gray_garage_tray"]}
+  "item_exposed_paper": {"name": "曝过光的相纸", "desc": "以斯拉在放大机下压着的最后一张。还没显影，别见白光。", "category": "key", "icon": "icon_item_film_roll", "use_on": ["inspect_gray_garage_tray"]},
+  "item_arcade_token": {"name": "街机代币", "desc": "黄铜的，边上磨得发亮。古斯从后门底下塞过来的。（占位文字）", "category": "key", "icon": "icon_item_film_roll"}
 }

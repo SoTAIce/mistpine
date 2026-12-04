@@ -29,6 +29,8 @@ import { GameAudio } from '../audio';
 import { CloseupModal, prefetchCloseups } from '../ui/closeup';
 import { RecapModal, recapSteps } from '../ui/recap';
 import { inspectCountVar, inspectVariantSpeaker, pickInspectText } from '../story/inspect_variants';
+import { DiceModal } from '../ui/dice';
+import { classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
 import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, pick, wrongLinkQuip } from '../story/quips';
@@ -91,7 +93,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private aim: Aim | null = null;
   private projectiles: Projectile[] = [];
   private channel: { t: number; total: number } | null = null;
-  private hold: { id: string; t: number; need: number; noiseT: number } | null = null;
+  private hold: { id: string; t: number; need: number; noiseT: number; kind?: 'repair' | 'inspect' } | null = null;
+  /** D5 长按擦拭：松手后进度保留（按物件 ID） */
+  private holdKeep = new Map<string, number>();
+  /** D7 敲暗号：后门附近按 E 的时刻 */
+  private knockTimes: number[] = [];
   private crossing = false;
   /** 穿越过场（底片曝光后处理）；进行中时每帧推进 */
   private layerFx: LayerTransition | null = null;
@@ -1135,7 +1141,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const t = o.def.type, s = o.s;
     switch (t) {
       case 'npc': return '对话';
-      case 'inspect': return inspectVerb(tierOf(o.def.props)) || '查看';
+      case 'inspect': {
+        const act = inspectAction(o.def.props);
+        if (act === 'hold' && s.state !== 'wiped') return '擦一擦（按住）';
+        if (act === 'flip') return '翻翻看';
+        return inspectVerb(tierOf(o.def.props)) || '查看';
+      }
       case 'pickup': return s.taken ? null : '拾取';
       case 'pebble_pile': return '捡石子';
       case 'door': return s.open ? '关门' : '开门';
@@ -1156,8 +1167,17 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.updateInspectHints(dt);
     if (this.hold) {
       const o = this.world!.obj(this.hold.id);
-      if (!this.inp.isDown('interact') || !o) { this.hold = null; }
-      else {
+      if (!this.inp.isDown('interact') || !o) { if (this.hold.kind === 'inspect') this.holdKeep.set(this.hold.id, this.hold.t); this.hold = null; }
+      else if (this.hold.kind === 'inspect') {
+        // D5 长按擦拭 / 翻找：按满 1 s → 物件换 wiped 状态（有 st_<id>_wiped 图就显示），再走正常调查
+        this.hold.t += dt;
+        if (this.hold.t >= this.hold.need) {
+          this.holdKeep.delete(o.def.id);
+          this.hold = null;
+          this.world!.setObj(o.def.id, { state: 'wiped' }, this.viewLayer);
+          this.interact(o);
+        }
+      } else {
         this.hold.t += dt;
         this.hold.noiseT -= dt;
         if (a.layer === 'layer_dark' && this.hold.noiseT <= 0) { this.noise.emit(a.x, a.y, 'layer_dark', DATA.abilities.ability_tune.repair.noise_per_sec_in_dark, 'repair'); this.hold.noiseT = 1; }
@@ -1172,9 +1192,66 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       }
       return;
     }
+    this.updateKnock();
     if (!this.inp.justDown('interact')) return;
+    // D7 敲暗号：后屋后门附近的 E 先记下来，0.45 s 内没有第二下才当普通的按（updateKnock）
+    if (this.knockDoorNear()) { this.knockTimes.push(this.now); return; }
     if (!this.candidate) { if (a.onBike) this.setBike(false); return; }
-    this.interact(this.candidate.o);
+    const co = this.candidate.o;
+    // D5：action: hold 的调查点按住 1 s（进度松手保留）
+    if (co.def.type === 'inspect' && inspectAction(co.def.props) === 'hold' && co.s.state !== 'wiped') {
+      this.hold = { id: co.def.id, t: this.holdKeep.get(co.def.id) ?? 0, need: HOLD_INSPECT_S, noiseT: 1, kind: 'inspect' };
+      return;
+    }
+    this.interact(co);
+  }
+
+  // ── D7 后门敲暗号（GDD #64、E13） ──
+  private knockDoorNear(): WObj | null {
+    const o = this.world?.obj('door_backroom_back');
+    const a = this.active;
+    return o && !a.onBike && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= px(22) ? o : null;
+  }
+  private updateKnock(): void {
+    const ts = this.knockTimes;
+    if (!ts.length) return;
+    const wait = ts.length === 1 ? KNOCK_DECIDE : ts.length === 2 ? 1.5 : KNOCK_END;
+    if (this.now - ts[ts.length - 1] < wait && ts.length < 4) return;
+    if (ts.length === 4 && this.now - ts[3] < 0.05) return;
+    const pat = classifyKnock(ts.map((t) => t - ts[0]));
+    this.knockTimes = [];
+    if (pat === 'three') this.onKnock3();
+    else if (pat === 'two_two') this.onKnock22();
+    else if (this.candidate) this.interact(this.candidate.o); // 单按（或节奏不对）：照常开门 / 查看
+  }
+  private onKnock3(): void {
+    this.state.incVar('egg_knock');
+    this.startDialogue(this.state.hasFlag('flag_ch1_escape_done') ? 'dlg_extra_knock_late' : 'dlg_extra_knock_early');
+  }
+  private onKnock22(): void {
+    if (this.state.getVar('egg_knock22')) { this.hud.toast('门后没有动静。'); return; }
+    this.state.setVar('egg_knock22', 1);
+    this.startDialogue('dlg_extra_knock_22');
+    this.state.giveItem('item_arcade_token', 1);
+  }
+
+  // ── D6 掷骰（GDD #64、E12） ──
+  private openDiceMenu(): void {
+    const menu: ListMenu = new ListMenu(this.modals, () => [
+      { label: '掷一下 d20', action: () => { menu.close(); this.rollD20(); } },
+      { label: '算了', action: () => menu.close() },
+    ], { title: '台球桌上的 d20' });
+    this.modals.push(menu);
+  }
+  rollD20(value = 1 + Math.floor(Math.random() * 20)): void {
+    const st = { n20: Number(this.state.getVar('dice_n20') ?? 0), n1: Number(this.state.getVar('dice_n1') ?? 0) };
+    const r = rollDice(st, value);
+    this.state.setVar('dice_n20', r.st.n20); this.state.setVar('dice_n1', r.st.n1);
+    this.state.incVar('dice_rolls');
+    if (value === 20) this.state.incVar('dice_nat20');
+    this.modals.push(new DiceModal(this.modals, value, () => {
+      if (r.ev) this.time.delayedCall(0, () => this.startDialogue(`dlg_extra_dice_${r.ev}`));
+    }));
   }
 
   private interact(o: WObj): void {
@@ -1218,8 +1295,15 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const prev = inspPrev;
         const variant = DATA.inspect_variants[o.def.id];
         const text = pickInspectText(p.text ? String(p.text) : undefined, variant, prev, a.id);
+        // D5 翻页 / 开合：物件换状态（有 st_<id>_<状态> 图就显示）
+        const act = inspectAction(p);
+        if (act === 'flip') { const n = Math.max(1, Number(p.pages ?? 3)); w.setObj(o.def.id, { state: `p${(prev % n) + 1}` }, v); }
+        if (act === 'open') w.setObj(o.def.id, { state: o.s.state === 'open' ? 'closed' : 'open' }, v);
+        // D6：台球桌开场对白之后，变体台词说完多一个"掷一下 d20"
+        const dice = p.dice && this.state.hasFlag(String(p.dice)) ? () => this.time.delayedCall(0, () => this.openDiceMenu()) : undefined;
         if (dlg && !seen && this.startDialogue(dlg)) { /* 播放对白 */ }
-        else if (text) this.say(text, inspectVariantSpeaker(variant, prev, a.id) ?? 'narrator');
+        else if (text) this.say(text, inspectVariantSpeaker(variant, prev, a.id) ?? 'narrator', dice);
+        else dice?.();
         if (!o.s.done) { this.state.applyEffects(p.on_interact as Effect[] | undefined); w.setObj(o.def.id, { done: true }); }
         break;
       }

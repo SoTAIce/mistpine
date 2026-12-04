@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "_note": "程序占位：第一批小互动的对白（GDD §11 #64）。剧情会在 src/data/dialogue/ch1/seg_extras.json 交付同 ID 的正式版，这里自动被覆盖。",
+ "speakers": {},
+ "dialogues": {
+  "dlg_extra_dice_nat20": {
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "speaker": "char_theo",
+     "text": "（占位）自然 20！",
+     "next": "n2"
+    },
+    "n2": {
+     "speaker": "char_felix",
+     "text": "（占位）没有加值也算吗？",
+     "next": null
+    }
+   }
+  },
+  "dlg_extra_dice_nat1": {
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "speaker": "char_june",
+     "text": "（占位）……这颗骰子是灌了铅的。",
+     "next": null
+    }
+   }
+  },
+  "dlg_extra_dice_triple20": {
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "speaker": "char_theo",
+     "text": "（占位）……你们别告诉以斯拉。",
+     "next": null
+    }
+   }
+  },
+  "dlg_extra_dice_triple1": {
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "speaker": "char_june",
+     "text": "（占位）三次。我要求换骰子。",
+     "next": null
+    }
+   }
+  },
+  "dlg_extra_knock_early": {
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "speaker": "narrator",
+     "text": "（占位）门后传来古斯的一声咳嗽。然后什么也没有。",
+     "next": null
+    }
+   }
+  },
+  "dlg_extra_knock_late": {
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "speaker": "narrator",
+     "text": "（占位）门外有人低声说了一句什么。",
+     "next": null
+    }
+   }
+  },
+  "dlg_extra_knock_22": {
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "speaker": "narrator",
+     "text": "（占位）门后回敲了两下。门缝底下滚进来一枚街机代币。",
+     "next": null
+    }
+   }
+  }
+ }
+}

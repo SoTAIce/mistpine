@@ -202,3 +202,7 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .tc-btn.lit { background: rgba(255,226,150,0.95); border-color: #b8860b; box-shadow: 0 0 10px rgba(255,214,120,0.8), 1px 2px 0 rgba(0,0,0,0.45); }
 .tc-btn.pulse { animation: tc-pulse 0.6s ease-out 1; }
 @keyframes tc-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.dice-card { min-width: calc(var(--z) * 70px); }
+.dice-num { font-size: calc(var(--z) * 26px); font-weight: bold; margin: calc(var(--z) * 4px) 0; font-family: Georgia, serif; }
+.dice-num.crit { color: #b8860b; }
+.dice-num.fumble { color: #8a2a2a; }

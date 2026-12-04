@@ -30,7 +30,7 @@ const objects = [
   { type: 'door_locked', id: 'door_backroom_front', layer: 'real', sync: 'layer_only', open: false, text: '古斯说前门有客人，让我们走后门。门缝里飘进来炸薯条的味道。', x: 19, y: 4 },
   { type: 'door_locked', id: 'door_backroom_back', open: false, event_open: true, text: '插销卡住了。', x: 3, y: 11,
     note: '第 1 段：只有琼能拉开插销（且至少切换过一次角色）。之后保持打开' },
-  { type: 'inspect', id: 'inspect_backroom_pool_table', tier: 'key', bang_until: 'flag_backroom_open_done', dialogue: 'dlg_ch1_backroom_open', text: '《灰塔编年史》的地图摊在台球桌上，主持人的位置空着。', x: 9, y: 6 },
+  { type: 'inspect', id: 'inspect_backroom_pool_table', tier: 'key', dice: 'flag_backroom_open_done', bang_until: 'flag_backroom_open_done', dialogue: 'dlg_ch1_backroom_open', text: '《灰塔编年史》的地图摊在台球桌上，主持人的位置空着。', x: 9, y: 6 },
   { type: 'inspect', id: 'inspect_backroom_clue_board', tier: 'key', text: '软木线索板，钉着图钉和红线。', x: 9, y: 1, note: '线索板入口（C 键之外的场景交互）' },
   { type: 'inspect', id: 'inspect_backroom_arcade', tier: 'play', text: '一台旧街机，屏幕上是像素宇航员。', x: 2, y: 2 },
   { type: 'inspect', id: 'inspect_backroom_boxes', tier: 'secret', text: '纸箱里全是坏掉的摇杆。最底下压着一张手写的最高分榜，第一名的缩写被人用修正液涂掉了三次。', x: 17, y: 9 },

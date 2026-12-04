@@ -634,3 +634,10 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **自言自语**：`src/data/barks.json`（占位 2 条），第一次走到 32 px 内、同一角色 20 s 冷却、`char` 限定角色；头顶气泡 2.8 s，不暂停、不进对话记录，存 `vars.bark_<id>`。
 - **校验**：第一章每个 inspect 必须有合法 tier；目标和步骤指向的 inspect 必须是 K；bang_until 的 flag、bang_when 的目标、barks 的 ID / 角色要存在。
 - **极简档验证**：没有现成的整章通关脚本（以前的 Playwright 脚本没进 main）。极简档只影响"!"和光点的显示，不影响交互判定；逐段跳到 seg1–seg6o 检查，"!"数为 0，目标箭头都在。
+
+### 第 3 块：D5 长按 / 翻页 / 开合、D6 掷骰、D7 敲暗号（含 E13）
+- 纯逻辑在 `src/game/minigames.ts`（有单测），场景接线在 `GameScene`（`updateKnock`、`openDiceMenu` / `rollD20`、`hold.kind = 'inspect'`）。
+- **D5**：inspect 加 `action`（地图 .mjs 里写）：`hold` 按住 1 s（复用修理的按住计时和进度环，松手保留进度），按满后物件 `state = 'wiped'`，再走正常调查（特写 / 文字 / 变体）；提示"擦一擦（按住）"。`flip` 每次调查 `state = p1…pN`（`pages`，默认 3），提示"翻翻看"。`open` 开合切换 `open` / `closed`。物件有 `st_<id>_<state>` 图就一直显示这张图（美术出图后自动生效），没有就照旧。现在挂了：现实层黑板、暗房水槽（hold），照相馆样片墙（flip, 3 页）。
+- **D6**：台球桌 `dice: 'flag_backroom_open_done'`。开场对白之后调查，台词说完弹"掷一下 d20 / 算了"；d20 滚 0.7 s 停在点数上。单次 20 / 1、连续三次 20 / 1 各播一段对白：`dlg_extra_dice_nat20`、`_nat1`、`_triple20`、`_triple1`。存 `vars.dice_n20` / `dice_n1`（连续计数）、`dice_rolls`、`dice_nat20`。
+- **D7**：后屋后门 22 px 内按 E 先记下时刻；0.45 s 内没有第二下就当普通的按（照常开门 / 查看，所以单按有 0.45 s 延迟，只限这扇门）。1.5 s 内三下 → `dlg_extra_knock_early`（`flag_ch1_escape_done` 之后是 `_late`），`vars.egg_knock` 计数。两下、停 0.5–1.4 s、再两下（E13）→ `dlg_extra_knock_22` + 道具 `item_arcade_token`（只给一次，`vars.egg_knock22`；之后再敲 toast"门后没有动静"）。
+- **对白占位**在 `src/data/placeholder/dialogue_extras.json`，剧情在 `src/data/dialogue/ch1/seg_extras.json` 写同 ID 就会覆盖。`item_arcade_token` 的描述也是占位，图标暂用胶卷图标。
