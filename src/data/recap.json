@@ -1,0 +1,12 @@
+{
+  "_note": "第一章结尾回顾（GDD §11 #63 第 3 条）。程序占位版，剧情会整份替换。flag_ch1_complete 之后、'第一章完'之前播放。格式：{ \"ch1\": { \"title\": \"…\", \"slides\": [{ \"image\": \"cu_/cg_ 名或 null\", \"text\": \"…\", \"requires_flag\"?: \"…\" }], \"outro\": \"…\" } }。image 对应 public/assets/closeups/<image>.png，图缺失时只显示文字。",
+  "ch1": {
+    "title": "（占位）第一章回顾",
+    "slides": [
+      { "image": "cg_prologue_enlarger", "text": "（占位）暗房里，一张不该存在的照片。" },
+      { "image": "cu_missing_poster", "text": "（占位）以斯拉不见了。我们决定自己去找。", "requires_flag": "flag_ezra_missing_known" },
+      { "image": null, "text": "（占位）北岭的雾里，我们把他带了回来。", "requires_flag": "flag_found_ezra" }
+    ],
+    "outro": "（占位）可雾还没有散。"
+  }
+}

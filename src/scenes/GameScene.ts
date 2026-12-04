@@ -26,6 +26,8 @@ import { Director } from '../story/director';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
 import { CloseupModal } from '../ui/closeup';
+import { RecapModal, recapSteps } from '../ui/recap';
+import { inspectCountVar, pickInspectText } from '../story/inspect_variants';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, pick, wrongLinkQuip } from '../story/quips';
 import { DialogueLog } from '../core/dialogue_log';
@@ -1105,8 +1107,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         // 带 dialogue 的调查点：对白已看过、或条件不满足时，显示 text
         const dlg = p.dialogue ? String(p.dialogue) : null;
         const seen = dlg && this.state.getVar(`seen_${dlg}`);
+        // 调查变体（GDD #63）：第 2 次起按角色 / 次数换文字；次数存在 vars 里，随存档保存
+        const cntVar = inspectCountVar(o.def.id);
+        const prev = Number(this.state.getVar(cntVar) ?? 0);
+        this.state.setVar(cntVar, prev + 1);
+        const text = pickInspectText(p.text ? String(p.text) : undefined, DATA.inspect_variants[o.def.id], prev, a.id);
         if (dlg && !seen && this.startDialogue(dlg)) { /* 播放对白 */ }
-        else if (p.text) this.say(String(p.text));
+        else if (text) this.say(text);
         if (!o.s.done) { this.state.applyEffects(p.on_interact as Effect[] | undefined); w.setObj(o.def.id, { done: true }); }
         break;
       }
@@ -2435,6 +2442,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   /** 白/黑屏 + 字卡（标题卡、章节结束） */
+  /** 章末回顾（GDD #63）：按 flag 过滤后播放，播完或跳过时 resolve；没有可播的直接 resolve */
+  playRecap(ch = 'ch1'): Promise<void> {
+    const steps = recapSteps(DATA.recap[ch], (f) => this.state.hasFlag(f));
+    if (!steps.length) return Promise.resolve();
+    return new Promise((resolve) => this.modals.push(new RecapModal(this.modals, steps, resolve)));
+  }
+
   titleCard(text: string, sec: number, color = '#000'): Promise<void> {
     this.hud.card(text, color);
     return this.waitSec(sec).then(() => this.hud.card(null));

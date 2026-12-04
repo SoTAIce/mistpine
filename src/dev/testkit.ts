@@ -131,5 +131,7 @@ export function installTestkit(game: Phaser.Game): void {
     const gp = s.world ? guidePoint(s.world.id, t, (f) => s.state.hasFlag(f)) : null;
     return { obj: t?.obj ?? null, map: t?.map ?? null, object: t?.object ?? null, kind: gp?.kind ?? null, tx: gp ? Math.floor(gp.x / TILE) : null, ty: gp ? Math.floor(gp.y / TILE) : null };
   };
-  Object.assign(window, { run, holdRun, tap, goto, use, face, advance, busy, releaseAll, S, jump, caught, target });
+  /** 直接播第一章结尾回顾（GDD #63），不等它播完 */
+  const recap = (ch = 'ch1') => { void S().playRecap(ch); };
+  Object.assign(window, { run, holdRun, tap, goto, use, face, advance, busy, releaseAll, S, jump, caught, target, recap });
 }

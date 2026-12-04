@@ -909,6 +909,7 @@ export class Director {
       this.st.setFlag('flag_met_wren');
       this.st.setFlag('flag_ch1_complete');
       await s.waitSec(1.0);
+      await s.playRecap('ch1'); // 章末回顾（GDD #63）
       const mins = Math.floor(s.playTime / 60), secs = Math.floor(s.playTime % 60);
       const caught = Number(this.st.getVar('var_catch_count') ?? 0);
       s.lastRun = { sec: s.playTime, caught };

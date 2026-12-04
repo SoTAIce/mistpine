@@ -18,6 +18,11 @@ import radioJson from './radio.json';
 import photosJson from './photos.json';
 import closeupsJson from './closeups.json';
 import type { CloseupDef } from '../ui/closeup';
+import inspectVariantsJson from './inspect_variants.json';
+import recapJson from './recap.json';
+import type { InspectVariant } from '../story/inspect_variants';
+import type { RecapDef } from '../ui/recap';
+import { parseTiledMap } from '../world/tiled';
 
 function strip<T>(obj: Record<string, unknown>): Record<string, T> {
   const out: Record<string, T> = {};
@@ -100,6 +105,10 @@ export const DATA = {
   photos: strip<PhotoDef>(withFallback(photosJson, 'photos')),
   /** 特写图（GDD #59），以物件 ID 为键 */
   closeups: strip<CloseupDef>(closeupsJson),
+  /** 调查变体（GDD #63），以 inspect 物件 ID 为键 */
+  inspect_variants: strip<InspectVariant>(inspectVariantsJson),
+  /** 章末回顾（GDD #63），以章节为键（ch1） */
+  recap: strip<RecapDef>(recapJson),
   dialogues,
   speakers,
   maps,
@@ -188,6 +197,25 @@ export function validateData(data: GameData = DATA): string[] {
       if (!sn) warnings.push(`目标 ${id} 的分步地图不存在：${m}`);
       else if (st.object && !sn.has(st.object)) warnings.push(`目标 ${id} 的分步物件不在 ${m} 里：${st.object}`);
     }
+  }
+  // 调查变体（GDD #63）：ID 必须是地图上存在的 inspect，角色 ID 必须存在，repeat 是字符串数组
+  const inspectIds = new Set<string>();
+  for (const [mid, raw] of Object.entries(data.maps)) {
+    try { for (const o of parseTiledMap(raw, mid).objects) if (o.type === 'inspect') inspectIds.add(o.id); } catch { /* 坏地图另有报错 */ }
+  }
+  for (const [id, v] of Object.entries(data.inspect_variants)) {
+    if (!inspectIds.has(id)) warnings.push(`调查变体 ${id}：地图上没有这个 inspect 物件`);
+    for (const c of Object.keys(v.by_char ?? {})) if (!data.characters[c]) warnings.push(`调查变体 ${id}：未知角色 ${c}`);
+    if (v.repeat !== undefined && (!Array.isArray(v.repeat) || v.repeat.some((t) => typeof t !== 'string' || !t))) warnings.push(`调查变体 ${id}：repeat 必须是非空字符串数组`);
+  }
+  // 章末回顾（GDD #63）
+  for (const [ch, r] of Object.entries(data.recap)) {
+    if (!Array.isArray(r.slides) || !r.slides.length) { warnings.push(`回顾 ${ch}：slides 为空`); continue; }
+    r.slides.forEach((sl, i) => {
+      if (sl.requires_flag) flagOk(sl.requires_flag, `回顾 ${ch}.slides[${i}]`);
+      if (sl.image !== undefined && sl.image !== null && (typeof sl.image !== 'string' || !sl.image)) warnings.push(`回顾 ${ch}.slides[${i}]：image 要么是图名，要么是 null`);
+      if (typeof sl.text !== 'string') warnings.push(`回顾 ${ch}.slides[${i}]：缺 text`);
+    });
   }
   return warnings;
 }

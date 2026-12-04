@@ -181,3 +181,13 @@ body.touch-ui .hud-cluebadge { right: calc(var(--z) * 20px); top: calc(var(--z) 
 body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(var(--z) * 20px); font-size: calc(var(--z) * 7px); padding: calc(var(--z) * 2px) calc(var(--z) * 4px); }
 .hud-keyguide { position: absolute; left: calc(var(--z) * 3px); bottom: calc(var(--z) * 2px); max-width: calc(var(--z) * 150px); font-size: calc(var(--z) * 4.6px); line-height: 1.5; color: rgba(233, 223, 196, 0.7); text-shadow: 0 0 calc(var(--z) * 1px) #000; pointer-events: none; }
 .hud-keyguide.hidden { display: none; }
+
+/* 章末回顾（GDD #63） */
+.recap { position: absolute; inset: 0; background: #000; z-index: 45; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.recap-card { display: flex; flex-direction: column; align-items: center; max-width: 86%; }
+.recap-img { display: block; max-width: calc(var(--z) * 250px); max-height: calc(var(--z) * 120px); border: calc(var(--z) * 2px) solid #efe6d0; box-shadow: 0 calc(var(--z) * 2px) calc(var(--z) * 10px) rgba(0,0,0,0.8); margin-bottom: calc(var(--z) * 6px); }
+.recap-text { color: #efe6d0; font-size: calc(var(--z) * 7px); line-height: 1.6; text-align: center; white-space: pre-line; }
+.recap-title .recap-text { font-size: calc(var(--z) * 10px); letter-spacing: 0.2em; font-weight: bold; }
+.recap-outro .recap-text { font-style: italic; color: #c9bfa8; }
+.recap-foot { position: absolute; bottom: calc(var(--z) * 4px); right: calc(var(--z) * 6px); font-size: calc(var(--z) * 5px); color: #6f675a; }
+.recap-skip { position: absolute; top: calc(var(--z) * 4px); right: calc(var(--z) * 6px); font-size: calc(var(--z) * 6px); color: #8f8574; padding: calc(var(--z) * 2px) calc(var(--z) * 4px); border: calc(var(--z) * 0.5px) solid #4a443a; cursor: pointer; }
