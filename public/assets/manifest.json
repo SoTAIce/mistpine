@@ -13258,7 +13258,24 @@
    "width": 128,
    "height": 192,
    "layer": "real",
-   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图：idle 静止 / ring_a 左倾 + 窗亮 + 抖动线 / ring_b 右倾；128×192，底边中点 = 电话亭底，程序交替 ring_a / ring_b 做抖动。背景里电话亭底边比 (13,5) 格下沿低约 16 px、中心偏左约 15 px，用 origin 校正",
+   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图，美式铝框玻璃折叠门电话亭（正面视角）：idle 静止 / ring_a 话筒左摆 + 灯带亮 / ring_b 话筒右摆 + 灯带暗，程序交替 ring_a / ring_b；128×192，底边中点 = 电话亭底。背景里这个位置已清空（现实 / 暗面都不画电话亭），电话亭只由状态图负责；origin 校正同旧版",
+   "display": {
+    "w": 32,
+    "h": 48
+   },
+   "origin": [
+    0.617,
+    0.75
+   ]
+  },
+  {
+   "key": "st_inspect_main_street_phone_booth_idle_dark",
+   "type": "image",
+   "file": "states/st_inspect_main_street_phone_booth_idle_dark.png",
+   "width": 128,
+   "height": 192,
+   "layer": "dark",
+   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图，美式铝框玻璃折叠门电话亭（正面视角）：idle 静止 / ring_a 话筒左摆 + 灯带亮 / ring_b 话筒右摆 + 灯带暗，程序交替 ring_a / ring_b；128×192，底边中点 = 电话亭底。背景里这个位置已清空（现实 / 暗面都不画电话亭），电话亭只由状态图负责；origin 校正同旧版",
    "display": {
     "w": 32,
     "h": 48
@@ -13275,7 +13292,24 @@
    "width": 128,
    "height": 192,
    "layer": "real",
-   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图：idle 静止 / ring_a 左倾 + 窗亮 + 抖动线 / ring_b 右倾；128×192，底边中点 = 电话亭底，程序交替 ring_a / ring_b 做抖动。背景里电话亭底边比 (13,5) 格下沿低约 16 px、中心偏左约 15 px，用 origin 校正",
+   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图，美式铝框玻璃折叠门电话亭（正面视角）：idle 静止 / ring_a 话筒左摆 + 灯带亮 / ring_b 话筒右摆 + 灯带暗，程序交替 ring_a / ring_b；128×192，底边中点 = 电话亭底。背景里这个位置已清空（现实 / 暗面都不画电话亭），电话亭只由状态图负责；origin 校正同旧版",
+   "display": {
+    "w": 32,
+    "h": 48
+   },
+   "origin": [
+    0.617,
+    0.75
+   ]
+  },
+  {
+   "key": "st_inspect_main_street_phone_booth_ring_a_dark",
+   "type": "image",
+   "file": "states/st_inspect_main_street_phone_booth_ring_a_dark.png",
+   "width": 128,
+   "height": 192,
+   "layer": "dark",
+   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图，美式铝框玻璃折叠门电话亭（正面视角）：idle 静止 / ring_a 话筒左摆 + 灯带亮 / ring_b 话筒右摆 + 灯带暗，程序交替 ring_a / ring_b；128×192，底边中点 = 电话亭底。背景里这个位置已清空（现实 / 暗面都不画电话亭），电话亭只由状态图负责；origin 校正同旧版",
    "display": {
     "w": 32,
     "h": 48
@@ -13292,7 +13326,24 @@
    "width": 128,
    "height": 192,
    "layer": "real",
-   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图：idle 静止 / ring_a 左倾 + 窗亮 + 抖动线 / ring_b 右倾；128×192，底边中点 = 电话亭底，程序交替 ring_a / ring_b 做抖动。背景里电话亭底边比 (13,5) 格下沿低约 16 px、中心偏左约 15 px，用 origin 校正",
+   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图，美式铝框玻璃折叠门电话亭（正面视角）：idle 静止 / ring_a 话筒左摆 + 灯带亮 / ring_b 话筒右摆 + 灯带暗，程序交替 ring_a / ring_b；128×192，底边中点 = 电话亭底。背景里这个位置已清空（现实 / 暗面都不画电话亭），电话亭只由状态图负责；origin 校正同旧版",
+   "display": {
+    "w": 32,
+    "h": 48
+   },
+   "origin": [
+    0.617,
+    0.75
+   ]
+  },
+  {
+   "key": "st_inspect_main_street_phone_booth_ring_b_dark",
+   "type": "image",
+   "file": "states/st_inspect_main_street_phone_booth_ring_b_dark.png",
+   "width": 128,
+   "height": 192,
+   "layer": "dark",
+   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图，美式铝框玻璃折叠门电话亭（正面视角）：idle 静止 / ring_a 话筒左摆 + 灯带亮 / ring_b 话筒右摆 + 灯带暗，程序交替 ring_a / ring_b；128×192，底边中点 = 电话亭底。背景里这个位置已清空（现实 / 暗面都不画电话亭），电话亭只由状态图负责；origin 校正同旧版",
    "display": {
     "w": 32,
     "h": 48
