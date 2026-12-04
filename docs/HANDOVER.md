@@ -7,7 +7,13 @@
 
 > **本地程序会话（2026-12-03 晚，`claude/code-ch1-final`）**：GDD #63 的调查变体（第 2 次起按角色 / 次数换文字，次数存 `vars.insp_<id>`）和第一章结尾回顾幻灯片（`flag_ch1_complete` 后、"第一章 完"前）做完，两个 json 是程序占位，等剧情版替换；从 `code-ch1-polish` 捡回 #43、#44、底片曝光过场、跳段清理、北墙手电修正，晾挂底片旧瓦片精灵不要。取舍表见 `code_handover.md` 末尾。
 
-> **0.15 本地总控（2026-12-03 晚）⚠ 最新，冲突时以这里为准**
+> **0.16 本地总控（2026-12-04，5 小时额度 67%，暂停）⚠ 最新，冲突时以这里为准**
+> - **GDD #64 第一批互动改版进行中**。main = 13bebeb（特写转 WebP + 进图预取 + 图字一起淡入，用户要求先单独合入）。
+> - `origin/claude/code-interactions`（02c756f，程序 code-p5）：在 main 之上做了分级系统、D5/D6/D7、街机、拨号、来电，已合入剧情 `claude/story-interactions-text`（d0fdc3e）和美术 `claude/art-interactions`（29d8c96）。165 项测试和构建通过。**没做完的**：来电、新挂接的对白、格雷家号码叠字的位置还没在浏览器里实测（只截了街机机箱和拨号盘两张）。恢复后先让程序把这些在浏览器里验完，再交用户决定是否合入 main。
+> - `origin/claude/mech-interactions-2`（6ab938f，机制）：只有文档（systems §13/§14、data_schema、tuning 建议值），#14/#24 都定为 O，和原表一致。和程序分支一起合入 main。
+> - 本地会话：程序 code-p5（Opus，`code-local`）、美术 art-closeups、机制 mech-interactions、剧情 story-interactions（都是 Sonnet，空闲）。
+>
+> **0.15 本地总控（2026-12-03 晚）**
 > - **main = 0959151**，用户同意后依次合入：新画风分支（0ab3956，含 P2/P3/P5、骑车、特写）→ 剧情审稿 + 12 条彩蛋特写文字卡（6655315，记录 `docs/story/review_p5_quips.md`）→ 机制文档 `mech-puzzles` → 连错线吐槽不让当前角色说 + 第二批 12 张特写图（eafa3c7）→ 格雷家餐桌改美式餐具（0959151）。
 > - **分支已清理**：远端只剩 `main`、`claude/code-v3-background-57c440`（已全部进 main，等用户确认云端不再用再删）。旧样张和旧关卡 WIP 存为标签 `archive/art-style-c-mockup`、`archive/level-ch1-polish`。**以后新活一律从 main 开新分支。**
 > - **出图规矩**：出图清单每张附英文描述，物件具体、注明 80 年代美国小镇，美术直接用，不再从中文转译（`closeup_art_list.md` 开头）。
