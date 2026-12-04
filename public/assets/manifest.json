@@ -13040,6 +13040,69 @@
    "height": 1024,
    "layer": "ui",
    "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_gray_garage_cellophane",
+   "type": "image",
+   "file": "closeups/cu_gray_garage_cellophane.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_gray_garage_tray",
+   "type": "image",
+   "file": "closeups/cu_gray_garage_tray.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_hardware_bulbs",
+   "type": "image",
+   "file": "closeups/cu_hardware_bulbs.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_forest_floodlight_wire",
+   "type": "image",
+   "file": "closeups/cu_forest_floodlight_wire.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_forest_dark_booth_wall",
+   "type": "image",
+   "file": "closeups/cu_forest_dark_booth_wall.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_outskirts_dark_pool",
+   "type": "image",
+   "file": "closeups/cu_outskirts_dark_pool.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "cu_outskirts_pump_house",
+   "type": "image",
+   "file": "closeups/cu_outskirts_pump_house.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
   }
  ],
  "named_frames": {

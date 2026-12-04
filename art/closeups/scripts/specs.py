@@ -54,3 +54,8 @@ SPECS = {
 "cu_photo_shop_pickup": ("A photo-shop counter with a stack of brown kraft paper photo envelopes; the top envelope is unsealed and a corner of the photo shows a short-haired girl in a black leather jacket in front of a hardware store, side profile, not looking at the camera. Warm shop light.", [SP+"spr_marlene_c.png"]),
 "cu_school_blackboard_real": ("A corner of a very cleanly erased school blackboard with a small crying face drawn in chalk, and beside it a bigger crying face added later by someone else (just line drawings, no letters). Afternoon classroom light, chalk dust, wooden frame.", []),
 }
+
+# 补充批次二（清单 §6，英文描述原样取自 specs3.json，不改写）
+import json as _j, pathlib as _p
+for _k, _v in _j.loads((_p.Path(__file__).parent / "specs3.json").read_text(encoding="utf-8")).items():
+    SPECS[_k] = (_v, [])

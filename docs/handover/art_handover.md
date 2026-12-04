@@ -227,3 +227,9 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 
 ## 2026-12-03 出图规矩（用户定）
 出图清单（`docs/story/closeup_art_list.md` 等）里每张图都附一段英文描述，物件写具体并注明 1984 年美国小镇；**出图直接用清单里的英文，不再从中文自行翻译**（餐桌那张被译成中式碗筷就是教训）。清单没有英文的旧条目，以 `art/closeups/scripts/specs.py` 里的英文提示词为准；新条目让剧情会话直接写英文。游戏内文字照旧中文。`cu_gray_kitchen_table` 已按此重画（提交 8255250）。
+
+## 2026-12-03 最后 7 张特写（清单 §6 补充批次二，分支 `claude/art-closeups-3`，基于 main）
+`cu_gray_garage_cellophane`、`cu_gray_garage_tray`、`cu_hardware_bulbs`、`cu_forest_floodlight_wire`（现实）；`cu_forest_dark_booth_wall`、`cu_outskirts_dark_pool`、`cu_outskirts_pump_house`（暗面）。1536×1024，量化压缩，manifest 已加，原图 `art/closeups/work/*_raw.png`。提示词**原样取自剧情分支清单 §6 的英文描述**（存成 `art/closeups/scripts/specs3.json`，specs.py 读入），没改写。
+- 暗面三张第一次出的偏灰褐、不像第一批的青灰：`cu2.py` 对暗面提示词在前面加了一句"色调和暗面参考图一致：冷青灰近单色、没有暖色"，并把 `cu_dark_blackboard_tower` 加成色调参考，重出 1 次（旧版在 `work/v1/`）。之后三张和黑板塔同一色调。
+- 结尾回顾会用的两张：`cu_forest_floodlight_wire`（小屋木梁上的旧电线、缠着新旧黑胶布，通向锈蚀保险盒，窗外是黄昏松林和雾）；`cu_outskirts_dark_pool`（仰视，倒挂在空中的铆接水塔水箱，边缘挂着不落的水珠，底下是半透明薄膜），构图单主体居中，可以当整屏插图。
+- 本分支没改 `closeups.json` 和 `closeup_art_list.md`（文字在剧情分支，合并时汇总）。

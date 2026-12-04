@@ -16,9 +16,10 @@ def one(name):
     prompt, refs = SPECS[name]
     out = WORK / f"{name}_raw.png"
     W, H = size(name)
-    dark = "DARK-SIDE" in prompt
-    cmd = ["img-gen.cmd", "-p", STYLE + prompt, "-o", str(out), "-s", "1024x1024" if W == 1024 else "1536x1024", "--json"]
-    for r in [STD if dark else STY] + [str(ROOT / r) for r in refs]:
+    dark = "dark-side" in prompt.lower()
+    tone = (" COLOR GRADE: match the dark-side reference images exactly: cold teal-grey almost monochrome, the whole image tinted blue-green grey with only slight brown, no orange or warm autumn colors at all. " if dark else "")
+    cmd = ["img-gen.cmd", "-p", STYLE + tone + prompt, "-o", str(out), "-s", "1024x1024" if W == 1024 else "1536x1024", "--json"]
+    for r in ([STD, str(ROOT / "art/closeups/work/cu_dark_blackboard_tower_raw.png")] if dark else [STY]) + [str(ROOT / r) for r in refs]:
         cmd += ["-i", r]
     for t in range(3):
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
