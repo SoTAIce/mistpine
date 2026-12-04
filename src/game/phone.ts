@@ -37,3 +37,8 @@ export const DTMF: Record<string, [number, number]> = {
   1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5: [770, 1336], 6: [770, 1477],
   7: [852, 1209], 8: [852, 1336], 9: [852, 1477], '*': [941, 1209], 0: [941, 1336], '#': [941, 1477],
 };
+
+/** 对讲机静音（Ctrl+M）时消息先排队；回声频道和电话亭听筒里的录音（D2）不受静音影响，照常播 */
+export function radioDeferred(muted: boolean, channel: string | undefined, phone: boolean): boolean {
+  return muted && channel !== 'echo' && !phone;
+}

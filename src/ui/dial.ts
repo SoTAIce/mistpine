@@ -5,8 +5,10 @@ import type { Modal, ModalStack } from './modals';
 import { h } from './dom';
 import { assetUrl } from './closeup';
 
-const PAD = { w: 767, h: 1190 };
-const DIAL_KEYS: [number, number, number, number][] = [[111, 309, 143, 137], [309, 310, 144, 136], [509, 310, 144, 136], [111, 499, 143, 137], [309, 498, 144, 138], [509, 499, 144, 137], [111, 688, 143, 137], [309, 688, 144, 137], [509, 688, 144, 137], [111, 877, 143, 138], [309, 878, 144, 137], [509, 877, 144, 138]];
+export const PAD = { w: 767, h: 1190 };
+/** 面板右上角显示窗的内框（像素 x, y, w, h）：号码显示叠在这里，不压投币口 */
+export const DIAL_DISPLAY: [number, number, number, number] = [437, 98, 230, 110];
+export const DIAL_KEYS: [number, number, number, number][] = [[111, 309, 143, 137], [309, 310, 144, 136], [509, 310, 144, 136], [111, 499, 143, 137], [309, 498, 144, 138], [509, 499, 144, 137], [111, 688, 143, 137], [309, 688, 144, 137], [509, 688, 144, 137], [111, 877, 143, 138], [309, 878, 144, 137], [509, 877, 144, 138]];
 import { DTMF, dialComplete, fmtNumber } from '../game/phone';
 
 let actx: AudioContext | null = null;
@@ -26,15 +28,25 @@ export const ringBell = (): void => { tone([1000, 1250], 0.4, 0.05); setTimeout(
 
 export const DIAL_RING_S = 1.6;
 
+/** 拨号盘按键：Esc 随时挂断（有号码、在回铃都挂；全局 cancel 也含 Backspace，所以只在没号码时关）；回铃中不再收数字 */
+export function dialKey(key: string, calling: boolean): 'hangup' | 'digit' | 'back' | null {
+  if (key === 'Escape') return 'hangup';
+  if (calling) return null;
+  if (/^[0-9*#]$/.test(key)) return 'digit';
+  if (key === 'Backspace') return 'back';
+  return null;
+}
+
 export class DialModal implements Modal {
   el: HTMLElement;
   private digits = '';
   private disp: HTMLElement;
   private calling = -1;
   private onKey = (e: KeyboardEvent) => {
-    if (this.calling >= 0) return;
-    if (/^[0-9*#]$/.test(e.key)) { this.press(e.key); e.preventDefault(); }
-    else if (e.key === 'Backspace') { this.back(); e.preventDefault(); e.stopPropagation(); }
+    const k = dialKey(e.key, this.calling >= 0);
+    if (k === 'hangup') { this.stack.close(this); e.preventDefault(); e.stopPropagation(); }
+    else if (k === 'digit') { this.press(e.key); e.preventDefault(); }
+    else if (k === 'back') { this.back(); e.preventDefault(); e.stopPropagation(); }
   };
   constructor(private stack: ModalStack, private onDial: (digits: string) => void) {
     this.disp = h('div', { class: 'dial-disp' }, '　');
@@ -48,6 +60,8 @@ export class DialModal implements Modal {
     // 美术的拨号面板（767×1190，manifest keys = 12 个按键矩形，顺序 1 2 3 / 4 5 6 / 7 8 9 / * 0 #）：键面空白，数字由这里叠
     const face = h('div', { class: 'dial-face' }, this.disp, ...keys);
     face.style.backgroundImage = `url(${assetUrl('ui/ui_payphone_dialpad.png')})`;
+    const pct = (r: number[], el: HTMLElement) => Object.assign(el.style, { left: `${(r[0] / PAD.w) * 100}%`, top: `${(r[1] / PAD.h) * 100}%`, width: `${(r[2] / PAD.w) * 100}%`, height: `${(r[3] / PAD.h) * 100}%` });
+    pct(DIAL_DISPLAY, this.disp);
     keys.forEach((b, i) => { const r = DIAL_KEYS[i]; Object.assign(b.style, { left: `${(r[0] / PAD.w) * 100}%`, top: `${(r[1] / PAD.h) * 100}%`, width: `${(r[2] / PAD.w) * 100}%`, height: `${(r[3] / PAD.h) * 100}%` }); });
     this.el = h('div', { class: 'closeup dial' }, h('div', { class: 'dial-wrap' }, face, h('div', { class: 'dial-row' }, back, hang), h('div', { class: 'cu-foot dial-foot' }, '数字键拨号　Backspace 退格　Esc 挂断')));
     window.addEventListener('keydown', this.onKey, true);

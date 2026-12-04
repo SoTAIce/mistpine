@@ -80,6 +80,14 @@ export function writeHintMode(m: HintMode, storage: Storage | null = safeStorage
 export function nextHintMode(m: HintMode): HintMode { return HINT_MODES[(HINT_MODES.indexOf(m) + 1) % HINT_MODES.length]; }
 function safeStorage(): Storage | null { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } }
 
+/**
+ * 调查点在地图上画什么：shown = 物件在当前视图里存在且已揭示；stateTex = 有自己的状态图（电话亭 idle / ring_a / ring_b、擦过的黑板…）；
+ * bang = 按分级和设置该不该有"!"。有状态图时图一直显示，"!"另画在图上方（D8 来电的电话亭就靠这个），否则物件本身就是"!"。
+ */
+export function inspectMarks(shown: boolean, stateTex: boolean, bang: boolean): { sprite: boolean; bang: boolean } {
+  return { sprite: shown && (stateTex || bang), bang: shown && stateTex && bang };
+}
+
 // ── 自言自语（barks.json） ──
 export interface BarkDef { text: string; char?: string; /** 隔 follow_delay_ms 毫秒（默认 2000）再冒的第二句 */ follow?: string; follow_delay_ms?: number }
 export const BARK_RADIUS = 32;

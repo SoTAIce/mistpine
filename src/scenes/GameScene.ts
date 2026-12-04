@@ -32,7 +32,7 @@ import { inspectCountVar, inspectVariantSpeaker, pickInspectText } from '../stor
 import { DiceModal } from '../ui/dice';
 import { ArcadeModal } from '../ui/arcade';
 import { DialModal, ringBell } from '../ui/dial';
-import { BOOTH_CALL, boothCallActive, resolveCall } from '../game/phone';
+import { BOOTH_CALL, boothCallActive, radioDeferred, resolveCall } from '../game/phone';
 import { classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
 import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
@@ -1117,7 +1117,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     for (const o of w.objects.values()) {
       if (o.def.type !== 'inspect') continue;
       const want = w.existsIn(o, v) && w.isRevealed(o) && this.inspectBang(o);
-      if (o.sprite && o.sprite.visible !== want) w.refreshSprite(o, v);
+      if (o.sprite && w.bangShown(o, v) !== want) w.refreshSprite(o, v);
       if (want && tierOf(o.def.props) === 'key' && cam.contains(o.def.x, o.def.y)) bangOnScreen = true;
       const d = Math.hypot(o.def.x - a.x, o.def.y - a.y);
       if (showGlow(this.hintMode, tierOf(o.def.props)) && w.existsIn(o, a.layer) && w.isRevealed(o) && d < GLOW_RADIUS) near.add(o.def.id);
@@ -1286,7 +1286,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       r.entry.set_flags?.forEach((f) => this.state.setFlag(f));
       if (r.entry.egg) this.state.setVar(`egg_${r.entry.egg}`, 1);
     }
-    if (r.radio) this.radio(r.radio);
+    if (r.radio) this.radio(r.radio, { phone: true });
   }
   private ringT = 0;
   /** D8 来电（剧情 interactions_story_notes §5）：决定去北岭之后回到主街，电话亭响铃（K 级"!"、两帧图左右晃、铃声）；接一次，不可重播；进了松林自动作废 */
@@ -1876,16 +1876,17 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const m = this.members.find((x) => x.id === char);
     if (m && m !== this.active) m.mode = mode as PartyMode;
   }
-  radio(id: string): void {
+  /** phone：电话亭听筒里的录音（D2），不受对讲机静音影响，字幕用 ☎ */
+  radio(id: string, opts: { phone?: boolean } = {}): void {
     const r = DATA.radio[id];
     if (!r) { console.warn(`[radio] 没有消息 ${id}`); return; }
-    if (this.radioMuted && r.channel !== 'echo') { this.radioQueue.push(id); this.hud.toast('🔇 对讲机有新消息'); return; }
+    if (radioDeferred(this.radioMuted, r.channel, !!opts.phone)) { this.radioQueue.push(id); this.hud.toast('🔇 对讲机有新消息'); return; }
     const a = this.active;
     const nearGate = [...(this.world?.objects.values() ?? [])].some((o) => o.def.type === 'gate' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= TU.radio.clear_radius_tiles * TILE);
     const garble = r.garble === 'always' || (r.garble === 'auto' && a.layer === 'layer_dark' && !nearGate);
     const text = r.lines.map((l) => (garble ? [...l].map((c) => (this.rng() < TU.radio.garble_ratio ? '▒' : c)).join('') : l)).join(' ');
     const rname = DATA.characters[r.speaker]?.name ?? DATA.speakers[r.speaker]?.name ?? r.speaker;
-    this.hud.subtitle(`📻 ${rname}：${text}`, TU.radio.sec_per_line * r.lines.length);
+    this.hud.subtitle(`${opts.phone ? '☎' : '📻'} ${rname}：${text}`, TU.radio.sec_per_line * r.lines.length);
     this.dlog.radio(r.speaker, rname, text);
     this.audio?.radio(r.channel, TU.radio.sec_per_line * r.lines.length, garble);
     if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');

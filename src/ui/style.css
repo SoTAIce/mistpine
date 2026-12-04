@@ -222,7 +222,8 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 /* D2 电话亭拨号盘（GDD #64）：面板图 767×1190，按键位置由 dial.ts 按 manifest keys 设置 */
 .dial-wrap { display: flex; flex-direction: column; align-items: center; animation: cu-in 0.25s ease-out; }
 .dial-face { position: relative; height: calc(var(--z) * 150px); aspect-ratio: 767 / 1190; background: center / contain no-repeat; filter: drop-shadow(0 calc(var(--z) * 3px) calc(var(--z) * 8px) rgba(0,0,0,0.8)); }
-.dial-disp { position: absolute; left: 18%; right: 18%; top: 11%; text-align: center; font-family: monospace; font-size: calc(var(--z) * 6px); background: #0d1a14; color: #9effa8; padding: calc(var(--z) * 1px); letter-spacing: 0.08em; border-radius: calc(var(--z) * 1px); }
+/* 位置由 dial.ts 按 DIAL_DISPLAY（面板右上角显示窗）设置 */
+.dial-disp { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; font-family: monospace; font-size: calc(var(--z) * 4.5px); background: #0d1a14; color: #9effa8; letter-spacing: 0.04em; border-radius: calc(var(--z) * 0.5px); }
 .dial-key { position: absolute; display: flex; align-items: center; justify-content: center; color: #2a2a2a; font-size: calc(var(--z) * 8px); font-weight: bold; font-family: Georgia, serif; cursor: pointer; user-select: none; border-radius: 18%; }
 .dial-key:active { background: rgba(255, 243, 192, 0.45); }
 .dial-row { display: flex; gap: calc(var(--z) * 3px); justify-content: center; margin-top: calc(var(--z) * 2px); }
@@ -230,7 +231,7 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .dial-foot { color: #c9bfa8; }
 /* 特写卡上的 DOM 文字层（closeups.json 的 overlay，GDD #64）：号码之类要清楚的字不画进图里 */
 .cu-imgwrap { position: relative; display: inline-block; }
-.cu-overlay { position: absolute; font-family: 'Segoe Print', 'Comic Sans MS', cursive; color: #1d2a6a; line-height: 1.35; pointer-events: none; transform-origin: left top; opacity: 0; transition: opacity 0.3s ease-out; }
+.cu-overlay { position: absolute; text-align: left; font-family: 'Segoe Print', 'Comic Sans MS', cursive; color: #1d2a6a; line-height: 1.35; pointer-events: none; transform-origin: left top; opacity: 0; transition: opacity 0.3s ease-out; }
 .cu-img-in + .cu-overlay { opacity: 1; }
 .cu-overlay.print { font-family: 'Courier New', monospace; color: #222; }
 .cu-overlay .strike { text-decoration: line-through; text-decoration-thickness: 2px; }
