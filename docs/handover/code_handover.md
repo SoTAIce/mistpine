@@ -572,3 +572,39 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **松林树碰撞**：暗面从红光门 (18,15) 到墙下 (33,6) 26 步可达，东侧 (30,14) → 墙下 11 步；叠影环线 `path_forest_dark_loop` 4 个点、沿线采样 0 个墙格；实际巡逻 30 s 走完整一圈（四个角各停约 2 s），没卡住。
 
 **测试时发现、没改**：在没有任何按键的情况下直接把当前角色改到暗面（只有测试脚本会这样），怪物音效创建时报 `createGain of null`（音频上下文还没被用户手势启动）。正常游戏必须先按键才能进暗面，不会遇到；如果以后要在开场就进暗面，音效引擎要加判空。
+
+## 本地程序会话 · 第一章收尾（2026-12-03 晚，分支 `claude/code-ch1-final`，从 main 978ad44 开）
+
+### 1. 调查变体（GDD #63 第 2 条）
+- 数据 `src/data/inspect_variants.json`（现在是程序占位：`inspect_backroom_arcade`、`inspect_backroom_boxes`，剧情会整份替换），类型和选文字规则在 `src/story/inspect_variants.ts`（`pickInspectText`，纯函数有单测）。
+- **次数**：每次走到 `interactNow` 的 inspect 分支就把 `vars.insp_<inspect_id>` 加 1。vars 本来就进存档；被抓回滚时 `restoreCheckpoint` 保留当前 vars，所以次数不会倒退。
+- **规则**：prev = 这次之前调查过的次数。prev = 0 → 原文；prev ≥ 1 → `by_char[当前角色]` > `repeat[min(prev-1, 末项)]` > 原文。
+- **只替换 text**：带 dialogue 的调查点，对白没看过时照样先播对白（不受变体影响），看过之后显示的 text 才走变体。被 `director.onInteract` 截走的调查点（序章、晾挂底片、电闸电线等）不计数也不换文字。
+- **和特写 `once` 的先后**：特写在 `interact()` 里先弹，关掉后才进 `interactNow` 计数、选文字。所以 `once` 的特写只在第 1 次弹，配原文；第 2 次起没有特写，直接显示变体。不带 `once` 的特写每次都弹，关掉后显示这次的变体文字。
+- **校验**（`validateData`）：ID 必须是某张地图上 type = inspect 的物件；by_char 的角色 ID 必须在 characters.json；repeat 必须是非空字符串数组。
+
+### 2. 第一章结尾回顾（GDD #63 第 3 条）
+- 数据 `src/data/recap.json`（占位 3 张），UI `src/ui/recap.ts`（`RecapModal`、纯函数 `recapSteps` 有单测），样式在 `style.css` 末尾。
+- 播放位置：`director.epilogue()` 里 `flag_ch1_complete` → 等 1 s → `await s.playRecap('ch1')` → "第一章 完"字卡。
+- 播放顺序：title（无图页）→ 按 `requires_flag` 过滤后的 slides → outro（无图页）。过滤后一张 slide 都不剩就整个不播。
+- 每张：淡入 0.9 s，停留 max(3.5 s, 1.5 s + 每字 0.12 s) 后自动下一张。E / 点击：还在淡入就直接显示完，否则下一张；Esc（或 P）跳过全部；右上角"跳过"按钮给触屏用。
+- 图走 `closeupImg`（`closeupUrl`），加载失败就隐藏，只剩文字。单测会检查 recap.json 引用的图在 `public/assets/closeups/` 里都有文件（剧情版合进来时如果引用了还没画的图，这条会报出来）。
+- testkit：`recap()` 直接播（不等它结束）。
+
+### 3. `code-ch1-polish` 的取舍（4 个提交 166e067 / 4d0d2a4 / 00a2029 / e8b94d2）
+| 项 | 处理 |
+|---|---|
+| #43 穿越不生成 `cp_<gate>_<layer>`；4.4 逃回后设 `cp_school_darkroom_back` | **已移植**（`autoCheckpointOnCross` 删除）。实测小屋穿到暗面后检查点是触发区的 `cp_dark_forest_entry` |
+| #44 弹弓闪烁 14 s、进入瞄准自动锁定 ±45° 最近目标、石子线段命中 | **已移植**（只改弹弓那一项 `faulty_lamp_flicker`）。实测 6.3 坏路灯能锁定，背对时不锁 |
+| 穿越过场"底片曝光"（`layer_fx.ts`、`layer_curve.ts` + 单测） | **已移植**，原样搬过来，Canvas 渲染时仍退回淡入淡出。新画风下截图看过两个方向。颗粒按画布像素（1920 宽）算，比原来细 |
+| 跳段清理：`clearTransient` + 导演 `epoch` | main 的 `resetState` 已清定时器和 HUD 提示；**补上**了补间、相机淡入淡出回调、穿越过场、crossing/catching/transitioning、对讲机排队，以及 epoch（旧过场不再往下走、不会错减 busy） |
+| 贴北墙时手电遮挡判错（`beamAt` 起点） | **已移植**（16 换成 TILE） |
+| 晾挂底片对象精灵（16×32 `tiles_dark_hanging_film` + 遮罩上微光） | **不移植**：旧像素瓦片，叠在新的整图背景上画风不搭；新画风已有特写 `cu_dark_hanging_film` 和线索卡图。要的话应由美术出新画风的状态精灵 |
+| 检查点合法 ID 表和表外警告（`CH1_CHECKPOINT_IDS`） | **不移植**：表是 11-29 的，之后检查点有变动，照搬会误报；#43 的核心（不自动生成）已经做了 |
+| `flag_faded_<char>` 记在被抓的人身上 | main 已经是 `caughtId`，不用做 |
+| `tools/playthrough/`（Playwright 通关脚本） | **不移植**：浏览器内 testkit（`jump/use/advance`）已覆盖，脚本依赖旧流程 |
+| package-lock 还原、交接文档 | 不适用 |
+
+### 其他
+- 本地 `code-local` 和主检出的 `node_modules` 都被清空过（原因不明），本轮在 `code-local` 里重新 `npm ci`。
+
