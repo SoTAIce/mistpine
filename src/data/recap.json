@@ -1,0 +1,48 @@
+{
+  "_note": "第一章结尾回顾（GDD §11 #63）。flag_ch1_complete 之后、“第一章完”之前播放。requires_flag 控制只有部分玩家经历过的内容。图名里 cu_forest_floodlight_wire、cu_outskirts_dark_pool 来自 7 张补充特写，图未画时程序按无图处理。",
+  "ch1": {
+    "title": "第一章：没有主持人的周六",
+    "slides": [
+      {
+        "image": "cg_prologue_enlarger",
+        "text": "周五夜里，暗房的红灯一直亮着。以斯拉没有回家。"
+      },
+      {
+        "image": "cu_backroom_campaign_map",
+        "text": "周六早上，台球桌上的地图摊着，主持人的椅子空着。我们第一次，自己做决定。"
+      },
+      {
+        "image": "cu_ezra_desk_notebook",
+        "text": "他的笔记里有一整套符号：塔、水滴、箭头、钥匙。他早就把话留给我们了。"
+      },
+      {
+        "image": "cu_gray_garage_darkroom",
+        "text": "车库的红灯下，相纸慢慢浮出图像：一块灰斑，被圈了起来，旁边写着“第四个”。",
+        "requires_flag": "flag_contact_sheet_developed"
+      },
+      {
+        "image": "cu_dark_hanging_film",
+        "text": "学校的另一面。垂下来的底片，每一格都比上一格离他更近。"
+      },
+      {
+        "image": "cu_lydia_keycard",
+        "text": "岗亭后面，有个人说：“别靠近水塔。”",
+        "requires_flag": "flag_lydia_badge_shown"
+      },
+      {
+        "image": "cu_forest_floodlight_wire",
+        "text": "琼修好了小屋里那只旧电闸。探照灯亮了二十秒，足够我们跑一趟。",
+        "requires_flag": "flag_breaker_repaired"
+      },
+      {
+        "image": "cu_outskirts_dark_pool",
+        "text": "水塔在另一面是一口倒挂的池子。他就在里面。"
+      },
+      {
+        "image": "card_ezra_warning",
+        "text": "他在薄膜内侧画了两个符号：一只眼睛，一座断桥。"
+      }
+    ],
+    "outro": "后门响了三下。门外有人说：“他画给你们的那座桥，不是桥。”"
+  }
+}

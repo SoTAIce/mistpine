@@ -165,5 +165,12 @@
   "inspect_main_street_phone_booth": {"image": "cu_main_street_phone_booth", "title": "公用电话亭", "text": "退币口里躺着一枚两毛五，摸上去是温的。刚才有人在这儿打过电话吗？", "once": true},
   "inspect_main_street_police": {"image": "cu_main_street_police_board", "title": "警局告示板", "text": "寻狗启事一共十一张，全是同一条狗，叫“大块头”。通缉令只有一张，已经发黄了。", "once": true},
   "inspect_photo_shop_counter": {"image": "cu_photo_shop_pickup", "title": "待取的照片", "text": "“赫斯”那袋没封口，露出一角：一个穿皮夹克的女孩站在五金店门口，不看镜头。", "once": true},
-  "inspect_school_blackboard_real": {"image": "cu_school_blackboard_real", "title": "星期一小测", "text": "哭脸旁边，另一个人补了一个更大的哭脸。", "once": true}
+  "inspect_school_blackboard_real": {"image": "cu_school_blackboard_real", "title": "星期一小测", "text": "哭脸旁边，另一个人补了一个更大的哭脸。", "once": true},
+  "inspect_gray_garage_cellophane": {"image": "cu_gray_garage_cellophane", "title": "红玻璃纸", "text": "卷边已经翘起来了。透过它看窗外，整个车库像泡进了一杯落日里。以斯拉大概也这么玩过。", "once": true},
+  "inspect_gray_garage_tray": {"image": "cu_gray_garage_tray", "title": "三只显影盘", "text": "盘沿上用铅笔点着小记号：一点、两点、三点。他连标签都懒得贴，全靠这几个点分辨哪只是哪只。", "once": true},
+  "inspect_hardware_bulbs": {"image": "cu_hardware_bulbs", "title": "空了的灯泡格", "text": "灰尘里留着一圈圈干净的圆印，每个圆原来都坐着一只红灯泡。最里面那格还剩一只，灯丝是好的，像是被人漏拿了。", "once": true},
+  "inspect_forest_floodlight_wire": {"image": "cu_forest_floodlight_wire", "title": "缠了黑胶布的电线", "text": "外皮裂过好几处，每一处都缠着黑胶布，有的发白发脆，有的还黏手。这根线一直有人在照看。", "once": true},
+  "inspect_forest_dark_booth_wall": {"image": "cu_forest_dark_booth_wall", "title": "倒下的墙", "text": "墙面平得像刚擦过的黑板，摸上去是凉的，像在窗台上放了一夜的玻璃。看久了，觉得它像是在等人写点什么。", "once": true},
+  "inspect_outskirts_dark_pool": {"image": "cu_outskirts_dark_pool", "title": "悬着的池子", "text": "水珠挂在池沿，一滴一滴，就是不落下来。池底那层薄薄的膜被看不见的风吹得轻轻起伏，像在呼吸。", "once": true},
+  "inspect_outskirts_pump_house": {"image": "cu_outskirts_pump_house", "title": "水泵房的门", "text": "锁是新的，锁芯亮得发白，门板的漆却旧得起了皮。门缝底下湿了一小片，泥是软的。里面有水，在慢慢地流。", "once": true}
 }
