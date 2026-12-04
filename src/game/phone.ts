@@ -42,3 +42,8 @@ export const DTMF: Record<string, [number, number]> = {
 export function radioDeferred(muted: boolean, channel: string | undefined, phone: boolean): boolean {
   return muted && channel !== 'echo' && !phone;
 }
+
+/** D8 来电铃声：只在现实层、200 px 内听得到（用户裁决：暗面的电话亭静音） */
+export function boothRingAudible(layer: string, dist: number, radius = 200): boolean {
+  return layer === 'layer_real' && dist < radius;
+}

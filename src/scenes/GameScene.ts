@@ -32,7 +32,7 @@ import { inspectCountVar, inspectVariantSpeaker, pickInspectText } from '../stor
 import { DiceModal } from '../ui/dice';
 import { ArcadeModal } from '../ui/arcade';
 import { DialModal, ringBell } from '../ui/dial';
-import { BOOTH_CALL, boothCallActive, radioDeferred, resolveCall } from '../game/phone';
+import { BOOTH_CALL, boothCallActive, boothRingAudible, radioDeferred, resolveCall } from '../game/phone';
 import { canKnock, classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
 import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
@@ -1301,7 +1301,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.ringT -= dt;
     const frame = Math.floor(this.now * 6) % 2 ? 'ring_a' : 'ring_b';
     if (o.s.state !== frame) w.setObj(o.def.id, { state: frame }, this.viewLayer);
-    if (this.ringT <= 0 && this.cutscene <= 0) { this.ringT = 2.5; if (Math.hypot(o.def.x - this.active.x, o.def.y - this.active.y) < px(200)) ringBell(); }
+    if (this.ringT <= 0 && this.cutscene <= 0) { this.ringT = 2.5; if (boothRingAudible(this.active.layer, Math.hypot(o.def.x - this.active.x, o.def.y - this.active.y), px(200))) ringBell(); }
   }
   private answerIncoming(o: WObj): void {
     this.state.setFlag(BOOTH_CALL.done);

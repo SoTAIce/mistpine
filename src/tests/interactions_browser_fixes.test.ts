@@ -106,3 +106,18 @@ describe('暗面布景：现实层电话亭在暗面也画出 _dark 图', () => 
     expect(darkScenery(false, 'layer_real', true)).toBe(false);
   });
 });
+
+describe('来电响铃时暗面电话亭静音、不晃（用户裁决）', () => {
+  it('暗面布景一律 idle；现实层照常跟状态', async () => {
+    const { inspectStateName } = await import('../game/inspect_hint');
+    expect(inspectStateName('ring_a', true)).toBe('idle');
+    expect(inspectStateName('ring_a', false)).toBe('ring_a');
+    expect(inspectStateName(undefined, false)).toBe('idle');
+  });
+  it('铃声只在现实层 200 内', async () => {
+    const { boothRingAudible } = await import('../game/phone');
+    expect(boothRingAudible('layer_real', 50)).toBe(true);
+    expect(boothRingAudible('layer_dark', 50)).toBe(false);
+    expect(boothRingAudible('layer_real', 250)).toBe(false);
+  });
+});

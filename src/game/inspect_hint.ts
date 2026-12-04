@@ -96,6 +96,11 @@ export function darkScenery(existsInView: boolean, view: string, hasDarkTex: boo
   return !existsInView && view === 'layer_dark' && hasDarkTex;
 }
 
+/** 调查点状态图用哪个状态名：暗面布景一律 idle（不跟着响铃晃）；否则物件当前状态，没有就 idle */
+export function inspectStateName(state: unknown, scenery: boolean): string {
+  return scenery ? 'idle' : typeof state === 'string' ? state : 'idle';
+}
+
 // ── 自言自语（barks.json） ──
 export interface BarkDef { text: string; char?: string; /** 隔 follow_delay_ms 毫秒（默认 2000）再冒的第二句 */ follow?: string; follow_delay_ms?: number }
 export const BARK_RADIUS = 32;

@@ -9,7 +9,7 @@ import { DATA } from '../data';
 import { HALF_TILE, TILE, bgKeys, bgTestForced, displaySize, px, texScale } from '../core/units';
 import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
 import { npcPose, propFacing } from './facing';
-import { darkScenery, inspectMarks } from './inspect_hint';
+import { darkScenery, inspectMarks, inspectStateName } from './inspect_hint';
 import type { Facing } from '../types/data';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
@@ -338,7 +338,8 @@ export class WorldMap {
   private inspectStateTex(o: WObj, view: LayerId): string | null {
     if (o.def.type !== 'inspect') return null;
     // 没有状态时用 idle 图（电话亭：平时也用自己的图盖住背景里的电话亭，响铃时换 ring_a / ring_b 不跳）
-    const k = `st_${o.def.id}_${typeof o.s.state === 'string' ? o.s.state : 'idle'}`, tx = this.scene.textures;
+    // 暗面布景（只属于现实层的物件）一律静止 idle（用户裁决：来电响铃时暗面电话亭不晃）
+    const k = `st_${o.def.id}_${inspectStateName(o.s.state, view === 'layer_dark' && !this.existsIn(o, view))}`, tx = this.scene.textures;
     return view === 'layer_dark' && tx.exists(`${k}_dark`) ? `${k}_dark` : tx.exists(k) ? k : null;
   }
 
