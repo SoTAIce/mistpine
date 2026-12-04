@@ -62,8 +62,8 @@
   },
   "inspect_backroom_arcade": {
     "image": "cu_backroom_arcade",
-    "title": "《火箭邮差》",
-    "text": "小火箭在星星之间送信。最高分榜第一名的缩写，是以斯拉的。",
+    "title": "《火箭回收》",
+    "text": "小火箭在星星之间捡零件。最高分榜第一名的缩写，是以斯拉的。",
     "once": true
   },
 
@@ -157,7 +157,7 @@
   "inspect_backroom_boxes": {"image": "cu_backroom_highscores", "title": "最高分榜", "text": "第一名的缩写涂了三层修正液，最底下还是透出来了。第二名到第九名全是同一个缩写：F.R.。", "once": true},
   "inspect_forest_fence": {"image": "cu_forest_glove", "title": "刺上的手套", "text": "针脚是家里织的，在刺上挂了很久，雾把它浸得发沉。拇指那里补过一针，线的灰色和别处不一样。", "once": true},
   "inspect_forest_black_sedan": {"image": "cu_forest_sedan_freshener", "title": "松树味清新剂", "text": "在松林里。车里的人大概是想闻点不一样的。", "once": true},
-  "inspect_gray_phone": {"image": "cu_gray_phone_numbers", "title": "电话旁的号码", "text": "划掉的号码有警局、医院、学校、电视台。最后一行没划的，墨水最新。", "once": true, "overlay": {"_note": "程序占位（GDD #64）：号码由 DOM 文字叠在图上，位置、内容、哪行划掉由剧情 / 美术定", "box": [0.655, 0.345, 0.17], "size": 3.4, "lines": ["警局 555-0133", "医院 555-0160", "学校 555-0171", "电视台 555-0109", "555-0188"], "strike": [0, 1, 2, 3], "rotate": -2}},
+  "inspect_gray_phone": {"image": "cu_gray_phone_numbers", "title": "电话旁的号码", "text": "警局、医院、学校、电视台，一个个都划掉了。最后一行划得最重，墨水都洇开了。", "once": true, "overlay": {"box": [0.655, 0.345, 0.17], "size": 3.4, "lines": ["警局　555-0133", "医院　555-0156", "学校　555-0172", "电视台 555-0165", "555-0188"], "strike": [0, 1, 2, 3, 4], "rotate": -2}},
   "inspect_gray_kitchen_table": {"image": "cu_gray_kitchen_table", "title": "三副餐具", "text": "没动过的那副，盘沿还有一圈没擦干的水痕——是今早刚洗过的。", "once": true},
   "inspect_gray_black_sedan": {"image": "cu_gray_sedan_birdbook", "title": "鸣禽图鉴", "text": "书签夹得像刺猬：红衣主教鸟、旅鸫、蓝松鸦……“鹪鹩”那一页折了角，折得很用力。", "once": true},
   "inspect_hardware_counter": {"image": "cu_hardware_counter_note", "title": "玛琳的便签", "text": "几何题写到“求证”两个字就停了。柜台上落了一层橡皮屑，看来她擦得比写得多。", "once": true},

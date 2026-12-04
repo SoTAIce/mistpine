@@ -97,7 +97,198 @@
     "channel": "normal",
     "garble": "auto"
   },
-  "radio_ezra_echo_soda": {"speaker": "char_ezra", "lines": ["……汽水……底下……你拍……拍下来……"], "channel": "echo", "garble": "always", "give": []},
-  "radio_june_floodlight_on": {"speaker": "char_june", "lines": ["开了。二十秒，数着，别发呆。"], "channel": "whisper", "garble": "never"},
-  "radio_june_breaker_tripped": {"speaker": "char_june", "lines": ["闸跳了！还要的话再叫我，我再推一次。"], "channel": "whisper", "garble": "never"}
+  "radio_ezra_echo_soda": {
+    "speaker": "char_ezra",
+    "lines": [
+      "……汽水……底下……你拍……拍下来……"
+    ],
+    "channel": "echo",
+    "garble": "always",
+    "give": []
+  },
+  "radio_june_floodlight_on": {
+    "speaker": "char_june",
+    "lines": [
+      "开了。二十秒，数着，别发呆。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_june_breaker_tripped": {
+    "speaker": "char_june",
+    "lines": [
+      "闸跳了！还要的话再叫我，我再推一次。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_phone_photo_shop": {
+    "speaker": "npc_harvey_pike",
+    "lines": [
+      "派克照相馆。营业到六点，周日歇业。",
+      "灰斑的照片，今天不收费。……喂？大点声。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_arcade": {
+    "speaker": "npc_gus_albright",
+    "lines": [
+      "……（铃声响了很久，才有人接起来。）",
+      "……后门。敲三下。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_police": {
+    "speaker": "phone_voice",
+    "lines": [
+      "这里是雾松镇警局总机。",
+      "警长不在座位上。有事请留话，或者明天再来。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_crossed_out": {
+    "speaker": "phone_voice",
+    "lines": [
+      "（长长的忙音。）",
+      "（忙音停了。听筒里有一声很轻的呼吸。）",
+      "（咔哒。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_time_1": {
+    "speaker": "phone_voice",
+    "lines": [
+      "整点报时。听到长音，就是整点。",
+      "今晚有雾，能见度很低。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_time_2": {
+    "speaker": "phone_voice",
+    "lines": [
+      "整点报时。听到长音，就是整点。",
+      "雾要到明早才会散。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_time_3": {
+    "speaker": "phone_voice",
+    "lines": [
+      "整点报时。听到长音，就是整点。",
+      "……今晚，请早点回家。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_hospital": {
+    "speaker": "phone_voice",
+    "lines": [
+      "雾松镇医院。夜班护士站暂时无人接听。",
+      "请稍后再拨。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_school": {
+    "speaker": "phone_voice",
+    "lines": [
+      "雾松初中办公室。周末不办公。",
+      "请周一再拨。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_tv_station": {
+    "speaker": "phone_voice",
+    "lines": [
+      "雾松电视台。今晚的节目，会比平时早一点结束。",
+      "（背景里有雪花的沙沙声。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_answering_machine": {
+    "speaker": "phone_voice",
+    "lines": [
+      "您拨打的是一台一九八三年的答录机。请在滴声后留言。",
+      "（滴——然后是很长的电流声。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_request_line": {
+    "speaker": "phone_voice",
+    "lines": [
+      "这里是深夜点歌热线。今晚的点歌台，只剩一首歌。",
+      "（听筒里传出一小段合成器的曲子，转了一圈，又静了。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_video_rental": {
+    "speaker": "phone_voice",
+    "lines": [
+      "街角录像带租赁。本周新到：《雾里的邻居》，限制级。",
+      "请自带押金，倒带归还。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_not_here": {
+    "speaker": "phone_voice",
+    "lines": [
+      "您要找的这条线路，不在这里。",
+      "（忙音。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_911": {
+    "speaker": "phone_voice",
+    "lines": [
+      "这里是紧急服务专线。请不要拿紧急电话开玩笑。",
+      "……挂断吧，孩子。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_fb_empty": {
+    "speaker": "phone_voice",
+    "lines": [
+      "您拨打的号码是空号。",
+      "请查证后再拨。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_fb_busy": {
+    "speaker": "phone_voice",
+    "lines": [
+      "（嘟、嘟、嘟……占线的忙音。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_fb_fax": {
+    "speaker": "phone_voice",
+    "lines": [
+      "（一阵尖锐刺耳的嘟声，是传真机。持续了很久。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_phone_fb_wrong": {
+    "speaker": "phone_voice",
+    "lines": [
+      "喂？……不好意思，你打错了。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  }
 }
