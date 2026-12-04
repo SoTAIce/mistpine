@@ -240,6 +240,9 @@ export class WorldMap {
     return l === 'both' || l === layerKey(layer);
   }
 
+  /** 调查点"!"要不要画（GameScene 按分级和"互动提示"设置决定，GDD #64）；没设就都画 */
+  bangFor: ((o: WObj) => boolean) | null = null;
+
   isRevealed(o: WObj): boolean { return !o.def.props.hidden || !!o.s.revealed; }
 
   private lampLit(o: WObj): boolean {
@@ -266,7 +269,7 @@ export class WorldMap {
       case 'pickup': tex = 'obj_pickup'; visible &&= !o.s.taken; break;
       case 'pebble_pile': tex = 'obj_pebble_pile'; break;
       case 'noise_target': tex = 'obj_noise_target'; break;
-      case 'inspect': tex = 'obj_inspect'; break;
+      case 'inspect': tex = 'obj_inspect'; visible &&= this.bangFor ? this.bangFor(o) : true; break;
       case 'npc': tex = sp.texture.key; break;
       case 'device': tex = 'obj_device'; break;
       case 'door_locked': tex = o.s.open ? 'obj_door_open' : 'obj_door_closed'; break;

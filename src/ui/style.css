@@ -197,3 +197,8 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .recap-outro .recap-text { font-style: italic; color: #c9bfa8; }
 .recap-foot { position: absolute; bottom: calc(var(--z) * 4px); right: calc(var(--z) * 6px); font-size: calc(var(--z) * 5px); color: #6f675a; }
 .recap-skip { position: absolute; top: calc(var(--z) * 4px); right: calc(var(--z) * 6px); font-size: calc(var(--z) * 6px); color: #8f8574; padding: calc(var(--z) * 2px) calc(var(--z) * 4px); border: calc(var(--z) * 0.5px) solid #4a443a; cursor: pointer; }
+
+/* 互动提示（GDD #64）：触屏互动键在面前有对象时亮起；走近可选调查点时脉动一次 */
+.tc-btn.lit { background: rgba(255,226,150,0.95); border-color: #b8860b; box-shadow: 0 0 10px rgba(255,214,120,0.8), 1px 2px 0 rgba(0,0,0,0.45); }
+.tc-btn.pulse { animation: tc-pulse 0.6s ease-out 1; }
+@keyframes tc-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }

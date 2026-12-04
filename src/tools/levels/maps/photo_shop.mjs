@@ -20,9 +20,9 @@ const objects = [
   { type: 'spawn', spawn_id: 'spawn_from_main_street', x: 9, y: 9 },
   { type: 'npc', id: 'npc_harvey_pike', npc: 'npc_harvey_pike', dialogue: 'dlg_ch1_pike', body: 'adult', x: 9, y: 4 },
   { type: 'door_locked', id: 'door_photo_shop_darkroom', layer: 'real', sync: 'layer_only', open: false, text: '"暗房，请勿开门"。下面用另一支笔补了一行："说的就是你，菲利克斯。"', x: 12, y: 1, unreachable_ok: true },
-  { type: 'inspect', id: 'inspect_photo_shop_counter', text: '柜台上放着一沓待取的照片袋。最上面那袋写着"赫斯"，日期是上个月。', x: 5, y: 4, note: '第 5.1 段交胶卷也可以对柜台交互' },
-  { type: 'inspect', id: 'inspect_photo_shop_frames', text: '橱窗里摆着旧相框。最旧的一张是镇子 1950 年的大雾。', x: 1, y: 3 },
-  { type: 'inspect', id: 'inspect_photo_shop_samples', text: '样品墙。其中一张照片右下角有块莫名的灰斑。', x: 18, y: 6 },
+  { type: 'inspect', id: 'inspect_photo_shop_counter', tier: 'optional', text: '柜台上放着一沓待取的照片袋。最上面那袋写着"赫斯"，日期是上个月。', x: 5, y: 4, note: '第 5.1 段交胶卷也可以对柜台交互' },
+  { type: 'inspect', id: 'inspect_photo_shop_frames', tier: 'optional', text: '橱窗里摆着旧相框。最旧的一张是镇子 1950 年的大雾。', x: 1, y: 3 },
+  { type: 'inspect', id: 'inspect_photo_shop_samples', tier: 'optional', text: '样品墙。其中一张照片右下角有块莫名的灰斑。', x: 18, y: 6 },
   { type: 'lamp', id: 'lamp_photo_shop', state: 'on', radius: 64, x: 9, y: 6 },
 ];
 const triggers = [

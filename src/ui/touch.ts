@@ -18,6 +18,8 @@ export interface TouchContext {
   onBike: boolean;
   wait: boolean;
   radio: boolean;
+  /** 面前有可互动对象（互动键亮起） */
+  target?: boolean;
 }
 
 /** 摇杆位移 → 方向向量（长度 0..1）。dead 以内算没推 */
@@ -145,8 +147,18 @@ export class TouchControls {
     show('radio', play && c.radio);
     this.label('ability', c.ability ?? '能力');
     this.label('bike', c.onBike ? '下车' : '骑车');
-    this.label('interact', c.mode === 'play' ? '互动' : c.mode === 'aim' ? '确定' : c.mode === 'dialog' ? '继续' : '确定');
+    this.label('interact', c.mode === 'play' ? (c.target ? '🔍 互动' : '互动') : c.mode === 'aim' ? '确定' : c.mode === 'dialog' ? '继续' : '确定');
+    // 面前有可互动对象时互动键亮起（GDD #64）
+    this.btns.interact.el.classList.toggle('lit', play && !!c.target);
     this.label('menu', play ? '☰' : '返回');
+  }
+
+  /** 按钮脉动一次（0.6 s，不循环）：触屏玩家走近可选调查点时提示（GDD #64） */
+  pulse(k: string): void {
+    if (!this.active) return;
+    const el = this.btns[k]?.el;
+    if (!el) return;
+    el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
   }
 
   private label(k: string, text: string): void {

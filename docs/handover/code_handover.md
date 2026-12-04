@@ -622,3 +622,15 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **转换**：`python src/tools/closeups_webp.py`（PIL，只转新的或比 PNG 新的；`--force` 全部重转）。**美术用 `cu.py fit` 出新图后要跑一次**，单测 `closeup_webp.test.ts` 会检查每张 PNG 都有 WebP、manifest 里特写条目都指向 `.webp`（`cu.py` 现在写的是 `.png`，美术改脚本或出图后手动改一下）。
 - **预取**：`loadMap` 后 0.8 s，把这张图上所有物件对应的特写图按顺序逐张后台加载（`prefetchCloseups`，`new Image()`，结果缓存）。开机加载量不变（特写仍不进 Phaser 队列）。
 - **弹出**：`CloseupModal` 先只显示暗底；图在 300 ms 内到了 → 整张卡（图 + 字）一起淡入；超时 → 先淡入文字卡，图位按比例空着（cu_/cg_ 3:2，card_/photo_ 1:1），图到了原地淡入，卡片不跳；图不存在 → 纯文字卡。
+
+### 第 2 块：调查点分级（GDD #64 第 1 条，方案 §2、§5）
+- **数据**：地图 inspect 加 `tier`（key / optional / play / secret），写在 `src/tools/levels/maps/*.mjs`，`npm run maps:ch1` 生成 json（先把 `gray_house.mjs` 餐桌文字同步成 main 上手改过的 json，生成结果只多了 tier 字段）。两个特殊字段：`bang_until`（台球桌：`flag_backroom_open_done` 后"!"熄灭）、`bang_when`（松林电线：只在 `obj_floodlight` 进行时有"!"）。
+- **和方案表的出入**：`obj_sheriff_folder`（#26）表里是 O，但 `obj_find_out` 第 2 步指向它（"用西奥标记警长的文件夹"），按规则 1 升为 K。所以实际是 **K17 / O21 / G2 / H2**。"看过"也包括被标记过（`ev_marked_<id>`），标记后"!"熄灭。#14、#24 按表写的 O，等机制核对。
+- **规则**（`src/game/inspect_hint.ts`，纯函数有单测）：引导档只有 K 画"!"，看过（`vars.insp_<id>` ≥ 1、`done` 或被标记）熄灭，是当前目标时仍亮；全部档全画；极简档都不画。调查次数现在在导演接管之前就记（序章、晾挂底片这类导演处理的点也算看过）。
+- **光点**：引导档的 O、G，48 px 内在物件上方画一个很淡的白点（最高 0.5 透明度，1 Hz 呼吸）；成为互动候选时换成原来的黄箭头。
+- **互动键**：键盘提示 K "调查" / O "看看" / G "玩一会儿" / H "查看"。触屏互动键面前有对象时亮起（`.lit`，文字"🔍 互动"），新进入 O/G 光点范围时脉动一次。
+- **设置**：暂停菜单"互动提示：引导 / 全部 / 极简"，存 `localStorage` 的 `mistpine_hints`。没有这个键时：有任何 `mistpine_` 键的算老玩家，默认"全部"，否则"引导"；决定后写回。
+- **首次提示**：第一次有 K 级"!"出现在画面里时 toast 一次（`vars.tip_bang_seen`）。
+- **自言自语**：`src/data/barks.json`（占位 2 条），第一次走到 32 px 内、同一角色 20 s 冷却、`char` 限定角色；头顶气泡 2.8 s，不暂停、不进对话记录，存 `vars.bark_<id>`。
+- **校验**：第一章每个 inspect 必须有合法 tier；目标和步骤指向的 inspect 必须是 K；bang_until 的 flag、bang_when 的目标、barks 的 ID / 角色要存在。
+- **极简档验证**：没有现成的整章通关脚本（以前的 Playwright 脚本没进 main）。极简档只影响"!"和光点的显示，不影响交互判定；逐段跳到 seg1–seg6o 检查，"!"数为 0，目标箭头都在。
