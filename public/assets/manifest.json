@@ -12961,15 +12961,6 @@
    "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
   },
   {
-   "key": "cu_gray_phone_numbers",
-   "type": "image",
-   "file": "closeups/cu_gray_phone_numbers.png",
-   "width": 1536,
-   "height": 1024,
-   "layer": "ui",
-   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
-  },
-  {
    "key": "cu_gray_sedan_birdbook",
    "type": "image",
    "file": "closeups/cu_gray_sedan_birdbook.png",
@@ -13103,6 +13094,246 @@
    "height": 1024,
    "layer": "ui",
    "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。"
+  },
+  {
+   "key": "ui_arcade_cabinet",
+   "type": "image",
+   "file": "ui/ui_arcade_cabinet.png",
+   "width": 543,
+   "height": 1336,
+   "layer": "ui",
+   "note": "D1 街机机箱 + CRT 屏幕框（透明 PNG，屏幕区域是透明孔洞，把游戏 canvas 放在下面）。screen = 屏幕孔洞在本图里的像素矩形",
+   "screen": {
+    "x": 135,
+    "y": 238,
+    "w": 273,
+    "h": 403
+   }
+  },
+  {
+   "key": "spr_arcade_rocket",
+   "type": "spritesheet",
+   "file": "sprites/spr_arcade_rocket.png",
+   "width": 384,
+   "height": 64,
+   "layer": "ui",
+   "note": "D1 街机小游戏精灵表（8-bit 粗像素，故意和主画风不同）：6 格 64×64，顺序 火箭 / 零件 / 陨石 / 爆炸 1 / 爆炸 2 / 爆炸 3，透明底，居中",
+   "frame": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  {
+   "key": "ui_arcade_attract",
+   "type": "image",
+   "file": "ui/ui_arcade_attract.png",
+   "width": 480,
+   "height": 640,
+   "layer": "ui",
+   "note": "D1 街机开机画面，480×640（120×160 像素格放大 4 倍），粗像素风，3:4 竖屏，图里没有字（程序叠标题 / 分数）"
+  },
+  {
+   "key": "ui_arcade_gameover",
+   "type": "image",
+   "file": "ui/ui_arcade_gameover.png",
+   "width": 480,
+   "height": 640,
+   "layer": "ui",
+   "note": "D1 街机结束画面，480×640（120×160 像素格放大 4 倍），粗像素风，3:4 竖屏，图里没有字（程序叠标题 / 分数）"
+  },
+  {
+   "key": "icon_arcade_medal_dust",
+   "type": "image",
+   "file": "icons/icon_arcade_medal_dust.png",
+   "width": 160,
+   "height": 160,
+   "layer": "ui",
+   "note": "D1 街机纪念章 吃灰奖，160×160 透明底"
+  },
+  {
+   "key": "icon_arcade_medal_full",
+   "type": "image",
+   "file": "icons/icon_arcade_medal_full.png",
+   "width": 160,
+   "height": 160,
+   "layer": "ui",
+   "note": "D1 街机纪念章 满载奖，160×160 透明底"
+  },
+  {
+   "key": "icon_arcade_medal_empty",
+   "type": "image",
+   "file": "icons/icon_arcade_medal_empty.png",
+   "width": 160,
+   "height": 160,
+   "layer": "ui",
+   "note": "D1 街机纪念章 空手奖，160×160 透明底"
+  },
+  {
+   "key": "ui_payphone_dialpad",
+   "type": "image",
+   "file": "ui/ui_payphone_dialpad.png",
+   "width": 767,
+   "height": 1190,
+   "layer": "ui",
+   "note": "D2 1984 年公用电话金属拨号面板，透明底；12 个按键面是空白（数字由程序叠）。keys = 12 个按键的像素矩形，顺序 1 2 3 / 4 5 6 / 7 8 9 / * 0 #",
+   "keys": [
+    {
+     "x": 111,
+     "y": 309,
+     "w": 143,
+     "h": 137
+    },
+    {
+     "x": 309,
+     "y": 310,
+     "w": 144,
+     "h": 136
+    },
+    {
+     "x": 509,
+     "y": 310,
+     "w": 144,
+     "h": 136
+    },
+    {
+     "x": 111,
+     "y": 499,
+     "w": 143,
+     "h": 137
+    },
+    {
+     "x": 309,
+     "y": 498,
+     "w": 144,
+     "h": 138
+    },
+    {
+     "x": 509,
+     "y": 499,
+     "w": 144,
+     "h": 137
+    },
+    {
+     "x": 111,
+     "y": 688,
+     "w": 143,
+     "h": 137
+    },
+    {
+     "x": 309,
+     "y": 688,
+     "w": 144,
+     "h": 137
+    },
+    {
+     "x": 509,
+     "y": 688,
+     "w": 144,
+     "h": 137
+    },
+    {
+     "x": 111,
+     "y": 877,
+     "w": 143,
+     "h": 138
+    },
+    {
+     "x": 309,
+     "y": 878,
+     "w": 144,
+     "h": 137
+    },
+    {
+     "x": 509,
+     "y": 877,
+     "w": 144,
+     "h": 138
+    }
+   ]
+  },
+  {
+   "key": "st_inspect_main_street_phone_booth_idle",
+   "type": "image",
+   "file": "states/st_inspect_main_street_phone_booth_idle.png",
+   "width": 128,
+   "height": 192,
+   "layer": "real",
+   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图：idle 静止 / ring_a 左倾 + 窗亮 + 抖动线 / ring_b 右倾；128×192，底边中点 = 电话亭底，程序交替 ring_a / ring_b 做抖动。背景里电话亭底边比 (13,5) 格下沿低约 16 px、中心偏左约 15 px，用 origin 校正",
+   "display": {
+    "w": 32,
+    "h": 48
+   },
+   "origin": [
+    0.617,
+    0.75
+   ]
+  },
+  {
+   "key": "st_inspect_main_street_phone_booth_ring_a",
+   "type": "image",
+   "file": "states/st_inspect_main_street_phone_booth_ring_a.png",
+   "width": 128,
+   "height": 192,
+   "layer": "real",
+   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图：idle 静止 / ring_a 左倾 + 窗亮 + 抖动线 / ring_b 右倾；128×192，底边中点 = 电话亭底，程序交替 ring_a / ring_b 做抖动。背景里电话亭底边比 (13,5) 格下沿低约 16 px、中心偏左约 15 px，用 origin 校正",
+   "display": {
+    "w": 32,
+    "h": 48
+   },
+   "origin": [
+    0.617,
+    0.75
+   ]
+  },
+  {
+   "key": "st_inspect_main_street_phone_booth_ring_b",
+   "type": "image",
+   "file": "states/st_inspect_main_street_phone_booth_ring_b.png",
+   "width": 128,
+   "height": 192,
+   "layer": "real",
+   "note": "D8 主街电话亭（物件 inspect_main_street_phone_booth，格 (13,5)）状态图：idle 静止 / ring_a 左倾 + 窗亮 + 抖动线 / ring_b 右倾；128×192，底边中点 = 电话亭底，程序交替 ring_a / ring_b 做抖动。背景里电话亭底边比 (13,5) 格下沿低约 16 px、中心偏左约 15 px，用 origin 校正",
+   "display": {
+    "w": 32,
+    "h": 48
+   },
+   "origin": [
+    0.617,
+    0.75
+   ]
+  },
+  {
+   "key": "icon_touch_interact_hand",
+   "type": "image",
+   "file": "icons/icon_touch_interact_hand.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "触屏互动键亮态图标（手形：可互动 / 对话），128×128 透明底，深褐描边（#34302c）+ 奶白填色 + 琥珀高光，配现有 .tc-btn 的奶白圆键"
+  },
+  {
+   "key": "icon_touch_interact_lens",
+   "type": "image",
+   "file": "icons/icon_touch_interact_lens.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "触屏互动键亮态图标（放大镜：可调查），128×128 透明底，深褐描边（#34302c）+ 奶白填色 + 琥珀高光，配现有 .tc-btn 的奶白圆键"
+  },
+  {
+   "key": "cu_gray_phone_numbers",
+   "type": "image",
+   "file": "closeups/cu_gray_phone_numbers.png",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #59 特写 / 过场插图 / 线索卡（用户画图接口出图，清单 docs/story/closeup_art_list.md）。在 DOM 界面里显示，没有 display。；2026-12-04 重画：便签纸完全空白，text_area = 空白便签在 1536×1024 图里的像素矩形，程序往里叠号码文字",
+   "text_area": {
+    "x": 1005,
+    "y": 245,
+    "w": 233,
+    "h": 294
+   }
   }
  ],
  "named_frames": {
