@@ -614,3 +614,11 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **by_char 的专属台词显示成该角色说的**（对白框带名字和头像）；repeat 和原文仍是旁白。原因：剧情的 by_char 都是第一人称（如琼说"我早说过……"），旁白框显示会分不清是谁。规则在 `inspectVariantSpeaker`。
 - 回顾里 `cu_forest_floodlight_wire`、`cu_outskirts_dark_pool` 还没画：单测改成"图要么有文件、要么在 `closeup_art_list.md` 里待画"，缺图时只显示文字（截图确认居中排版正常）。
 - 回顾时长（不按键、自动翻页）：flag 全满 11 页约 62 s；三张带 `requires_flag` 的都没触发时 8 页约 44 s。
+
+## 本地程序会话 · 互动第一批（2026-12-04，分支 `claude/code-interactions`，从 main e9a9797 开）
+
+### 第 1 块：特写图加载（GDD #64 第 4 条）
+- **格式**：`public/assets/closeups/` 每张 PNG 旁边多一张同名 WebP（质量 82、尺寸不变）。64 张 PNG 共 52.4 MB → WebP 7.3 MB（单张约 70–110 KB）。PNG 留作后备：`.webp` 加载失败自动退回 `.png`，再失败按"图还没画"处理。
+- **转换**：`python src/tools/closeups_webp.py`（PIL，只转新的或比 PNG 新的；`--force` 全部重转）。**美术用 `cu.py fit` 出新图后要跑一次**，单测 `closeup_webp.test.ts` 会检查每张 PNG 都有 WebP、manifest 里特写条目都指向 `.webp`（`cu.py` 现在写的是 `.png`，美术改脚本或出图后手动改一下）。
+- **预取**：`loadMap` 后 0.8 s，把这张图上所有物件对应的特写图按顺序逐张后台加载（`prefetchCloseups`，`new Image()`，结果缓存）。开机加载量不变（特写仍不进 Phaser 队列）。
+- **弹出**：`CloseupModal` 先只显示暗底；图在 300 ms 内到了 → 整张卡（图 + 字）一起淡入；超时 → 先淡入文字卡，图位按比例空着（cu_/cg_ 3:2，card_/photo_ 1:1），图到了原地淡入，卡片不跳；图不存在 → 纯文字卡。

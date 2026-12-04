@@ -26,7 +26,7 @@ import { Director } from '../story/director';
 import { LayerTransition } from '../game/layer_fx';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
-import { CloseupModal } from '../ui/closeup';
+import { CloseupModal, prefetchCloseups } from '../ui/closeup';
 import { RecapModal, recapSteps } from '../ui/recap';
 import { inspectCountVar, inspectVariantSpeaker, pickInspectText } from '../story/inspect_variants';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
@@ -315,6 +315,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.aim = null; this.channel = null; this.hold = null; this.peek = null;
     const parsed = parseTiledMap(raw, mapId);
     this.world = new WorldMap(this, parsed, this.state);
+    // 后台预取本图调查点的特写图（GDD #64），等进图转场过去再发，不和地图加载抢带宽
+    const cuNames = [...this.world.objects.keys()].map((id) => DATA.closeups[id]?.image).filter((n): n is string => !!n);
+    window.setTimeout(() => prefetchCloseups(cuNames), 800);
     const w = this.world;
 
     // 叠影：带 requires_flag 的在 flag 满足时才生成（关卡 README §4-2）

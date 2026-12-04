@@ -161,7 +161,13 @@ body.touch-ui .hud-cluebadge { right: calc(var(--z) * 20px); top: calc(var(--z) 
 .menu.clueboard .desc { white-space: pre-line; }
 
 /* 特写图、过场插图、线索卡配图（GDD #59） */
-.closeup { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.72); z-index: 40; pointer-events: auto; animation: cu-in 0.25s ease-out; }
+.closeup { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.72); z-index: 40; pointer-events: auto; animation: cu-bg 0.2s ease-out; }
+@keyframes cu-bg { from { background: rgba(0, 0, 0, 0); } }
+/* GDD #64：卡片等图到了（或等满 300 ms）才整体淡入；超时时图位先空着，图到了单独淡入 */
+.closeup .cu-card { opacity: 0; }
+.closeup .cu-card.cu-in { animation: cu-in 0.25s ease-out forwards; }
+.closeup .cu-img { opacity: 0; transition: opacity 0.3s ease-out; height: calc(var(--z) * 130px); width: auto; max-width: calc(var(--z) * 222px); object-fit: contain; }
+.closeup .cu-img.cu-img-in { opacity: 1; }
 @keyframes cu-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
 .cu-card { background: #efe6d0; color: #2a241b; padding: calc(var(--z) * 4px); box-shadow: 0 calc(var(--z) * 2px) calc(var(--z) * 10px) rgba(0,0,0,0.7); transform: rotate(-1.2deg); max-width: calc(var(--z) * 230px); text-align: center; }
 .cu-card.noimg { padding: calc(var(--z) * 8px) calc(var(--z) * 10px); min-width: calc(var(--z) * 120px); }
