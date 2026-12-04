@@ -96,3 +96,13 @@ describe('有叠字的特写：放大时对准叠字', () => {
     expect(f.w).toBe(600); expect(f.x).toBe(100); expect(f.y).toBe(100);
   });
 });
+
+describe('暗面布景：现实层电话亭在暗面也画出 _dark 图', () => {
+  it('只在物件不属于当前视图、视图是暗面、且有 _dark 图时', async () => {
+    const { darkScenery } = await import('../game/inspect_hint');
+    expect(darkScenery(false, 'layer_dark', true)).toBe(true);
+    expect(darkScenery(false, 'layer_dark', false)).toBe(false); // 没有暗面图的现实物件照旧不画
+    expect(darkScenery(true, 'layer_dark', true)).toBe(false); // 本来就在暗面：走正常逻辑
+    expect(darkScenery(false, 'layer_real', true)).toBe(false);
+  });
+});

@@ -88,6 +88,14 @@ export function inspectMarks(shown: boolean, stateTex: boolean, bang: boolean): 
   return { sprite: shown && (stateTex || bang), bang: shown && stateTex && bang };
 }
 
+/**
+ * 暗面布景：只在现实层的调查点（如主街电话亭）有 _dark 状态图时，暗面视图里也把图画出来，当布景用——
+ * 不画"!"、不能互动（背景里已经不画这件东西，全靠状态图）。
+ */
+export function darkScenery(existsInView: boolean, view: string, hasDarkTex: boolean): boolean {
+  return !existsInView && view === 'layer_dark' && hasDarkTex;
+}
+
 // ── 自言自语（barks.json） ──
 export interface BarkDef { text: string; char?: string; /** 隔 follow_delay_ms 毫秒（默认 2000）再冒的第二句 */ follow?: string; follow_delay_ms?: number }
 export const BARK_RADIUS = 32;

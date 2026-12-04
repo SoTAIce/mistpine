@@ -9,7 +9,7 @@ import { DATA } from '../data';
 import { HALF_TILE, TILE, bgKeys, bgTestForced, displaySize, px, texScale } from '../core/units';
 import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
 import { npcPose, propFacing } from './facing';
-import { inspectMarks } from './inspect_hint';
+import { darkScenery, inspectMarks } from './inspect_hint';
 import type { Facing } from '../types/data';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
@@ -260,6 +260,7 @@ export class WorldMap {
     let tex = 'obj_inspect';
     let visible = this.existsIn(o, view) && this.isRevealed(o);
     const base = visible;
+    const scenery = t === 'inspect' && this.isRevealed(o) && darkScenery(this.existsIn(o, view), view, !!this.inspectStateTex(o, view)?.endsWith('_dark'));
     let bangWant = false;
     switch (t) {
       case 'gate': tex = view === 'layer_dark' ? 'obj_gate_dark' : o.s.state === 'open' || o.s.state === 'unstable' ? 'obj_gate' : 'obj_gate_broken'; break;
@@ -275,7 +276,7 @@ export class WorldMap {
       case 'pebble_pile': tex = 'obj_pebble_pile'; break;
       case 'noise_target': tex = 'obj_noise_target'; break;
       // 调查点：有自己的状态图（D5 擦拭 / 翻页 / 开合，st_<id>_<state>）就一直显示它，否则按分级决定画不画"!"
-      case 'inspect': tex = 'obj_inspect'; bangWant = this.bangFor ? this.bangFor(o) : true; visible = inspectMarks(base, this.inspectStateTex(o, view) !== null, bangWant).sprite; break;
+      case 'inspect': tex = 'obj_inspect'; bangWant = this.bangFor ? this.bangFor(o) : true; visible = inspectMarks(base, this.inspectStateTex(o, view) !== null, bangWant).sprite || scenery; break;
       case 'npc': tex = sp.texture.key; break;
       case 'device': tex = 'obj_device'; break;
       case 'door_locked': tex = o.s.open ? 'obj_door_open' : 'obj_door_closed'; break;
