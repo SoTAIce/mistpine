@@ -9,9 +9,10 @@
 
 > **0.15 本地总控（2026-12-03 晚）⚠ 最新，冲突时以这里为准**
 > - **main = 0959151**，用户同意后依次合入：新画风分支（0ab3956，含 P2/P3/P5、骑车、特写）→ 剧情审稿 + 12 条彩蛋特写文字卡（6655315，记录 `docs/story/review_p5_quips.md`）→ 机制文档 `mech-puzzles` → 连错线吐槽不让当前角色说 + 第二批 12 张特写图（eafa3c7）→ 格雷家餐桌改美式餐具（0959151）。
-> - **分支已清理**：远端只剩 `main`、`claude/code-ch1-polish`（有 #43/#44、底片曝光过场、弹弓锁定等未进 main 的功能，待程序评估）、`claude/code-v3-background-57c440`（已全部进 main，等用户确认云端不再用再删）。旧样张和旧关卡 WIP 存为标签 `archive/art-style-c-mockup`、`archive/level-ch1-polish`。**以后新活一律从 main 开新分支。**
+> - **分支已清理**：远端只剩 `main`、`claude/code-v3-background-57c440`（已全部进 main，等用户确认云端不再用再删）。旧样张和旧关卡 WIP 存为标签 `archive/art-style-c-mockup`、`archive/level-ch1-polish`。**以后新活一律从 main 开新分支。**
 > - **出图规矩**：出图清单每张附英文描述，物件具体、注明 80 年代美国小镇，美术直接用，不再从中文转译（`closeup_art_list.md` 开头）。
-> - **还没做**：① 还有 7 个"!"点没特写（gray_garage_cellophane/tray、hardware_bulbs、forest_floodlight_wire、forest_dark_booth_wall、outskirts_dark_pool/pump_house）；② "多次调查换台词 / 角色专属吐槽"需要程序加机制，待用户试玩后决定；③ 谜题 P1/P4/P6 做不做、主线约 33.5 min 是否接受，待用户定；④ `inspect_forest_floodlight_wire` 地图兜底文字是旧句（运行时已被新对白覆盖），关卡下次改地图时同步；⑤ 本文件第 6 节"音效完全没做"已过时，代码里已有合成音效和音乐（`src/audio/`）。
+> - **更新（同晚，GDD #63）**：main = 27d147f，合入 `code-ch1-final`（调查变体 15 条、第一章结尾回顾 9 张、从 code-ch1-polish 捡回 5 项，含剧情版数据）和 `art-closeups-3`（最后 7 张特写，40 个"!"点全有特写）。P1/P4/P6 不做。`code-ch1-polish` 已存标签 `archive/code-ch1-polish` 后删除，远端只剩 `main` 和 `claude/code-v3-background-57c440`。取舍表见 `code_handover.md` 末尾。**下一步：用户线上试玩。**
+> - 本文件第 6 节"音效完全没做"已过时，代码里已有合成音效和音乐（`src/audio/`）。
 > - 本地现役会话：程序 code-p5（Opus，工作区 `code-local`）、美术 art-closeups（Sonnet，工作区 `code-v3-background-57c440`）。
 
 > **本地程序会话（2026-12-03 第二轮）**：合并美术 `claude/art-ride-closeups`（e2b5640：全部特写和线索卡图、谜题状态图、学校 7 扇门板、体育馆铃）；`OWN_STATE` 加开关 on/off/broken 和噪音目标 idle/ring（打响后 1 s），铃图上移一格挂到墙上；**特写、线索卡图不再开机进 Phaser 加载队列**（原来 33 MB 全在开机加载），开机加载约 83.6 MB（main 81.7 MB，新状态图和门板只多约 0.24 MB，大头仍是 75 MB 背景）。浏览器验证了门板开关、铃、车库三件、电闸 broken/on、探照灯杆。
