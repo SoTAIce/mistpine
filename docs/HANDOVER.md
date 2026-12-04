@@ -12,6 +12,7 @@
 > - **分支已清理**：远端只剩 `main`、`claude/code-v3-background-57c440`（已全部进 main，等用户确认云端不再用再删）。旧样张和旧关卡 WIP 存为标签 `archive/art-style-c-mockup`、`archive/level-ch1-polish`。**以后新活一律从 main 开新分支。**
 > - **出图规矩**：出图清单每张附英文描述，物件具体、注明 80 年代美国小镇，美术直接用，不再从中文转译（`closeup_art_list.md` 开头）。
 > - **更新（同晚，GDD #63）**：main = 27d147f，合入 `code-ch1-final`（调查变体 15 条、第一章结尾回顾 9 张、从 code-ch1-polish 捡回 5 项，含剧情版数据）和 `art-closeups-3`（最后 7 张特写，40 个"!"点全有特写）。P1/P4/P6 不做。`code-ch1-polish` 已存标签 `archive/code-ch1-polish` 后删除，远端只剩 `main` 和 `claude/code-v3-background-57c440`。取舍表见 `code_handover.md` 末尾。**下一步：用户线上试玩。**
+> - **待办（用户 2026-12-04 提，暂不做）**：按键换绑。玩家能在设置里自己改键（键盘绑定已在 `input` 数据里，可从那里接 UI 并存 localStorage）。等用户说开始再派程序。
 > - 本文件第 6 节"音效完全没做"已过时，代码里已有合成音效和音乐（`src/audio/`）。
 > - 本地现役会话：程序 code-p5（Opus，工作区 `code-local`）、美术 art-closeups（Sonnet，工作区 `code-v3-background-57c440`）。
 
