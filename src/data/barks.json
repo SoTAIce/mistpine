@@ -1,5 +1,15 @@
 {
-  "_note": "靠近可选调查点时的自言自语（GDD §11 #64 第 5 条、interactions_design §2.2 第 ③ 层）。程序占位，剧情会整份替换。格式 { \"<inspect_id>\": { \"text\": \"…\", \"char\"?: \"<char_id>\" } }。第一次走到 2 格内说一句，头顶气泡，不暂停、不进对话记录；char 写了就只有这个角色是当前操作角色时才说。",
-  "inspect_gray_kitchen_table": { "text": "（占位）……三副餐具。" },
-  "inspect_school_police_tape": { "text": "（占位）警戒线还没撤。", "char": "char_theo" }
+ "_note": "靠近可选调查点时的自言自语（GDD §11 #64 第 5 条、interactions_design §2.2 第 ③ 层）。程序占位，剧情会整份替换。格式 { \"<inspect_id>\": { \"text\": \"…\", \"char\"?: \"<char_id>\" } }。第一次走到 2 格内说一句，头顶气泡，不暂停、不进对话记录；char 写了就只有这个角色是当前操作角色时才说。 以 egg_ 开头的键是彩蛋气泡，不挂调查点：egg_hide_felix = 菲利克斯躲满 20 秒（E8），then 是 2 秒后的第二句。",
+ "inspect_gray_kitchen_table": {
+  "text": "（占位）……三副餐具。"
+ },
+ "inspect_school_police_tape": {
+  "text": "（占位）警戒线还没撤。",
+  "char": "char_theo"
+ },
+ "egg_hide_felix": {
+  "text": "（占位）……我要是卡在这儿出不去了怎么办。",
+  "then": "（占位）我没卡住，我是在思考。",
+  "char": "char_felix"
+ }
 }

@@ -641,3 +641,15 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **D6**：台球桌 `dice: 'flag_backroom_open_done'`。开场对白之后调查，台词说完弹"掷一下 d20 / 算了"；d20 滚 0.7 s 停在点数上。单次 20 / 1、连续三次 20 / 1 各播一段对白：`dlg_extra_dice_nat20`、`_nat1`、`_triple20`、`_triple1`。存 `vars.dice_n20` / `dice_n1`（连续计数）、`dice_rolls`、`dice_nat20`。
 - **D7**：后屋后门 22 px 内按 E 先记下时刻；0.45 s 内没有第二下就当普通的按（照常开门 / 查看，所以单按有 0.45 s 延迟，只限这扇门）。1.5 s 内三下 → `dlg_extra_knock_early`（`flag_ch1_escape_done` 之后是 `_late`），`vars.egg_knock` 计数。两下、停 0.5–1.4 s、再两下（E13）→ `dlg_extra_knock_22` + 道具 `item_arcade_token`（只给一次，`vars.egg_knock22`；之后再敲 toast"门后没有动静"）。
 - **对白占位**在 `src/data/placeholder/dialogue_extras.json`，剧情在 `src/data/dialogue/ch1/seg_extras.json` 写同 ID 就会覆盖。`item_arcade_token` 的描述也是占位，图标暂用胶卷图标。
+
+### 第 4 块：D1 街机《火箭回收》（含 E1–E4、E8）
+- 逻辑 `src/game/arcade.ts`（单测：计分、连击、结束条件、榜单、秘籍、纪念章），弹窗 `src/ui/arcade.ts`（72×96 粗像素 canvas 放大显示，文字用 DOM，机箱和屏幕框现在是 CSS 占位）。参数在 `ARC`（暂时写在代码里，需要时挪到 tuning.json）。
+- 进入：地图 `game: 'arcade'`。第一次调查先弹原来的特写卡（`once`，当"开机画面"），关掉进游戏；之后直接进游戏。`inspect_variants` 里街机的 repeat / by_char 台词现在不会出现了（G 级直接进小游戏），**要剧情决定改成别处用或删掉**。
+- 玩法：三条道，←/→（A/D、手柄方向）换道，触屏点屏幕左半 / 右半；零件 +10 × 连击倍数（每 5 连 +1，最高 ×4），漏接断连击；陨石掉命，3 条命；60 s 或命没了结束，越来越快。**数值没有按"熟练 1500、2400 要高连击"实测调过**，用户试玩后再调。
+- 榜单（E2）：第 1 名 `▓▓▓` 2400（以斯拉），2–9 名 `F.R` 2200→800，第 10 名永远 `ZZZ 睡着了`；玩家进前 9 时输入三个字母（默认 AAA，↑↓ 换字母、←→ 换位、E 确定）。存 `vars.arcade_board`（JSON）、`arcade_best`、`arcade_plays`。
+- 秘籍（E1）：缩写输入 `EZR` → 之后火箭变成纸飞机（`vars.egg_ezr`），关街机后播 `dlg_extra_arcade_ezr`。没有任何实用效果。
+- 榜首彩蛋：一局超过 2400 → 结算写"涂改液底下好像露出了一行字"，关街机后播 `dlg_extra_arcade_top`（`vars.egg_arcade_top`），榜上以斯拉那行加 ✎。G3"第四面墙一句话可关"：现在这句只在这一处，由剧情写在这段对白里；要做开关再说。
+- 最快纪录（E4）：通关条件 = 一局接满 20 个零件，记用时；默认"00:41 ─ 匿名"，破纪录且进榜时换成玩家缩写（`arcade_fastest` / `arcade_fastest_name`）。
+- 纪念章（E3）：吃灰奖（连续三局零分）、满载奖（接满 20）、空手奖（一个没接），结算页显示，存 `vars.arcade_badge_dust/full/empty`。小章图等美术。
+- 音效：借用现有 UI 音（接到 `ui_move`、撞到 `d20_fail`、开始 `ui_confirm`、结束 `ui_cancel`、纪念章 / 彩蛋 `d20_success`）。
+- **E8**：菲利克斯当前操作、躲满 20 s → 头顶气泡两句（`barks.json` 的 `egg_hide_felix`，`then` 是 2 s 后的第二句），只一次（`vars.egg_hide_felix`）。E5–E7 是纯台词（变体 / 自言自语 / 对话），等剧情写；E6 是"靠近奥蒂斯巡逻线"的自言自语，现有自言自语只挂调查点，要做的话关卡得在那里放一个 H/O 点。

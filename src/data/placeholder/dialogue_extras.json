@@ -77,6 +77,26 @@
      "next": null
     }
    }
+  },
+  "dlg_extra_arcade_top": {
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "speaker": "narrator",
+     "text": "（占位）涂改液底下露出以斯拉的一行字。",
+     "next": null
+    }
+   }
+  },
+  "dlg_extra_arcade_ezr": {
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "speaker": "narrator",
+     "text": "（占位）屏幕闪了一下。火箭变成了一只纸飞机。",
+     "next": null
+    }
+   }
   }
  }
 }

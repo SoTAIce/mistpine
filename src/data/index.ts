@@ -235,7 +235,7 @@ export function validateData(data: GameData = DATA): string[] {
   }
   // 自言自语（GDD #64）
   for (const [id, b] of Object.entries(data.barks)) {
-    if (!inspectIds.has(id)) warnings.push(`自言自语 ${id}：地图上没有这个 inspect 物件`);
+    if (!id.startsWith('egg_') && !inspectIds.has(id)) warnings.push(`自言自语 ${id}：地图上没有这个 inspect 物件`);
     if (b.char && !data.characters[b.char]) warnings.push(`自言自语 ${id}：未知角色 ${b.char}`);
     if (typeof b.text !== 'string' || !b.text) warnings.push(`自言自语 ${id}：缺 text`);
   }

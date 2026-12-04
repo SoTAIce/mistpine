@@ -1,0 +1,199 @@
+// D1 后屋街机《火箭回收》（GDD §11 #64）的弹窗：标题 → 一局 → 结算（纪念章、榜首彩蛋）→ 输入缩写 → 榜单。
+// 游戏画面是 72×96 的粗像素 canvas（CSS 放大、不平滑），文字用 DOM。美术的机箱 / 精灵表到了再换（arcade_cabinet、arcade_sprites）。
+import type { InputMap } from '../core/input';
+import type { Modal, ModalStack } from './modals';
+import { h } from './dom';
+import {
+  ARC, ARC_H, ARC_W, BADGE_DESC, BADGE_NAME, DEFAULT_FASTEST, EZRA_TOP, badgesFor, boardRows, cleanInitials, fmtTime, isCheat, laneX, makesBoard, newGame, stepGame,
+  type ArcState, type Badge, type BoardRow,
+} from '../game/arcade';
+
+/** 存档读写（GameState.vars）和事件回调 */
+export interface ArcadeHost {
+  get(k: string): number | string | undefined;
+  set(k: string, v: number | string): void;
+  sfx(id: 'catch' | 'hit' | 'over' | 'start' | 'move' | 'good'): void;
+  /** 关掉街机后要播的对白（榜首彩蛋、秘籍） */
+  after(dialogue: string): void;
+}
+
+type Phase = 'title' | 'play' | 'result' | 'entry' | 'board';
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+export class ArcadeModal implements Modal {
+  el: HTMLElement;
+  private cv: HTMLCanvasElement;
+  private cx: CanvasRenderingContext2D | null;
+  private top: HTMLElement;
+  private bottom: HTMLElement;
+  private phase: Phase = 'title';
+  private g: ArcState = newGame();
+  private t = 0;
+  private moveQ = 0;
+  private prevAxis = { x: 0, y: 0 };
+  private entry = { s: ['A', 'A', 'A'], i: 0 };
+  private resultLines: string[] = [];
+  private pending: string[] = [];
+  private flash = 0;
+
+  constructor(private stack: ModalStack, private host: ArcadeHost, private rnd = Math.random) {
+    this.cv = h('canvas', { class: 'arc-cv', width: String(ARC_W), height: String(ARC_H) }) as HTMLCanvasElement;
+    this.cx = this.cv.getContext('2d');
+    this.top = h('div', { class: 'arc-top' });
+    this.bottom = h('div', { class: 'arc-bottom' });
+    this.el = h('div', { class: 'closeup arcade' }, h('div', { class: 'arc-cab' }, h('div', { class: 'arc-marquee' }, '火 箭 回 收'), this.top, h('div', { class: 'arc-screen' }, this.cv), this.bottom));
+    // 触屏：点屏幕左半 / 右半换道；其他阶段点一下 = E
+    this.cv.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (this.phase === 'play') { const r = this.cv.getBoundingClientRect(); this.moveQ = e.clientX < r.left + r.width / 2 ? -1 : 1; }
+      else this.confirm();
+    });
+    this.el.addEventListener('pointerdown', (e) => { if (e.target === this.el) { e.stopPropagation(); this.exit(); } });
+    this.render();
+  }
+
+  private get playerRows(): BoardRow[] {
+    try { const v = this.host.get('arcade_board'); return typeof v === 'string' ? JSON.parse(v) : []; } catch { return []; }
+  }
+  private num(k: string): number { return Number(this.host.get(k) ?? 0); }
+  private get plane(): boolean { return !!this.host.get('egg_ezr'); }
+
+  private start(): void { this.g = newGame(); this.phase = 'play'; this.t = 0; this.host.sfx('start'); this.render(); }
+  private exit(): void { this.stack.close(this); }
+  onClose(): void { for (const d of this.pending) this.host.after(d); }
+
+  /** 一局结束：记分、纪念章、最快纪录、榜首彩蛋 */
+  private finish(): void {
+    const g = this.g, H = this.host;
+    H.set('arcade_plays', this.num('arcade_plays') + 1);
+    if (g.score > this.num('arcade_best')) H.set('arcade_best', g.score);
+    const zero = g.score === 0 ? this.num('arcade_zero') + 1 : 0;
+    H.set('arcade_zero', zero);
+    const have = new Set<Badge>((['dust', 'full', 'empty'] as Badge[]).filter((b) => H.get(`arcade_badge_${b}`)));
+    const lines = [`得分 ${g.score}　接到零件 ${g.caught}`];
+    for (const b of badgesFor(g, zero, have)) { H.set(`arcade_badge_${b}`, 1); lines.push(`🏅 纪念章：${BADGE_NAME[b]}（${BADGE_DESC[b]}）`); H.sfx('good'); }
+    if (g.clearT !== null && g.clearT < Number(H.get('arcade_fastest') ?? DEFAULT_FASTEST.sec)) { H.set('arcade_fastest', Math.round(g.clearT * 10) / 10); lines.push(`⏱ 最快满载 ${fmtTime(g.clearT)}！`); }
+    if (g.score > EZRA_TOP && !H.get('egg_arcade_top')) { H.set('egg_arcade_top', 1); lines.push('涂改液底下，好像露出了一行字……'); this.pending.push('dlg_extra_arcade_top'); }
+    this.resultLines = lines;
+    this.phase = 'result';
+    this.render();
+  }
+
+  private confirm(): void {
+    switch (this.phase) {
+      case 'title': this.start(); break;
+      case 'result':
+        if (makesBoard(this.playerRows, this.g.score)) { this.phase = 'entry'; this.entry = { s: ['A', 'A', 'A'], i: 0 }; }
+        else this.phase = 'board';
+        this.render(); break;
+      case 'entry': {
+        if (this.entry.i < 2) { this.entry.i++; this.render(); break; }
+        const name = cleanInitials(this.entry.s.join(''));
+        const rows = [...this.playerRows, { name, score: this.g.score }];
+        this.host.set('arcade_board', JSON.stringify(rows.sort((a, b) => b.score - a.score).slice(0, 9)));
+        if (this.g.clearT !== null && Number(this.host.get('arcade_fastest') ?? 999) === Math.round(this.g.clearT * 10) / 10) this.host.set('arcade_fastest_name', name);
+        // E1 秘籍：输入 E Z R → 之后的火箭换成纸飞机（没有任何实用效果）
+        if (isCheat(name) && !this.host.get('egg_ezr')) { this.host.set('egg_ezr', 1); this.host.sfx('good'); this.pending.push('dlg_extra_arcade_ezr'); }
+        this.phase = 'board'; this.render(); break;
+      }
+      case 'board': this.start(); break;
+      default: break;
+    }
+  }
+
+  update(inp: InputMap, dt: number): void {
+    this.t += dt;
+    const ax = inp.axis();
+    const edgeX = ax.x !== 0 && Math.sign(ax.x) !== Math.sign(this.prevAxis.x) ? Math.sign(ax.x) : 0;
+    const edgeY = ax.y !== 0 && Math.sign(ax.y) !== Math.sign(this.prevAxis.y) ? Math.sign(ax.y) : 0;
+    this.prevAxis = { x: ax.x, y: ax.y };
+    if (inp.justDown('cancel') || inp.justDown('pause')) {
+      if (this.phase === 'play') { this.g.over = true; this.finish(); } else this.exit();
+      return;
+    }
+    if (this.phase === 'play') {
+      const move = this.moveQ || edgeX;
+      this.moveQ = 0;
+      if (move) this.host.sfx('move');
+      stepGame(this.g, dt, move, this.rnd);
+      for (const e of this.g.ev) { if (e === 'catch' || e === 'hit') this.host.sfx(e); if (e === 'hit') this.flash = 0.25; }
+      this.flash = Math.max(0, this.flash - dt);
+      if (this.g.over) { this.host.sfx('over'); this.finish(); return; }
+      this.draw();
+      this.top.textContent = `分数 ${this.g.score}　${'♥'.repeat(Math.max(0, this.g.lives))}　×${Math.min(ARC.comboMax, 1 + Math.floor(this.g.combo / ARC.comboStep))}　${Math.max(0, Math.ceil(ARC.duration - this.g.t))}s`;
+      return;
+    }
+    if (this.phase === 'entry' && (edgeX || edgeY)) {
+      if (edgeX) this.entry.i = Math.max(0, Math.min(2, this.entry.i + edgeX));
+      if (edgeY) { const c = LETTERS.indexOf(this.entry.s[this.entry.i]); this.entry.s[this.entry.i] = LETTERS[(c - edgeY + LETTERS.length) % LETTERS.length]; }
+      this.render();
+    }
+    if (this.t > 0.25 && inp.justDown('interact')) this.confirm();
+  }
+
+  // ── 画面 ──
+  private draw(): void {
+    const c = this.cx;
+    if (!c) return;
+    c.fillStyle = this.flash > 0 ? '#3a0d12' : '#05060f';
+    c.fillRect(0, 0, ARC_W, ARC_H);
+    // 星星（随时间往下流）
+    c.fillStyle = '#6a6f9a';
+    for (let i = 0; i < 14; i++) { const y = (i * 37 + this.g.t * 18 * (1 + (i % 3))) % ARC_H; c.fillRect((i * 29) % ARC_W, Math.floor(y), 1, 1); }
+    // 道的分隔
+    c.fillStyle = '#141833';
+    for (let l = 1; l < ARC.lanes; l++) c.fillRect(Math.round((ARC_W / ARC.lanes) * l), 0, 1, ARC_H);
+    for (const o of this.g.objs) {
+      const x = laneX(o.lane), y = Math.round(o.y);
+      if (o.kind === 'part') { c.fillStyle = '#f2c94c'; c.fillRect(x - 3, y - 3, 6, 6); c.fillStyle = '#8a6a1c'; c.fillRect(x - 1, y - 1, 2, 2); }
+      else { c.fillStyle = '#7a6e66'; c.fillRect(x - 4, y - 3, 8, 6); c.fillRect(x - 3, y - 4, 6, 8); c.fillStyle = '#4a403a'; c.fillRect(x - 1, y - 2, 2, 2); }
+    }
+    const rx = laneX(this.g.lane), ry = ARC.rocketY;
+    if (this.plane) { c.fillStyle = '#f4f1e8'; c.beginPath(); c.moveTo(rx, ry - 6); c.lineTo(rx + 5, ry + 4); c.lineTo(rx, ry + 1); c.lineTo(rx - 5, ry + 4); c.closePath(); c.fill(); }
+    else {
+      c.fillStyle = '#e8e8f0'; c.fillRect(rx - 2, ry - 5, 4, 9); c.fillStyle = '#d0453a'; c.fillRect(rx - 1, ry - 7, 2, 2); c.fillRect(rx - 4, ry + 1, 2, 3); c.fillRect(rx + 2, ry + 1, 2, 3);
+      if (Math.floor(this.t * 12) % 2) { c.fillStyle = '#ffb347'; c.fillRect(rx - 1, ry + 4, 2, 2); }
+    }
+  }
+
+  private drawText(lines: string[]): void {
+    const c = this.cx;
+    if (!c) return;
+    c.fillStyle = '#05060f'; c.fillRect(0, 0, ARC_W, ARC_H);
+    this.screenText.textContent = '';
+    this.screenText.append(...lines.map((l) => h('div', {}, l)));
+  }
+  private screenTextEl: HTMLElement | null = null;
+  private get screenText(): HTMLElement {
+    if (!this.screenTextEl) { this.screenTextEl = h('div', { class: 'arc-text' }); this.cv.parentElement?.append(this.screenTextEl); }
+    return this.screenTextEl;
+  }
+
+  private render(): void {
+    const best = this.num('arcade_best');
+    const fastest = Number(this.host.get('arcade_fastest') ?? DEFAULT_FASTEST.sec);
+    const fastName = String(this.host.get('arcade_fastest_name') ?? DEFAULT_FASTEST.name);
+    if (this.phase === 'play') { if (this.screenTextEl) this.screenTextEl.textContent = ''; this.bottom.textContent = '← → 换道（触屏点左右半屏）　Esc 结束'; return; }
+    if (this.phase === 'title') {
+      this.top.textContent = `最高分 ${best}`;
+      this.drawText(['火箭回收', '', '接住零件', '躲开陨石', '', '按 E 开始']);
+      this.bottom.textContent = 'E 开始　Esc 离开';
+    } else if (this.phase === 'result') {
+      this.top.textContent = 'GAME OVER';
+      this.drawText(this.resultLines);
+      this.bottom.textContent = 'E 继续';
+    } else if (this.phase === 'entry') {
+      this.top.textContent = '进榜了！输入缩写';
+      this.drawText([this.entry.s.map((ch, i) => (i === this.entry.i ? `[${ch}]` : ` ${ch} `)).join(''), '', '↑↓ 换字母', '←→ 换位置', 'E 确定']);
+      this.bottom.textContent = `得分 ${this.g.score}`;
+    } else {
+      const rows = boardRows(this.playerRows);
+      this.top.textContent = '最高分榜';
+      this.drawText([
+        ...rows.map((r, i) => `${String(i + 1).padStart(2, ' ')} ${r.name.padEnd(3, ' ')} ${r.who === 'zzz' ? '睡着了' : String(r.score).padStart(4, ' ')}${r.who === 'ezra' && this.host.get('egg_arcade_top') ? ' ✎' : ''}`),
+        `最快满载 ${fmtTime(fastest)} ─ ${fastName}`,
+      ]);
+      this.bottom.textContent = 'E 再来一局　Esc 离开';
+    }
+  }
+}

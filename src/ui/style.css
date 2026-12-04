@@ -206,3 +206,11 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .dice-num { font-size: calc(var(--z) * 26px); font-weight: bold; margin: calc(var(--z) * 4px) 0; font-family: Georgia, serif; }
 .dice-num.crit { color: #b8860b; }
 .dice-num.fumble { color: #8a2a2a; }
+
+/* D1 街机《火箭回收》（GDD #64）：机箱和屏幕框是占位 CSS，美术图到了再换 */
+.arcade .arc-cab { background: linear-gradient(#5a1f1a, #2a0f0c); border: calc(var(--z) * 2px) solid #1a0805; border-radius: calc(var(--z) * 6px) calc(var(--z) * 6px) calc(var(--z) * 2px) calc(var(--z) * 2px); padding: calc(var(--z) * 4px) calc(var(--z) * 6px); display: flex; flex-direction: column; align-items: center; box-shadow: 0 calc(var(--z) * 3px) calc(var(--z) * 10px) rgba(0,0,0,0.8); animation: cu-in 0.25s ease-out; }
+.arc-marquee { color: #ffd27a; font-weight: bold; letter-spacing: 0.3em; font-size: calc(var(--z) * 8px); text-shadow: 0 0 calc(var(--z) * 3px) #ff8a3a; margin-bottom: calc(var(--z) * 2px); }
+.arc-top, .arc-bottom { color: #f2e6c8; font-family: monospace; font-size: calc(var(--z) * 5px); min-height: calc(var(--z) * 7px); }
+.arc-screen { position: relative; border: calc(var(--z) * 3px) solid #111; border-radius: calc(var(--z) * 3px); background: #05060f; }
+.arc-cv { display: block; width: calc(var(--z) * 96px); height: calc(var(--z) * 128px); image-rendering: pixelated; }
+.arc-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9effa8; font-family: monospace; font-size: calc(var(--z) * 4.6px); line-height: 1.45; white-space: pre; text-shadow: 0 0 calc(var(--z) * 1.5px) #2aff5a; pointer-events: none; }

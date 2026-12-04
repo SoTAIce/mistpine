@@ -30,6 +30,7 @@ import { CloseupModal, prefetchCloseups } from '../ui/closeup';
 import { RecapModal, recapSteps } from '../ui/recap';
 import { inspectCountVar, inspectVariantSpeaker, pickInspectText } from '../story/inspect_variants';
 import { DiceModal } from '../ui/dice';
+import { ArcadeModal } from '../ui/arcade';
 import { classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
 import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
@@ -1165,6 +1166,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const a = this.active;
     this.candidate = this.findCandidate();
     this.updateInspectHints(dt);
+    this.updateHideEgg(dt);
     if (this.hold) {
       const o = this.world!.obj(this.hold.id);
       if (!this.inp.isDown('interact') || !o) { if (this.hold.kind === 'inspect') this.holdKeep.set(this.hold.id, this.hold.t); this.hold = null; }
@@ -1235,6 +1237,29 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.state.giveItem('item_arcade_token', 1);
   }
 
+  // ── D1 街机《火箭回收》（GDD #64、E1–E4） ──
+  openArcade(): void {
+    const sfx: Record<string, string> = { catch: 'ui_move', hit: 'd20_fail', over: 'ui_cancel', start: 'ui_confirm', good: 'd20_success' };
+    this.modals.push(new ArcadeModal(this.modals, {
+      get: (k) => this.state.getVar(k),
+      set: (k, v) => this.state.setVar(k, v),
+      sfx: (id) => { const c = sfx[id]; if (c) this.audio?.play(c, { bus: 'ui' }); },
+      after: (d) => this.time.delayedCall(0, () => this.startDialogue(d)),
+    }));
+  }
+
+  // ── E8 菲利克斯躲满 20 秒 ──
+  private hideEggT = 0;
+  private updateHideEgg(dt: number): void {
+    const a = this.active, b = DATA.barks.egg_hide_felix;
+    if (!b || !a.hidden || (b.char && a.id !== b.char) || this.state.getVar('egg_hide_felix')) { this.hideEggT = 0; return; }
+    this.hideEggT += dt;
+    if (this.hideEggT < 20) return;
+    this.state.setVar('egg_hide_felix', 1);
+    this.showBark(b.text, a.id);
+    if (b.then) { const t2 = b.then; window.setTimeout(() => { if (this.active.hidden) this.showBark(t2, a.id); }, 2600); }
+  }
+
   // ── D6 掷骰（GDD #64、E12） ──
   private openDiceMenu(): void {
     const menu: ListMenu = new ListMenu(this.modals, () => [
@@ -1293,6 +1318,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const seen = dlg && this.state.getVar(`seen_${dlg}`);
         // 调查变体（GDD #63）：第 2 次起按角色 / 次数换文字；次数存在 vars 里，随存档保存
         const prev = inspPrev;
+        // D1 街机：直接进小游戏（第一次先弹过特写卡"开机画面"）
+        if (p.game === 'arcade') { if (!o.s.done) w.setObj(o.def.id, { done: true }); this.openArcade(); break; }
         const variant = DATA.inspect_variants[o.def.id];
         const text = pickInspectText(p.text ? String(p.text) : undefined, variant, prev, a.id);
         // D5 翻页 / 开合：物件换状态（有 st_<id>_<状态> 图就显示）
