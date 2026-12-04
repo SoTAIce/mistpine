@@ -7,7 +7,21 @@
 
 > **本地程序会话（2026-12-03 晚，`claude/code-ch1-final`）**：GDD #63 的调查变体（第 2 次起按角色 / 次数换文字，次数存 `vars.insp_<id>`）和第一章结尾回顾幻灯片（`flag_ch1_complete` 后、"第一章 完"前）做完，两个 json 是程序占位，等剧情版替换；从 `code-ch1-polish` 捡回 #43、#44、底片曝光过场、跳段清理、北墙手电修正，晾挂底片旧瓦片精灵不要。取舍表见 `code_handover.md` 末尾。
 
-> **0.16 本地总控（2026-12-04，5 小时额度 67%，暂停）⚠ 最新，冲突时以这里为准**
+> **0.17 本地 → 云端交接（2026-12-03 洛杉矶时间）⚠ 最新，冲突时以这里为准；云端总控从这里接手**
+> - **时间一律写洛杉矶时间（PST，UTC−8）**，用户要求。本地 5 小时额度约 12-03 23:30 重置；本周额度 72%，约 12-07 重置。云端账号额度另算，仍按 70% 停工。
+> - **远端分支（全部已推送，各工作区无未提交改动）**：
+>   - `main` 7f16fef
+>   - `claude/code-interactions` 02c756f（程序主线，**已包含** `claude/art-interactions` 29d8c96 和 `claude/story-interactions-text` d0fdc3e）
+>   - `claude/mech-interactions-2` 6ab938f（机制文档，**没并进**程序分支，合 main 时一起合）
+>   - `claude/art-interactions`、`claude/story-interactions-text`：已在程序分支里，合 main 后可删（删分支要先问用户）。
+> - **云端剩余任务（按顺序）**：
+>   1. **程序（Opus）**：在 `claude/code-interactions` 上 `npm ci`、`npx vitest run`、`npm run build`，然后在浏览器里实测第一批互动，重点三处还没看过：① 电话亭来电 D8（触发、接听、挂断）；② 新挂接的对白（`dialogue/ch1/seg_extras.json`、`barks.json`、`phone_numbers.json` 录音）是否都能触发、没有缺 ID；③ 格雷家号码清单上叠字的位置。顺带过一遍：分级（只有 K 显示"!"、O 靠近微光、设置里 引导/全部/极简）、D5 擦拭、D6 掷骰、D7 敲暗号、D1 街机《火箭回收》（含排行榜输入 `E` `Z` `R` 彩蛋）、D2 拨号 555-01xx。问题直接修在这个分支，提交后马上推送。
+>   2. **总控**：把 `origin/claude/mech-interactions-2` 合进 `claude/code-interactions`（只有文档，应无冲突），复跑测试和构建，**问用户**后再合入 main；合完问用户能否删 `code-interactions`、`mech-interactions-2`、`art-interactions`、`story-interactions-text` 四个分支。
+>   3. 之后（用户说开始再做）：第二批互动（收音机、隐藏拍照点、探索日志、调试画面、片尾预览、加载提示、吉祥物"小雾团"、贴纸机），见 `docs/mechanics/interactions_design.md` 和 GDD #64；按键换绑仍是待办，暂不做。
+> - **云端没有的本地工具**：`img-gen` / agy 出图（要出图就把英文清单写进文档，等本地美术画）、本地 `.claude/launch.json` 预览。云端浏览器验证用 Vite dev server + Playwright 之类即可。
+> - 本地四个会话（code-p5、art-closeups、mech-interactions、story-interactions）已暂停，不会再动这些分支；云端可直接接手。
+>
+> **0.16 本地总控（2026-12-04，5 小时额度 67%，暂停）**
 > - **GDD #64 第一批互动改版进行中**。main = 13bebeb（特写转 WebP + 进图预取 + 图字一起淡入，用户要求先单独合入）。
 > - `origin/claude/code-interactions`（02c756f，程序 code-p5）：在 main 之上做了分级系统、D5/D6/D7、街机、拨号、来电，已合入剧情 `claude/story-interactions-text`（d0fdc3e）和美术 `claude/art-interactions`（29d8c96）。165 项测试和构建通过。**没做完的**：来电、新挂接的对白、格雷家号码叠字的位置还没在浏览器里实测（只截了街机机箱和拨号盘两张）。恢复后先让程序把这些在浏览器里验完，再交用户决定是否合入 main。
 > - `origin/claude/mech-interactions-2`（6ab938f，机制）：只有文档（systems §13/§14、data_schema、tuning 建议值），#14/#24 都定为 O，和原表一致。和程序分支一起合入 main。
