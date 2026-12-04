@@ -1,9 +1,11 @@
 // GDD §11 #63：调查变体、第一章结尾回顾
-import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DATA, validateData } from '../data';
 import { inspectCountVar, pickInspectText } from '../story/inspect_variants';
 import { recapHold, recapSteps, RECAP_HOLD_MIN } from '../ui/recap';
+
+// 只取文件名，不加载
+const closeupFiles = new Set(Object.keys(import.meta.glob('../../public/assets/closeups/*.png')).map((k) => k.split('/').pop()!.replace(/\.png$/, '')));
 
 describe('调查变体', () => {
   const v = { by_char: { char_june: '琼的吐槽' }, repeat: ['第二次', '第三次及以后'] };
@@ -63,6 +65,6 @@ describe('第一章结尾回顾', () => {
     const r = DATA.recap.ch1;
     expect(r?.slides.length).toBeGreaterThan(0);
     expect(validateData().filter((w) => w.includes('回顾'))).toEqual([]);
-    for (const s of r.slides) if (s.image) expect(existsSync(`public/assets/closeups/${s.image}.png`), s.image).toBe(true);
+    for (const s of r.slides) if (s.image) expect(closeupFiles.has(s.image), s.image).toBe(true);
   });
 });

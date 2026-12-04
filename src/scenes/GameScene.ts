@@ -23,6 +23,7 @@ import { dirToFacing } from '../game/facing';
 import { canSwitchAcross, crossGoers, strandedMembers } from '../game/party_rules';
 import { autoOffDue, echoArmed, lampPull, photoHighlighted, pickHintObjective, roomDarkAlpha } from '../game/puzzles';
 import { Director } from '../story/director';
+import { LayerTransition } from '../game/layer_fx';
 import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
 import { CloseupModal } from '../ui/closeup';
@@ -91,6 +92,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private channel: { t: number; total: number } | null = null;
   private hold: { id: string; t: number; need: number; noiseT: number } | null = null;
   private crossing = false;
+  /** 穿越过场（底片曝光后处理）；进行中时每帧推进 */
+  private layerFx: LayerTransition | null = null;
   private catching = false;
   private peek: { t: number } | null = null;
   private peekCooldown = 0;
@@ -156,6 +159,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   // ═════════════════════════════ 启动 ═════════════════════════════
   create(): void {
+    LayerTransition.register(this.game);
     this.state = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
     this.state.host = this;
     this.inp = new InputMap(this.input.keyboard!, DATA.bindings, debugAllowed());
@@ -223,6 +227,24 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.checkpoint = null;
     this.dlog.clear(); this.visitedMaps.clear();
     this.allMembers.forEach((m) => { m.battery = 100; m.mode = 'follow'; m.hidden = false; m.hide_spot_id = null; m.ability_cooldown = 0; m.flashlightLent = false; m.onBike = false; m.orderPath = []; });
+  }
+
+  /**
+   * 跳段/新游戏（Director.reset）：清掉上一段留下的补间、相机淡入淡出及其回调、穿越过场、穿越/被抓/转场标记、对讲机排队。
+   * 定时器和 HUD 提示由 resetState 清（jumpToSegment 里两者都会调）。被取消的过场 Promise 不再 resolve，Director 用 epoch 防止旧过场再动。
+   */
+  clearTransient(): void {
+    this.time.clearPendingEvents();
+    this.time.removeAllEvents();
+    this.tweens.killAll();
+    const cam = this.cameras.main;
+    cam.removeAllListeners(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE);
+    cam.removeAllListeners(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE);
+    cam.resetFX();
+    this.layerFx?.cancel(); this.layerFx = null;
+    this.crossing = false; this.catching = false; this.transitioning = false;
+    this.radioQueue = [];
+    this.hud.clearTransient();
   }
 
   /** 调试入口：测试地图 */
@@ -378,6 +400,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const dt = Math.min(delta, 50) / 1000 * this.timeScale;
     if (this.inp.justDown('debug')) this.debug.toggle();
     if (this.inp.justDown('dialogue_log') && this.canOpenOverlay() && !(this.modals.top instanceof LogModal)) { this.openLog(); this.render(); return; }
+    this.layerFx?.update(delta);
     this.hud.update(dt);
     this.updateMinimap(dt);
     this.updateTouch();
@@ -776,10 +799,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       if (Math.abs(diff) > (F.half_angle_deg * Math.PI) / 180) return 'none';
     }
-    const n = Math.ceil(d / 4);
+    // 遮挡检测的起点：一般是手的高度；贴着北墙站时手的高度落在墙格里，整条光线都会被判成被墙挡住，
+    // 这时改从脚下算（俯视角下墙挡的是地面上的光路）
+    const sy = this.world!.tileSolid(layer, Math.floor(a.x / TILE), Math.floor(oy / TILE)) ? a.y : oy;
+    const sdy = y - sy;
+    const n = Math.ceil(Math.hypot(dx, sdy) / 4);
     const ttx = Math.floor(x / TILE), tty = Math.floor(y / TILE);
     for (let i = 1; i < n; i++) {
-      const px = a.x + (dx * i) / n, py = oy + (dy * i) / n;
+      const px = a.x + (dx * i) / n, py = sy + (sdy * i) / n;
       const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE);
       if (ignoreTargetTile && tx === ttx && ty === tty) continue;
       if (this.world!.tileSolid(layer, tx, ty)) return 'none';
@@ -1221,10 +1248,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.setBike(false);
     a.flashlightOn = false;
     if (from === 'layer_dark') this.noise.emit(o.def.x, o.def.y, 'layer_dark', G.noise, 'gate');
-    const cam = this.cameras.main;
-    const half = (G.cross_time * 1000) / 2;
-    cam.fadeOut(half, from === 'layer_real' ? 20 : 255, from === 'layer_real' ? 0 : 255, from === 'layer_real' ? 0 : 255);
-    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+    const mid = () => {
       goers.forEach((m, i) => {
         m.layer = to;
         const q = w.nearestFree(to, { x: m.x + (i === 0 ? 0 : (i % 2 ? 1 : -1) * px(10)), y: m.y + (i === 0 ? 0 : px(8)) }, 3);
@@ -1235,15 +1259,26 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       else for (const mo of this.monsters) if (mo.state === 'CHASE') mo.brain.hear({ x: o.def.x, y: o.def.y }, false); // 目标设为红光点 → 到达后 SEARCH
       if (to === 'layer_dark' && !this.state.hasFlag('flag_first_cross')) this.state.setFlag('flag_first_cross');
       this.viewKey = '';
+    };
+    const end = () => {
+      this.crossing = false;
+      this.layerFx = null;
+      // 穿越本身不生成检查点（GDD §11 #43、slice_flow §4.1）：落点在检查点触发区里就按触发区设置，否则沿用上一个
+      this.updateTriggers();
+      this.director.onGateCrossed(o, to);
+    };
+    // 过场："底片曝光"后处理（src/game/layer_fx.ts）；不支持 WebGL 时退回相机淡入淡出
+    if (LayerTransition.supported(this)) {
+      this.layerFx = new LayerTransition(this, to === 'layer_dark', G.cross_time * 1000, mid, end);
+      return;
+    }
+    const cam = this.cameras.main;
+    const half = (G.cross_time * 1000) / 2;
+    cam.fadeOut(half, from === 'layer_real' ? 20 : 255, from === 'layer_real' ? 0 : 255, from === 'layer_real' ? 0 : 255);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      mid();
       cam.fadeIn(half);
-      cam.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => {
-        this.crossing = false;
-        // 落点有检查点触发区（如 cp_school_dark_entry）就用它；没有才用通用 ID
-        const before = this.checkpoint?.id;
-        this.updateTriggers();
-        if (this.checkpoint?.id === before && this.director.autoCheckpointOnCross(o, to)) this.setCheckpoint(`cp_${o.def.id}_${to === 'layer_dark' ? 'dark' : 'real'}`);
-        this.director.onGateCrossed(o, to);
-      });
+      cam.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, end);
     });
   }
 
@@ -1317,6 +1352,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (ab === 'ability_slingshot' && this.state.itemCount('item_pebble') <= 0) { this.hud.toast('没有石子了'); return; }
       const start = this.markedDeviceNearby() ?? { x: a.x + Math.cos(a.dir) * px(32), y: a.y + Math.sin(a.dir) * px(32) };
       this.aim = { ability: ab, x: start.x, y: start.y, snap: null };
+      // 弹弓自动锁定（GDD §11 #44、systems §2.3）：朝向 ±45° 内、射程内最近的可打目标，准星直接放上去
+      if (ab === 'ability_slingshot' && !this.markedDeviceNearby()) {
+        const lock = this.slingshotAutoLock();
+        if (lock) { this.aim.x = lock.x; this.aim.y = lock.y; this.aim.snap = lock; }
+      }
       this.flashAim();
     } else if (ab === 'ability_tune') {
       const T = DATA.abilities.ability_tune;
@@ -1333,6 +1373,21 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (o.markedUntil > this.now && Math.hypot(o.def.x - this.active.x, o.def.y - this.active.y) <= px(128)) return { x: o.def.x, y: o.def.y };
     }
     return null;
+  }
+
+  /** 弹弓进入瞄准时的自动锁定目标：灯、坏灯、开关、noise_target，朝向 ±45° 内、射程内最近的那个 */
+  private slingshotAutoLock(): { kind: 'object' | 'monster'; id: string; x: number; y: number } | null {
+    const a = this.active, range = DATA.abilities.ability_slingshot.range;
+    let best: ReturnType<GameScene['slingshotAutoLock']> = null, bd = Infinity;
+    for (const t of this.aimTargets()) {
+      if (t.kind !== 'object') continue;
+      const d = Math.hypot(t.x - a.x, t.y - a.y);
+      if (d > range || d < 1) continue;
+      let da = Math.atan2(t.y - a.y, t.x - a.x) - a.dir;
+      da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (Math.abs(da) <= Math.PI / 4 && d < bd) { bd = d; best = t; }
+    }
+    return best;
   }
 
   private aimTargets(): { kind: 'object' | 'monster'; id: string; x: number; y: number }[] {
@@ -1422,13 +1477,20 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const w = this.world!, N = TU.noise;
     for (const p of [...this.projectiles]) {
       const step = Math.hypot(p.vx, p.vy) * dt;
+      const x0 = p.x, y0 = p.y;
       p.x += p.vx * dt; p.y += p.vy * dt; p.dist += step;
+      // 命中按本帧走过的线段检测（GDD §11 #44），不只看帧末位置：帧时间长时也不会穿过去
+      const segD = (qx: number, qy: number) => {
+        const dx = p.x - x0, dy = p.y - y0, l2 = dx * dx + dy * dy;
+        const t = l2 > 0 ? Math.max(0, Math.min(1, ((qx - x0) * dx + (qy - y0) * dy) / l2)) : 0;
+        return Math.hypot(x0 + dx * t - qx, y0 + dy * t - qy);
+      };
       const done = (x: number, y: number, r: number) => {
         if (p.layer === 'layer_dark' && r > 0) this.noise.emit(x, y, 'layer_dark', r, 'pebble');
         this.projectiles.splice(this.projectiles.indexOf(p), 1);
       };
       // 打到物件
-      const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, p.layer) && Math.hypot(o.def.x - p.x, o.def.y - p.y) <= px(7));
+      const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, p.layer) && segD(o.def.x, o.def.y) <= px(7));
       if (hit) {
         const t = hit.def.type;
         if (t === 'lamp' && hit.s.state === 'on') { w.setObj(hit.def.id, { state: 'broken' }, this.viewLayer); this.hud.toast('啪！灯被打灭了'); done(p.x, p.y, N.pebble_wall); }
