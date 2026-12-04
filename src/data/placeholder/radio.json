@@ -1,7 +1,156 @@
 {
-  "_note": "程序会话的占位对讲机文本：src/data/radio.json 里没有的 ID 才用这里。",
-  "radio_ezra_echo_darkroom": { "speaker": "char_ezra", "lines": ["……西奥……你说过……会来的……"], "channel": "echo", "garble": "always", "give": [] },
-  "radio_june_scream": { "speaker": "char_june", "lines": ["（占位）快回来！快！"], "channel": "normal", "garble": "never" },
-  "radio_forest_direction": { "speaker": "char_june", "lines": ["（占位）我听到胶片在转……它在北边空地上绕圈。从东边绕过去。"], "channel": "whisper", "garble": "never" },
-  "radio_june_gate_ok": { "speaker": "char_june", "lines": ["（占位）门我守着。你们快去快回。"], "channel": "whisper", "garble": "never" }
+ "_note": "程序会话的占位对讲机文本：src/data/radio.json 里没有的 ID 才用这里。",
+ "radio_ezra_echo_darkroom": {
+  "speaker": "char_ezra",
+  "lines": [
+   "……西奥……你说过……会来的……"
+  ],
+  "channel": "echo",
+  "garble": "always",
+  "give": []
+ },
+ "radio_june_scream": {
+  "speaker": "char_june",
+  "lines": [
+   "（占位）快回来！快！"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_forest_direction": {
+  "speaker": "char_june",
+  "lines": [
+   "（占位）我听到胶片在转……它在北边空地上绕圈。从东边绕过去。"
+  ],
+  "channel": "whisper",
+  "garble": "never"
+ },
+ "radio_june_gate_ok": {
+  "speaker": "char_june",
+  "lines": [
+   "（占位）门我守着。你们快去快回。"
+  ],
+  "channel": "whisper",
+  "garble": "never"
+ },
+ "radio_phone_photo_shop": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）派克照相馆，营业到六点。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_arcade": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）……后门，敲三下。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_police": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）警长不在座位上。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_crossed_out": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）长长的忙音。然后，一声很轻的呼吸。咔哒。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_time": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）现在时间，下午三点整。今晚有雾。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_answering_machine": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）您拨打的是一台答录机，请在滴声后留言。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_request_line": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）深夜点歌热线，下一首……"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_video_rental": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）录像带租赁，本周新片……"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_not_here": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）您要找的这条线路，不在这里。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_emergency": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）（接线员）请不要拿紧急电话开玩笑。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_unassigned": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）您拨打的号码是空号。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_busy": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）嘟——嘟——嘟——（占线）"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_fax": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）哔——（传真机的尖叫）"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_wrong_number": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）……打错了，不好意思。"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_phone_incoming": {
+  "speaker": "speaker_phone",
+  "lines": [
+   "（占位）（电话那头只有沙沙声。然后，有人叫了一声西奥的名字。）"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ }
 }

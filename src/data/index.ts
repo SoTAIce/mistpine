@@ -21,6 +21,8 @@ import type { CloseupDef } from '../ui/closeup';
 import inspectVariantsJson from './inspect_variants.json';
 import recapJson from './recap.json';
 import barksJson from './barks.json';
+import phoneJson from './phone_numbers.json';
+import { parsePhoneBook } from '../game/phone';
 import { TIERS, type BarkDef } from '../game/inspect_hint';
 import type { InspectVariant } from '../story/inspect_variants';
 import type { RecapDef } from '../ui/recap';
@@ -113,6 +115,8 @@ export const DATA = {
   recap: strip<RecapDef>(recapJson),
   /** 靠近调查点的自言自语（GDD #64），以 inspect ID 为键 */
   barks: strip<BarkDef>(barksJson),
+  /** 电话亭号码簿（GDD #64 D2、D8） */
+  phone: parsePhoneBook(phoneJson as Record<string, unknown>),
   dialogues,
   speakers,
   maps,
@@ -232,6 +236,16 @@ export function validateData(data: GameData = DATA): string[] {
     for (const ob of [o.target?.object, ...(o.steps ?? []).map((st) => st.object)]) {
       if (ob && inspectTier.has(ob) && inspectTier.get(ob) !== 'key') warnings.push(`目标 ${id} 指向的调查点 ${ob} 不是关键级（tier = ${inspectTier.get(ob)}）`);
     }
+  }
+  // 电话（GDD #64）：录音 ID 要在 radio 里，flag 要注册
+  for (const [num, e] of Object.entries(data.phone.numbers)) {
+    if (!data.radio[e.radio]) warnings.push(`电话 ${num}：radio 不存在 ${e.radio}`);
+    e.set_flags?.forEach((f) => flagOk(f, `电话 ${num}`));
+  }
+  for (const r of data.phone.fallback) if (!data.radio[r]) warnings.push(`电话 _fallback：radio 不存在 ${r}`);
+  if (data.phone.incoming) {
+    if (!data.radio[data.phone.incoming.radio]) warnings.push(`电话 _incoming：radio 不存在 ${data.phone.incoming.radio}`);
+    flagOk(data.phone.incoming.requires_flag, '电话 _incoming');
   }
   // 自言自语（GDD #64）
   for (const [id, b] of Object.entries(data.barks)) {

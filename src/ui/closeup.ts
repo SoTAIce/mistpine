@@ -15,6 +15,29 @@ export interface CloseupDef {
   requires_flag?: string;
   /** 只在第一次调查时弹（默认每次都弹） */
   once?: boolean;
+  /** 叠在图上的 DOM 文字（GDD #64）：号码清单这类要清楚的字不画进图里 */
+  overlay?: CloseupOverlay;
+}
+
+/**
+ * 特写图上的文字层。坐标都是相对图片的比例（0–1），图怎么缩放字都跟着贴在原处。
+ * - box: [左, 上, 宽]：文字块左上角和宽度
+ * - lines: 每行一条
+ * - strike: 哪几行（从 0 数）被划掉
+ * - font: 'hand' 手写（默认）/ 'print' 打字机
+ * - size: 字号，单位是"原生像素"（和 UI 其他字一样乘 --z），默认 5
+ * - rotate: 整块旋转角度（度），默认 0
+ * - color: 字的颜色，默认蓝黑墨水
+ */
+export interface CloseupOverlay { box: [number, number, number]; lines: string[]; strike?: number[]; font?: 'hand' | 'print'; size?: number; rotate?: number; color?: string }
+
+export function overlayEl(o: CloseupOverlay): HTMLElement {
+  const el = h('div', { class: 'cu-overlay' + (o.font === 'print' ? ' print' : '') }, ...o.lines.map((l, i) => h('div', { class: o.strike?.includes(i) ? 'strike' : '' }, l)));
+  el.style.left = `${o.box[0] * 100}%`; el.style.top = `${o.box[1] * 100}%`; el.style.width = `${o.box[2] * 100}%`;
+  el.style.fontSize = `calc(var(--z) * ${o.size ?? 5}px)`;
+  if (o.rotate) el.style.transform = `rotate(${o.rotate}deg)`;
+  if (o.color) el.style.color = o.color;
+  return el;
 }
 
 /** 特写弹出时最多等图多久（毫秒）；超时先出文字，图到了再淡入 */
@@ -85,7 +108,7 @@ export class CloseupModal implements Modal {
     // 图还没到时先按比例占位（cu_/cg_ 3:2，card_/photo_ 1:1），图到了原地淡入，卡片不跳
     if (img && def.image) img.style.aspectRatio = /^(card|photo)_/.test(def.image) ? '1 / 1' : '3 / 2';
     card = h('div', { class: 'cu-card' + (img ? '' : ' noimg') },
-      img,
+      img && def.overlay ? h('div', { class: 'cu-imgwrap' }, img, overlayEl(def.overlay)) : img,
       h('div', { class: 'cu-title' }, def.title),
       def.text ? h('div', { class: 'cu-text' }, def.text) : null,
       h('div', { class: 'cu-foot' }, 'E / Esc 关闭'));

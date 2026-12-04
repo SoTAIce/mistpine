@@ -1,7 +1,12 @@
 {
  "version": 1,
  "_note": "程序占位：第一批小互动的对白（GDD §11 #64）。剧情会在 src/data/dialogue/ch1/seg_extras.json 交付同 ID 的正式版，这里自动被覆盖。",
- "speakers": {},
+ "speakers": {
+  "speaker_phone": {
+   "name": "（电话里）",
+   "portrait": null
+  }
+ },
  "dialogues": {
   "dlg_extra_dice_nat20": {
    "start": "n1",

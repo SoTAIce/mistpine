@@ -1,0 +1,15 @@
+{
+  "_note": "电话亭拨号（GDD §11 #64、interactions_design D2）。程序占位，剧情会整份替换。键是号码（只写数字）。字段：radio（radio.json 里的 radio_phone_*，必填）、set_flags（接通后设的 flag，可选）、once（只接通一次，之后当占线，可选）、egg（彩蛋 ID，接通后记 vars.egg_<egg>，可选）。_fallback：没登记的号码轮流用这几条 radio。_incoming：D8 来电，requires_flag 满足后、玩家在主街时电话亭响铃，接起来播 radio，之后记 vars.phone_incoming_done（不可重播）。",
+  "5550142": { "radio": "radio_phone_photo_shop" },
+  "5550117": { "radio": "radio_phone_arcade" },
+  "5550133": { "radio": "radio_phone_police" },
+  "5550188": { "radio": "radio_phone_crossed_out", "once": true },
+  "5550100": { "radio": "radio_phone_time" },
+  "5550101": { "radio": "radio_phone_answering_machine", "egg": "phone_0101" },
+  "5550123": { "radio": "radio_phone_request_line", "egg": "phone_0123" },
+  "5550199": { "radio": "radio_phone_video_rental", "egg": "phone_0199" },
+  "5550404": { "radio": "radio_phone_not_here", "egg": "phone_0404" },
+  "911": { "radio": "radio_phone_emergency" },
+  "_fallback": ["radio_phone_unassigned", "radio_phone_busy", "radio_phone_fax", "radio_phone_wrong_number"],
+  "_incoming": { "requires_flag": "flag_has_camera", "radio": "radio_phone_incoming" }
+}

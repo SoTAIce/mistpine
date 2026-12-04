@@ -214,3 +214,18 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .arc-screen { position: relative; border: calc(var(--z) * 3px) solid #111; border-radius: calc(var(--z) * 3px); background: #05060f; }
 .arc-cv { display: block; width: calc(var(--z) * 96px); height: calc(var(--z) * 128px); image-rendering: pixelated; }
 .arc-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9effa8; font-family: monospace; font-size: calc(var(--z) * 4.6px); line-height: 1.45; white-space: pre; text-shadow: 0 0 calc(var(--z) * 1.5px) #2aff5a; pointer-events: none; }
+
+/* D2 电话亭拨号盘（GDD #64），面板图到了再换 */
+.dial-panel { background: #2b3a3a; color: #e8e4d8; padding: calc(var(--z) * 5px); border: calc(var(--z) * 2px) solid #111; border-radius: calc(var(--z) * 3px); box-shadow: 0 calc(var(--z) * 3px) calc(var(--z) * 10px) rgba(0,0,0,0.8); animation: cu-in 0.25s ease-out; text-align: center; }
+.dial-disp { font-family: monospace; font-size: calc(var(--z) * 8px); background: #0d1a14; color: #9effa8; margin: calc(var(--z) * 3px) 0; padding: calc(var(--z) * 2px); min-width: calc(var(--z) * 80px); letter-spacing: 0.1em; }
+.dial-grid { display: grid; grid-template-columns: repeat(3, calc(var(--z) * 18px)); gap: calc(var(--z) * 2px); justify-content: center; }
+.dial-key { height: calc(var(--z) * 13px); min-height: 48px; display: flex; align-items: center; justify-content: center; background: #d8d2c0; color: #222; border-radius: calc(var(--z) * 2px); font-size: calc(var(--z) * 7px); font-weight: bold; cursor: pointer; user-select: none; }
+.dial-key:active { background: #fff3c0; }
+.dial-row { display: flex; gap: calc(var(--z) * 3px); justify-content: center; margin-top: calc(var(--z) * 3px); }
+.dial-btn { padding: calc(var(--z) * 2px) calc(var(--z) * 5px); background: #5a2a2a; border-radius: calc(var(--z) * 2px); font-size: calc(var(--z) * 5px); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+/* 特写卡上的 DOM 文字层（closeups.json 的 overlay，GDD #64）：号码之类要清楚的字不画进图里 */
+.cu-imgwrap { position: relative; display: inline-block; }
+.cu-overlay { position: absolute; font-family: 'Segoe Print', 'Comic Sans MS', cursive; color: #1d2a6a; line-height: 1.35; pointer-events: none; transform-origin: left top; opacity: 0; transition: opacity 0.3s ease-out; }
+.cu-img-in + .cu-overlay { opacity: 1; }
+.cu-overlay.print { font-family: 'Courier New', monospace; color: #222; }
+.cu-overlay .strike { text-decoration: line-through; text-decoration-thickness: 2px; }

@@ -1,0 +1,66 @@
+// D2 电话亭拨号盘（GDD §11 #64）：4×3 键盘 + 号码显示 + 退格 / 挂断。键盘数字键直接按（modal 自己监听 keydown，不改全局绑定），触屏点键。
+// 7 位（或 911）输完自动拨出：嘟声 → 回铃 → 关掉拨号盘，由场景用对讲机字幕条播录音。
+import type { InputMap } from '../core/input';
+import type { Modal, ModalStack } from './modals';
+import { h } from './dom';
+import { DTMF, dialComplete, fmtNumber } from '../game/phone';
+
+let actx: AudioContext | null = null;
+function tone(f: [number, number] | number[], dur: number, gain = 0.06): void {
+  try {
+    actx ??= new AudioContext();
+    const t0 = actx.currentTime, g = actx.createGain();
+    g.gain.setValueAtTime(gain, t0); g.gain.setValueAtTime(gain, t0 + dur - 0.01); g.gain.linearRampToValueAtTime(0, t0 + dur);
+    g.connect(actx.destination);
+    for (const hz of f) { const o = actx.createOscillator(); o.frequency.value = hz; o.connect(g); o.start(t0); o.stop(t0 + dur); }
+  } catch { /* 没有音频 */ }
+}
+/** 北美回铃音：440 + 480 Hz */
+export const ringback = (): void => tone([440, 480], 1.0, 0.04);
+/** 来电铃声（D8） */
+export const ringBell = (): void => { tone([1000, 1250], 0.4, 0.05); setTimeout(() => tone([1000, 1250], 0.4, 0.05), 500); };
+
+export const DIAL_RING_S = 1.6;
+
+export class DialModal implements Modal {
+  el: HTMLElement;
+  private digits = '';
+  private disp: HTMLElement;
+  private calling = -1;
+  private onKey = (e: KeyboardEvent) => {
+    if (this.calling >= 0) return;
+    if (/^[0-9*#]$/.test(e.key)) { this.press(e.key); e.preventDefault(); }
+    else if (e.key === 'Backspace') { this.back(); e.preventDefault(); e.stopPropagation(); }
+  };
+  constructor(private stack: ModalStack, private onDial: (digits: string) => void) {
+    this.disp = h('div', { class: 'dial-disp' }, '　');
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map((k) => {
+      const b = h('div', { class: 'dial-key' }, k);
+      b.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.press(k); });
+      return b;
+    });
+    const back = h('div', { class: 'dial-btn' }, '⌫ 退格'); back.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.back(); });
+    const hang = h('div', { class: 'dial-btn' }, '挂断'); hang.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.stack.close(this); });
+    this.el = h('div', { class: 'closeup dial' }, h('div', { class: 'dial-panel' }, h('div', { class: 'cu-title' }, '公用电话'), this.disp, h('div', { class: 'dial-grid' }, ...keys), h('div', { class: 'dial-row' }, back, hang), h('div', { class: 'cu-foot' }, '数字键拨号　Backspace 退格　Esc 挂断')));
+    window.addEventListener('keydown', this.onKey, true);
+  }
+  get number(): string { return this.digits; }
+  press(k: string): void {
+    if (this.calling >= 0 || this.digits.length >= 7) return;
+    this.digits += k;
+    tone(DTMF[k] ?? [697, 1209], 0.12);
+    this.disp.textContent = fmtNumber(this.digits);
+    if (dialComplete(this.digits)) { this.calling = 0; this.disp.textContent = `${fmtNumber(this.digits)}　拨号中…`; setTimeout(ringback, 250); }
+  }
+  private back(): void { if (this.calling < 0) { this.digits = this.digits.slice(0, -1); this.disp.textContent = fmtNumber(this.digits) || '　'; } }
+  onClose(): void { window.removeEventListener('keydown', this.onKey, true); }
+  update(inp: InputMap, dt: number): void {
+    if (this.calling >= 0) {
+      this.calling += dt;
+      if (this.calling >= DIAL_RING_S) { const d = this.digits; this.stack.close(this); this.onDial(d); }
+      return;
+    }
+    if (inp.justDown('cancel') && this.digits.length === 0) this.stack.close(this);
+    else if (inp.justDown('pause')) this.stack.close(this);
+  }
+}

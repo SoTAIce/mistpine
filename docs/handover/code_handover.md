@@ -653,3 +653,12 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 纪念章（E3）：吃灰奖（连续三局零分）、满载奖（接满 20）、空手奖（一个没接），结算页显示，存 `vars.arcade_badge_dust/full/empty`。小章图等美术。
 - 音效：借用现有 UI 音（接到 `ui_move`、撞到 `d20_fail`、开始 `ui_confirm`、结束 `ui_cancel`、纪念章 / 彩蛋 `d20_success`）。
 - **E8**：菲利克斯当前操作、躲满 20 s → 头顶气泡两句（`barks.json` 的 `egg_hide_felix`，`then` 是 2 s 后的第二句），只一次（`vars.egg_hide_felix`）。E5–E7 是纯台词（变体 / 自言自语 / 对话），等剧情写；E6 是"靠近奥蒂斯巡逻线"的自言自语，现有自言自语只挂调查点，要做的话关卡得在那里放一个 H/O 点。
+
+### 第 5 块：D2 电话亭拨号、D8 来电（含 E11）、特写文字层 `overlay`
+- 逻辑 `src/game/phone.ts`（单测：自动拨出、once、未知号码轮换），拨号盘 `src/ui/dial.ts`（4×3 键 ≥ 48 px、退格、挂断；键盘数字键由弹窗自己监听 keydown，不改全局键位；按键 DTMF 双音、拨完回铃音，用自己的 AudioContext 合成）。
+- 进入：地图 `game: 'phone'`。第一次先弹原来的特写卡，之后直接拨号盘。7 位或 911 输完自动拨出，响 1.6 s 后关掉拨号盘，用对讲机字幕条播录音（说话人 `speaker_phone` ="（电话里）"，名字在占位对白文件的 speakers 里，剧情可以在 seg_extras.json 改）。
+- **`src/data/phone_numbers.json` 格式**（占位，剧情整份替换）：键是号码（只写数字），值 `{ radio, set_flags?, once?, egg? }`；`_fallback`：未登记号码轮流用的几条 radio；`_incoming`：D8 来电 `{ requires_flag, radio }`。once 的号码第二次起当占线（fallback 里带 busy 的那条）。存 `vars.dial_<号码>`（次数）、`dial_fb`（轮到第几条）、`egg_<egg>`。录音占位在 `src/data/placeholder/radio.json` 的 `radio_phone_*`，剧情写进 `radio.json` 同 ID 即覆盖。
+- **D8**：`_incoming.requires_flag` 满足（占位用 `flag_has_camera`，剧情定）且还没接过 → 主街电话亭 `state = 'ringing'`：引导 / 全部档都画"!"（极简不画），每 2.5 s 响一次铃（200 px 内），物件左右抖。接起来播 `_incoming.radio`，记 `vars.phone_incoming_done`，不可重播，之后恢复拨号盘。有 `st_inspect_main_street_phone_booth_ringing` 图就显示它。
+- **特写文字层 `overlay`**（给剧情和美术）：`closeups.json` 的条目可加
+  `"overlay": { "box": [左, 上, 宽], "lines": ["…", "…"], "strike": [0, 2], "font": "hand" | "print", "size": 5, "rotate": -2, "color": "#1d2a6a" }`
+  坐标是相对图片的比例（0–1），图怎么缩放字都贴在原处；`strike` 是被划掉的行号（从 0 数）；`size` 单位同 UI 字号（× --z），默认 5；字跟图一起淡入。现在 `inspect_gray_phone` 放了一份占位（box 对在图里那张黄便签上）。**美术**：这张便签要重画成空白（现在图里画了看不清的假数字，和叠字打架）；以后凡是要读的号码 / 字都留空白，由 overlay 叠。**剧情**：清单内容和哪行划掉要定。注意 `closeups.json` 的文字说"划掉的有警局、医院、学校、电视台，最后一行没划"，而方案 D2 说 555-0188 是"被划掉的号码"，两边要统一（占位按特写文字：前四行划掉，555-0188 没划）。

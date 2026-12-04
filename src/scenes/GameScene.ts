@@ -31,6 +31,8 @@ import { RecapModal, recapSteps } from '../ui/recap';
 import { inspectCountVar, inspectVariantSpeaker, pickInspectText } from '../story/inspect_variants';
 import { DiceModal } from '../ui/dice';
 import { ArcadeModal } from '../ui/arcade';
+import { DialModal, ringBell } from '../ui/dial';
+import { resolveCall } from '../game/phone';
 import { classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
 import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
@@ -1083,6 +1085,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 这个调查点现在要不要画"!" */
   inspectBang(o: WObj): boolean {
     const p = o.def.props;
+    if (o.s.state === 'ringing') return this.hintMode !== 'minimal'; // D8 来电：唯一一次电话亭上有"!"
     const t = currentTarget(this.state.d.objectives.active, this.objDone);
     const isTarget = !!t && t.object === o.def.id;
     return showBang(this.hintMode, tierOf(p), {
@@ -1167,6 +1170,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.candidate = this.findCandidate();
     this.updateInspectHints(dt);
     this.updateHideEgg(dt);
+    this.updateIncoming(dt);
     if (this.hold) {
       const o = this.world!.obj(this.hold.id);
       if (!this.inp.isDown('interact') || !o) { if (this.hold.kind === 'inspect') this.holdKeep.set(this.hold.id, this.hold.t); this.hold = null; }
@@ -1248,6 +1252,40 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }));
   }
 
+  // ── D2 电话亭拨号、D8 来电（GDD #64、E11） ──
+  openDial(): void { this.modals.push(new DialModal(this.modals, (d) => this.time.delayedCall(0, () => this.placeCall(d)))); }
+  placeCall(digits: string): void {
+    const calls = Number(this.state.getVar(`dial_${digits}`) ?? 0), fb = Number(this.state.getVar('dial_fb') ?? 0);
+    const r = resolveCall(DATA.phone, digits, calls, fb);
+    this.state.setVar(`dial_${digits}`, calls + 1);
+    if (r.fallback) this.state.setVar('dial_fb', fb + 1);
+    if (r.entry) {
+      r.entry.set_flags?.forEach((f) => this.state.setFlag(f));
+      if (r.entry.egg) this.state.setVar(`egg_${r.entry.egg}`, 1);
+    }
+    if (r.radio) this.radio(r.radio);
+  }
+  private ringT = 0;
+  /** D8：requires_flag 满足、在主街、还没接过 → 电话亭响铃（K 级"!"，铃声），接起来不可重播 */
+  private updateIncoming(dt: number): void {
+    const inc = DATA.phone.incoming, w = this.world!;
+    const o = [...w.objects.values()].find((x) => x.def.props.game === 'phone');
+    if (!inc || !o) return;
+    const want = this.state.hasFlag(inc.requires_flag) && !this.state.getVar('phone_incoming_done');
+    if (want !== (o.s.state === 'ringing')) w.setObj(o.def.id, { state: want ? 'ringing' : 'idle' }, this.viewLayer);
+    if (!want || this.cutscene > 0) return;
+    this.ringT -= dt;
+    if (this.ringT <= 0) { this.ringT = 2.5; if (Math.hypot(o.def.x - this.active.x, o.def.y - this.active.y) < px(200)) ringBell(); }
+    if (o.sprite) o.sprite.x = o.def.x + Math.sin(this.now * 40) * px(0.6); // 抖一抖
+  }
+  private answerIncoming(o: WObj): void {
+    const inc = DATA.phone.incoming;
+    this.state.setVar('phone_incoming_done', 1);
+    this.world!.setObj(o.def.id, { state: 'idle' }, this.viewLayer);
+    if (o.sprite) o.sprite.x = o.def.x;
+    if (inc) this.radio(inc.radio);
+  }
+
   // ── E8 菲利克斯躲满 20 秒 ──
   private hideEggT = 0;
   private updateHideEgg(dt: number): void {
@@ -1320,6 +1358,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const prev = inspPrev;
         // D1 街机：直接进小游戏（第一次先弹过特写卡"开机画面"）
         if (p.game === 'arcade') { if (!o.s.done) w.setObj(o.def.id, { done: true }); this.openArcade(); break; }
+        // D2 / D8 电话亭：在响就接来电，否则弹拨号盘
+        if (p.game === 'phone') { if (!o.s.done) w.setObj(o.def.id, { done: true }); if (o.s.state === 'ringing') this.answerIncoming(o); else this.openDial(); break; }
         const variant = DATA.inspect_variants[o.def.id];
         const text = pickInspectText(p.text ? String(p.text) : undefined, variant, prev, a.id);
         // D5 翻页 / 开合：物件换状态（有 st_<id>_<状态> 图就显示）
