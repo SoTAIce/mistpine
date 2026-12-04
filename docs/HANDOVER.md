@@ -5,7 +5,14 @@
 
 ## 0. 最新状态（2026-12-02，本地 → 云端交接）⚠ 先读这一节
 
-> **0.19 云端总控：第一批互动已合入 main（2026-12-03 23:40 PST）⚠ 最新**
+> **0.20 云端总控收尾（2026-12-04 01:15 PST）⚠ 最新，冲突时以这里为准**
+> - main 已包含：第一批互动（GDD #64）、云端实测修正 6 处、特写点击放大（点图或 Z）、门开着不能敲暗号、主街电话亭改美式铝框玻璃亭（背景去掉多余亭子，状态图含暗面 _dark）、响铃时暗面电话亭静音不晃。180 项测试、构建通过。
+> - **待用户删的远端分支**（云端代理不允许删）：`claude/mech-interactions-2`、`claude/art-interactions`、`claude/story-interactions-text`、`claude/art-phone-booth`、`claude/code-interactions`，都已在 main 里。
+> - 云端会话：旧的程序、美术、关卡、机制、剧情会话都已归档；现役只有程序（Opus）`session_01YKb66hHqfofzUXHgBtrSyr` 和电话亭美术（Sonnet）`session_01YKb66inCGYjvFXY6bNQTgV`，都空闲。
+> - 下一步（用户说开始再做）：第二批互动（收音机、隐藏拍照点、探索日志、调试画面、片尾预览、加载提示、吉祥物"小雾团"、贴纸机），见 `docs/mechanics/interactions_design.md` 和 GDD #64；按键换绑仍是待办。
+> - 小遗留（见 `code_handover.md` 末尾）：拨号盘不支持手柄拨号；特写放大不支持手柄；街机榜单数字列没有严格对齐。
+>
+> **0.19 云端总控：第一批互动已合入 main（2026-12-03 23:40 PST）**
 > - 0.17 第 1 项（云端程序实测，`claude/code-interactions` f31ef76，修 6 处，173 项测试）和第 2 项（合机制文档）都已完成，用户同意后合入 main。
 > - 用户裁决：电话亭改成美式（去掉主街背景里多出的半透明电话亭，三张状态图一起重画）；特写叠字加点击放大；后门开着时不能敲暗号。已派给云端会话，在 main 上新开分支做。
 > - 待问用户：删 `code-interactions`、`mech-interactions-2`、`art-interactions`、`story-interactions-text` 四个分支。
