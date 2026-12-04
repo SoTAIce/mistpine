@@ -49,6 +49,8 @@
 | `flags.json` | flag / 变量注册表 | 剧情 + 机制 |
 | `objectives.json` | 目标与提示 | 机制 + 剧情（文本） |
 | `radio.json` | 对讲机消息 | 剧情 |
+| `barks.json` | 靠近时的自言自语（§14.2） | 剧情 |
+| `phone_numbers.json`、`phone_incoming.json` | 电话亭拨号、来电（§14.3） | 剧情 + 机制 |
 | `photos.json` | 拍照点结果 | 剧情 + 机制 |
 | `dialogue/*.json` | 对白 | 剧情 |
 | `strings.zh.json` | 文本 ID → 中文（可选） | 剧情 |
@@ -534,7 +536,7 @@ update(dt):
 | `hide_spot` | `capacity`（默认 1） |
 | `pebble_pile` | — |
 | `pickup` | `item`、`count` |
-| `inspect` | `dialogue` 或 `on_interact` |
+| `inspect` | `dialogue` 或 `on_interact`；`tier`、`tier_if`、`action`、`pages`、`present`（§14.1） |
 | `photo_spot` | `photo_id` |
 | `burn_spot` | `correct_symbol`、`on_correct`（effects）、`on_wrong`（effects） |
 | `echo_spot` | `radio`（消息 ID）、`once`（bool） |
@@ -644,3 +646,155 @@ update(dt):
 10. 已裁决（#35）：检查点 ID 以 slice_flow.md §4 为准。
 11. 关卡会话新增的触发区 `layer` 属性已写入 §10。
 12. 已裁决（#38）：聚光辅助瞄准参数 `flashlight.focus.assist_half_angle_deg` = 25、`assist_turn_time` = 0.1（§2），规则见 systems.md §3.1。
+
+---
+
+## 14. 调查点分级、自言自语、拨号与小游戏（GDD §11 #64）
+
+> 规则见 `systems.md` §13、§14。本节只写数据格式。**本节是建议格式，程序按它写；字段有改动由机制会话同步。**
+
+### 14.1 `inspect` 物件新增属性（Tiled 自定义属性，见 §10）
+
+| 属性 | 类型 | 取值 / 说明 |
+|---|---|---|
+| `tier` | string | `key` / `optional` / `play` / `secret`。缺省 `optional` |
+| `tier_if` | string（JSON 数组） | 条件分级，按顺序第一条命中的生效；元素：`{ "flag": "flag_x", "tier": "optional" }` 或 `{ "objective_active": "obj_x", "tier": "key" }`。Tiled 自定义属性不支持数组，所以存 JSON 字符串，加载时解析（和 `on_interact` 的做法一样） |
+| `action` | string | 微互动：`hold` / `flip` / `open`（systems §14.4）。缺省无（走普通调查） |
+| `pages` | int | `action: flip` 的页数 |
+| `present` | string | `card`（缺省，先弹特写卡）/ `bubble`（只一句气泡，不弹卡）/ `play:<玩法 ID>`（`arcade` / `dial`，直接进玩法 modal） |
+
+第一章 42 个点的 `tier` 取值，用 `interactions_design.md` §2.4 和 `systems.md` §13.8 的最终表。示例：
+
+```json
+{ "id": "inspect_backroom_pool_table", "tier": "key",
+  "tier_if": "[{\"flag\":\"flag_backroom_open_done\",\"tier\":\"optional\"}]" }
+{ "id": "inspect_forest_floodlight_wire", "tier": "optional",
+  "tier_if": "[{\"objective_active\":\"obj_floodlight\",\"tier\":\"key\"}]" }
+{ "id": "inspect_backroom_arcade", "tier": "play", "present": "play:arcade" }
+{ "id": "inspect_main_street_phone_booth", "tier": "play", "present": "play:dial" }
+```
+
+### 14.2 `src/data/barks.json`（靠近时的自言自语）
+
+```json
+{
+  "_note": "走近 optional / play 点 2 格内第一次触发，每个点一次，全局冷却 20 s（systems §13.3）",
+  "inspect_forest_fence":      { "text": "这儿过不去。像有一堵看不见的墙。", "char": "char_felix" },
+  "inspect_school_police_tape": { "text": "……还是别越过去。" }
+}
+```
+
+- 键是物件 ID（任何 `inspect`，也可以是 `npc`）。
+- `text`：一句话，≤ 24 字。
+- `char`（可选）：只有这个角色是当前操作角色时才说；同一个点可以写多个条目，用数组：`[{ "text": "…", "char": "char_theo" }, { "text": "…" }]`，按顺序取第一条匹配的（有 `char` 的优先）。
+- 没条目的点不说话（光点和互动键亮态照常）。
+- 说话人是当前角色，用的是气泡，不进对话记录。
+
+### 14.3 `src/data/phone_numbers.json` 与 `phone_incoming.json`
+
+```json
+{
+  "_note": "7 位数字做键，全部 555-0100 到 555-0199（北美虚构号段，GDD #64）。回应文本在 radio.json",
+  "5550142": { "id": "photo_shop", "radio": "radio_phone_photo_shop", "once": false },
+  "5550117": { "id": "arcade_hall", "radio": "radio_phone_arcade_hall", "once": false },
+  "5550133": { "id": "police", "radio": "radio_phone_police", "once": false },
+  "5550188": { "id": "crossed_out", "radio": "radio_phone_crossed_out", "once": true, "set_flags": ["flag_called_crossed_out"] },
+  "5550100": { "id": "time_weather", "radio": ["radio_phone_time_1", "radio_phone_time_2", "radio_phone_time_3"], "once": false },
+  "5550101": { "id": "answering_machine", "radio": "radio_phone_answering", "once": false },
+  "5550123": { "id": "request_line", "radio": "radio_phone_request", "once": false },
+  "5550199": { "id": "video_rental", "radio": "radio_phone_video", "once": false },
+  "5550404": { "id": "line_not_here", "radio": "radio_phone_line_not_here", "once": false },
+  "_fallback": ["tone_unassigned", "tone_busy", "tone_fax", "line_wrong_number"]
+}
+```
+
+- `radio`：`radio.json` 的消息 ID，或数组（每次按顺序轮流，存 `vars.dial_<id>_i`）。
+- `once`：`true` 时播完后再拨回"……（已经没有声音了）"。
+- `set_flags`（可选）：播完设的 flag。
+- `requires_flag`（可选）：没这个 flag 时当未知号码处理。
+- `_fallback`：4 个内置回应 ID（`tone_*` 是纯音效，`line_wrong_number` 是 `radio.json` 里一句"打错了"）。
+- 号码线索的位置（哪个特写里要画出号码）：见设计文档 D2 的表。**数据加载时校验**：每个号码是 7 位数字、在 `5550100`–`5550199` 内、`radio` 引用的消息存在。
+
+`src/data/phone_incoming.json`（来电，D8）：
+
+```json
+{
+  "incoming_booth_1": {
+    "object": "inspect_main_street_phone_booth",
+    "when_flag": "flag_xxx",
+    "dialogue": "dlg_ch1_phone_incoming_1",
+    "max_rings": 3,
+    "set_flags": ["flag_took_incoming_1"]
+  }
+}
+```
+
+触发 flag 由剧情会话定；接起的对白放 `dialogue/ch1/seg_extras.json`。
+
+### 14.4 新增 `vars` 键（存档的 `vars`，不需要迁移）
+
+| 键 | 值 | 说明 |
+|---|---|---|
+| `seen_<inspect_id>` | 1 | 调查过，用于"!"熄灭（systems §13.2）。旧存档从 `ev_cu_<id>` / `insp_<id>` 补 |
+| `bark_<id>` | 1 | 这个点已说过自言自语 |
+| `tip_bang_seen` | 1 | 已弹过"带感叹号的是……"提示 |
+| `arcade_best` / `arcade_plays` / `arcade_zero_streak` | 数字 | 街机统计 |
+| `arcade_board` | 数组 | 玩家上榜成绩 `[{ "initials": "AAA", "score": 1234 }, …]`，最多 10 条 |
+| `arcade_speedrun` | 对象 | 最快满载 `{ "initials": "AAA", "sec": 39 }` |
+| `arcade_badge_dust` / `arcade_badge_full` / `arcade_badge_empty` | 1 | 机台纪念章 |
+| `egg_arcade_top` / `egg_arcade_cheat` | 1 | 榜首彩蛋、`E Z R` 彩蛋 |
+| `dial_<号码或 id>` | 次数 | 拨过几次 |
+| `dial_fallback_i` | 数字 | 未知号码回应的轮转位置 |
+| `dice_nat20` / `dice_nat1` / `dice_streak` | 数字 | 掷骰统计 |
+| `egg_knock_1` / `egg_knock_2` | 1 | 敲暗号两级 |
+
+新增道具 `item_arcade_token`（`items.json`，`type: key`，名称"街机代币"，不占背包上限，只用来"证明发现了"），格式按 §5。
+
+localStorage（不进存档）：`mistpine_hints`（`guided` / `all` / `minimal`）、`mistpine_creator_eggs`（`on` / `off`）。
+
+### 14.5 `tuning.json` 新增段（建议值）
+
+加在 §2 的 JSON 里：
+
+```json
+"inspect_hint": {
+  "glint_radius": 48,
+  "glint_facing_half_deg": 100,
+  "glint_offset_y": -14,
+  "glint_alpha": 0.5,
+  "glint_pulse_hz": 1.0,
+  "glint_fade_in": 0.4,
+  "glint_fade_out": 0.3,
+  "bark_radius": 32,
+  "bark_duration": 2.5,
+  "bark_cooldown": 20,
+  "button_pulse": 0.6
+},
+"micro": { "hold_time": 1.0, "hold_decay": 0.5 },
+"knock": { "window": 1.5, "single_delay": 0.4, "two_gap_max": 0.4, "pause_min": 0.5, "pause_max": 1.0 },
+"arcade": {
+  "round_time": 60,
+  "lives": 3,
+  "lanes": 3,
+  "speed_start": 70,
+  "speed_end": 190,
+  "spawn_interval_start": 0.9,
+  "spawn_interval_end": 0.4,
+  "part_score": 10,
+  "combo_steps": [[5, 2], [10, 3], [15, 4]],
+  "full_load_count": 20,
+  "board_top": 2400,
+  "board_fixed": [2200, 2000, 1800, 1600, 1400, 1200, 1000, 800],
+  "speedrun_sec": 41,
+  "initials_blocklist": []
+}
+```
+
+- 单位：距离 px，时间 s，速度 px/s（街机内部坐标 160×200，不是世界坐标）。
+- 街机数值是**初值**，手感靠试玩调；2400 要求高连击，熟练玩家能到 1500 左右。
+- 数值只在 `tuning.json` 里改，代码不写死。
+
+### 14.6 §1 文件清单、§10 对象属性的对应改动
+
+- §1 文件清单增加：`barks.json`（剧情）、`phone_numbers.json`（剧情 + 机制）、`phone_incoming.json`（剧情 + 机制）。
+- §10 的 `inspect` 行：`dialogue` 或 `on_interact`，加 `tier`、`tier_if`、`action`、`pages`、`present`（见 §14.1）。

@@ -1,5 +1,7 @@
 # 互动方案（interactions_design）：感叹号分级、多样化互动、彩蛋联动边界
 
+> **2026-12-04 已裁决（GDD §11 #64），规则见 `systems.md` §13、§14，数据格式见 `data_schema.md` §14。裁决与本文有出入时以 GDD #64 为准**：不做"琼调频标亮可选点"（§2.2 扩展）和"P6 并入 D2"；秘籍改为榜单输入 `E` `Z` `R`；404 录音用"这条线路不在这里"；扭蛋改为固定顺序贴纸机；§2.4 的 #14、#24 已核对。
+
 > 机制会话，2026-12-04。**只是设计方案，不改代码和数据。** 等用户拍板（第 8 节）后再派程序、剧情、美术。
 > 前置阅读：GDD §2（致敬边界）、§11 #46 #56 #59 #61 #63；`systems.md` §9.2（提示系统）；`puzzles_ch1.md` P6（电话亭串线，暂缓）。
 > 文中"推断"的地方是我从数据里读出来、没有剧情文档明说的，要剧情会话确认。
@@ -114,7 +116,7 @@ H 类：没有①和③，只有②的通用 `E`（不写 verb 以外的信息�
 | 11 | `inspect_ezra_desk` | K | — | 给 `item_gm_notebook` |
 | 12 | `inspect_ezra_drawer` | K | — | 给 `item_spell_cards` |
 | 13 | `inspect_ezra_wall_photo` | K | — | 给 `clue_father_badge` |
-| 14 | `inspect_ezra_bed` | O | ✓ | 压着红玻璃纸的细节；若玻璃纸的获得依赖这里，**核对后再定**（现在拿玻璃纸的是 #18） |
+| 14 | `inspect_ezra_bed` | O | ✓ | 特写是枕头下的跑团角色卡（职业栏"守门人"）。**2026-12-04 核对：不是任何线索的来源**，定为 O（红玻璃纸只来自 #18） |
 | 15 | `inspect_gray_flyers` | O | — | 氛围 |
 | 16 | `inspect_gray_phone` | O（拨号线索来源 A） | ✓ | 特写里的号码清单是电话亭拨号的线索（§3 D2）；**美术要把号码画清楚** |
 | 17 | `inspect_gray_kitchen_table` | O | ✓ | 氛围，有变体 |
@@ -129,7 +131,7 @@ H 类：没有①和③，只有②的通用 `E`（不写 verb 以外的信息�
 | # | ID | 级别 | 变体 | 依据 / 说明 |
 |---|---|---|---|---|
 | 23 | `inspect_hardware_counter` | O | ✓ | 吐槽便签；电池由玛琳对话给，不靠它 |
-| 24 | `inspect_hardware_bulbs` | O（**待核对**） | — | 数据备注"呼应 `clue_red_bulbs`"。如果这是该线索的唯一来源，要升为 K 或给保底 |
+| 24 | `inspect_hardware_bulbs` | O | — | **2026-12-04 核对**：`clue_red_bulbs` 只由玛琳对白给出，灯泡架没有 `on_interact`；该线索是可选线索、不进任何推论，定为 O |
 | 25 | `inspect_hardware_shelf` | O | ✓ | 氛围 |
 
 **主街 `map_main_street`**

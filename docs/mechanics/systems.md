@@ -832,3 +832,190 @@
 ### 12.3 2026-12-03 队员被留在另一层（用户报告的 bug，程序 718bf08）
 
 §1.1 穿越带上同层所有跟随者（`gate.follow_radius_tiles` 废弃）、§1.3 跨层切换只要任一方在可用红光点 8 格内、§1.7 没有可用红光点时自动收回。规则以程序实现为准写回。
+
+---
+
+## 13. 调查点分级与互动提示（GDD §11 #64）
+
+> 设计依据和 42 个点的逐一归类见 `docs/mechanics/interactions_design.md` §2。本节是规则，给程序用。数值默认值见 `tuning.json` 的 `inspect_hint`（data_schema §14.5）。
+
+### 13.1 四个级别（物件属性 `tier`）
+
+| `tier` | 名称 | "!" | 目标指引 | 走近 |
+|---|---|---|---|---|
+| `key` | 关键 | 有，见 §13.2 | `objectives.json` 的 `target` / 步骤 `object` 如果是 `inspect`，**必须**是 `key` | 光点不画；按 E 提示 `E 调查` |
+| `optional` | 可选（缺省） | 无 | 否，也不进 V 提示和自动提示 | 光点 + 互动键亮态 + 可能的自言自语（§13.3） |
+| `play` | 玩法 | 无 | 否 | 同 `optional`，提示 `E 玩一会儿`，按 E 进小游戏 / 拨号盘（§14），**不先弹特写卡** |
+| `secret` | 隐藏彩蛋 | 无 | 否 | 什么都没有，只有 14 px 内通用的 `E` 提示 |
+
+- 没写 `tier` 的 `inspect` 当 `optional`。NPC、门、开关、灯、躲藏点、拾取物、`photo_spot`、`echo_spot` 不分级，不受本节影响（`photo_spot`、`echo_spot` 本来就不画图标）。
+- 条件分级：`tier_if` 数组，**第一条命中的生效**，都不命中用 `tier`。写法见 data_schema §14.1。第一章用到两处：`inspect_backroom_pool_table`（`key`，`flag_backroom_open_done` 之后降为 `optional`）、`inspect_forest_floodlight_wire`（缺省 `optional`，`obj_floodlight` 激活时升为 `key`）。
+
+### 13.2 "!"的显示规则
+
+`inspect` 物件的"!"（`obj_inspect` 贴图）是否显示，由设置"互动提示"（§13.4）和物件当前级别决定。**判断只影响贴图可见性，`findCandidate`、按 E 的逻辑一律不变。**
+
+```
+bangVisible(o):
+  if !existsIn(o, view) or !isRevealed(o): return false      // 与现在一致，hidden 未揭示不画
+  mode = setting.hints                                       // 'guided' | 'all' | 'minimal'
+  if mode == 'all':     return tier(o) != 'secret'           // 与改动前一样，含 optional / play
+  if mode == 'minimal': return false
+  // guided（默认）
+  return tier(o) == 'key' and keyBangActive(o)
+
+keyBangActive(o) = not seen(o) or isCurrentObjectiveTarget(o)
+seen(o)          = vars['seen_'+id] >= 1
+```
+
+- **"调查过"用新变量 `vars.seen_<id>`，在 `interact()` 入口（任何分支之前）置 1。** 不要用现有的 `insp_<id>`：`director.onInteract` 命中的点（P2 放大机和显影盘、P5 电线、暗面黑板、挂着的底片、地砖、小屋吊钩）在 `interactNow` 里直接 `return`，**不会**走到 `insp_<id>` 计数那一行，"!"会永远不灭。`seen_` 和 `insp_` 并存，互不替代（`insp_` 继续给变体台词用）。
+- 旧存档：没有 `seen_<id>`，但有 `ev_cu_<id>`（特写看过）或 `insp_<id>`（#63 之后）。读档时用这两个任一 ≥ 1 补成 `seen_<id> = 1`，一次性做，不改 `save_version`。
+- `isCurrentObjectiveTarget`：该物件是 `objectives.active` 里某个目标的 `target.object`，或其当前步骤的 `object`。目标没做完，哪怕调查过也继续亮（如线索板要"整理两次"）。
+- 状态变化时重算（`seen` 置位、目标切换、flag 变化、设置改动）：沿用 `refreshSprite` 的调用时机，不需要每帧重算。
+- 在"全部"档，`secret` 级仍不画（和 `hidden: true` 的现状一致）；`hidden: true` 的点在被标记揭示前照旧不画。
+
+### 13.3 走近反馈（`optional`、`play`）
+
+三层，从弱到强。三层都不依赖鼠标悬停，触屏有同样的反馈。
+
+1. **光点**：当前角色到物件距离 ≤ `inspect_hint.glint_radius`（默认 48 px = 3 格），且物件在角色面朝方向 ±100° 以内（背对着的不亮），在物件上方 `glint_offset_y` 处浮出一个淡色小光点，亮度 0.5、`glint_pulse_hz`（1 Hz）轻轻起伏，淡入 `glint_fade_in`（0.4 s）、离开 `glint_fade_out`（0.3 s）淡出。`secret` 级不画。已经看过的 `optional` 点**不再画光点**（`seen_<id> ≥ 1`），避免玩家反复被同一个点叫住。`play` 级看过也继续画（它是能反复玩的）。
+2. **互动键亮态**：`findCandidate` 有结果时，底部提示（键盘）显示 `E 看看`（optional）、`E 调查`（key）、`E 玩一会儿`（play）；**触屏**右下大"互动"键点亮并换成手形 / 放大镜图标，进入 3 格内时脉动一次（0.6 s，不循环）。
+3. **自言自语**：`src/data/barks.json` 里有该物件的条目，且第一次进入 `bark_radius`（默认 32 px = 2 格）内时，当前角色头顶浮出气泡显示一句话，`bark_duration`（2.5 s）后消失。限制：
+   - 同一物件只说一次，记 `vars.bark_<id> = 1`；
+   - 全局冷却 `bark_cooldown`（20 s），冷却内进入的点这次不说也**不记**，之后还会说；
+   - 条目带 `char` 时只有该角色在场（为当前操作角色）才说；
+   - 不进对话记录（L 键），不暂停游戏，不打断移动；
+   - 对话、过场、特写、小游戏进行中不说；暗面里的点照说，但音量不发声波（气泡无声）。
+
+### 13.4 设置"互动提示"
+
+- 暂停菜单新增一行"互动提示：引导 / 全部 / 极简"，键 `localStorage["mistpine_hints"]`（取值 `guided` / `all` / `minimal`），**不进存档**，同 `mistpine_guide` 的做法。
+- **新玩家默认 `guided`；老玩家默认 `all`**。判断：启动时 `localStorage` 里**没有** `mistpine_hints` 键，并且**没有**任何 `mistpine_save_*` 存档 → 新玩家，写入 `guided`；有存档或有别的 `mistpine_*` 设置键（说明玩过）→ 老玩家，写入 `all`。写入后以后按键值读，不再判断。
+- 设置改动立即生效，不需要重进地图。
+- 触屏、键盘用同一个设置。
+
+### 13.5 新手提示
+
+玩家**第一次**看见 `key` 级"!"（该物件进入屏幕可视范围）时，底部弹一次提示："带感叹号的是接下来要做的事，其他地方可以随便看看。"存 `vars.tip_bang_seen = 1`。只在 `guided` 档弹，`all`、`minimal` 不弹。
+
+### 13.6 与其他系统的关系
+
+| 系统 | 关系 |
+|---|---|
+| 目标箭头、小地图、M 地图（GDD #46 #56） | 不变，只读 `objectives.json` 的 `target`，与"!"无关 |
+| V 提示（§9.2）、自动提示 | 不变，只针对目标；`optional`、`play`、`secret` 不进提示 |
+| 西奥标记（§2.3） | 不变，瞄准吸附只看 `mark_bonus` / `hidden` |
+| 变体台词（#63） | 不变，`insp_<id>` 计数照旧 |
+| 特写（#59） | `optional` 点保留特写卡；`play` 级不弹特写卡（进入玩法 modal 前可用一句自言自语代替） |
+| 检查点回滚 | `vars` 不回滚（data_schema §8），`seen_`、`bark_` 不会被回滚清掉 |
+
+### 13.7 校验（单测，必须有）
+
+1. `objectives.json` 里所有 `target`（`map` + `object`）以及步骤 `object`：若该物件在地图里是 `inspect`，解析后的 `tier`（默认值，不看 `tier_if`）必须是 `key`，**或者**它的 `tier_if` 里存在命中条件 `objective_active: <该目标 ID>` 的 `key`。
+2. `deductions.json` 里的所有输入线索 / 道具，至少有一个来源满足：`key` 级 `inspect`（`on_interact` 里 `give_clue` / `give_item`）、对白 `give`、拍照点、`director` 事件。**没有来源就失败。**
+3. 带 `on_interact`（给线索 / 物品 / 设 flag）的 `inspect` 必须是 `key`。
+4. `tier` 取值合法，`tier_if` 里的 flag / objective ID 都在注册表里。
+
+### 13.8 第一章 42 个点的最终级别（2026-12-04 核对）
+
+核对依据：`clues.json` 全部 15 条线索逐条查来源（`dialogue/ch1/*.json` 的 `give`、地图 `on_interact`、`photos.json`、`director.ts`），以及 `deductions.json` 的输入。
+
+- **`inspect_ezra_bed`（#14）= `optional`，结论：不是任何线索的来源。** 它的特写是"跑团角色卡"（职业栏写着"守门人"，名字空着），没有 `on_interact`，没有 `director` 处理，没有任何线索 / 推论引用它。设计文档 §2.4 原来备注里说的"压着红玻璃纸"是我误读，已更正；红玻璃纸只来自 `inspect_gray_garage_cellophane`（`key`）。
+- **`inspect_hardware_bulbs`（#24）= `optional`，结论：不是 `clue_red_bulbs` 的来源。** 该线索只由玛琳对白给出（`seg2_main_street.json` 里 `bulbs_2` 和 `bulbs` 两处 `give`）；灯泡架的 `note` 写的是"呼应"，没有 `on_interact`。这条线索本身是可选线索（slice_flow §2 标"可选"），不在任何 `deductions.json` 的输入里（唯一用到它的 P4 暂缓），所以灯泡架当装饰处理即可。
+- **其他 40 个点逐个核对后级别不变**：`key` 16、`optional` 22、`play` 2、`secret` 2。必需线索的来源核对如下：
+
+| 必需线索 / 道具 | 唯一或主要来源 | 级别 |
+|---|---|---|
+| `clue_symbol_tower` | `inspect_school_dark_blackboard` | key ✓ |
+| `clue_how_ezra_vanished` | `inspect_school_dark_hanging_film` | key ✓ |
+| `clue_father_badge` | `inspect_ezra_wall_photo` | key ✓ |
+| `item_gm_notebook` | `inspect_ezra_desk` | key ✓ |
+| `item_spell_cards` | `inspect_ezra_drawer` | key ✓ |
+| `item_red_cellophane` | `inspect_gray_garage_cellophane` | key ✓ |
+| `clue_symbol_drop`、`clue_symbol_arrow_down`、`clue_yellow_figure` | 拍照点（`photos.json`） | 不是 inspect |
+| `clue_gray_spot_photos`、`clue_darkroom_locked`、`clue_ezra_missing`、`clue_fenn_visit`、`clue_lydia_warning`、`clue_keycard_exists`、`clue_ezra_warning` | 对白 `give` | 不是 inspect |
+| `clue_ezra_contact_sheet` | `director.ts` 事件 | 不是 inspect |
+
+- **`inspect_darkroom_floor_tile` 保持 `secret`**：它只设 `flag_darkroom_tile_found`，这个 flag 目前除了注册表之外没有任何地方读它，不影响任何流程。
+- **需要程序注意的一处隐患**：见 §13.2，`director.onInteract` 提前 `return` 的 7 个点不会累加 `insp_<id>`，所以"调查过"必须用新变量 `seen_<id>`。
+
+---
+
+## 14. 小游戏、拨号与彩蛋（GDD §11 #64）
+
+> 设计与文本见 `interactions_design.md` §3、§4A。本节是规则。全部玩法做成 `Modal`（`src/ui/modals.ts` 的 `Modal` 接口），打开时游戏暂停，关闭回到原位。**所有玩法不给任何数值奖励**，只给剧情 / 彩蛋 / 收藏，也不影响主线。
+
+### 14.1 通用约定
+
+- 输入：方向键 / WASD、`interact`、`cancel` 用 `InputMap` 现有动作；拨号盘的数字键由 modal 自己监听 `keydown`（不进 `input_bindings.json`）。触屏：modal 自己画屏幕按键，每个点击区域 ≥ 48 px。
+- 存档：结果存 `vars`（见 data_schema §14.4），不需要迁移。
+- 音频：全部用 `src/audio/` 合成器，新增事件名 `ui_arcade_*`、`ui_dial_*`、`ui_phone_ring`（audio.md 的事件表由音效会话补）。
+- 彩蛋文本用对白格式放 `src/data/dialogue/ch1/seg_extras.json`，录音和来电用 `radio.json` 的 `radio_phone_*`。
+
+### 14.2 街机《火箭回收》（`inspect_backroom_arcade`，`play`）
+
+| 项 | 规则 |
+|---|---|
+| 进入 | 第一次：先弹现有特写（"开机画面"），关掉后进游戏；之后直接进。`cancel` 退出（局中退出不计分） |
+| 玩法 | 竖屏三道。火箭在底部，**左 / 右换道**（键盘 ← → / A D；触屏点屏幕左半 / 右半）。上方落下零件和陨石 |
+| 命 | 3 条。碰到陨石掉 1 条，掉光结束；到时间也结束 |
+| 时间 | 60 s（`arcade.round_time`） |
+| 得分 | 接零件 +10；连续接到 N 个零件，每个得分 × 连击倍数（`arcade.combo_steps`：连续 5 个 ×2，连续 10 个 ×3，连续 15 个 ×4）；碰陨石连击清零 |
+| 难度 | 落速随时间线性加快（`arcade.speed_start` → `speed_end`）；零件和陨石生成间隔随之缩短；随机但按种子表保证"至少有一条空道" |
+| 一局时长 | 30–70 s |
+| 满载 | 一局接满 20 个零件（`arcade.full_load_count`）→ 结算页发"满载奖" |
+| 榜单 | 10 行。固定行：第 1 名 `涂改`（初定 2400，`arcade.board_top`）；第 2–9 名 `F.R.`（2200、2000……每名减 200 到 600，`arcade.board_fixed`）；第 10 名玩家挤入后原第 10 名掉出。玩家入榜时输入 3 个字母（默认 `AAA`，过滤不雅词，`arcade.initials_blocklist`），写入 `vars.arcade_board`（数组，最多 10 条玩家成绩）。固定行不会被挤掉，玩家成绩只在第 10 名之上插入固定行之间 |
+| 榜首彩蛋 | 一局分数 > 第 1 名分数 → 涂改液"擦掉一格"，显示剧情写的一行字（`vars.egg_arcade_top = 1`，以后每次超过都再显示）。**只给剧情，不给物品** |
+| 榜单梗（E2、E4） | 榜单底部永远多一行 `ZZZ 睡着了`（第 11 行，不算榜）；榜侧小字"最快满载 00:41 ──匿名"，玩家在 41 s 内接满 20 个零件（`arcade.speedrun_sec`）则替换成玩家缩写，存 `vars.arcade_speedrun` |
+| 纪念章（E3） | 结算页：连续 3 局 0 分 →`吃灰奖`；一局接满 20 个 →`满载奖`；一局 0 个零件但没掉命撑满 60 s →`空手奖`。存 `vars.arcade_badge_<id> = 1`，不重复弹 |
+| 秘籍（E1，GDD #64 灰区裁决） | **不用方向键序列**。在榜单页输入三个字母 `E` `Z` `R`（键盘字母键或触屏榜单上的字母键）→ 火箭变成纸飞机（仅外观，存 `vars.egg_arcade_cheat`）。再按开始键进调试画面（第二批） |
+| 统计 | `vars.arcade_plays`、`vars.arcade_best`（玩家最高分）、`vars.arcade_zero_streak`（连续 0 分局数） |
+| 高分榜特写联动 | `inspect_backroom_boxes`（`secret`）特写文字不变；榜上"F.R."的数量和这里的固定行一致，不随玩家入榜变化（玩家入榜只在榜单页显示） |
+
+### 14.3 电话亭拨号（`inspect_main_street_phone_booth`，`play`）
+
+| 项 | 规则 |
+|---|---|
+| 进入 | 第一次：先弹现有特写，关掉后弹拨号盘；之后直接弹。免费（GDD #64），不做硬币经济 |
+| 界面 | 4×3 键盘（1–9、*、0、#）+ 一行号码显示 + 退格 / 挂断。键盘数字键 / 小键盘直接输入；`cancel` 挂断 |
+| 拨号 | 输满 7 位自动拨出（不要区号）；每个键一声拨号音（标准双音多频，代码合成）；拨出后 0.8 s 拨号声 → 铃声 1.5 s → 接通（播放对应录音）或忙音 / 空号音 |
+| 号码表 | `src/data/phone_numbers.json`（格式见 data_schema §14.3）。全部在北美虚构号段 `555-0100`–`555-0199`，只存 7 位数字 |
+| 接通 | 用对讲机字幕条播放 `radio` 消息，说话人标成"（电话里）"；`set_flags` 在播完时设；`once: true` 的只播一次，之后拨同一个号码回"……（已经没有声音了）" |
+| 未知号码 | 从 `_fallback` 池里依次轮流（空号音 / 占线忙音 / 传真嘟声 / 打错了），轮流顺序存 `vars.dial_fallback_i`，保证连续乱按有反馈但不连续重复 |
+| 紧急号码 | `911`（输入前 3 位后停顿 1.5 s 或按 `#`）→ 一句"请不要拿紧急电话开玩笑"，无效果；这条写死，不进号码表 |
+| 数量 | 第一章：有内容 5 个（照相馆 `555-0142`、街机厅 `555-0117`、警局 `555-0133`、划掉的号码 `555-0188`、时间与天气 `555-0100`）+ 彩蛋 4 个（`555-0101` 答录机、`555-0123` 点歌热线、`555-0199` 录像带租赁、`555-0404` "这条线路不在这里"，GDD #64 裁决的措辞）。**每个有内容的号码，至少在 2 处能找到线索**，其中 1 处明确（见设计文档 D2 的表） |
+| 来电（D8） | 由剧情 flag 触发（`phone_incoming.json`，格式见 data_schema §14.3）：电话亭物件进入"响铃"状态（`st_<id>_ringing` 状态图，没有就抖动）+ 铃声循环 + 临时升为 `key`（"!"亮），玩家按 E 接听，播放一次不可重播的对白，播完恢复 `play`。响铃 90 s 不接则停，flag 保留，玩家下次经过再响一次（最多 3 次，之后自动当"没接到"，对白由剧情决定是否补一条对讲机） |
+| 暗面 | 电话亭只在现实层存在；`layer` 钩子预留，第一章不做 |
+
+### 14.4 长按擦拭 / 翻找微互动（`action`）
+
+`inspect` 物件可以带 `action`（data_schema §14.1），点击 E 后**不弹特写卡**，在物件上直接表现：
+
+| `action` | 操作 | 表现 |
+|---|---|---|
+| `hold` | 按住 E 约 `micro.hold_time`（1.0 s） | 进度条沿用修理的 `hold` 计时；松手进度回落（`micro.hold_decay` 每秒 0.5）；满了触发 `on_interact` 和调查文字 |
+| `flip` | 连按 E（每次翻一页，最多 `pages` 页） | 切换状态图的不同页，最后一页后再按 E 回到第 1 页并触发调查文字（只触发一次） |
+| `open` | 按 E 开 / 合 | 切换 `st_<id>_open` / `closed` 状态图；开状态下再调查给文字 |
+
+- `hold` 的计时放在 `updateInteract` 里和修理共用（同一时刻只会有一个 `hold`）。
+- 动作结束后仍按原来的规则记 `seen_`、`insp_`、变体、`once`。
+
+### 14.5 掷骰桌（D6，`inspect_backroom_pool_table`，`flag_backroom_open_done` 之后）
+
+- 开场对白结束后，再调查台球桌出现选项"掷一下 d20"（用现有对白选项，选项里 `action: dice_roll`）。
+- 点数用 `Math.random`（不用检定的种子，不影响任何检定）；动画沿用 `ui_d20_roll`。
+- 连续（本次游戏中，连续的掷骰）3 次 20 → 彩蛋台词（西奥"自然 20！"，菲利克斯"没有加值也算吗？"）；连续 3 次 1 → 琼的"这颗骰子是灌了铅的"。存 `vars.dice_nat20`、`vars.dice_nat1`（累计次数）、`vars.dice_streak`（当前连续同点数，不进存档也可，建议进）。
+- **没有任何数值奖励或惩罚。**
+
+### 14.6 后门敲暗号（D7，`door_backroom_back`）
+
+- 在门前 1.5 s 内按 E 三次（`knock.window`）→ 触发古斯的话（`seg_extras.json`）。**单按照常开门**；连按在第 2 次按下前不触发开门（延迟 0.4 s 判断是否是连敲）。
+- 第二级（E13）：敲"两下、停一拍、再两下"（两下间隔 ≤ 0.4 s，停顿 0.5–1.0 s，再两下），古斯门后回敲两下，扔出一枚街机代币（`item_arcade_token`，`type: key`，不占背包上限；只用来"证明发现了"，计入探索簿）。存 `vars.egg_knock_2 = 1`，只给一次。
+- 第一章章末（`flag_ch1_complete` 之前的尾声）再敲有一句专属台词（剧情写，GDD #64 要求挂在已有的系统上）。
+
+### 14.7 彩蛋分层（C 层的开关）
+
+- `A` 层（街机、榜单、录音）：不限量。
+- `B` 层（自言自语、`by_char`）：每个点一句，只用 1984 年孩子说得出口的词（设计文档 §4A.1）。
+- `C` 层（加载提示、片尾预告、调试画面、榜首的"第四面墙"一句）：每章 ≤ 3 处，受设置"制作者彩蛋"（`localStorage["mistpine_creator_eggs"]`，`on` / `off`，默认 `on`）控制；`off` 时这些内容不出现，不影响其他流程。
+- 彩蛋登记：`docs/story/easter_eggs.md`（剧情会话维护），C 层一律标"制作者彩蛋"。
