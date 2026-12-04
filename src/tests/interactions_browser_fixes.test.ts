@@ -50,3 +50,49 @@ describe('电话录音不受对讲机静音影响', () => {
 });
 
 // 特写叠字左对齐（.cu-overlay text-align: left）是 CSS，vitest 不加载样式，靠浏览器截图核对
+
+describe('特写放大查看（用户裁决 2026-12-04）', () => {
+  it('按原比例铺到接近全屏：宽受限 / 高受限都不出区域', async () => {
+    const { zoomSize } = await import('../ui/closeup');
+    const a = zoomSize(844, 390, 1.5); // iPhone 13 横屏，3:2 特写：高受限
+    expect(a.h).toBeLessThanOrEqual(390 * 0.92 + 0.01);
+    expect(a.w / a.h).toBeCloseTo(1.5);
+    expect(a.w).toBeGreaterThan(500);
+    const b = zoomSize(400, 1000, 1.5); // 竖屏：宽受限
+    expect(b.w).toBeCloseTo(400 * 0.92);
+    expect(b.h).toBeLessThanOrEqual(1000);
+  });
+});
+
+describe('敲暗号只在门关着时触发', () => {
+  it('门开着 / 骑车 / 太远都不算敲门', async () => {
+    const { canKnock } = await import('../game/minigames');
+    expect(canKnock(false, false, 10)).toBe(true);
+    expect(canKnock(true, false, 10)).toBe(false);
+    expect(canKnock(false, true, 10)).toBe(false);
+    expect(canKnock(false, false, 30)).toBe(false);
+  });
+});
+
+describe('有叠字的特写：放大时对准叠字', () => {
+  it('格雷家号码清单（叠字约占图宽 14%）在手机横屏上放大到叠字块约占可视区 60%，图不露边', async () => {
+    const { zoomFocus, zoomSize } = await import('../ui/closeup');
+    const VW = 693, VH = 366; // iPhone 13 横屏里的 UI 区
+    const base = zoomSize(VW, VH, 1.5, 0.02);
+    const ov: [number, number, number, number] = [0.664, 0.255, 0.14, 0.18];
+    const f = zoomFocus(VW, VH, base, ov);
+    expect(f.w / base.w).toBeGreaterThan(2.5); // 明显放大
+    expect(f.w / base.w).toBeLessThanOrEqual(4);
+    expect(f.x).toBeLessThanOrEqual(0); expect(f.x + f.w).toBeGreaterThanOrEqual(VW);
+    expect(f.y).toBeLessThanOrEqual(0); expect(f.y + f.h).toBeGreaterThanOrEqual(VH);
+    // 叠字块在可视区内
+    const ox = f.x + ov[0] * f.w, oy = f.y + ov[1] * f.h;
+    expect(ox).toBeGreaterThanOrEqual(0); expect(ox + ov[2] * f.w).toBeLessThanOrEqual(VW);
+    expect(oy).toBeGreaterThanOrEqual(0); expect(oy + ov[3] * f.h).toBeLessThanOrEqual(VH);
+  });
+  it('叠字已经够大时不缩小（至少 1 倍，居中）', async () => {
+    const { zoomFocus } = await import('../ui/closeup');
+    const f = zoomFocus(800, 600, { w: 600, h: 400 }, [0, 0, 1, 1]);
+    expect(f.w).toBe(600); expect(f.x).toBe(100); expect(f.y).toBe(100);
+  });
+});

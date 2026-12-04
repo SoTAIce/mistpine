@@ -41,11 +41,35 @@ export function assetUrl(file: string): string {
 export function overlayEl(o: CloseupOverlay): HTMLElement {
   const el = h('div', { class: 'cu-overlay' + (o.font === 'print' ? ' print' : '') + (o.paper ? ' paper' : '') }, ...o.lines.map((l, i) => h('div', { class: o.strike?.includes(i) ? 'strike' : '' }, l)));
   el.style.left = `${o.box[0] * 100}%`; el.style.top = `${o.box[1] * 100}%`; el.style.width = `${o.box[2] * 100}%`;
-  el.style.fontSize = `calc(var(--z) * ${o.size ?? 5}px)`;
+  // --cu-k：放大查看时按图放大的倍数把字一起放大（平时 1）
+  el.style.fontSize = `calc(var(--z) * ${o.size ?? 5}px * var(--cu-k, 1))`;
   if (o.rotate) el.style.transform = `rotate(${o.rotate}deg)`;
   if (o.color) el.style.color = o.color;
   return el;
 }
+
+/**
+ * 放大查看（点图 / Z）：图按原比例铺到接近全屏，留一点边。W、H 是可用区域，ratio = 宽 / 高。
+ * 返回图的显示宽高。
+ */
+export function zoomSize(W: number, H: number, ratio: number, margin = 0.04): { w: number; h: number } {
+  const mw = W * (1 - margin * 2), mh = H * (1 - margin * 2);
+  const w = Math.min(mw, mh * ratio);
+  return { w, h: w / ratio };
+}
+/**
+ * 有叠字的特写放大时对准叠字：整图先按 base（zoomSize 的结果）铺满，再放大到叠字块占可视区约 fill，
+ * 最多 maxScale 倍；返回图的显示尺寸和左上角位置（相对可视区，图大于可视区时夹住不露边）。
+ * ov = 叠字块在图里的比例 [左, 上, 宽, 高]。
+ */
+export function zoomFocus(VW: number, VH: number, base: { w: number; h: number }, ov: [number, number, number, number], fill = 0.6, maxScale = 4): { w: number; h: number; x: number; y: number } {
+  const s = Math.max(1, Math.min(maxScale, (fill * VW) / Math.max(1e-6, ov[2] * base.w), (fill * VH) / Math.max(1e-6, ov[3] * base.h)));
+  const w = base.w * s, h = base.h * s;
+  const place = (view: number, size: number, c: number) => (size <= view ? (view - size) / 2 : Math.min(0, Math.max(view - size, view / 2 - c)));
+  return { w, h, x: place(VW, w, (ov[0] + ov[2] / 2) * w), y: place(VH, h, (ov[1] + ov[3] / 2) * h) };
+}
+/** 放大键（键盘）。触屏点图；手柄暂不支持 */
+export const ZOOM_KEY = 'z';
 
 /** 特写弹出时最多等图多久（毫秒）；超时先出文字，图到了再淡入 */
 export const CLOSEUP_WAIT_MS = 300;
@@ -101,6 +125,10 @@ export function closeupImg(name: string | null | undefined, cls: string, onReady
 export class CloseupModal implements Modal {
   el: HTMLElement;
   private t = 0;
+  private wrap: HTMLElement | null = null;
+  private zoomEl: HTMLElement | null = null;
+  private zoomReq = false;
+  private onKey = (e: KeyboardEvent) => { if (e.key.toLowerCase() === ZOOM_KEY && !e.repeat) { this.zoomReq = true; e.preventDefault(); } };
   constructor(private stack: ModalStack, def: CloseupDef, private done?: () => void) {
     // 图和字一起淡入（GDD #64）：图在 CLOSEUP_WAIT_MS 内到了 → 整张卡带图淡入；
     // 超时 → 先淡入文字卡，图到了再单独淡入（不再"字先出、图后跳出来"）；图不存在 → 文字卡
@@ -114,21 +142,53 @@ export class CloseupModal implements Modal {
     const img = closeupImg(def.image, 'cu-img', (ok) => { if (ok) show(true); else { card.classList.add('noimg'); show(false); } });
     // 图还没到时先按比例占位（cu_/cg_ 3:2，card_/photo_ 1:1），图到了原地淡入，卡片不跳
     if (img && def.image) img.style.aspectRatio = /^(card|photo)_/.test(def.image) ? '1 / 1' : '3 / 2';
+    this.wrap = img && def.overlay ? h('div', { class: 'cu-imgwrap' }, img, overlayEl(def.overlay)) : img;
     card = h('div', { class: 'cu-card' + (img ? '' : ' noimg') },
-      img && def.overlay ? h('div', { class: 'cu-imgwrap' }, img, overlayEl(def.overlay)) : img,
+      this.wrap,
       h('div', { class: 'cu-title' }, def.title),
       def.text ? h('div', { class: 'cu-text' }, def.text) : null,
-      h('div', { class: 'cu-foot' }, 'E / Esc 关闭'));
+      h('div', { class: 'cu-foot' }, img ? 'E / Esc 关闭　Z / 点图 放大' : 'E / Esc 关闭'));
     this.el = h('div', { class: 'closeup' }, card);
     if (!img) show(false);
     else setTimeout(() => show(false), CLOSEUP_WAIT_MS);
-    this.el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (this.t > 0.25) this.close(); });
+    // 点图放大；放大时点哪里都收回；其他地方点一下关闭
+    this.wrap?.addEventListener('pointerdown', (e) => { if (this.zoomEl) return; e.stopPropagation(); if (this.t > 0.25) this.zoom(true); });
+    this.el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (this.zoomEl) { this.zoom(false); return; } if (this.t > 0.25) this.close(); });
+    window.addEventListener('keydown', this.onKey, true);
   }
   private close(): void { this.stack.close(this); }
-  onClose(): void { this.done?.(); }
+  onClose(): void { window.removeEventListener('keydown', this.onKey, true); this.done?.(); }
+  get zoomed(): boolean { return !!this.zoomEl; }
+  /** 放大查看（GDD #64 遗留裁决）：复制图和叠字铺到接近全屏，叠字按放大倍数一起放大 */
+  zoom(on: boolean): void {
+    if (!on) { this.zoomEl?.remove(); this.zoomEl = null; return; }
+    const img = this.wrap?.tagName === 'IMG' ? (this.wrap as HTMLImageElement) : this.wrap?.querySelector('img');
+    if (this.zoomEl || !this.wrap || !img || !img.classList.contains('cu-img-in') || !img.naturalWidth) return; // 图还没到就不放大
+    const layer = h('div', { class: 'cu-zoom' });
+    const view = h('div', { class: 'cu-zoom-view' });
+    const copy = this.wrap.cloneNode(true) as HTMLElement;
+    view.append(copy);
+    layer.append(view, h('div', { class: 'cu-foot cu-zoom-foot' }, 'Z / Esc / 点一下 收回'));
+    this.el.append(layer);
+    const VW = view.clientWidth, VH = view.clientHeight;
+    const base = zoomSize(VW, VH, img.naturalWidth / img.naturalHeight, 0.02);
+    // 有叠字：对准叠字放大到能看清（手机横屏上格雷家号码清单要读得出数字）
+    const ovEl = this.wrap.querySelector('.cu-overlay') as HTMLElement | null;
+    const iw = Math.max(1, img.offsetWidth), ih = Math.max(1, img.offsetHeight);
+    const f = ovEl ? zoomFocus(VW, VH, base, [ovEl.offsetLeft / iw, ovEl.offsetTop / ih, ovEl.offsetWidth / iw, ovEl.offsetHeight / ih])
+      : { ...base, x: (VW - base.w) / 2, y: (VH - base.h) / 2 };
+    const ci = (copy.tagName === 'IMG' ? copy : copy.querySelector('img')) as HTMLImageElement;
+    Object.assign(ci.style, { width: `${f.w}px`, height: `${f.h}px`, maxWidth: 'none', maxHeight: 'none', aspectRatio: 'auto' });
+    Object.assign(copy.style, { position: 'absolute', left: `${f.x}px`, top: `${f.y}px` });
+    copy.style.setProperty('--cu-k', String(f.w / iw));
+    this.zoomEl = layer;
+  }
   update(inp: InputMap, dt: number): void {
     this.t += dt;
+    const zr = this.zoomReq; this.zoomReq = false;
     if (this.t < 0.25) return; // 防止调查那一下 E 直接把特写关掉
+    if (this.zoomEl) { if (zr || inp.justDown('interact') || inp.justDown('cancel') || inp.justDown('pause')) this.zoom(false); return; }
+    if (zr) { this.zoom(true); return; }
     if (inp.justDown('interact') || inp.justDown('cancel') || inp.justDown('pause')) this.close();
   }
 }

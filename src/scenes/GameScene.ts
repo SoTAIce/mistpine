@@ -33,7 +33,7 @@ import { DiceModal } from '../ui/dice';
 import { ArcadeModal } from '../ui/arcade';
 import { DialModal, ringBell } from '../ui/dial';
 import { BOOTH_CALL, boothCallActive, radioDeferred, resolveCall } from '../game/phone';
-import { classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
+import { canKnock, classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
 import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, pick, wrongLinkQuip } from '../story/quips';
@@ -1230,7 +1230,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private knockDoorNear(): WObj | null {
     const o = this.world?.obj('door_backroom_back');
     const a = this.active;
-    return o && !a.onBike && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= px(22) ? o : null;
+    return o && canKnock(!!o.s.open, a.onBike, Math.hypot(o.def.x - a.x, o.def.y - a.y), px(22)) ? o : null;
   }
   private updateKnock(): void {
     const ts = this.knockTimes;

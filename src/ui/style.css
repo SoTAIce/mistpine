@@ -232,6 +232,13 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .dial-foot { color: #c9bfa8; }
 /* 特写卡上的 DOM 文字层（closeups.json 的 overlay，GDD #64）：号码之类要清楚的字不画进图里 */
 .cu-imgwrap { position: relative; display: inline-block; }
+.closeup .cu-card .cu-img { cursor: zoom-in; }
+/* 放大查看（点图 / Z）：图和叠字复制一份铺到接近全屏 */
+.cu-zoom { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #050507; cursor: zoom-out; animation: cu-bg 0.15s ease-out; }
+.cu-zoom-view { position: relative; width: 100%; height: 94%; overflow: hidden; }
+.cu-zoom .cu-img { margin: 0; }
+.cu-zoom .cu-imgwrap, .cu-zoom > .cu-img { box-shadow: 0 0 calc(var(--z) * 8px) rgba(0,0,0,0.8); }
+.cu-zoom-foot { color: #c9bfa8; margin-top: calc(var(--z) * 1px); }
 .cu-overlay { position: absolute; text-align: left; font-family: 'Segoe Print', 'Comic Sans MS', cursive; color: #1d2a6a; line-height: 1.35; pointer-events: none; transform-origin: left top; opacity: 0; transition: opacity 0.3s ease-out; }
 .cu-img-in + .cu-overlay { opacity: 1; }
 .cu-overlay.print { font-family: 'Courier New', monospace; color: #222; }
