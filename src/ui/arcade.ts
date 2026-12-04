@@ -184,7 +184,7 @@ export class ArcadeModal implements Modal {
     if (this.boom && spr) blit(3 + Math.min(2, Math.floor(this.boom.t / 0.12)), laneX(this.boom.lane), ry - 2, 16);
   }
 
-  private drawText(lines: string[], bg: 'attract' | 'over' | null = null, dim = 0.55): void {
+  private drawText(lines: string[], bg: 'attract' | 'over' | null = null, dim = 0.55, board = false): void {
     const c = this.cx;
     if (!c) return;
     c.fillStyle = '#05060f'; c.fillRect(0, 0, ARC_W, ARC_H);
@@ -193,6 +193,7 @@ export class ArcadeModal implements Modal {
     paint();
     if (im && !im.complete) im.addEventListener('load', paint, { once: true });
     this.screenText.textContent = '';
+    this.screenText.classList.toggle('board', board);
     this.screenText.append(...lines.map((l) => h('div', {}, l)));
     if (this.phase === 'result' && this.medals.length) this.screenText.append(h('div', { class: 'arc-medals' }, ...this.medals.map((b) => h('img', { src: assetUrl(`icons/icon_arcade_medal_${b}.png`), alt: BADGE_NAME[b], title: BADGE_DESC[b] }))));
   }
@@ -225,7 +226,7 @@ export class ArcadeModal implements Modal {
       this.drawText([
         ...rows.map((r, i) => `${String(i + 1).padStart(2, ' ')} ${r.name.padEnd(3, ' ')} ${r.who === 'zzz' ? '睡着了' : String(r.score).padStart(4, ' ')}${r.who === 'ezra' && this.host.get('egg_arcade_top') ? ' ✎' : ''}`),
         `最快满载 ${fmtTime(fastest)} ─ ${fastName}`,
-      ]);
+      ], null, 0.55, true);
       this.bottom.textContent = 'E 再来一局　Esc 离开';
     }
   }

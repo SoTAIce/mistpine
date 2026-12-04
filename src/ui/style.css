@@ -215,9 +215,10 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .arc-cv { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .arc-top { position: absolute; left: 0; right: 0; top: 2%; text-align: center; color: #f2e6c8; font-family: monospace; font-size: calc(var(--z) * 3.4px); text-shadow: 0 1px 0 #000; pointer-events: none; }
 .arc-bottom { color: #f2e6c8; font-family: monospace; font-size: calc(var(--z) * 4.4px); margin-top: calc(var(--z) * 2px); text-shadow: 0 1px 0 #000; }
-.arc-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9effa8; font-family: monospace; font-size: calc(var(--z) * 3.3px); line-height: 1.4; white-space: pre; text-shadow: 0 0 calc(var(--z) * 1px) #2aff5a, 0 1px 0 #000; pointer-events: none; }
+.arc-text { position: absolute; left: 4%; right: 4%; top: 11%; bottom: 3%; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center; color: #9effa8; font-family: monospace; font-size: calc(var(--z) * 3px); line-height: 1.4; white-space: pre-wrap; text-shadow: 0 0 calc(var(--z) * 1px) #2aff5a, 0 1px 0 #000; pointer-events: none; } /* 从顶部标题行下面开始，长行折行不出屏 */
+.arc-text.board { font-size: calc(var(--z) * 2.8px); line-height: 1.3; }
 .arc-medals { display: flex; gap: calc(var(--z) * 2px); margin-top: calc(var(--z) * 2px); }
-.arc-medals img { width: calc(var(--z) * 16px); height: calc(var(--z) * 16px); }
+.arc-medals img { width: calc(var(--z) * 12px); height: calc(var(--z) * 12px); }
 
 /* D2 电话亭拨号盘（GDD #64）：面板图 767×1190，按键位置由 dial.ts 按 manifest keys 设置 */
 .dial-wrap { display: flex; flex-direction: column; align-items: center; animation: cu-in 0.25s ease-out; }
