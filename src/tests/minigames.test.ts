@@ -26,9 +26,10 @@ describe('D6 掷骰', () => {
     expect(rollDice({ n20: 0, n1: 2 }, 1).ev).toBe('triple1');
     expect(rollDice({ n20: 0, n1: 0 }, 1).ev).toBe('nat1');
   });
-  it('彩蛋对白都有（占位或剧情版）', () => {
-    for (const id of ['dlg_extra_dice_nat20', 'dlg_extra_dice_nat1', 'dlg_extra_dice_triple20', 'dlg_extra_dice_triple1', 'dlg_extra_knock_early', 'dlg_extra_knock_late', 'dlg_extra_knock_22']) expect(DATA.dialogues[id], id).toBeTruthy();
+  it('彩蛋对白都有（剧情版 seg_extras.json），暗号对白给代币', () => {
+    for (const id of ['dlg_extra_dice_nat20', 'dlg_extra_dice_nat1', 'dlg_extra_dice_three20', 'dlg_extra_dice_three1', 'dlg_extra_knock_early', 'dlg_extra_knock_late', 'dlg_extra_knock_secret']) expect(DATA.dialogues[id], id).toBeTruthy();
     expect(DATA.items.item_arcade_token).toBeTruthy();
+    expect(Object.values(DATA.dialogues.dlg_extra_knock_secret.nodes).some((n) => n.give?.includes('item_arcade_token'))).toBe(true);
   });
 });
 

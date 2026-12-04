@@ -63,6 +63,6 @@ describe('纪念章', () => {
     expect(badgesFor({ score: 0, caught: 0 }, 1, new Set(['empty']))).toEqual([]);
   });
   it('街机相关对白都在', () => {
-    for (const id of ['dlg_extra_arcade_top', 'dlg_extra_arcade_ezr']) expect(DATA.dialogues[id], id).toBeTruthy();
+    for (const id of ['dlg_extra_arcade_boot', 'dlg_extra_arcade_top', 'dlg_extra_arcade_top_alt', 'dlg_extra_arcade_cheat_ezr', 'dlg_extra_arcade_badge_dust', 'dlg_extra_arcade_badge_full', 'dlg_extra_arcade_badge_empty', 'dlg_extra_booth_call']) expect(DATA.dialogues[id], id).toBeTruthy();
   });
 });

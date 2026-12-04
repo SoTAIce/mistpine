@@ -298,8 +298,9 @@ export class WorldMap {
   /** 物件专属状态图的贴图名，没有就返回 null（继续用通用贴图） */
   /** 调查点的状态图（GDD #64 D5）：o.s.state 为 wiped / open / closed / p1… 且有 st_<id>_<state> 图 */
   private inspectStateTex(o: WObj, view: LayerId): string | null {
-    if (o.def.type !== 'inspect' || typeof o.s.state !== 'string') return null;
-    const k = `st_${o.def.id}_${o.s.state}`, tx = this.scene.textures;
+    if (o.def.type !== 'inspect') return null;
+    // 没有状态时用 idle 图（电话亭：平时也用自己的图盖住背景里的电话亭，响铃时换 ring_a / ring_b 不跳）
+    const k = `st_${o.def.id}_${typeof o.s.state === 'string' ? o.s.state : 'idle'}`, tx = this.scene.textures;
     return view === 'layer_dark' && tx.exists(`${k}_dark`) ? `${k}_dark` : tx.exists(k) ? k : null;
   }
 

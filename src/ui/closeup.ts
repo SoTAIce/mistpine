@@ -28,11 +28,18 @@ export interface CloseupDef {
  * - size: 字号，单位是"原生像素"（和 UI 其他字一样乘 --z），默认 5
  * - rotate: 整块旋转角度（度），默认 0
  * - color: 字的颜色，默认蓝黑墨水
+ * - paper: true 时字下面垫一张小纸条（贴纸 / 标签），图上没有留空白时用
  */
-export interface CloseupOverlay { box: [number, number, number]; lines: string[]; strike?: number[]; font?: 'hand' | 'print'; size?: number; rotate?: number; color?: string }
+export interface CloseupOverlay { box: [number, number, number]; lines: string[]; strike?: number[]; font?: 'hand' | 'print'; size?: number; rotate?: number; color?: string; /** 带一张小纸条底（贴纸、标签），图上没有空白处时用 */ paper?: boolean }
+
+/** public/assets 下的文件地址（DOM 里用的界面图） */
+export function assetUrl(file: string): string {
+  const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+  return `${base}assets/${file}`;
+}
 
 export function overlayEl(o: CloseupOverlay): HTMLElement {
-  const el = h('div', { class: 'cu-overlay' + (o.font === 'print' ? ' print' : '') }, ...o.lines.map((l, i) => h('div', { class: o.strike?.includes(i) ? 'strike' : '' }, l)));
+  const el = h('div', { class: 'cu-overlay' + (o.font === 'print' ? ' print' : '') + (o.paper ? ' paper' : '') }, ...o.lines.map((l, i) => h('div', { class: o.strike?.includes(i) ? 'strike' : '' }, l)));
   el.style.left = `${o.box[0] * 100}%`; el.style.top = `${o.box[1] * 100}%`; el.style.width = `${o.box[2] * 100}%`;
   el.style.fontSize = `calc(var(--z) * ${o.size ?? 5}px)`;
   if (o.rotate) el.style.transform = `rotate(${o.rotate}deg)`;

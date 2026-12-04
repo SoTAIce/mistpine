@@ -81,7 +81,7 @@ export function nextHintMode(m: HintMode): HintMode { return HINT_MODES[(HINT_MO
 function safeStorage(): Storage | null { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } }
 
 // ── 自言自语（barks.json） ──
-export interface BarkDef { text: string; char?: string; /** 2 秒后的第二句（彩蛋气泡用） */ then?: string }
+export interface BarkDef { text: string; char?: string; /** 隔 follow_delay_ms 毫秒（默认 2000）再冒的第二句 */ follow?: string; follow_delay_ms?: number }
 export const BARK_RADIUS = 32;
 export const BARK_COOLDOWN = 20;
 export const barkVar = (id: string): string => `bark_${id}`;

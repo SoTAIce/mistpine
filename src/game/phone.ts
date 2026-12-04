@@ -1,5 +1,10 @@
 // D2 电话亭拨号、D8 来电（GDD §11 #64）的纯逻辑。数据 src/data/phone_numbers.json。
-export interface PhoneEntry { radio: string; set_flags?: string[]; once?: boolean; egg?: string }
+/** radio 可以是数组：每次接通轮流播下一条（报时） */
+export interface PhoneEntry { id?: string; radio: string | string[]; set_flags?: string[]; once?: boolean; egg?: string }
+
+/** D8 来电（剧情 interactions_story_notes §5）：第 5 段决定去北岭之后回到主街，电话亭响；进了松林就作废；接一次，不可重播 */
+export const BOOTH_CALL = { requires: 'flag_deduced_tower', cancel: 'flag_forest_arrived', done: 'flag_booth_call_done', dialogue: 'dlg_extra_booth_call', map: 'map_main_street' };
+export const boothCallActive = (has: (f: string) => boolean): boolean => has(BOOTH_CALL.requires) && !has(BOOTH_CALL.cancel) && !has(BOOTH_CALL.done);
 export interface PhoneBook { numbers: Record<string, PhoneEntry>; fallback: string[]; incoming: { requires_flag: string; radio: string } | null }
 
 export function parsePhoneBook(raw: Record<string, unknown>): PhoneBook {
@@ -21,7 +26,7 @@ export function fmtNumber(d: string): string { return d.length > 3 && d !== '911
  */
 export function resolveCall(book: PhoneBook, digits: string, calls: number, fbIndex: number): { radio: string | null; entry: PhoneEntry | null; fallback: boolean } {
   const e = book.numbers[digits];
-  if (e && !(e.once && calls >= 1)) return { radio: e.radio, entry: e, fallback: false };
+  if (e && !(e.once && calls >= 1)) return { radio: Array.isArray(e.radio) ? e.radio[calls % e.radio.length] ?? null : e.radio, entry: e, fallback: false };
   if (e && e.once) return { radio: book.fallback.find((r) => r.includes('busy')) ?? book.fallback[0] ?? null, entry: null, fallback: false };
   if (!book.fallback.length) return { radio: null, entry: null, fallback: true };
   return { radio: book.fallback[fbIndex % book.fallback.length], entry: null, fallback: true };

@@ -3,6 +3,10 @@
 import type { InputMap } from '../core/input';
 import type { Modal, ModalStack } from './modals';
 import { h } from './dom';
+import { assetUrl } from './closeup';
+
+const PAD = { w: 767, h: 1190 };
+const DIAL_KEYS: [number, number, number, number][] = [[111, 309, 143, 137], [309, 310, 144, 136], [509, 310, 144, 136], [111, 499, 143, 137], [309, 498, 144, 138], [509, 499, 144, 137], [111, 688, 143, 137], [309, 688, 144, 137], [509, 688, 144, 137], [111, 877, 143, 138], [309, 878, 144, 137], [509, 877, 144, 138]];
 import { DTMF, dialComplete, fmtNumber } from '../game/phone';
 
 let actx: AudioContext | null = null;
@@ -41,7 +45,11 @@ export class DialModal implements Modal {
     });
     const back = h('div', { class: 'dial-btn' }, '⌫ 退格'); back.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.back(); });
     const hang = h('div', { class: 'dial-btn' }, '挂断'); hang.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.stack.close(this); });
-    this.el = h('div', { class: 'closeup dial' }, h('div', { class: 'dial-panel' }, h('div', { class: 'cu-title' }, '公用电话'), this.disp, h('div', { class: 'dial-grid' }, ...keys), h('div', { class: 'dial-row' }, back, hang), h('div', { class: 'cu-foot' }, '数字键拨号　Backspace 退格　Esc 挂断')));
+    // 美术的拨号面板（767×1190，manifest keys = 12 个按键矩形，顺序 1 2 3 / 4 5 6 / 7 8 9 / * 0 #）：键面空白，数字由这里叠
+    const face = h('div', { class: 'dial-face' }, this.disp, ...keys);
+    face.style.backgroundImage = `url(${assetUrl('ui/ui_payphone_dialpad.png')})`;
+    keys.forEach((b, i) => { const r = DIAL_KEYS[i]; Object.assign(b.style, { left: `${(r[0] / PAD.w) * 100}%`, top: `${(r[1] / PAD.h) * 100}%`, width: `${(r[2] / PAD.w) * 100}%`, height: `${(r[3] / PAD.h) * 100}%` }); });
+    this.el = h('div', { class: 'closeup dial' }, h('div', { class: 'dial-wrap' }, face, h('div', { class: 'dial-row' }, back, hang), h('div', { class: 'cu-foot dial-foot' }, '数字键拨号　Backspace 退格　Esc 挂断')));
     window.addEventListener('keydown', this.onKey, true);
   }
   get number(): string { return this.digits; }

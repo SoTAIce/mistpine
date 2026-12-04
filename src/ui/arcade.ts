@@ -3,6 +3,19 @@
 import type { InputMap } from '../core/input';
 import type { Modal, ModalStack } from './modals';
 import { h } from './dom';
+import { assetUrl } from './closeup';
+
+// 美术素材（GDD #64，claude/art-interactions）：机箱 543×1336、屏幕孔洞 screen；精灵表 6 格 64×64（火箭 / 零件 / 陨石 / 爆炸 ×3）；开机 / 结束画面 480×640
+const CAB = { w: 543, h: 1336, screen: { x: 135, y: 238, w: 273, h: 403 } };
+let imgs: Record<string, HTMLImageElement> | null = null;
+function art(): Record<string, HTMLImageElement> {
+  if (!imgs) {
+    const ld = (f: string) => { const i = new Image(); i.src = assetUrl(f); return i; };
+    imgs = { spr: ld('sprites/spr_arcade_rocket.png'), attract: ld('ui/ui_arcade_attract.png'), over: ld('ui/ui_arcade_gameover.png') };
+  }
+  return imgs;
+}
+const ok = (i: HTMLImageElement | undefined): i is HTMLImageElement => !!i && i.complete && i.naturalWidth > 0;
 import {
   ARC, ARC_H, ARC_W, BADGE_DESC, BADGE_NAME, DEFAULT_FASTEST, EZRA_TOP, badgesFor, boardRows, cleanInitials, fmtTime, isCheat, laneX, makesBoard, newGame, stepGame,
   type ArcState, type Badge, type BoardRow,
@@ -13,8 +26,10 @@ export interface ArcadeHost {
   get(k: string): number | string | undefined;
   set(k: string, v: number | string): void;
   sfx(id: 'catch' | 'hit' | 'over' | 'start' | 'move' | 'good'): void;
-  /** 关掉街机后要播的对白（榜首彩蛋、秘籍） */
+  /** 关掉街机后要播的对白（榜首彩蛋、秘籍、纪念章） */
   after(dialogue: string): void;
+  /** "制作者彩蛋"开关：开着时榜首彩蛋播破第四面墙的版本 */
+  metaEggs(): boolean;
 }
 
 type Phase = 'title' | 'play' | 'result' | 'entry' | 'board';
@@ -35,13 +50,21 @@ export class ArcadeModal implements Modal {
   private resultLines: string[] = [];
   private pending: string[] = [];
   private flash = 0;
+  private boom: { lane: number; t: number } | null = null;
+  private medals: Badge[] = [];
 
   constructor(private stack: ModalStack, private host: ArcadeHost, private rnd = Math.random) {
     this.cv = h('canvas', { class: 'arc-cv', width: String(ARC_W), height: String(ARC_H) }) as HTMLCanvasElement;
     this.cx = this.cv.getContext('2d');
     this.top = h('div', { class: 'arc-top' });
     this.bottom = h('div', { class: 'arc-bottom' });
-    this.el = h('div', { class: 'closeup arcade' }, h('div', { class: 'arc-cab' }, h('div', { class: 'arc-marquee' }, '火 箭 回 收'), this.top, h('div', { class: 'arc-screen' }, this.cv), this.bottom));
+    const sc = CAB.screen, pct = (a: number, b: number) => `${(a / b) * 100}%`;
+    const screen = h('div', { class: 'arc-screen' }, this.cv, this.top);
+    Object.assign(screen.style, { left: pct(sc.x, CAB.w), top: pct(sc.y, CAB.h), width: pct(sc.w, CAB.w), height: pct(sc.h, CAB.h) });
+    const cab = h('div', { class: 'arc-cab' }, h('div', { class: 'arc-marquee' }, '火箭回收'), screen);
+    cab.style.backgroundImage = `url(${assetUrl('ui/ui_arcade_cabinet.png')})`;
+    this.el = h('div', { class: 'closeup arcade' }, h('div', { class: 'arc-wrap' }, cab, this.bottom));
+    art();
     // 触屏：点屏幕左半 / 右半换道；其他阶段点一下 = E
     this.cv.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
@@ -71,9 +94,10 @@ export class ArcadeModal implements Modal {
     H.set('arcade_zero', zero);
     const have = new Set<Badge>((['dust', 'full', 'empty'] as Badge[]).filter((b) => H.get(`arcade_badge_${b}`)));
     const lines = [`得分 ${g.score}　接到零件 ${g.caught}`];
-    for (const b of badgesFor(g, zero, have)) { H.set(`arcade_badge_${b}`, 1); lines.push(`🏅 纪念章：${BADGE_NAME[b]}（${BADGE_DESC[b]}）`); H.sfx('good'); }
+    this.medals = [];
+    for (const b of badgesFor(g, zero, have)) { H.set(`arcade_badge_${b}`, 1); lines.push(`纪念章：${BADGE_NAME[b]}`); this.medals.push(b); this.pending.push(`dlg_extra_arcade_badge_${b}`); H.sfx('good'); }
     if (g.clearT !== null && g.clearT < Number(H.get('arcade_fastest') ?? DEFAULT_FASTEST.sec)) { H.set('arcade_fastest', Math.round(g.clearT * 10) / 10); lines.push(`⏱ 最快满载 ${fmtTime(g.clearT)}！`); }
-    if (g.score > EZRA_TOP && !H.get('egg_arcade_top')) { H.set('egg_arcade_top', 1); lines.push('涂改液底下，好像露出了一行字……'); this.pending.push('dlg_extra_arcade_top'); }
+    if (g.score > EZRA_TOP && !H.get('egg_arcade_top')) { H.set('egg_arcade_top', 1); lines.push('涂改液底下，好像露出了一行字……'); this.pending.push(H.metaEggs() ? 'dlg_extra_arcade_top' : 'dlg_extra_arcade_top_alt'); }
     this.resultLines = lines;
     this.phase = 'result';
     this.render();
@@ -93,7 +117,7 @@ export class ArcadeModal implements Modal {
         this.host.set('arcade_board', JSON.stringify(rows.sort((a, b) => b.score - a.score).slice(0, 9)));
         if (this.g.clearT !== null && Number(this.host.get('arcade_fastest') ?? 999) === Math.round(this.g.clearT * 10) / 10) this.host.set('arcade_fastest_name', name);
         // E1 秘籍：输入 E Z R → 之后的火箭换成纸飞机（没有任何实用效果）
-        if (isCheat(name) && !this.host.get('egg_ezr')) { this.host.set('egg_ezr', 1); this.host.sfx('good'); this.pending.push('dlg_extra_arcade_ezr'); }
+        if (isCheat(name) && !this.host.get('egg_ezr')) { this.host.set('egg_ezr', 1); this.host.sfx('good'); this.pending.push('dlg_extra_arcade_cheat_ezr'); }
         this.phase = 'board'; this.render(); break;
       }
       case 'board': this.start(); break;
@@ -116,7 +140,8 @@ export class ArcadeModal implements Modal {
       this.moveQ = 0;
       if (move) this.host.sfx('move');
       stepGame(this.g, dt, move, this.rnd);
-      for (const e of this.g.ev) { if (e === 'catch' || e === 'hit') this.host.sfx(e); if (e === 'hit') this.flash = 0.25; }
+      for (const e of this.g.ev) { if (e === 'catch' || e === 'hit') this.host.sfx(e); if (e === 'hit') { this.flash = 0.25; this.boom = { lane: this.g.lane, t: 0 }; } }
+      if (this.boom) { this.boom.t += dt; if (this.boom.t > 0.36) this.boom = null; }
       this.flash = Math.max(0, this.flash - dt);
       if (this.g.over) { this.host.sfx('over'); this.finish(); return; }
       this.draw();
@@ -143,25 +168,33 @@ export class ArcadeModal implements Modal {
     // 道的分隔
     c.fillStyle = '#141833';
     for (let l = 1; l < ARC.lanes; l++) c.fillRect(Math.round((ARC_W / ARC.lanes) * l), 0, 1, ARC_H);
+    const A = art(), spr = ok(A.spr) ? A.spr : null;
+    c.imageSmoothingEnabled = false;
+    const blit = (f: number, x: number, y: number, size: number) => { if (spr) c.drawImage(spr, f * 64, 0, 64, 64, Math.round(x - size / 2), Math.round(y - size / 2), size, size); };
     for (const o of this.g.objs) {
       const x = laneX(o.lane), y = Math.round(o.y);
-      if (o.kind === 'part') { c.fillStyle = '#f2c94c'; c.fillRect(x - 3, y - 3, 6, 6); c.fillStyle = '#8a6a1c'; c.fillRect(x - 1, y - 1, 2, 2); }
-      else { c.fillStyle = '#7a6e66'; c.fillRect(x - 4, y - 3, 8, 6); c.fillRect(x - 3, y - 4, 6, 8); c.fillStyle = '#4a403a'; c.fillRect(x - 1, y - 2, 2, 2); }
+      if (spr) blit(o.kind === 'part' ? 1 : 2, x, y, o.kind === 'part' ? 9 : 11);
+      else if (o.kind === 'part') { c.fillStyle = '#f2c94c'; c.fillRect(x - 3, y - 3, 6, 6); }
+      else { c.fillStyle = '#7a6e66'; c.fillRect(x - 4, y - 3, 8, 6); c.fillRect(x - 3, y - 4, 6, 8); }
     }
     const rx = laneX(this.g.lane), ry = ARC.rocketY;
     if (this.plane) { c.fillStyle = '#f4f1e8'; c.beginPath(); c.moveTo(rx, ry - 6); c.lineTo(rx + 5, ry + 4); c.lineTo(rx, ry + 1); c.lineTo(rx - 5, ry + 4); c.closePath(); c.fill(); }
-    else {
-      c.fillStyle = '#e8e8f0'; c.fillRect(rx - 2, ry - 5, 4, 9); c.fillStyle = '#d0453a'; c.fillRect(rx - 1, ry - 7, 2, 2); c.fillRect(rx - 4, ry + 1, 2, 3); c.fillRect(rx + 2, ry + 1, 2, 3);
-      if (Math.floor(this.t * 12) % 2) { c.fillStyle = '#ffb347'; c.fillRect(rx - 1, ry + 4, 2, 2); }
-    }
+    else if (spr) blit(0, rx, ry, 14);
+    else { c.fillStyle = '#e8e8f0'; c.fillRect(rx - 2, ry - 5, 4, 9); c.fillStyle = '#d0453a'; c.fillRect(rx - 1, ry - 7, 2, 2); }
+    if (this.boom && spr) blit(3 + Math.min(2, Math.floor(this.boom.t / 0.12)), laneX(this.boom.lane), ry - 2, 16);
   }
 
-  private drawText(lines: string[]): void {
+  private drawText(lines: string[], bg: 'attract' | 'over' | null = null, dim = 0.55): void {
     const c = this.cx;
     if (!c) return;
     c.fillStyle = '#05060f'; c.fillRect(0, 0, ARC_W, ARC_H);
+    const im = bg ? art()[bg] : null;
+    const paint = () => { if (im && ok(im)) { c.imageSmoothingEnabled = false; c.drawImage(im, 0, 0, ARC_W, ARC_H); c.fillStyle = `rgba(5,6,15,${dim})`; c.fillRect(0, 0, ARC_W, ARC_H); } };
+    paint();
+    if (im && !im.complete) im.addEventListener('load', paint, { once: true });
     this.screenText.textContent = '';
     this.screenText.append(...lines.map((l) => h('div', {}, l)));
+    if (this.phase === 'result' && this.medals.length) this.screenText.append(h('div', { class: 'arc-medals' }, ...this.medals.map((b) => h('img', { src: assetUrl(`icons/icon_arcade_medal_${b}.png`), alt: BADGE_NAME[b], title: BADGE_DESC[b] }))));
   }
   private screenTextEl: HTMLElement | null = null;
   private get screenText(): HTMLElement {
@@ -176,11 +209,11 @@ export class ArcadeModal implements Modal {
     if (this.phase === 'play') { if (this.screenTextEl) this.screenTextEl.textContent = ''; this.bottom.textContent = '← → 换道（触屏点左右半屏）　Esc 结束'; return; }
     if (this.phase === 'title') {
       this.top.textContent = `最高分 ${best}`;
-      this.drawText(['火箭回收', '', '接住零件', '躲开陨石', '', '按 E 开始']);
+      this.drawText(['', '', '', '', '接住零件　躲开陨石', '', '按 E 开始'], 'attract', 0.15);
       this.bottom.textContent = 'E 开始　Esc 离开';
     } else if (this.phase === 'result') {
       this.top.textContent = 'GAME OVER';
-      this.drawText(this.resultLines);
+      this.drawText(this.resultLines, 'over', 0.5);
       this.bottom.textContent = 'E 继续';
     } else if (this.phase === 'entry') {
       this.top.textContent = '进榜了！输入缩写';

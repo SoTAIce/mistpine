@@ -1,6 +1,7 @@
 // 触屏操作层（GDD §11 #57）：手机/平板上的虚拟摇杆和按钮。
 // 只产出"动作名"（和键盘、手柄一样），游戏逻辑不知道输入来自哪里。
 // 检测到触摸就显示，一按实体键盘就隐藏；网址带 ?touch 时强制显示（桌面上调试用）。
+import { assetUrl } from './closeup';
 import type { Action } from '../core/input';
 import { h } from './dom';
 
@@ -18,8 +19,8 @@ export interface TouchContext {
   onBike: boolean;
   wait: boolean;
   radio: boolean;
-  /** 面前有可互动对象（互动键亮起） */
-  target?: boolean;
+  /** 面前有可互动对象（互动键亮起）：调查点用放大镜图标，其他用手形 */
+  target?: 'lens' | 'hand' | null;
 }
 
 /** 摇杆位移 → 方向向量（长度 0..1）。dead 以内算没推 */
@@ -147,9 +148,15 @@ export class TouchControls {
     show('radio', play && c.radio);
     this.label('ability', c.ability ?? '能力');
     this.label('bike', c.onBike ? '下车' : '骑车');
-    this.label('interact', c.mode === 'play' ? (c.target ? '🔍 互动' : '互动') : c.mode === 'aim' ? '确定' : c.mode === 'dialog' ? '继续' : '确定');
-    // 面前有可互动对象时互动键亮起（GDD #64）
-    this.btns.interact.el.classList.toggle('lit', play && !!c.target);
+    this.label('interact', c.mode === 'play' ? '互动' : c.mode === 'aim' ? '确定' : c.mode === 'dialog' ? '继续' : '确定');
+    // 面前有可互动对象时互动键亮起，换成手形 / 放大镜图标（GDD #64，美术 icon_touch_interact_*）
+    const lit = play && !!c.target, ie = this.btns.interact.el;
+    ie.classList.toggle('lit', lit);
+    const icon = lit ? c.target! : '';
+    if (ie.dataset.icon !== icon) {
+      ie.dataset.icon = icon;
+      ie.style.backgroundImage = icon ? `url(${assetUrl(`icons/icon_touch_interact_${icon}.png`)})` : '';
+    }
     this.label('menu', play ? '☰' : '返回');
   }
 

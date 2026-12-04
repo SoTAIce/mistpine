@@ -239,7 +239,7 @@ export function validateData(data: GameData = DATA): string[] {
   }
   // 电话（GDD #64）：录音 ID 要在 radio 里，flag 要注册
   for (const [num, e] of Object.entries(data.phone.numbers)) {
-    if (!data.radio[e.radio]) warnings.push(`电话 ${num}：radio 不存在 ${e.radio}`);
+    for (const r of Array.isArray(e.radio) ? e.radio : [e.radio]) if (!data.radio[r]) warnings.push(`电话 ${num}：radio 不存在 ${r}`);
     e.set_flags?.forEach((f) => flagOk(f, `电话 ${num}`));
   }
   for (const r of data.phone.fallback) if (!data.radio[r]) warnings.push(`电话 _fallback：radio 不存在 ${r}`);
@@ -249,8 +249,8 @@ export function validateData(data: GameData = DATA): string[] {
   }
   // 自言自语（GDD #64）
   for (const [id, b] of Object.entries(data.barks)) {
-    if (!id.startsWith('egg_') && !inspectIds.has(id)) warnings.push(`自言自语 ${id}：地图上没有这个 inspect 物件`);
-    if (b.char && !data.characters[b.char]) warnings.push(`自言自语 ${id}：未知角色 ${b.char}`);
+    if (!id.startsWith('event_') && !inspectIds.has(id)) warnings.push(`自言自语 ${id}：地图上没有这个 inspect 物件`);
+    if (b.char && !data.characters[b.char] && !data.speakers[b.char] && !b.char.startsWith('npc_')) warnings.push(`自言自语 ${id}：未知角色 ${b.char}`);
     if (typeof b.text !== 'string' || !b.text) warnings.push(`自言自语 ${id}：缺 text`);
   }
   // 章末回顾（GDD #63）
