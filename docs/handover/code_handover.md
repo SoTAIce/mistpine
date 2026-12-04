@@ -662,3 +662,12 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **特写文字层 `overlay`**（给剧情和美术）：`closeups.json` 的条目可加
   `"overlay": { "box": [左, 上, 宽], "lines": ["…", "…"], "strike": [0, 2], "font": "hand" | "print", "size": 5, "rotate": -2, "color": "#1d2a6a" }`
   坐标是相对图片的比例（0–1），图怎么缩放字都贴在原处；`strike` 是被划掉的行号（从 0 数）；`size` 单位同 UI 字号（× --z），默认 5；字跟图一起淡入。现在 `inspect_gray_phone` 放了一份占位（box 对在图里那张黄便签上）。**美术**：这张便签要重画成空白（现在图里画了看不清的假数字，和叠字打架）；以后凡是要读的号码 / 字都留空白，由 overlay 叠。**剧情**：清单内容和哪行划掉要定。注意 `closeups.json` 的文字说"划掉的有警局、医院、学校、电视台，最后一行没划"，而方案 D2 说 555-0188 是"被划掉的号码"，两边要统一（占位按特写文字：前四行划掉，555-0188 没划）。
+
+### 联调：剧情文字（d0fdc3e）+ 美术素材（29d8c96）
+- 冲突按剧情版数据 / 美术版素材解决；格雷家清单的 overlay 改成剧情给的五行（全划掉，最后一行 555-0188），位置对美术新图的空白便签 `text_area`。合并后跑了 WebP 转换，manifest 特写路径改回 `.webp`。
+- 对白挂接：`dlg_extra_arcade_boot`（街机第一次开机，在特写之后、进游戏之前）、`_arcade_top` / `_arcade_top_alt`（暂停菜单新开关"制作者彩蛋"，存 `localStorage` 的 `mistpine_meta_eggs`，默认开）、`_arcade_badge_dust/full/empty`、`_arcade_cheat_ezr`（街机关掉后依次播）、`_dice_three20` / `_three1`、`_knock_secret`（代币由对白节点 give，程序不再另给）、`_knock_early` / `_late`（按 `flag_ch1_complete` 分）、`_booth_call`。我的占位对白文件已删。
+- D8 来电改成剧情的条件（代码常量 `BOOTH_CALL`）：`flag_deduced_tower` 且没有 `flag_forest_arrived` 且没接过（`flag_booth_call_done`，已注册），在主街时响；两帧图 ring_a / ring_b 交替，平时用 idle 图。`flag_called_crossed_out` 也已注册。报时 0100 的 radio 是数组，按拨打次数轮播。
+- 自言自语：支持 `follow` / `follow_delay_ms`、`event_` 前缀（校验放行）；`event_hide_20s`（E8）、`event_save_chips`（E7：第 4 段以后回后屋存档时，琼是当前角色才说）、`event_arcade_gus`（开街机时 35% 概率，气泡在古斯头上）。
+- 补的号码 overlay（剧情 §3.3 的 1–4 条）：取件单 0142、街机特写 0117、警局告示板 0133、电话亭特写"报时 0100 + 划掉的 …0188"。这几张图上没有留白，用 `paper: true`（字下垫一张小纸条）贴在角落，**位置没逐张对过图，美术 / 总控看一眼**。第 5 条（照相馆相框特写文字加 0100）和第 6 条（哈维对白加 0142）是剧情文件，没动。
+- 美术接入：街机机箱按 `screen` 孔洞放 canvas，精灵表画火箭 / 零件 / 陨石 / 爆炸三帧，开机 / 结束画面当屏幕底图，纪念章图标显示在结算页；拨号面板按 `keys` 放 12 个键；触屏互动键亮起时显示放大镜（调查点）或手形图标。这些界面图都加进 `isDomOnlyAsset`，不进开机加载；电话亭三张状态图（约 70 KB）会随开机加载。
+- 浏览器只截了街机机箱和拨号盘两张（额度接近 70%，按规矩停手）；没在浏览器里重跑来电、对白挂接、overlay 位置。单测覆盖了对白 ID 存在、来电条件、报时轮播。
