@@ -23,3 +23,8 @@ export function pickInspectText(base: string | undefined, v: InspectVariant | un
   if (r?.length) return r[Math.min(prev - 1, r.length - 1)];
   return base;
 }
+
+/** 这次显示的是不是 by_char 的专属台词（是的话对白框用该角色当说话人，显示名字和头像） */
+export function inspectVariantSpeaker(v: InspectVariant | undefined, prev: number, char: string): string | null {
+  return v && prev >= 1 && v.by_char?.[char] ? char : null;
+}

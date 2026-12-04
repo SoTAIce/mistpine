@@ -28,7 +28,7 @@ import { mapCheckpointId } from '../core/checkpoints';
 import { GameAudio } from '../audio';
 import { CloseupModal } from '../ui/closeup';
 import { RecapModal, recapSteps } from '../ui/recap';
-import { inspectCountVar, pickInspectText } from '../story/inspect_variants';
+import { inspectCountVar, inspectVariantSpeaker, pickInspectText } from '../story/inspect_variants';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, pick, wrongLinkQuip } from '../story/quips';
 import { DialogueLog } from '../core/dialogue_log';
@@ -1138,9 +1138,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const cntVar = inspectCountVar(o.def.id);
         const prev = Number(this.state.getVar(cntVar) ?? 0);
         this.state.setVar(cntVar, prev + 1);
-        const text = pickInspectText(p.text ? String(p.text) : undefined, DATA.inspect_variants[o.def.id], prev, a.id);
+        const variant = DATA.inspect_variants[o.def.id];
+        const text = pickInspectText(p.text ? String(p.text) : undefined, variant, prev, a.id);
         if (dlg && !seen && this.startDialogue(dlg)) { /* 播放对白 */ }
-        else if (text) this.say(text);
+        else if (text) this.say(text, inspectVariantSpeaker(variant, prev, a.id) ?? 'narrator');
         if (!o.s.done) { this.state.applyEffects(p.on_interact as Effect[] | undefined); w.setObj(o.def.id, { done: true }); }
         break;
       }

@@ -608,3 +608,9 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 ### 其他
 - 本地 `code-local` 和主检出的 `node_modules` 都被清空过（原因不明），本轮在 `code-local` 里重新 `npm ci`。
 
+
+### 联调剧情版（合并 `origin/claude/story-ch1-final-0e941e` 7a0538f）
+- 两个 json 冲突整份取剧情版。15 条调查变体、回顾 9 张的 inspect ID、角色 ID、flag 全部通过 `validateData`，没有改剧情文字。
+- **by_char 的专属台词显示成该角色说的**（对白框带名字和头像）；repeat 和原文仍是旁白。原因：剧情的 by_char 都是第一人称（如琼说"我早说过……"），旁白框显示会分不清是谁。规则在 `inspectVariantSpeaker`。
+- 回顾里 `cu_forest_floodlight_wire`、`cu_outskirts_dark_pool` 还没画：单测改成"图要么有文件、要么在 `closeup_art_list.md` 里待画"，缺图时只显示文字（截图确认居中排版正常）。
+- 回顾时长（不按键、自动翻页）：flag 全满 11 页约 62 s；三张带 `requires_flag` 的都没触发时 8 页约 44 s。

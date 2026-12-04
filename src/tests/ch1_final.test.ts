@@ -1,8 +1,9 @@
 // GDD §11 #63：调查变体、第一章结尾回顾
 import { describe, expect, it } from 'vitest';
 import { DATA, validateData } from '../data';
-import { inspectCountVar, pickInspectText } from '../story/inspect_variants';
+import { inspectCountVar, inspectVariantSpeaker, pickInspectText } from '../story/inspect_variants';
 import { recapHold, recapSteps, RECAP_HOLD_MIN } from '../ui/recap';
+import artList from '../../docs/story/closeup_art_list.md?raw';
 
 // 只取文件名，不加载
 const closeupFiles = new Set(Object.keys(import.meta.glob('../../public/assets/closeups/*.png')).map((k) => k.split('/').pop()!.replace(/\.png$/, '')));
@@ -21,6 +22,11 @@ describe('调查变体', () => {
     expect(pickInspectText('原文', v, 9, 'char_theo')).toBe('第三次及以后');
     expect(pickInspectText('原文', { by_char: { char_june: 'x' } }, 3, 'char_felix')).toBe('原文');
     expect(pickInspectText('原文', undefined, 3, 'char_felix')).toBe('原文');
+  });
+  it('专属台词由该角色说，其他情况是旁白', () => {
+    expect(inspectVariantSpeaker(v, 1, 'char_june')).toBe('char_june');
+    expect(inspectVariantSpeaker(v, 0, 'char_june')).toBeNull();
+    expect(inspectVariantSpeaker(v, 1, 'char_theo')).toBeNull();
   });
   it('次数存在 vars 里（随存档保存），键名固定', () => {
     expect(inspectCountVar('inspect_backroom_arcade')).toBe('insp_inspect_backroom_arcade');
@@ -61,10 +67,10 @@ describe('第一章结尾回顾', () => {
     expect(recapHold('短')).toBe(RECAP_HOLD_MIN);
     expect(recapHold('字'.repeat(60))).toBeGreaterThan(RECAP_HOLD_MIN);
   });
-  it('ch1 数据存在、通过校验，引用的图都有文件', () => {
+  it('ch1 数据存在、通过校验，引用的图要么有文件、要么在出图清单里待画（缺图时只显示文字）', () => {
     const r = DATA.recap.ch1;
     expect(r?.slides.length).toBeGreaterThan(0);
     expect(validateData().filter((w) => w.includes('回顾'))).toEqual([]);
-    for (const s of r.slides) if (s.image) expect(closeupFiles.has(s.image), s.image).toBe(true);
+    for (const s of r.slides) if (s.image) expect(closeupFiles.has(s.image) || (artList as string).includes(s.image), `${s.image} 既没有文件也不在 closeup_art_list.md`).toBe(true);
   });
 });
