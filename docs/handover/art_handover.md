@@ -248,3 +248,14 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 | `closeups/cu_gray_phone_numbers.png` | **重画**：旧图纸条上是数字状乱码会和叠加的字打架，新图便签纸完全空白，manifest `text_area` = {x1005, y245, w233, h294}（1536×1024 图里），程序往里叠号码。构图和旧图相近（米色壁挂转盘电话、衣架、窗外黄昏） |
 - ⚠ **合并后需转 WebP**：`cu_gray_phone_numbers` 是特写类，我按旧方式出了 PNG；合并时由程序跑 `python src/tools/closeups_webp.py` 并把 manifest 路径改 .webp。其余（街机、拨号盘、图标、电话亭）不是特写，不受影响。
 - 没做：照相馆取件单、街机机箱背面贴纸的特写补号码（设计文档 D2 美术项，本批任务里没列）。
+
+## 2026-12-04 PST 主街电话亭改美式（用户裁决，分支 `claude/art-phone-booth`，基于 main bce8d7e）
+**选型**：铝框玻璃折叠门亭（正面视角，顶上一条无字白色灯带，亭内壁挂投币电话）。壁挂式在 64 px/格 的正面街景里太小，不选。第一版出的是斜等距角度，和正面取景的背景不搭，改成"正面立面图、只略带俯视"重出。
+**做了什么**
+1. **背景**：`map_main_street_real.png` 里原来画着英式红亭 + 右后方半透明的第二个亭子，`map_main_street_dark.png` 里画着一个暗色亭（暗面没有鬼影）。**两层都用局部图生图把亭子整个去掉**，补回壁龛里的松树、灰石柱、人行道（裁 512×512，只把亭子周围 (104,120)-(222,318) 区域羽化贴回，其他像素不动）。**以后电话亭只由状态图负责画**（idle 平时也盖在背景上）。
+2. **状态图**（128×192，origin/display/位置不变，manifest 的 note 已更新）：`st_inspect_main_street_phone_booth_idle / _ring_a / _ring_b`（现实）。ring_a = 话筒左摆 + 灯带亮 + 暖光晕；ring_b = 话筒右摆 + 灯带暗。新增暗面 `_idle_dark / _ring_a_dark / _ring_b_dark`（冷青灰，带枯藤；manifest 加了 3 条 layer dark）。六帧用同一个裁切框，帧间位置一致。ring_a 光晕边缘的品红杂边在后处理里清掉了。
+3. **特写** `cu_main_street_phone_booth`（PNG 256 色 + WebP，1536×1024）：用旧图做参考重画，保留话筒、退币口里的硬币、街灯，红漆框换成拉丝铝框 + 金属板。
+4. **`card_lydia_booth` 没动**：它画的是林地边缘的岗亭（`closeup_art_list.md`：岗亭后面一只拿烟的手），不是电话亭。`cu_forest_dark_booth_wall` 也是岗亭墙，没动。
+**出图次数**：状态图 idle 2（斜角版弃用）、ring 各 1、暗面 4（d_a 第一次丢了品红底，重出 1）、背景 2（现实 / 暗面各 1）、特写 1，共 13 次。原图和中间图在会话临时目录，没入库。
+**验证**：`npm test` 173 项、`npm run build` 通过；生产构建 + Playwright + `?debug&testkit`：`jump('seg2')` 进主街，现实面只剩一个美式亭、位置对准壁龛；设 `flag_deduced_tower` 后 ring_a / ring_b 交替、头顶"!"正常。暗面：实机里暗面几乎全黑且走位没跑通，**没有实机截到暗面电话亭**，只做了按引擎锚点公式（格中心、origin 0.617/0.75）的静态合成，对位和色调正常。
+**还剩**：暗面实机目视（带手电走到 (13,7)）；`_dark` 状态图是否也要在暗面响铃时用（现在 `inspectStateTex` 会自动取 `_dark`，应当行）；特写弹窗没逐条触发。
