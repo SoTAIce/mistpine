@@ -29,6 +29,12 @@ import { GameAudio } from '../audio';
 import { CloseupModal, prefetchCloseups } from '../ui/closeup';
 import { RecapModal, recapSteps } from '../ui/recap';
 import { inspectCountVar, inspectVariantSpeaker, pickInspectText } from '../story/inspect_variants';
+import { DiceModal } from '../ui/dice';
+import { ArcadeModal } from '../ui/arcade';
+import { DialModal, ringBell } from '../ui/dial';
+import { BOOTH_CALL, boothCallActive, radioDeferred, resolveCall } from '../game/phone';
+import { classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
+import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, pick, wrongLinkQuip } from '../story/quips';
 import { DialogueLog } from '../core/dialogue_log';
@@ -49,6 +55,11 @@ const PORTRAIT: Record<string, string> = {
   npc_sheriff_caldwell: '#6b5a2a', npc_gus_albright: '#8a5a3a', npc_test_guide: '#2e8fbf', npc_harvey_pike: '#6a6a8a',
   char_marlene: '#7a2a3a', npc_ruth_gray: '#5a7a8a', npc_dr_fenn: '#c8c0a8', npc_otis_miller: '#5a5a3a', npc_lydia_chen: '#e8e8f0', char_wren: '#e0c020',
 };
+
+/** "制作者彩蛋"开关（GDD #64 G3，第四面墙一句可关），存 localStorage */
+const META_KEY = 'mistpine_meta_eggs';
+function readMetaEggs(): boolean { try { return localStorage.getItem(META_KEY) !== '0'; } catch { return true; } }
+function writeMetaEggs(on: boolean): void { try { localStorage.setItem(META_KEY, on ? '1' : '0'); } catch { /* 无痕模式等 */ } }
 
 const GUIDE_KEY = 'mistpine_guide_arrow';
 function readGuideSetting(): boolean { try { return localStorage.getItem(GUIDE_KEY) !== '0'; } catch { return true; } }
@@ -90,7 +101,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private aim: Aim | null = null;
   private projectiles: Projectile[] = [];
   private channel: { t: number; total: number } | null = null;
-  private hold: { id: string; t: number; need: number; noiseT: number } | null = null;
+  private hold: { id: string; t: number; need: number; noiseT: number; kind?: 'repair' | 'inspect' } | null = null;
+  /** D5 长按擦拭：松手后进度保留（按物件 ID） */
+  private holdKeep = new Map<string, number>();
+  /** D7 敲暗号：后门附近按 E 的时刻 */
+  private knockTimes: number[] = [];
   private crossing = false;
   /** 穿越过场（底片曝光后处理）；进行中时每帧推进 */
   private layerFx: LayerTransition | null = null;
@@ -101,6 +116,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   checkpoint: { id: string; snap: SaveData } | null = null;
   private viewKey = '';
   candidate: { o: WObj; verb: string } | null = null;
+  /** 互动提示三档（GDD #64），存 localStorage */
+  hintMode: HintMode = readHintMode();
+  /** 自言自语：每个角色的冷却、当前气泡 */
+  private barkCd = new Map<string, number>();
+  private barkBubble: { text: Phaser.GameObjects.Text; t: number; who: string; at?: () => { x: number; y: number } } | null = null;
+  /** 触屏：已在光点范围内的 O/G 点（新进入时互动键脉动一次） */
+  private glowNear = new Set<string>();
   private hideExitLock = 0;
   /** 剧情导演（第一章事件） */
   director!: Director;
@@ -315,6 +337,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.aim = null; this.channel = null; this.hold = null; this.peek = null;
     const parsed = parseTiledMap(raw, mapId);
     this.world = new WorldMap(this, parsed, this.state);
+    this.world.bangFor = (o) => this.inspectBang(o);
     // 后台预取本图调查点的特写图（GDD #64），等进图转场过去再发，不和地图加载抢带宽
     const cuNames = [...this.world.objects.keys()].map((id) => DATA.closeups[id]?.image).filter((n): n is string => !!n);
     window.setTimeout(() => prefetchCloseups(cuNames), 800);
@@ -923,6 +946,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   setCheckpoint(id: string): void {
+    // E7：回到后屋存档时（第 4 段以后），琼说一句"吃完薯条满血"（event_save_chips）
+    const chips = DATA.barks.event_save_chips;
+    if (chips && this.world?.id === 'map_backroom' && this.state.hasFlag('flag_school_dark_done') && !this.state.getVar(barkVar('event_save_chips')) && (!chips.char || chips.char === this.active.id)) {
+      this.state.setVar(barkVar('event_save_chips'), 1);
+      this.showBark(chips.text, this.active.id, undefined, chips.follow, chips.follow_delay_ms);
+    }
     const snap = this.buildSave(id);
     this.checkpoint = { id, snap };
     try { writeSave('auto', snap); } catch (e) { console.warn('[save] 自动存档失败', e); }
@@ -1063,11 +1092,78 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     return best;
   }
 
+  // ── 调查点分级与互动提示（GDD #64，interactions_design §2） ──
+  /** 这个调查点现在要不要画"!" */
+  inspectBang(o: WObj): boolean {
+    const p = o.def.props;
+    if (String(o.s.state ?? '').startsWith('ring')) return this.hintMode !== 'minimal'; // D8 来电：唯一一次电话亭上有"!"
+    const t = currentTarget(this.state.d.objectives.active, this.objDone);
+    const isTarget = !!t && t.object === o.def.id;
+    return showBang(this.hintMode, tierOf(p), {
+      // 看过 = 调查过，或（标记类目标步骤）被西奥标记过
+      done: !!o.s.done || Number(this.state.getVar(inspectCountVar(o.def.id)) ?? 0) >= 1 || this.objDone(`ev_marked_${o.def.id}`),
+      isTarget,
+      untilMet: !!p.bang_until && this.state.hasFlag(String(p.bang_until)),
+      whenActive: !p.bang_when || this.state.d.objectives.active.includes(String(p.bang_when)),
+    });
+  }
+
+  /** 每帧：调查点"!"跟着状态变化刷新；第一次看见 K 级"!"给一次提示；O/G 光点范围（触屏脉动）；自言自语 */
+  private updateInspectHints(dt: number): void {
+    const w = this.world!, a = this.active, v = this.viewLayer;
+    const cam = this.cameras.main.worldView;
+    let bangOnScreen = false;
+    const near = new Set<string>();
+    for (const o of w.objects.values()) {
+      if (o.def.type !== 'inspect') continue;
+      const want = w.existsIn(o, v) && w.isRevealed(o) && this.inspectBang(o);
+      if (o.sprite && w.bangShown(o, v) !== want) w.refreshSprite(o, v);
+      if (want && tierOf(o.def.props) === 'key' && cam.contains(o.def.x, o.def.y)) bangOnScreen = true;
+      const d = Math.hypot(o.def.x - a.x, o.def.y - a.y);
+      if (showGlow(this.hintMode, tierOf(o.def.props)) && w.existsIn(o, a.layer) && w.isRevealed(o) && d < GLOW_RADIUS) near.add(o.def.id);
+      // 自言自语：第一次走到 2 格内说一句（每个角色 20 s 冷却），存 vars.bark_<id>
+      const bk = DATA.barks[o.def.id];
+      if (bk && d < BARK_RADIUS && w.existsIn(o, a.layer) && !this.state.getVar(barkVar(o.def.id)) && (!bk.char || bk.char === a.id) && !(this.barkCd.get(a.id)! > 0) && this.cutscene <= 0) {
+        this.state.setVar(barkVar(o.def.id), 1);
+        this.barkCd.set(a.id, BARK_COOLDOWN);
+        this.showBark(bk.text, a.id, undefined, bk.follow, bk.follow_delay_ms);
+      }
+    }
+    for (const id of near) if (!this.glowNear.has(id)) this.touch.pulse('interact');
+    this.glowNear = near;
+    if (bangOnScreen && !this.state.getVar('tip_bang_seen') && this.cutscene <= 0) {
+      this.state.setVar('tip_bang_seen', 1);
+      this.hud.toast('带"!"的是接下来要做的事，其他地方可以随便看看。');
+    }
+    for (const [k, t] of this.barkCd) this.barkCd.set(k, t - dt);
+    if (this.barkBubble) {
+      const b = this.barkBubble, m = this.members.find((x) => x.id === b.who) ?? a;
+      b.t -= dt;
+      const pos = b.at ? b.at() : { x: m.x, y: m.y - m.height - px(4) };
+      b.text.setPosition(pos.x, pos.y).setAlpha(Math.min(1, b.t / 0.4));
+      if (b.t <= 0) { b.text.destroy(); this.barkBubble = null; }
+    }
+  }
+
+  /** 头顶气泡（不暂停、不进对话记录） */
+  private showBark(text: string, who: string, at?: () => { x: number; y: number }, follow?: string, followMs = 2000): void {
+    if (follow) window.setTimeout(() => { if (!this.modals.open) this.showBark(follow, who, at); }, followMs);
+    this.barkBubble?.text.destroy();
+    const t = this.add.text(0, 0, text, { fontFamily: 'sans-serif', fontSize: '6px', color: '#2a241b', backgroundColor: '#efe6d0', padding: { x: 2, y: 1 }, resolution: ZOOM })
+      .setOrigin(0.5, 1).setDepth(20010);
+    this.barkBubble = { text: t, t: 2.8, who, at };
+  }
+
   private verbFor(o: WObj): string | null {
     const t = o.def.type, s = o.s;
     switch (t) {
       case 'npc': return '对话';
-      case 'inspect': return '调查';
+      case 'inspect': {
+        const act = inspectAction(o.def.props);
+        if (act === 'hold' && s.state !== 'wiped') return '擦一擦（按住）';
+        if (act === 'flip') return '翻翻看';
+        return inspectVerb(tierOf(o.def.props)) || '查看';
+      }
       case 'pickup': return s.taken ? null : '拾取';
       case 'pebble_pile': return '捡石子';
       case 'door': return s.open ? '关门' : '开门';
@@ -1085,10 +1181,23 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private updateInteract(dt: number): void {
     const a = this.active;
     this.candidate = this.findCandidate();
+    this.updateInspectHints(dt);
+    this.updateHideEgg(dt);
+    this.updateIncoming(dt);
+    this.flushAfterArcade();
     if (this.hold) {
       const o = this.world!.obj(this.hold.id);
-      if (!this.inp.isDown('interact') || !o) { this.hold = null; }
-      else {
+      if (!this.inp.isDown('interact') || !o) { if (this.hold.kind === 'inspect') this.holdKeep.set(this.hold.id, this.hold.t); this.hold = null; }
+      else if (this.hold.kind === 'inspect') {
+        // D5 长按擦拭 / 翻找：按满 1 s → 物件换 wiped 状态（有 st_<id>_wiped 图就显示），再走正常调查
+        this.hold.t += dt;
+        if (this.hold.t >= this.hold.need) {
+          this.holdKeep.delete(o.def.id);
+          this.hold = null;
+          this.world!.setObj(o.def.id, { state: 'wiped' }, this.viewLayer);
+          this.interact(o);
+        }
+      } else {
         this.hold.t += dt;
         this.hold.noiseT -= dt;
         if (a.layer === 'layer_dark' && this.hold.noiseT <= 0) { this.noise.emit(a.x, a.y, 'layer_dark', DATA.abilities.ability_tune.repair.noise_per_sec_in_dark, 'repair'); this.hold.noiseT = 1; }
@@ -1103,9 +1212,140 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       }
       return;
     }
+    this.updateKnock();
     if (!this.inp.justDown('interact')) return;
+    // D7 敲暗号：后屋后门附近的 E 先记下来，0.45 s 内没有第二下才当普通的按（updateKnock）
+    if (this.knockDoorNear()) { this.knockTimes.push(this.now); return; }
     if (!this.candidate) { if (a.onBike) this.setBike(false); return; }
-    this.interact(this.candidate.o);
+    const co = this.candidate.o;
+    // D5：action: hold 的调查点按住 1 s（进度松手保留）
+    if (co.def.type === 'inspect' && inspectAction(co.def.props) === 'hold' && co.s.state !== 'wiped') {
+      this.hold = { id: co.def.id, t: this.holdKeep.get(co.def.id) ?? 0, need: HOLD_INSPECT_S, noiseT: 1, kind: 'inspect' };
+      return;
+    }
+    this.interact(co);
+  }
+
+  // ── D7 后门敲暗号（GDD #64、E13） ──
+  private knockDoorNear(): WObj | null {
+    const o = this.world?.obj('door_backroom_back');
+    const a = this.active;
+    return o && !a.onBike && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= px(22) ? o : null;
+  }
+  private updateKnock(): void {
+    const ts = this.knockTimes;
+    if (!ts.length) return;
+    const wait = ts.length === 1 ? KNOCK_DECIDE : ts.length === 2 ? 1.5 : KNOCK_END;
+    if (this.now - ts[ts.length - 1] < wait && ts.length < 4) return;
+    if (ts.length === 4 && this.now - ts[3] < 0.05) return;
+    const pat = classifyKnock(ts.map((t) => t - ts[0]));
+    this.knockTimes = [];
+    if (pat === 'three') this.onKnock3();
+    else if (pat === 'two_two') this.onKnock22();
+    else if (this.candidate) this.interact(this.candidate.o); // 单按（或节奏不对）：照常开门 / 查看
+  }
+  private onKnock3(): void {
+    this.state.incVar('egg_knock');
+    this.startDialogue(this.state.hasFlag('flag_ch1_complete') ? 'dlg_extra_knock_late' : 'dlg_extra_knock_early');
+  }
+  private onKnock22(): void {
+    if (this.state.getVar('egg_knock22')) { this.hud.toast('门后没有动静。'); return; }
+    this.state.setVar('egg_knock22', 1);
+    this.startDialogue('dlg_extra_knock_secret'); // 对白节点里 give: item_arcade_token
+  }
+
+  // ── D1 街机《火箭回收》（GDD #64、E1–E4） ──
+  openArcade(): void {
+    // 第一次开机先播开机对白（含 555-0117 线索）
+    if (!this.state.getVar('arcade_booted')) {
+      this.state.setVar('arcade_booted', 1);
+      void this.playDialogue('dlg_extra_arcade_boot').then(() => this.time.delayedCall(0, () => this.openArcade()));
+      return;
+    }
+    // 古斯偶尔在门口说一句（event_arcade_gus，气泡属于古斯）
+    const gb = DATA.barks.event_arcade_gus, gus = this.world?.obj('npc_gus_albright');
+    if (gb && gus && Math.random() < 0.35) { const g = gus; this.showBark(gb.text, 'npc_gus_albright', () => ({ x: g.sprite?.x ?? g.def.x, y: (g.sprite?.y ?? g.def.y) - px(30) }), gb.follow, gb.follow_delay_ms); }
+    const sfx: Record<string, string> = { catch: 'ui_move', hit: 'd20_fail', over: 'ui_cancel', start: 'ui_confirm', good: 'd20_success' };
+    this.modals.push(new ArcadeModal(this.modals, {
+      get: (k) => this.state.getVar(k),
+      set: (k, v) => this.state.setVar(k, v),
+      sfx: (id) => { const c = sfx[id]; if (c) this.audio?.play(c, { bus: 'ui' }); },
+      after: (d) => this.afterArcade.push(d),
+      metaEggs: () => readMetaEggs(),
+    }));
+  }
+
+  // ── D2 电话亭拨号、D8 来电（GDD #64、E11） ──
+  openDial(): void { this.modals.push(new DialModal(this.modals, (d) => this.time.delayedCall(0, () => this.placeCall(d)))); }
+  placeCall(digits: string): void {
+    const calls = Number(this.state.getVar(`dial_${digits}`) ?? 0), fb = Number(this.state.getVar('dial_fb') ?? 0);
+    const r = resolveCall(DATA.phone, digits, calls, fb);
+    this.state.setVar(`dial_${digits}`, calls + 1);
+    if (r.fallback) this.state.setVar('dial_fb', fb + 1);
+    if (r.entry) {
+      r.entry.set_flags?.forEach((f) => this.state.setFlag(f));
+      if (r.entry.egg) this.state.setVar(`egg_${r.entry.egg}`, 1);
+    }
+    if (r.radio) this.radio(r.radio, { phone: true });
+  }
+  private ringT = 0;
+  /** D8 来电（剧情 interactions_story_notes §5）：决定去北岭之后回到主街，电话亭响铃（K 级"!"、两帧图左右晃、铃声）；接一次，不可重播；进了松林自动作废 */
+  private updateIncoming(dt: number): void {
+    const w = this.world!;
+    if (w.id !== BOOTH_CALL.map) return;
+    const o = [...w.objects.values()].find((x) => x.def.props.game === 'phone');
+    if (!o) return;
+    const want = boothCallActive((f) => this.state.hasFlag(f));
+    const ringing = String(o.s.state ?? '').startsWith('ring');
+    if (!want) { if (ringing) w.setObj(o.def.id, { state: 'idle' }, this.viewLayer); return; }
+    this.ringT -= dt;
+    const frame = Math.floor(this.now * 6) % 2 ? 'ring_a' : 'ring_b';
+    if (o.s.state !== frame) w.setObj(o.def.id, { state: frame }, this.viewLayer);
+    if (this.ringT <= 0 && this.cutscene <= 0) { this.ringT = 2.5; if (Math.hypot(o.def.x - this.active.x, o.def.y - this.active.y) < px(200)) ringBell(); }
+  }
+  private answerIncoming(o: WObj): void {
+    this.state.setFlag(BOOTH_CALL.done);
+    this.world!.setObj(o.def.id, { state: 'idle' }, this.viewLayer);
+    this.startDialogue(BOOTH_CALL.dialogue);
+  }
+
+  /** 街机关掉后依次播的对白（纪念章、榜首、秘籍） */
+  private afterArcade: string[] = [];
+  private flushAfterArcade(): void {
+    if (!this.afterArcade.length || this.modals.open || this.cutscene > 0) return;
+    const ids = this.afterArcade.splice(0);
+    void (async () => { for (const id of ids) await this.playDialogue(id); })();
+  }
+
+  // ── E8 菲利克斯躲满 20 秒 ──
+  private hideEggT = 0;
+  private updateHideEgg(dt: number): void {
+    const a = this.active, b = DATA.barks.event_hide_20s;
+    if (!b || !a.hidden || (b.char && a.id !== b.char) || this.state.getVar(barkVar('event_hide_20s'))) { this.hideEggT = 0; return; }
+    this.hideEggT += dt;
+    if (this.hideEggT < 20) return;
+    this.state.setVar(barkVar('event_hide_20s'), 1);
+    this.showBark(b.text, a.id, undefined, b.follow, b.follow_delay_ms);
+  }
+
+  // ── D6 掷骰（GDD #64、E12） ──
+  private openDiceMenu(): void {
+    const menu: ListMenu = new ListMenu(this.modals, () => [
+      { label: '掷一下 d20', action: () => { menu.close(); this.rollD20(); } },
+      { label: '算了', action: () => menu.close() },
+    ], { title: '台球桌上的 d20' });
+    this.modals.push(menu);
+  }
+  rollD20(value = 1 + Math.floor(Math.random() * 20)): void {
+    const st = { n20: Number(this.state.getVar('dice_n20') ?? 0), n1: Number(this.state.getVar('dice_n1') ?? 0) };
+    const r = rollDice(st, value);
+    this.state.setVar('dice_n20', r.st.n20); this.state.setVar('dice_n1', r.st.n1);
+    this.state.incVar('dice_rolls');
+    if (value === 20) this.state.incVar('dice_nat20');
+    this.modals.push(new DiceModal(this.modals, value, () => {
+      const id = r.ev === 'triple20' ? 'three20' : r.ev === 'triple1' ? 'three1' : r.ev;
+      if (id) this.time.delayedCall(0, () => this.startDialogue(`dlg_extra_dice_${id}`));
+    }));
   }
 
   private interact(o: WObj): void {
@@ -1125,6 +1365,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private interactNow(o: WObj): void {
     const a = this.active, w = this.world!, p = o.def.props, v = this.viewLayer;
     if (o.def.type !== 'npc') this.setBike(false);
+    // 调查次数（GDD #63、#64）：在导演接管之前就记，K 级"!"按它熄灭
+    let inspPrev = 0;
+    if (o.def.type === 'inspect') {
+      const cv = inspectCountVar(o.def.id);
+      inspPrev = Number(this.state.getVar(cv) ?? 0);
+      this.state.setVar(cv, inspPrev + 1);
+      this.world!.refreshSprite(o, this.viewLayer);
+    }
     if (this.director.onInteract(o)) return;
     switch (o.def.type) {
       case 'npc': {
@@ -1138,13 +1386,22 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const dlg = p.dialogue ? String(p.dialogue) : null;
         const seen = dlg && this.state.getVar(`seen_${dlg}`);
         // 调查变体（GDD #63）：第 2 次起按角色 / 次数换文字；次数存在 vars 里，随存档保存
-        const cntVar = inspectCountVar(o.def.id);
-        const prev = Number(this.state.getVar(cntVar) ?? 0);
-        this.state.setVar(cntVar, prev + 1);
+        const prev = inspPrev;
+        // D1 街机：直接进小游戏（第一次先弹过特写卡"开机画面"）
+        if (p.game === 'arcade') { if (!o.s.done) w.setObj(o.def.id, { done: true }); this.openArcade(); break; }
+        // D2 / D8 电话亭：在响就接来电，否则弹拨号盘
+        if (p.game === 'phone') { if (!o.s.done) w.setObj(o.def.id, { done: true }); if (String(o.s.state ?? '').startsWith('ring')) this.answerIncoming(o); else this.openDial(); break; }
         const variant = DATA.inspect_variants[o.def.id];
         const text = pickInspectText(p.text ? String(p.text) : undefined, variant, prev, a.id);
+        // D5 翻页 / 开合：物件换状态（有 st_<id>_<状态> 图就显示）
+        const act = inspectAction(p);
+        if (act === 'flip') { const n = Math.max(1, Number(p.pages ?? 3)); w.setObj(o.def.id, { state: `p${(prev % n) + 1}` }, v); }
+        if (act === 'open') w.setObj(o.def.id, { state: o.s.state === 'open' ? 'closed' : 'open' }, v);
+        // D6：台球桌开场对白之后，变体台词说完多一个"掷一下 d20"
+        const dice = p.dice && this.state.hasFlag(String(p.dice)) ? () => this.time.delayedCall(0, () => this.openDiceMenu()) : undefined;
         if (dlg && !seen && this.startDialogue(dlg)) { /* 播放对白 */ }
-        else if (text) this.say(text, inspectVariantSpeaker(variant, prev, a.id) ?? 'narrator');
+        else if (text) this.say(text, inspectVariantSpeaker(variant, prev, a.id) ?? 'narrator', dice);
+        else dice?.();
         if (!o.s.done) { this.state.applyEffects(p.on_interact as Effect[] | undefined); w.setObj(o.def.id, { done: true }); }
         break;
       }
@@ -1619,16 +1876,17 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const m = this.members.find((x) => x.id === char);
     if (m && m !== this.active) m.mode = mode as PartyMode;
   }
-  radio(id: string): void {
+  /** phone：电话亭听筒里的录音（D2），不受对讲机静音影响，字幕用 ☎ */
+  radio(id: string, opts: { phone?: boolean } = {}): void {
     const r = DATA.radio[id];
     if (!r) { console.warn(`[radio] 没有消息 ${id}`); return; }
-    if (this.radioMuted && r.channel !== 'echo') { this.radioQueue.push(id); this.hud.toast('🔇 对讲机有新消息'); return; }
+    if (radioDeferred(this.radioMuted, r.channel, !!opts.phone)) { this.radioQueue.push(id); this.hud.toast('🔇 对讲机有新消息'); return; }
     const a = this.active;
     const nearGate = [...(this.world?.objects.values() ?? [])].some((o) => o.def.type === 'gate' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= TU.radio.clear_radius_tiles * TILE);
     const garble = r.garble === 'always' || (r.garble === 'auto' && a.layer === 'layer_dark' && !nearGate);
     const text = r.lines.map((l) => (garble ? [...l].map((c) => (this.rng() < TU.radio.garble_ratio ? '▒' : c)).join('') : l)).join(' ');
     const rname = DATA.characters[r.speaker]?.name ?? DATA.speakers[r.speaker]?.name ?? r.speaker;
-    this.hud.subtitle(`📻 ${rname}：${text}`, TU.radio.sec_per_line * r.lines.length);
+    this.hud.subtitle(`${opts.phone ? '☎' : '📻'} ${rname}：${text}`, TU.radio.sec_per_line * r.lines.length);
     this.dlog.radio(r.speaker, rname, text);
     this.audio?.radio(r.channel, TU.radio.sec_per_line * r.lines.length, garble);
     if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
@@ -1682,6 +1940,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       onBike: !!a?.onBike,
       wait: this.members.length > 1,
       radio: this.radioMuted || this.radioQueue.length > 0,
+      target: this.candidate ? (this.candidate.o.def.type === 'inspect' ? 'lens' : 'hand') : null,
     });
   }
 
@@ -1818,6 +2077,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         items.push({ label: `读取 ${slot === 'auto' ? '自动存档' : slot}`, right: s ? `${s.map}` : '空', disabled: !s, action: () => this.applySave(s!) });
       }
       items.push({ label: `目标指引：${this.guideOn ? '开' : '关'}`, desc: '箭头指向当前目标，目标在画面里时头顶有标记', action: () => { this.guideOn = !this.guideOn; writeGuideSetting(this.guideOn); } });
+      items.push({ label: `互动提示：${HINT_LABEL[this.hintMode]}`, desc: HINT_DESC[this.hintMode], action: () => { this.hintMode = nextHintMode(this.hintMode); writeHintMode(this.hintMode); } });
+      items.push({ label: `制作者彩蛋：${readMetaEggs() ? '开' : '关'}`, desc: '街机榜首留言用"对玩家说"的版本（关掉就只对追上来的人说）', action: () => writeMetaEggs(!readMetaEggs()) });
       items.push({ label: `小地图：${this.minimap.on ? '开' : '关'}`, right: 'N', desc: '右下角的手绘小地图', action: () => { this.minimap.toggle(); } });
       items.push({ label: `按键提示：${this.keyGuide.on ? '开' : '关'}`, desc: '左下角的常用按键提示条（触屏时不显示）', action: () => { this.keyGuide.toggle(); } });
       items.push({ label: '操作说明', desc: '所有按键和触屏按钮', action: () => this.openControls() });
@@ -2102,6 +2363,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (prog > 0) {
       g.lineStyle(3, 0x222222, 0.8).strokeCircle(a.x, a.y - a.height - px(6), px(5));
       g.lineStyle(3, 0xffd84a, 1).beginPath().arc(a.x, a.y - a.height - px(6), px(5), -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2).strokePath();
+    }
+    // O/G 走近浮淡光点（GDD #64）
+    if (!this.aim) for (const id of this.glowNear) {
+      const o = w.obj(id);
+      if (!o || o === this.candidate?.o) continue;
+      const al = glowAlpha(Math.hypot(o.def.x - a.x, o.def.y - a.y), this.now);
+      if (al > 0.01) g.fillStyle(0xffffff, al).fillCircle(o.def.x, o.def.y - px(10), px(1.5)).fillStyle(0xffffff, al * 0.35).fillCircle(o.def.x, o.def.y - px(10), px(3));
     }
     if (this.candidate && !this.aim && !a.hidden) {
       const o = this.candidate.o;

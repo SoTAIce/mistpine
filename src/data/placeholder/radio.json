@@ -1,7 +1,36 @@
 {
-  "_note": "程序会话的占位对讲机文本：src/data/radio.json 里没有的 ID 才用这里。",
-  "radio_ezra_echo_darkroom": { "speaker": "char_ezra", "lines": ["……西奥……你说过……会来的……"], "channel": "echo", "garble": "always", "give": [] },
-  "radio_june_scream": { "speaker": "char_june", "lines": ["（占位）快回来！快！"], "channel": "normal", "garble": "never" },
-  "radio_forest_direction": { "speaker": "char_june", "lines": ["（占位）我听到胶片在转……它在北边空地上绕圈。从东边绕过去。"], "channel": "whisper", "garble": "never" },
-  "radio_june_gate_ok": { "speaker": "char_june", "lines": ["（占位）门我守着。你们快去快回。"], "channel": "whisper", "garble": "never" }
+ "_note": "程序会话的占位对讲机文本：src/data/radio.json 里没有的 ID 才用这里。",
+ "radio_ezra_echo_darkroom": {
+  "speaker": "char_ezra",
+  "lines": [
+   "……西奥……你说过……会来的……"
+  ],
+  "channel": "echo",
+  "garble": "always",
+  "give": []
+ },
+ "radio_june_scream": {
+  "speaker": "char_june",
+  "lines": [
+   "（占位）快回来！快！"
+  ],
+  "channel": "normal",
+  "garble": "never"
+ },
+ "radio_forest_direction": {
+  "speaker": "char_june",
+  "lines": [
+   "（占位）我听到胶片在转……它在北边空地上绕圈。从东边绕过去。"
+  ],
+  "channel": "whisper",
+  "garble": "never"
+ },
+ "radio_june_gate_ok": {
+  "speaker": "char_june",
+  "lines": [
+   "（占位）门我守着。你们快去快回。"
+  ],
+  "channel": "whisper",
+  "garble": "never"
+ }
 }

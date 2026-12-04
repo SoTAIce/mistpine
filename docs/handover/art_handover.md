@@ -233,3 +233,18 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 - 暗面三张第一次出的偏灰褐、不像第一批的青灰：`cu2.py` 对暗面提示词在前面加了一句"色调和暗面参考图一致：冷青灰近单色、没有暖色"，并把 `cu_dark_blackboard_tower` 加成色调参考，重出 1 次（旧版在 `work/v1/`）。之后三张和黑板塔同一色调。
 - 结尾回顾会用的两张：`cu_forest_floodlight_wire`（小屋木梁上的旧电线、缠着新旧黑胶布，通向锈蚀保险盒，窗外是黄昏松林和雾）；`cu_outskirts_dark_pool`（仰视，倒挂在空中的铆接水塔水箱，边缘挂着不落的水珠，底下是半透明薄膜），构图单主体居中，可以当整屏插图。
 - 本分支没改 `closeups.json` 和 `closeup_art_list.md`（文字在剧情分支，合并时汇总）。
+
+## 2026-12-04 互动素材第一批（GDD #64，分支 `claude/art-interactions`，基于 main e9a9797）
+出图 `art/interactions/scripts/gen.py`（img-gen，提示词英文、1984 年美国小镇、不写作品名、无可读字），后处理 `process.py`（抠品红、切片、像素化、写 manifest）；原图 `art/interactions/work/*_raw.png`（`v1/` 是屏幕偏横的旧机箱）。
+| 文件 | 说明 |
+|---|---|
+| `ui/ui_arcade_cabinet.png`（543×1336） | D1 街机机箱 + CRT 屏幕框，透明 PNG；**屏幕是透明孔洞**，manifest `screen` = {x135, y238, w273, h403}（竖屏，约 2:3，比 3:4 略窄，游戏 canvas 按孔洞缩放 / 居中即可）。机箱上有磨损星星贴纸、摇杆、两个按钮、投币口、空白灯箱，没有字 |
+| `sprites/spr_arcade_rocket.png`（384×64，spritesheet，6 格 64×64） | **第 1 条精灵表做成了**：粗像素 8-bit（故意和主画风不同）。帧 0 火箭 / 1 零件（黄齿轮 + 螺栓）/ 2 陨石 / 3–5 爆炸三帧（亮黄小爆 → 橙红大爆 → 灰粉烟团）。透明底。个别边缘有少量品红杂点（1–2 px），像素风下不明显 |
+| `ui/ui_arcade_attract.png`、`ui_arcade_gameover.png`（480×640） | 开机 / 结束画面：先出 3:4 图，再缩成 120×160 像素格、20 色、不抖动、放大 4 倍，粗像素。开机：星空里火箭带着信封、齿轮和陨石，上方一个空横幅、底部空条；结束：火箭炸开、碎片和齿轮，下方一块空分数框。都没有字，标题 / 分数程序叠 |
+| `icons/icon_arcade_medal_dust/full/empty.png`（160×160） | 吃灰奖（灰暗、蛛网、睡着的火箭）、满载奖（金色、火箭背满零件）、空手奖（铜色、一只空手掌） |
+| `ui/ui_payphone_dialpad.png`（767×1190） | D2 1984 年公用电话金属拨号面板，透明底，12 个键面空白。manifest `keys` = 12 个按键的像素矩形（顺序 1 2 3 / 4 5 6 / 7 8 9 / * 0 #，约 143×137，间距 190 左右），数字由程序叠 |
+| `states/st_inspect_main_street_phone_booth_idle / ring_a / ring_b.png`（128×192） | D8 电话亭状态图。物件 id `inspect_main_street_phone_booth`（格 (13,5)，类型 inspect）。ring_a 左倾 + 窗亮 + 抖动线，ring_b 右倾，程序交替播 = 抖动。manifest 写了 `origin [0.617, 0.75]`：背景里电话亭底边比 (13,5) 格下沿低约 16 px（背景像素）、中心偏左约 15 px，这个 origin 让图盖住背景里的电话亭。⚠ **待程序**：`OWN_STATE` 里 `obj_inspect` 没有映射，响铃时要程序按状态直接换这几张贴图 |
+| `icons/icon_touch_interact_hand.png`、`_lens.png`（128×128） | 触屏互动键亮态图标：手形（可互动 / 对话）、放大镜（可调查）；深褐描边 #34302c + 奶白填色 + 琥珀高光，配现有 `.tc-btn` 奶白圆键。现有触屏键是纯 CSS 文字键，要用这两张得程序加 `<img>` |
+| `closeups/cu_gray_phone_numbers.png` | **重画**：旧图纸条上是数字状乱码会和叠加的字打架，新图便签纸完全空白，manifest `text_area` = {x1005, y245, w233, h294}（1536×1024 图里），程序往里叠号码。构图和旧图相近（米色壁挂转盘电话、衣架、窗外黄昏） |
+- ⚠ **合并后需转 WebP**：`cu_gray_phone_numbers` 是特写类，我按旧方式出了 PNG；合并时由程序跑 `python src/tools/closeups_webp.py` 并把 manifest 路径改 .webp。其余（街机、拨号盘、图标、电话亭）不是特写，不受影响。
+- 没做：照相馆取件单、街机机箱背面贴纸的特写补号码（设计文档 D2 美术项，本批任务里没列）。

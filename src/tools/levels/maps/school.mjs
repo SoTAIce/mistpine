@@ -116,12 +116,12 @@ const objects = [
 
   // 4.2 暗房（现实）/ 序章
   { type: 'door', id: 'door_school_darkroom', open: false, x: 23, y: 19, note: '序章：交互固定返回"门打不开"（程序脚本）' },
-  { type: 'inspect', id: 'inspect_school_police_tape', text: '门口拉着警戒线。门锁已经被撬掉了。', x: 24, y: 19 },
+  { type: 'inspect', id: 'inspect_school_police_tape', tier: 'optional', text: '门口拉着警戒线。门锁已经被撬掉了。', x: 24, y: 19 },
   { type: 'gate', id: 'gate_school_darkroom', state: 'broken', repaired_state: 'open', x: 25, y: 15 },
-  { type: 'inspect', id: 'inspect_darkroom_sink', text: '水槽里还有半槽水，冷得发白。', x: 24, y: 14, note: '4.2 红光亮起后触碰水面 = 第一次穿越（剧情演出）' },
-  { type: 'inspect', id: 'inspect_darkroom_enlarger', text: '放大机。灯泡还是温的。', x: 21, y: 14, note: '序章目标 1' },
-  { type: 'inspect', id: 'inspect_darkroom_trays', text: '三只显影盘排成一排。', x: 21, y: 18, note: '序章目标 2' },
-  { type: 'inspect', id: 'inspect_darkroom_floor_tile', hidden: true, text: '这块地砖颜色不对……像是有台相机在这儿摔过。', x: 22, y: 16, note: '4.2 西奥标记后显形' },
+  { type: 'inspect', id: 'inspect_darkroom_sink', tier: 'optional', action: 'hold', text: '水槽里还有半槽水，冷得发白。', x: 24, y: 14, note: '4.2 红光亮起后触碰水面 = 第一次穿越（剧情演出）' },
+  { type: 'inspect', id: 'inspect_darkroom_enlarger', tier: 'key', text: '放大机。灯泡还是温的。', x: 21, y: 14, note: '序章目标 1' },
+  { type: 'inspect', id: 'inspect_darkroom_trays', tier: 'key', text: '三只显影盘排成一排。', x: 21, y: 18, note: '序章目标 2' },
+  { type: 'inspect', id: 'inspect_darkroom_floor_tile', tier: 'secret', hidden: true, text: '这块地砖颜色不对……像是有台相机在这儿摔过。', x: 22, y: 16, note: '4.2 西奥标记后显形' },
   { type: 'photo_spot', id: 'photo_spot_darkroom', photo_id: 'photo_darkroom', x: 22, y: 13 },
   { type: 'echo_spot', id: 'echo_school_darkroom', radio: 'radio_ezra_echo_darkroom', once: true, x: 23, y: 16 },
 
@@ -137,9 +137,9 @@ const objects = [
   { type: 'lamp', id: 'lamp_school_dark_projector', layer: 'dark', sync: 'layer_only', state: 'on', radius: 40, x: 12, y: 11, note: '教室 A 里自己亮着的放映机：绕行路线上的安全区' },
   { type: 'lamp_faulty', id: 'lamp_school_dark_hall_faulty', layer: 'dark', sync: 'layer_only', state: 'faulty', radius: 32, x: 25, y: 6, note: '解法 B：聚光 1 s → 闪 8 s，叠影在灯下停 6 s，玩家走教室穿堂绕过' },
   { type: 'noise_target', id: 'noise_school_dark_lockers', layer: 'dark', sync: 'layer_only', radius: 80, x: 33, y: 3, note: '解法 A：北侧死胡同尽头的一排柜门，从走廊 (30..34, 6..8) 打得到' },
-  { type: 'inspect', id: 'inspect_school_blackboard_real', layer: 'real', text: '黑板擦得很干净。角落里有人用很小的字写着"星期一小测"，旁边画了个哭脸。', x: 45, y: 2 },
-  { type: 'inspect', id: 'inspect_school_dark_blackboard', layer: 'dark', dialogue: 'dlg_ch1_school_dark_blackboard', text: '黑板上用粉笔画着一个符号：一座塔。旁边的粉笔头还是温的。', on_interact: [{ type: 'give_clue', clue: 'clue_symbol_tower' }], x: 45, y: 2 },
-  { type: 'inspect', id: 'inspect_school_dark_hanging_film', layer: 'dark', text: '天花板垂下一条底片。', on_interact: [{ type: 'give_clue', clue: 'clue_how_ezra_vanished' }], x: 46, y: 11, note: '拿到后触发 4.4 强制追逐' },
+  { type: 'inspect', id: 'inspect_school_blackboard_real', tier: 'optional', action: 'hold', layer: 'real', text: '黑板擦得很干净。角落里有人用很小的字写着"星期一小测"，旁边画了个哭脸。', x: 45, y: 2 },
+  { type: 'inspect', id: 'inspect_school_dark_blackboard', tier: 'key', layer: 'dark', dialogue: 'dlg_ch1_school_dark_blackboard', text: '黑板上用粉笔画着一个符号：一座塔。旁边的粉笔头还是温的。', on_interact: [{ type: 'give_clue', clue: 'clue_symbol_tower' }], x: 45, y: 2 },
+  { type: 'inspect', id: 'inspect_school_dark_hanging_film', tier: 'key', layer: 'dark', text: '天花板垂下一条底片。', on_interact: [{ type: 'give_clue', clue: 'clue_how_ezra_vanished' }], x: 46, y: 11, note: '拿到后触发 4.4 强制追逐' },
   // 4.4 追逐：两扇卡死的门由程序在追逐开始时打开（event_open）
   { type: 'door_locked', id: 'door_school_dark_classroom_south', layer: 'dark', sync: 'layer_only', open: false, event_open: true, text: '门卡死了。', x: 45, y: 13 },
   { type: 'door_locked', id: 'door_school_dark_darkroom_east', layer: 'dark', sync: 'layer_only', open: false, event_open: true, text: '门卡死了。', x: 27, y: 16 },

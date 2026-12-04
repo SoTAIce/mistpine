@@ -9,6 +9,7 @@ import { DATA } from '../data';
 import { HALF_TILE, TILE, bgKeys, bgTestForced, displaySize, px, texScale } from '../core/units';
 import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
 import { npcPose, propFacing } from './facing';
+import { inspectMarks } from './inspect_hint';
 import type { Facing } from '../types/data';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
@@ -19,6 +20,8 @@ export interface WObj {
   s: Record<string, unknown>;
   defaults: Record<string, unknown>;
   sprite?: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+  /** 有自己状态图的调查点（电话亭等）另画一个"!"，叠在图上方（GDD #64：D8 来电时电话亭要有"!"） */
+  bang?: Phaser.GameObjects.Image;
   /** NPC 当前朝向（静态 NPC 取地图属性 facing / facing_seq 第一个，默认朝下） */
   facing?: Facing;
   /** 运行时：闪烁剩余秒数、下一次闪的计时 */
@@ -240,6 +243,9 @@ export class WorldMap {
     return l === 'both' || l === layerKey(layer);
   }
 
+  /** 调查点"!"要不要画（GameScene 按分级和"互动提示"设置决定，GDD #64）；没设就都画 */
+  bangFor: ((o: WObj) => boolean) | null = null;
+
   isRevealed(o: WObj): boolean { return !o.def.props.hidden || !!o.s.revealed; }
 
   private lampLit(o: WObj): boolean {
@@ -253,6 +259,8 @@ export class WorldMap {
     const t = o.def.type;
     let tex = 'obj_inspect';
     let visible = this.existsIn(o, view) && this.isRevealed(o);
+    const base = visible;
+    let bangWant = false;
     switch (t) {
       case 'gate': tex = view === 'layer_dark' ? 'obj_gate_dark' : o.s.state === 'open' || o.s.state === 'unstable' ? 'obj_gate' : 'obj_gate_broken'; break;
       case 'lamp': case 'lamp_faulty': {
@@ -266,7 +274,8 @@ export class WorldMap {
       case 'pickup': tex = 'obj_pickup'; visible &&= !o.s.taken; break;
       case 'pebble_pile': tex = 'obj_pebble_pile'; break;
       case 'noise_target': tex = 'obj_noise_target'; break;
-      case 'inspect': tex = 'obj_inspect'; break;
+      // 调查点：有自己的状态图（D5 擦拭 / 翻页 / 开合，st_<id>_<state>）就一直显示它，否则按分级决定画不画"!"
+      case 'inspect': tex = 'obj_inspect'; bangWant = this.bangFor ? this.bangFor(o) : true; visible = inspectMarks(base, this.inspectStateTex(o, view) !== null, bangWant).sprite; break;
       case 'npc': tex = sp.texture.key; break;
       case 'device': tex = 'obj_device'; break;
       case 'door_locked': tex = o.s.open ? 'obj_door_open' : 'obj_door_closed'; break;
@@ -289,10 +298,52 @@ export class WorldMap {
     }
     sp.setVisible(visible);
     sp.setDepth(t === 'door' ? 2 : sp.y + (t === 'npc' ? 0 : -px(8)));
+    // 状态图盖掉了"!"：另画一个在图的上方
+    if (t === 'inspect' && inspectMarks(base, !!own, bangWant).bang) {
+      const bt = pickTex(this.scene, 'obj_inspect');
+      if (!o.bang) o.bang = this.scene.add.image(0, 0, bt).setOrigin(0.5, 1).setScale(texScale(bt));
+      // 贴着图里第一行不透明像素（图上方常留透明空白），不悬在半空
+      const top = sp.y - sp.displayHeight * sp.originY + sp.displayHeight * this.opaqueTop(own!);
+      o.bang.setPosition(o.def.x, top - px(1)).setDepth(sp.depth + 1).setVisible(true);
+    } else o.bang?.setVisible(false);
+  }
+
+  private opaqueTopCache = new Map<string, number>();
+  /** 贴图第一行不透明像素在高度上的比例（0 = 顶边）；读不到像素就当 0 */
+  private opaqueTop(key: string): number {
+    let v = this.opaqueTopCache.get(key);
+    if (v !== undefined) return v;
+    v = 0;
+    try {
+      const img = this.scene.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+      const w = img.width, h = img.height, c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d', { willReadFrequently: true })!;
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, w, h).data;
+      outer: for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 32) { v = y / h; break outer; }
+    } catch { v = 0; }
+    this.opaqueTopCache.set(key, v);
+    return v;
+  }
+
+  /** 调查点的"!"现在画没画（状态图上方的另算） */
+  bangShown(o: WObj, view: LayerId): boolean {
+    return this.inspectStateTex(o, view) !== null ? !!o.bang?.visible : !!o.sprite?.visible;
   }
 
   /** 物件专属状态图的贴图名，没有就返回 null（继续用通用贴图） */
+  /** 调查点的状态图（GDD #64 D5）：o.s.state 为 wiped / open / closed / p1… 且有 st_<id>_<state> 图 */
+  private inspectStateTex(o: WObj, view: LayerId): string | null {
+    if (o.def.type !== 'inspect') return null;
+    // 没有状态时用 idle 图（电话亭：平时也用自己的图盖住背景里的电话亭，响铃时换 ring_a / ring_b 不跳）
+    const k = `st_${o.def.id}_${typeof o.s.state === 'string' ? o.s.state : 'idle'}`, tx = this.scene.textures;
+    return view === 'layer_dark' && tx.exists(`${k}_dark`) ? `${k}_dark` : tx.exists(k) ? k : null;
+  }
+
   private ownStateTex(o: WObj, generic: string, view: LayerId): string | null {
+    const ins = this.inspectStateTex(o, view);
+    if (ins) return ins;
     const base = OWN_STATE[generic];
     if (!base) return null;
     // 坏掉的开关（电闸）用 broken 图、刚被打响的铃用 ring 图；没有这张图就退回 on/off/idle
@@ -462,6 +513,7 @@ export class WorldMap {
   removeObject(id: string): void {
     const o = this.objects.get(id);
     o?.sprite?.destroy();
+    o?.bang?.destroy();
     this.objects.delete(id);
   }
 
@@ -473,7 +525,7 @@ export class WorldMap {
   }
 
   destroy(): void {
-    for (const o of this.objects.values()) o.sprite?.destroy();
+    for (const o of this.objects.values()) { o.sprite?.destroy(); o.bang?.destroy(); }
     this.bg.real?.destroy(); this.bg.dark?.destroy();
     this.tilemap.destroy();
     this.tilemapDark.destroy();

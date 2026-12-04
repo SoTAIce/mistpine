@@ -622,3 +622,79 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **转换**：`python src/tools/closeups_webp.py`（PIL，只转新的或比 PNG 新的；`--force` 全部重转）。**美术用 `cu.py fit` 出新图后要跑一次**，单测 `closeup_webp.test.ts` 会检查每张 PNG 都有 WebP、manifest 里特写条目都指向 `.webp`（`cu.py` 现在写的是 `.png`，美术改脚本或出图后手动改一下）。
 - **预取**：`loadMap` 后 0.8 s，把这张图上所有物件对应的特写图按顺序逐张后台加载（`prefetchCloseups`，`new Image()`，结果缓存）。开机加载量不变（特写仍不进 Phaser 队列）。
 - **弹出**：`CloseupModal` 先只显示暗底；图在 300 ms 内到了 → 整张卡（图 + 字）一起淡入；超时 → 先淡入文字卡，图位按比例空着（cu_/cg_ 3:2，card_/photo_ 1:1），图到了原地淡入，卡片不跳；图不存在 → 纯文字卡。
+
+### 第 2 块：调查点分级（GDD #64 第 1 条，方案 §2、§5）
+- **数据**：地图 inspect 加 `tier`（key / optional / play / secret），写在 `src/tools/levels/maps/*.mjs`，`npm run maps:ch1` 生成 json（先把 `gray_house.mjs` 餐桌文字同步成 main 上手改过的 json，生成结果只多了 tier 字段）。两个特殊字段：`bang_until`（台球桌：`flag_backroom_open_done` 后"!"熄灭）、`bang_when`（松林电线：只在 `obj_floodlight` 进行时有"!"）。
+- **和方案表的出入**：`obj_sheriff_folder`（#26）表里是 O，但 `obj_find_out` 第 2 步指向它（"用西奥标记警长的文件夹"），按规则 1 升为 K。所以实际是 **K17 / O21 / G2 / H2**。"看过"也包括被标记过（`ev_marked_<id>`），标记后"!"熄灭。#14、#24 按表写的 O，等机制核对。
+- **规则**（`src/game/inspect_hint.ts`，纯函数有单测）：引导档只有 K 画"!"，看过（`vars.insp_<id>` ≥ 1、`done` 或被标记）熄灭，是当前目标时仍亮；全部档全画；极简档都不画。调查次数现在在导演接管之前就记（序章、晾挂底片这类导演处理的点也算看过）。
+- **光点**：引导档的 O、G，48 px 内在物件上方画一个很淡的白点（最高 0.5 透明度，1 Hz 呼吸）；成为互动候选时换成原来的黄箭头。
+- **互动键**：键盘提示 K "调查" / O "看看" / G "玩一会儿" / H "查看"。触屏互动键面前有对象时亮起（`.lit`，文字"🔍 互动"），新进入 O/G 光点范围时脉动一次。
+- **设置**：暂停菜单"互动提示：引导 / 全部 / 极简"，存 `localStorage` 的 `mistpine_hints`。没有这个键时：有任何 `mistpine_` 键的算老玩家，默认"全部"，否则"引导"；决定后写回。
+- **首次提示**：第一次有 K 级"!"出现在画面里时 toast 一次（`vars.tip_bang_seen`）。
+- **自言自语**：`src/data/barks.json`（占位 2 条），第一次走到 32 px 内、同一角色 20 s 冷却、`char` 限定角色；头顶气泡 2.8 s，不暂停、不进对话记录，存 `vars.bark_<id>`。
+- **校验**：第一章每个 inspect 必须有合法 tier；目标和步骤指向的 inspect 必须是 K；bang_until 的 flag、bang_when 的目标、barks 的 ID / 角色要存在。
+- **极简档验证**：没有现成的整章通关脚本（以前的 Playwright 脚本没进 main）。极简档只影响"!"和光点的显示，不影响交互判定；逐段跳到 seg1–seg6o 检查，"!"数为 0，目标箭头都在。
+
+### 第 3 块：D5 长按 / 翻页 / 开合、D6 掷骰、D7 敲暗号（含 E13）
+- 纯逻辑在 `src/game/minigames.ts`（有单测），场景接线在 `GameScene`（`updateKnock`、`openDiceMenu` / `rollD20`、`hold.kind = 'inspect'`）。
+- **D5**：inspect 加 `action`（地图 .mjs 里写）：`hold` 按住 1 s（复用修理的按住计时和进度环，松手保留进度），按满后物件 `state = 'wiped'`，再走正常调查（特写 / 文字 / 变体）；提示"擦一擦（按住）"。`flip` 每次调查 `state = p1…pN`（`pages`，默认 3），提示"翻翻看"。`open` 开合切换 `open` / `closed`。物件有 `st_<id>_<state>` 图就一直显示这张图（美术出图后自动生效），没有就照旧。现在挂了：现实层黑板、暗房水槽（hold），照相馆样片墙（flip, 3 页）。
+- **D6**：台球桌 `dice: 'flag_backroom_open_done'`。开场对白之后调查，台词说完弹"掷一下 d20 / 算了"；d20 滚 0.7 s 停在点数上。单次 20 / 1、连续三次 20 / 1 各播一段对白：`dlg_extra_dice_nat20`、`_nat1`、`_triple20`、`_triple1`。存 `vars.dice_n20` / `dice_n1`（连续计数）、`dice_rolls`、`dice_nat20`。
+- **D7**：后屋后门 22 px 内按 E 先记下时刻；0.45 s 内没有第二下就当普通的按（照常开门 / 查看，所以单按有 0.45 s 延迟，只限这扇门）。1.5 s 内三下 → `dlg_extra_knock_early`（`flag_ch1_escape_done` 之后是 `_late`），`vars.egg_knock` 计数。两下、停 0.5–1.4 s、再两下（E13）→ `dlg_extra_knock_22` + 道具 `item_arcade_token`（只给一次，`vars.egg_knock22`；之后再敲 toast"门后没有动静"）。
+- **对白占位**在 `src/data/placeholder/dialogue_extras.json`，剧情在 `src/data/dialogue/ch1/seg_extras.json` 写同 ID 就会覆盖。`item_arcade_token` 的描述也是占位，图标暂用胶卷图标。
+
+### 第 4 块：D1 街机《火箭回收》（含 E1–E4、E8）
+- 逻辑 `src/game/arcade.ts`（单测：计分、连击、结束条件、榜单、秘籍、纪念章），弹窗 `src/ui/arcade.ts`（72×96 粗像素 canvas 放大显示，文字用 DOM，机箱和屏幕框现在是 CSS 占位）。参数在 `ARC`（暂时写在代码里，需要时挪到 tuning.json）。
+- 进入：地图 `game: 'arcade'`。第一次调查先弹原来的特写卡（`once`，当"开机画面"），关掉进游戏；之后直接进游戏。`inspect_variants` 里街机的 repeat / by_char 台词现在不会出现了（G 级直接进小游戏），**要剧情决定改成别处用或删掉**。
+- 玩法：三条道，←/→（A/D、手柄方向）换道，触屏点屏幕左半 / 右半；零件 +10 × 连击倍数（每 5 连 +1，最高 ×4），漏接断连击；陨石掉命，3 条命；60 s 或命没了结束，越来越快。**数值没有按"熟练 1500、2400 要高连击"实测调过**，用户试玩后再调。
+- 榜单（E2）：第 1 名 `▓▓▓` 2400（以斯拉），2–9 名 `F.R` 2200→800，第 10 名永远 `ZZZ 睡着了`；玩家进前 9 时输入三个字母（默认 AAA，↑↓ 换字母、←→ 换位、E 确定）。存 `vars.arcade_board`（JSON）、`arcade_best`、`arcade_plays`。
+- 秘籍（E1）：缩写输入 `EZR` → 之后火箭变成纸飞机（`vars.egg_ezr`），关街机后播 `dlg_extra_arcade_ezr`。没有任何实用效果。
+- 榜首彩蛋：一局超过 2400 → 结算写"涂改液底下好像露出了一行字"，关街机后播 `dlg_extra_arcade_top`（`vars.egg_arcade_top`），榜上以斯拉那行加 ✎。G3"第四面墙一句话可关"：现在这句只在这一处，由剧情写在这段对白里；要做开关再说。
+- 最快纪录（E4）：通关条件 = 一局接满 20 个零件，记用时；默认"00:41 ─ 匿名"，破纪录且进榜时换成玩家缩写（`arcade_fastest` / `arcade_fastest_name`）。
+- 纪念章（E3）：吃灰奖（连续三局零分）、满载奖（接满 20）、空手奖（一个没接），结算页显示，存 `vars.arcade_badge_dust/full/empty`。小章图等美术。
+- 音效：借用现有 UI 音（接到 `ui_move`、撞到 `d20_fail`、开始 `ui_confirm`、结束 `ui_cancel`、纪念章 / 彩蛋 `d20_success`）。
+- **E8**：菲利克斯当前操作、躲满 20 s → 头顶气泡两句（`barks.json` 的 `egg_hide_felix`，`then` 是 2 s 后的第二句），只一次（`vars.egg_hide_felix`）。E5–E7 是纯台词（变体 / 自言自语 / 对话），等剧情写；E6 是"靠近奥蒂斯巡逻线"的自言自语，现有自言自语只挂调查点，要做的话关卡得在那里放一个 H/O 点。
+
+### 第 5 块：D2 电话亭拨号、D8 来电（含 E11）、特写文字层 `overlay`
+- 逻辑 `src/game/phone.ts`（单测：自动拨出、once、未知号码轮换），拨号盘 `src/ui/dial.ts`（4×3 键 ≥ 48 px、退格、挂断；键盘数字键由弹窗自己监听 keydown，不改全局键位；按键 DTMF 双音、拨完回铃音，用自己的 AudioContext 合成）。
+- 进入：地图 `game: 'phone'`。第一次先弹原来的特写卡，之后直接拨号盘。7 位或 911 输完自动拨出，响 1.6 s 后关掉拨号盘，用对讲机字幕条播录音（说话人 `speaker_phone` ="（电话里）"，名字在占位对白文件的 speakers 里，剧情可以在 seg_extras.json 改）。
+- **`src/data/phone_numbers.json` 格式**（占位，剧情整份替换）：键是号码（只写数字），值 `{ radio, set_flags?, once?, egg? }`；`_fallback`：未登记号码轮流用的几条 radio；`_incoming`：D8 来电 `{ requires_flag, radio }`。once 的号码第二次起当占线（fallback 里带 busy 的那条）。存 `vars.dial_<号码>`（次数）、`dial_fb`（轮到第几条）、`egg_<egg>`。录音占位在 `src/data/placeholder/radio.json` 的 `radio_phone_*`，剧情写进 `radio.json` 同 ID 即覆盖。
+- **D8**：`_incoming.requires_flag` 满足（占位用 `flag_has_camera`，剧情定）且还没接过 → 主街电话亭 `state = 'ringing'`：引导 / 全部档都画"!"（极简不画），每 2.5 s 响一次铃（200 px 内），物件左右抖。接起来播 `_incoming.radio`，记 `vars.phone_incoming_done`，不可重播，之后恢复拨号盘。有 `st_inspect_main_street_phone_booth_ringing` 图就显示它。
+- **特写文字层 `overlay`**（给剧情和美术）：`closeups.json` 的条目可加
+  `"overlay": { "box": [左, 上, 宽], "lines": ["…", "…"], "strike": [0, 2], "font": "hand" | "print", "size": 5, "rotate": -2, "color": "#1d2a6a" }`
+  坐标是相对图片的比例（0–1），图怎么缩放字都贴在原处；`strike` 是被划掉的行号（从 0 数）；`size` 单位同 UI 字号（× --z），默认 5；字跟图一起淡入。现在 `inspect_gray_phone` 放了一份占位（box 对在图里那张黄便签上）。**美术**：这张便签要重画成空白（现在图里画了看不清的假数字，和叠字打架）；以后凡是要读的号码 / 字都留空白，由 overlay 叠。**剧情**：清单内容和哪行划掉要定。注意 `closeups.json` 的文字说"划掉的有警局、医院、学校、电视台，最后一行没划"，而方案 D2 说 555-0188 是"被划掉的号码"，两边要统一（占位按特写文字：前四行划掉，555-0188 没划）。
+
+### 联调：剧情文字（d0fdc3e）+ 美术素材（29d8c96）
+- 冲突按剧情版数据 / 美术版素材解决；格雷家清单的 overlay 改成剧情给的五行（全划掉，最后一行 555-0188），位置对美术新图的空白便签 `text_area`。合并后跑了 WebP 转换，manifest 特写路径改回 `.webp`。
+- 对白挂接：`dlg_extra_arcade_boot`（街机第一次开机，在特写之后、进游戏之前）、`_arcade_top` / `_arcade_top_alt`（暂停菜单新开关"制作者彩蛋"，存 `localStorage` 的 `mistpine_meta_eggs`，默认开）、`_arcade_badge_dust/full/empty`、`_arcade_cheat_ezr`（街机关掉后依次播）、`_dice_three20` / `_three1`、`_knock_secret`（代币由对白节点 give，程序不再另给）、`_knock_early` / `_late`（按 `flag_ch1_complete` 分）、`_booth_call`。我的占位对白文件已删。
+- D8 来电改成剧情的条件（代码常量 `BOOTH_CALL`）：`flag_deduced_tower` 且没有 `flag_forest_arrived` 且没接过（`flag_booth_call_done`，已注册），在主街时响；两帧图 ring_a / ring_b 交替，平时用 idle 图。`flag_called_crossed_out` 也已注册。报时 0100 的 radio 是数组，按拨打次数轮播。
+- 自言自语：支持 `follow` / `follow_delay_ms`、`event_` 前缀（校验放行）；`event_hide_20s`（E8）、`event_save_chips`（E7：第 4 段以后回后屋存档时，琼是当前角色才说）、`event_arcade_gus`（开街机时 35% 概率，气泡在古斯头上）。
+- 补的号码 overlay（剧情 §3.3 的 1–4 条）：取件单 0142、街机特写 0117、警局告示板 0133、电话亭特写"报时 0100 + 划掉的 …0188"。这几张图上没有留白，用 `paper: true`（字下垫一张小纸条）贴在角落，**位置没逐张对过图，美术 / 总控看一眼**。第 5 条（照相馆相框特写文字加 0100）和第 6 条（哈维对白加 0142）是剧情文件，没动。
+- 美术接入：街机机箱按 `screen` 孔洞放 canvas，精灵表画火箭 / 零件 / 陨石 / 爆炸三帧，开机 / 结束画面当屏幕底图，纪念章图标显示在结算页；拨号面板按 `keys` 放 12 个键；触屏互动键亮起时显示放大镜（调查点）或手形图标。这些界面图都加进 `isDomOnlyAsset`，不进开机加载；电话亭三张状态图（约 70 KB）会随开机加载。
+- 浏览器只截了街机机箱和拨号盘两张（额度接近 70%，按规矩停手）；没在浏览器里重跑来电、对白挂接、overlay 位置。单测覆盖了对白 ID 存在、来电条件、报时轮播。
+
+## 云端程序会话 · 浏览器实测第一批互动（2026-12-03 23:20 PST，分支 `claude/code-interactions`）
+从 b7cb553 接手（HANDOVER 0.17 云端剩余任务第 1 项）。`npm ci`、`npx vitest run`（165 → **173** 项）、`tsc`、`npm run build` 都通过。实测用生产构建 `npx vite preview` + Playwright + `?debug&testkit`，截图只存会话 scratchpad，不入库。
+
+### 修的问题（提交 5f815b3、bdf4f36）
+| 问题 | 修法 | 单测 |
+|---|---|---|
+| **D8 响铃时电话亭没有"!"**：有状态图的调查点（电话亭 idle / ring_a / ring_b）只画图，不画"!" | 另画一个"!"，贴在状态图第一行不透明像素上方（图上方的透明空白不算）；极简档、接完后熄灭 | `inspectMarks` |
+| 拨号盘号码显示横压在投币口上 | 对准面板右上角显示窗（像素 437,98,230,110 → `DIAL_DISPLAY`） | 位置在面板内、按键上方、不压投币口 |
+| 拨号盘有号码时 Esc 不挂断（全局 cancel 只在空号码时关） | Esc 随时挂断（含回铃中） | `dialKey` |
+| 对讲机静音（Ctrl+M）时拨号：录音被排队，提示"对讲机有新消息" | 电话录音不受静音影响，字幕前缀 ☎（对讲机仍是 📻） | `radioDeferred` |
+| 特写叠字继承卡片居中，短行（"555-0188"、"…0188"）缩到中间 | `.cu-overlay` 左对齐 | CSS，靠截图核对 |
+| 街机结算、榜单文字出屏（`white-space: pre`）、榜单第 1 行压住"最高分榜" | 文字层从标题行下开始、可折行，榜单字号 2.8，纪念章图 12 | 截图核对（桌面、iPhone 13 横屏） |
+
+### 实测结果（都通过）
+- **D8 来电**：没 `flag_deduced_tower` 不响；有了就响（ring_a/ring_b 交替、"!"）；走开、切人、存读档后仍在响；接听 8 句对白完整，之后 idle、`flag_booth_call_done`、再按是拨号盘；读接听前的存档会重新响；`flag_forest_arrived` 后停。
+- **对白挂接**：脚本核对 `seg_extras.json` 15 段全部有代码引用、说话人都有定义；`phone_numbers.json` 引用的 19 条 `radio_phone_*` 都在 `radio.json`、没有多余；`barks.json` 10 个调查点 ID 都在地图上。游戏里逐条触发：13 个号码 + 4 条未知号码轮换 + 0188 第二次占线 + 报时三条轮播；10 条调查点自言自语（`char` 限定的换别人走近不说；铁丝网那条会被 `forest_fence` 过场挡住，过场结束后照常冒出）；`event_save_chips`、`event_hide_20s`；街机 boot、满载奖、榜首、EZR、空手奖、吃灰奖；掷骰 nat20 / nat1 / 三连 20 / 三连 1；敲门三下、两下两下（代币只给一次，再敲没有对白）。`event_arcade_gus` 是 35% 概率，没专门抽到，代码路径同 showBark。
+- **号码叠字**：5 张（格雷家清单、街机、电话亭、警局告示板、照相馆取件单）在桌面、iPhone 13 横屏 / 竖屏下比例一致、都在图内，格雷家清单五行都在便签纸面上。
+- **分级**：主街引导档只有 K 画"!"（全部档全画、极简一个不画），O 走近进光点范围；照相馆样片墙 p1→p2→p3→p1；黑板按住 → `wiped` → 文字；D1 街机全流程（含 ↑ 输入 E Z R、榜单、最快纪录换名）。
+
+### 遗留 / 给别的会话
+- **美术**：主街背景图里电话亭右后方画了一个半透明的第二个电话亭（背景本身，状态图盖不住，响铃左右晃时更明显）；电话亭是英式红色电话亭，80 年代美国小镇一般是金属壁挂 / 玻璃亭，请美术看一眼。
+- 号码叠字在手机横屏上字很小（格雷家清单约 6 px 一行），能看出划线但读不清数字，特写正文已写明内容，是否要点击放大由总控定。
+- 拨号盘不支持手柄拨号（键盘、触屏可以）。
+- 后门已经打开时敲门暗号照样触发（门后有人回敲），要不要限定"门关着才能敲"由剧情定。
+- 街机榜单各行居中，数字列没有严格对齐（等宽字体但行宽不同），不影响阅读。
+- 测试脚本注意：`loadMap` 的层要写 `'layer_real'`，写 `'real'` 物件全部不存在。

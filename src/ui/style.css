@@ -197,3 +197,45 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .recap-outro .recap-text { font-style: italic; color: #c9bfa8; }
 .recap-foot { position: absolute; bottom: calc(var(--z) * 4px); right: calc(var(--z) * 6px); font-size: calc(var(--z) * 5px); color: #6f675a; }
 .recap-skip { position: absolute; top: calc(var(--z) * 4px); right: calc(var(--z) * 6px); font-size: calc(var(--z) * 6px); color: #8f8574; padding: calc(var(--z) * 2px) calc(var(--z) * 4px); border: calc(var(--z) * 0.5px) solid #4a443a; cursor: pointer; }
+
+/* 互动提示（GDD #64）：触屏互动键在面前有对象时亮起；走近可选调查点时脉动一次 */
+.tc-btn.lit { background: rgba(255,226,150,0.95); border-color: #b8860b; box-shadow: 0 0 10px rgba(255,214,120,0.8), 1px 2px 0 rgba(0,0,0,0.45); }
+.tc-btn.pulse { animation: tc-pulse 0.6s ease-out 1; }
+@keyframes tc-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.dice-card { min-width: calc(var(--z) * 70px); }
+.dice-num { font-size: calc(var(--z) * 26px); font-weight: bold; margin: calc(var(--z) * 4px) 0; font-family: Georgia, serif; }
+.dice-num.crit { color: #b8860b; }
+.dice-num.fumble { color: #8a2a2a; }
+
+/* D1 街机《火箭回收》（GDD #64）：机箱图 543×1336，屏幕孔洞位置由 arcade.ts 按 manifest screen 设置 */
+.arc-wrap { display: flex; flex-direction: column; align-items: center; animation: cu-in 0.25s ease-out; }
+.arc-cab { position: relative; height: calc(var(--z) * 168px); aspect-ratio: 543 / 1336; background: center / contain no-repeat; filter: drop-shadow(0 calc(var(--z) * 3px) calc(var(--z) * 8px) rgba(0,0,0,0.8)); }
+.arc-marquee { position: absolute; left: 22%; right: 22%; top: 8.5%; text-align: center; color: #ffd27a; font-weight: bold; letter-spacing: 0.25em; font-size: calc(var(--z) * 6.5px); text-shadow: 0 0 calc(var(--z) * 3px) #ff8a3a; }
+.arc-screen { position: absolute; background: #05060f; overflow: hidden; border-radius: calc(var(--z) * 2px); }
+.arc-cv { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.arc-top { position: absolute; left: 0; right: 0; top: 2%; text-align: center; color: #f2e6c8; font-family: monospace; font-size: calc(var(--z) * 3.4px); text-shadow: 0 1px 0 #000; pointer-events: none; }
+.arc-bottom { color: #f2e6c8; font-family: monospace; font-size: calc(var(--z) * 4.4px); margin-top: calc(var(--z) * 2px); text-shadow: 0 1px 0 #000; }
+.arc-text { position: absolute; left: 4%; right: 4%; top: 11%; bottom: 3%; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center; color: #9effa8; font-family: monospace; font-size: calc(var(--z) * 3px); line-height: 1.4; white-space: pre-wrap; text-shadow: 0 0 calc(var(--z) * 1px) #2aff5a, 0 1px 0 #000; pointer-events: none; } /* 从顶部标题行下面开始，长行折行不出屏 */
+.arc-text.board { font-size: calc(var(--z) * 2.8px); line-height: 1.3; }
+.arc-medals { display: flex; gap: calc(var(--z) * 2px); margin-top: calc(var(--z) * 2px); }
+.arc-medals img { width: calc(var(--z) * 12px); height: calc(var(--z) * 12px); }
+
+/* D2 电话亭拨号盘（GDD #64）：面板图 767×1190，按键位置由 dial.ts 按 manifest keys 设置 */
+.dial-wrap { display: flex; flex-direction: column; align-items: center; animation: cu-in 0.25s ease-out; }
+.dial-face { position: relative; height: calc(var(--z) * 150px); aspect-ratio: 767 / 1190; background: center / contain no-repeat; filter: drop-shadow(0 calc(var(--z) * 3px) calc(var(--z) * 8px) rgba(0,0,0,0.8)); }
+/* 位置由 dial.ts 按 DIAL_DISPLAY（面板右上角显示窗）设置 */
+.dial-disp { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; font-family: monospace; font-size: calc(var(--z) * 4.5px); background: #0d1a14; color: #9effa8; letter-spacing: 0.04em; border-radius: calc(var(--z) * 0.5px); }
+.dial-key { position: absolute; display: flex; align-items: center; justify-content: center; color: #2a2a2a; font-size: calc(var(--z) * 8px); font-weight: bold; font-family: Georgia, serif; cursor: pointer; user-select: none; border-radius: 18%; }
+.dial-key:active { background: rgba(255, 243, 192, 0.45); }
+.dial-row { display: flex; gap: calc(var(--z) * 3px); justify-content: center; margin-top: calc(var(--z) * 2px); }
+.dial-btn { padding: calc(var(--z) * 2px) calc(var(--z) * 5px); background: #5a2a2a; color: #e8e4d8; border-radius: calc(var(--z) * 2px); font-size: calc(var(--z) * 5px); cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.dial-foot { color: #c9bfa8; }
+/* 特写卡上的 DOM 文字层（closeups.json 的 overlay，GDD #64）：号码之类要清楚的字不画进图里 */
+.cu-imgwrap { position: relative; display: inline-block; }
+.cu-overlay { position: absolute; text-align: left; font-family: 'Segoe Print', 'Comic Sans MS', cursive; color: #1d2a6a; line-height: 1.35; pointer-events: none; transform-origin: left top; opacity: 0; transition: opacity 0.3s ease-out; }
+.cu-img-in + .cu-overlay { opacity: 1; }
+.cu-overlay.print { font-family: 'Courier New', monospace; color: #222; }
+.cu-overlay .strike { text-decoration: line-through; text-decoration-thickness: 2px; }
+.cu-overlay.paper { background: #f3ecd6; color: #2a241b; padding: 0.2em 0.45em; box-shadow: 0 1px 3px rgba(0,0,0,0.55); width: auto !important; white-space: nowrap; }
+.tc-btn.lit[data-icon]:not([data-icon=""]) { background-size: 58% auto; background-position: center 30%; background-repeat: no-repeat; }
+.tc-btn.lit[data-icon]:not([data-icon=""]) > span { margin-top: 55%; font-size: 12px; }

@@ -62,9 +62,9 @@
   },
   "inspect_backroom_arcade": {
     "image": "cu_backroom_arcade",
-    "title": "《火箭邮差》",
-    "text": "小火箭在星星之间送信。最高分榜第一名的缩写，是以斯拉的。",
-    "once": true
+    "title": "《火箭回收》",
+    "text": "小火箭在星星之间捡零件。最高分榜第一名的缩写，是以斯拉的。",
+    "once": true, "overlay": {"box": [0.7, 0.82, 0.24], "lines": ["故障请拨 555-0117"], "font": "print", "paper": true, "size": 3.4, "rotate": 2}
   },
 
   "inspect_main_street_soda_sign": {
@@ -157,14 +157,14 @@
   "inspect_backroom_boxes": {"image": "cu_backroom_highscores", "title": "最高分榜", "text": "第一名的缩写涂了三层修正液，最底下还是透出来了。第二名到第九名全是同一个缩写：F.R.。", "once": true},
   "inspect_forest_fence": {"image": "cu_forest_glove", "title": "刺上的手套", "text": "针脚是家里织的，在刺上挂了很久，雾把它浸得发沉。拇指那里补过一针，线的灰色和别处不一样。", "once": true},
   "inspect_forest_black_sedan": {"image": "cu_forest_sedan_freshener", "title": "松树味清新剂", "text": "在松林里。车里的人大概是想闻点不一样的。", "once": true},
-  "inspect_gray_phone": {"image": "cu_gray_phone_numbers", "title": "电话旁的号码", "text": "划掉的号码有警局、医院、学校、电视台。最后一行没划的，墨水最新。", "once": true},
+  "inspect_gray_phone": {"image": "cu_gray_phone_numbers", "title": "电话旁的号码", "text": "警局、医院、学校、电视台，一个个都划掉了。最后一行划得最重，墨水都洇开了。", "once": true, "overlay": {"box": [0.664, 0.255, 0.14], "size": 3.4, "lines": ["警局　555-0133", "医院　555-0156", "学校　555-0172", "电视台 555-0165", "555-0188"], "strike": [0, 1, 2, 3, 4], "rotate": -2}},
   "inspect_gray_kitchen_table": {"image": "cu_gray_kitchen_table", "title": "三副餐具", "text": "没动过的那副，盘沿还有一圈没擦干的水痕——是今早刚洗过的。", "once": true},
   "inspect_gray_black_sedan": {"image": "cu_gray_sedan_birdbook", "title": "鸣禽图鉴", "text": "书签夹得像刺猬：红衣主教鸟、旅鸫、蓝松鸦……“鹪鹩”那一页折了角，折得很用力。", "once": true},
   "inspect_hardware_counter": {"image": "cu_hardware_counter_note", "title": "玛琳的便签", "text": "几何题写到“求证”两个字就停了。柜台上落了一层橡皮屑，看来她擦得比写得多。", "once": true},
   "inspect_hardware_shelf": {"image": "cu_hardware_tape", "title": "胶带那一格", "text": "价签被涂改过四次，一次比一次便宜。最底下压着一卷单独的，贴着条子：“玛琳的，别拿。”", "once": true},
-  "inspect_main_street_phone_booth": {"image": "cu_main_street_phone_booth", "title": "公用电话亭", "text": "退币口里躺着一枚两毛五，摸上去是温的。刚才有人在这儿打过电话吗？", "once": true},
-  "inspect_main_street_police": {"image": "cu_main_street_police_board", "title": "警局告示板", "text": "寻狗启事一共十一张，全是同一条狗，叫“大块头”。通缉令只有一张，已经发黄了。", "once": true},
-  "inspect_photo_shop_counter": {"image": "cu_photo_shop_pickup", "title": "待取的照片", "text": "“赫斯”那袋没封口，露出一角：一个穿皮夹克的女孩站在五金店门口，不看镜头。", "once": true},
+  "inspect_main_street_phone_booth": {"image": "cu_main_street_phone_booth", "title": "公用电话亭", "text": "退币口里躺着一枚两毛五，摸上去是温的。刚才有人在这儿打过电话吗？", "once": true, "overlay": {"box": [0.66, 0.72, 0.28], "lines": ["报时　555-0100", "…0188"], "strike": [1], "paper": true, "size": 3.6, "rotate": 3}},
+  "inspect_main_street_police": {"image": "cu_main_street_police_board", "title": "警局告示板", "text": "寻狗启事一共十一张，全是同一条狗，叫“大块头”。通缉令只有一张，已经发黄了。", "once": true, "overlay": {"box": [0.06, 0.8, 0.26], "lines": ["失物招领　555-0133"], "font": "print", "paper": true, "size": 3.6, "rotate": -2}},
+  "inspect_photo_shop_counter": {"image": "cu_photo_shop_pickup", "title": "待取的照片", "text": "“赫斯”那袋没封口，露出一角：一个穿皮夹克的女孩站在五金店门口，不看镜头。", "once": true, "overlay": {"box": [0.06, 0.78, 0.3], "lines": ["派克照相馆　电话 555-0142"], "font": "print", "paper": true, "size": 3.6, "rotate": -1}},
   "inspect_school_blackboard_real": {"image": "cu_school_blackboard_real", "title": "星期一小测", "text": "哭脸旁边，另一个人补了一个更大的哭脸。", "once": true},
   "inspect_gray_garage_cellophane": {"image": "cu_gray_garage_cellophane", "title": "红玻璃纸", "text": "卷边已经翘起来了。透过它看窗外，整个车库像泡进了一杯落日里。以斯拉大概也这么玩过。", "once": true},
   "inspect_gray_garage_tray": {"image": "cu_gray_garage_tray", "title": "三只显影盘", "text": "盘沿上用铅笔点着小记号：一点、两点、三点。他连标签都懒得贴，全靠这几个点分辨哪只是哪只。", "once": true},

@@ -1,0 +1,55 @@
+{
+  "_note": "自言自语（GDD §11 #64 第 5 条）。文字归剧情。格式：{ \"<key>\": { \"text\": \"…\", \"char\"?: \"<角色 id>\", \"follow\"?: \"…\", \"follow_delay_ms\"?: 2000 } }。key 是 inspect 物件 id 时：玩家第一次走进该点 2 格内触发，气泡属于说话人；char 省略 = 当前操作角色，写了 char 就只在那个角色是当前操作角色时才说（别的角色走近不说，也不记 vars.bark_<id>）。key 以 event_ 开头的不对应物件，由程序在对应事件里触发（见 docs/story/interactions_story_notes.md §1）。follow 是 text 之后隔 follow_delay_ms 毫秒再冒的第二句。每句不超过 30 字；不用 2000 年后的词。",
+
+  "inspect_forest_fence": {
+    "text": "这儿过不去，像有一堵看不见的墙。以斯拉说过，跑团里这叫“主持人不让你去”。",
+    "char": "char_felix"
+  },
+  "inspect_school_police_tape": {
+    "text": "他来回走同一条线，走了好几分钟。像谁给他定好了似的。",
+    "char": "char_theo"
+  },
+  "inspect_forest_black_sedan": {
+    "text": "黑色轿车，车窗是黑的，车牌糊着泥。里面有人吗？",
+    "char": "char_theo"
+  },
+  "inspect_gray_flyers": {
+    "text": "同一张脸，复印了好几十张。一张一张，叠得整整齐齐。"
+  },
+  "inspect_gray_clothesline": {
+    "text": "晾衣绳上挂的不是袜子，是相纸。",
+    "char": "char_felix"
+  },
+  "inspect_hardware_bulbs": {
+    "text": "红灯泡摆了一整排。谁家用得着这么多红灯泡？",
+    "char": "char_june"
+  },
+  "inspect_photo_shop_frames": {
+    "text": "相框都是空的。每一个都在等人来取照片。"
+  },
+  "inspect_photo_shop_samples": {
+    "text": "样片上都有一块灰。同一个位置。",
+    "char": "char_theo"
+  },
+  "inspect_main_street_soda_sign": {
+    "text": "招牌一半亮一半暗，红光在抖，像在眨眼。"
+  },
+  "inspect_outskirts_pump_house": {
+    "text": "里面有水声。可我什么水都没看见。"
+  },
+
+  "event_save_chips": {
+    "text": "每次吃完古斯这盘薯条，像是多续了一条命。",
+    "char": "char_june"
+  },
+  "event_hide_20s": {
+    "text": "……我要是卡在这儿出不去了怎么办。",
+    "char": "char_felix",
+    "follow": "我没卡住，我是在思考。",
+    "follow_delay_ms": 2000
+  },
+  "event_arcade_gus": {
+    "text": "别把机器拍坏了。",
+    "char": "npc_gus_albright"
+  }
+}

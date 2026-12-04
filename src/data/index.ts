@@ -20,6 +20,10 @@ import closeupsJson from './closeups.json';
 import type { CloseupDef } from '../ui/closeup';
 import inspectVariantsJson from './inspect_variants.json';
 import recapJson from './recap.json';
+import barksJson from './barks.json';
+import phoneJson from './phone_numbers.json';
+import { parsePhoneBook } from '../game/phone';
+import { TIERS, type BarkDef } from '../game/inspect_hint';
 import type { InspectVariant } from '../story/inspect_variants';
 import type { RecapDef } from '../ui/recap';
 import { parseTiledMap } from '../world/tiled';
@@ -109,6 +113,10 @@ export const DATA = {
   inspect_variants: strip<InspectVariant>(inspectVariantsJson),
   /** 章末回顾（GDD #63），以章节为键（ch1） */
   recap: strip<RecapDef>(recapJson),
+  /** 靠近调查点的自言自语（GDD #64），以 inspect ID 为键 */
+  barks: strip<BarkDef>(barksJson),
+  /** 电话亭号码簿（GDD #64 D2、D8） */
+  phone: parsePhoneBook(phoneJson as Record<string, unknown>),
   dialogues,
   speakers,
   maps,
@@ -207,6 +215,43 @@ export function validateData(data: GameData = DATA): string[] {
     if (!inspectIds.has(id)) warnings.push(`调查变体 ${id}：地图上没有这个 inspect 物件`);
     for (const c of Object.keys(v.by_char ?? {})) if (!data.characters[c]) warnings.push(`调查变体 ${id}：未知角色 ${c}`);
     if (v.repeat !== undefined && (!Array.isArray(v.repeat) || v.repeat.some((t) => typeof t !== 'string' || !t))) warnings.push(`调查变体 ${id}：repeat 必须是非空字符串数组`);
+  }
+  // 调查点分级（GDD #64）：第一章地图里每个 inspect 都要写 tier；bang_until 的 flag、bang_when 的目标要存在
+  const inspectTier = new Map<string, string>();
+  for (const e of data.map_entries) {
+    if (!e.folder.startsWith('ch1')) continue;
+    try {
+      for (const o of parseTiledMap(e.raw, e.id).objects) {
+        if (o.type !== 'inspect') continue;
+        const t = o.props.tier;
+        inspectTier.set(o.id, String(t));
+        if (typeof t !== 'string' || !(TIERS as readonly string[]).includes(t)) warnings.push(`调查点 ${o.id}（${e.id}）的 tier 缺失或不合法：${String(t)}`);
+        if (o.props.bang_until) flagOk(String(o.props.bang_until), `${o.id}.bang_until`);
+        if (o.props.bang_when && !data.objectives[String(o.props.bang_when)]) warnings.push(`调查点 ${o.id} 的 bang_when 目标不存在：${String(o.props.bang_when)}`);
+      }
+    } catch { /* 坏地图另有报错 */ }
+  }
+  // 目标指向的调查点必须是 K（interactions_design §2.4 校验规则 1）
+  for (const [id, o] of Object.entries(data.objectives)) {
+    for (const ob of [o.target?.object, ...(o.steps ?? []).map((st) => st.object)]) {
+      if (ob && inspectTier.has(ob) && inspectTier.get(ob) !== 'key') warnings.push(`目标 ${id} 指向的调查点 ${ob} 不是关键级（tier = ${inspectTier.get(ob)}）`);
+    }
+  }
+  // 电话（GDD #64）：录音 ID 要在 radio 里，flag 要注册
+  for (const [num, e] of Object.entries(data.phone.numbers)) {
+    for (const r of Array.isArray(e.radio) ? e.radio : [e.radio]) if (!data.radio[r]) warnings.push(`电话 ${num}：radio 不存在 ${r}`);
+    e.set_flags?.forEach((f) => flagOk(f, `电话 ${num}`));
+  }
+  for (const r of data.phone.fallback) if (!data.radio[r]) warnings.push(`电话 _fallback：radio 不存在 ${r}`);
+  if (data.phone.incoming) {
+    if (!data.radio[data.phone.incoming.radio]) warnings.push(`电话 _incoming：radio 不存在 ${data.phone.incoming.radio}`);
+    flagOk(data.phone.incoming.requires_flag, '电话 _incoming');
+  }
+  // 自言自语（GDD #64）
+  for (const [id, b] of Object.entries(data.barks)) {
+    if (!id.startsWith('event_') && !inspectIds.has(id)) warnings.push(`自言自语 ${id}：地图上没有这个 inspect 物件`);
+    if (b.char && !data.characters[b.char] && !data.speakers[b.char] && !b.char.startsWith('npc_')) warnings.push(`自言自语 ${id}：未知角色 ${b.char}`);
+    if (typeof b.text !== 'string' || !b.text) warnings.push(`自言自语 ${id}：缺 text`);
   }
   // 章末回顾（GDD #63）
   for (const [ch, r] of Object.entries(data.recap)) {

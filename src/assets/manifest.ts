@@ -102,7 +102,9 @@ export async function fetchManifest(): Promise<Manifest | null> {
 }
 
 /** 特写、过场插图、线索卡配图只在 DOM 里用 <img> 按需加载（src/ui/closeup.ts），开机不进 Phaser 的加载队列 */
-export function isDomOnlyAsset(file: string): boolean { return file.startsWith('closeups/'); }
+/** 街机、拨号盘、纪念章、触屏图标（GDD #64）也只在 DOM 弹窗里用 */
+const DOM_ONLY = ['closeups/', 'ui/ui_arcade_', 'ui/ui_payphone_', 'icons/icon_arcade_', 'icons/icon_touch_interact_', 'sprites/spr_arcade_'];
+export function isDomOnlyAsset(file: string): boolean { return DOM_ONLY.some((p) => file.startsWith(p)); }
 
 export function queueManifest(scene: Phaser.Scene, m: Manifest): void {
   for (const e of m.entries) {

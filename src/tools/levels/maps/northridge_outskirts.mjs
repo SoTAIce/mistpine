@@ -46,8 +46,8 @@ const objects = [
   { type: 'hide_spot', id: 'hide_outskirts_bush', layer: 'dark', sync: 'layer_only', capacity: 1, x: 13, y: 15, note: '菲利克斯打完灯躲这里（离灯 45 px）' },
   { type: 'pebble_pile', id: 'pebbles_outskirts_bush', layer: 'dark', x: 13, y: 17 },
   { type: 'pickup', id: 'pickup_outskirts_dark_battery', layer: 'dark', item: 'item_battery', count: 1, x: 26, y: 17 },
-  { type: 'inspect', id: 'inspect_outskirts_dark_pool', layer: 'dark', text: '头顶倒挂着一口巨大的池子，池底朝下，像一滴悬着的水。', x: 20, y: 7 },
-  { type: 'inspect', id: 'inspect_outskirts_pump_house', text: '水泵房的门锁着。', x: 32, y: 5, optional_reach: true },
+  { type: 'inspect', id: 'inspect_outskirts_dark_pool', tier: 'key', layer: 'dark', text: '头顶倒挂着一口巨大的池子，池底朝下，像一滴悬着的水。', x: 20, y: 7 },
+  { type: 'inspect', id: 'inspect_outskirts_pump_house', tier: 'optional', text: '水泵房的门锁着。', x: 32, y: 5, optional_reach: true },
   { type: 'monster', id: 'afterimage_outskirts_a', monster: 'monster_afterimage', patrol_path: 'path_outskirts_dark_a', start_state: 'PATROL', x: 10, y: 9 },
   { type: 'monster', id: 'afterimage_outskirts_b', monster: 'monster_afterimage', patrol_path: 'path_outskirts_dark_b', start_state: 'PATROL', x: 20, y: 2 },
 ];
