@@ -739,3 +739,37 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 手柄不能换绑（按任务）。手柄 X 同时是"能力"和"放大"，世界里只有能力生效、特写里只有放大生效，没有冲突。
 - 换绑页叠在暂停菜单上，背后半透明能看到暂停菜单的字（和"操作说明"页一样，原有样式）。
 - 测试脚本：`testkit` 的 `tap` 把事件发在 `window` 上，Phaser 的监听先于界面的捕获监听执行；测换绑等键要用 `document.body.dispatchEvent`（真实按键也是发给 body）。另外改了互动键后 `advance()` 仍按 E，会死循环，测完要清 `mistpine_keybinds`。
+
+## 程序会话 · 第二批互动挂接（2026-12-04 PST，分支 `claude/code-interactions-2`）
+从 main 76211c2 开分支，合入 `claude/code-polish-2`（60c0aa7）、`origin/claude/story-interactions-2`（e285466）、`origin/claude/art-interactions-2`（ed96668）、`origin/claude/level-interactions-2`（39d6875），都没有冲突。测试 189 → **202** 项、tsc、`npm run build` 通过；生产构建 + `?debug&testkit` 实测（见下表）。新逻辑在 `src/game/extras2.ts`（纯函数）、`src/ui/radio_modal.ts`，场景挂接在 GameScene「第二批互动」一节。
+
+| 项 | 做法 | 实测 |
+|---|---|---|
+| D3 收音机 | 后屋 / 照相馆两台 `device`（`device_type: radio`），按 E「调台」→ `RadioModal`：←→ 转（按住加速）、点 / 拖刻度条；±0.3 MHz 内显示台名和信号条，停 0.6 s 播这个台（文字出在面板里、进对话记录），数组按次数轮流（`vars.dial_<收音机>_<频率>_i`），暗面用 `dark` 变体，没有变体的台叠一句 `dark_overlay`；其他频率显示静电提示；白噪音音量随信号变小；关掉时记住频率 | 91.7 播雾松调频新闻、记探索日志；按住 → 快转到 102.4 显示静电；频率保存 |
+| D4 隐藏拍摄点 | `photo_secret` 物件：举相机时取景框里有一圈很淡的亮边（没拍过的才有），对准按 E 拍它（主线拍照点优先）。**不占胶卷**，记 `vars.ps_shot_<photo_id>`，换一次地图后「冲洗好」（`ps_dev_<id>`）、提示、记探索日志；6 张齐了记「拼起来」并给 2 枚代币 | 格雷家水渍点：亮边可见、拍到 shoot_text、胶卷数不变、到主街提示冲好、相册显示标题 / 说明 / 照片 |
+| 收集册 | 暂停菜单新项「收集册」→ 探索日志（49 条，没发现的显示 ？？？，制作者彩蛋关掉时不列 C 层 5 条）/ 相册 / 贴纸（图标或小雾团表情帧） | 三页都打开过 |
+| 探索日志触发 | 按内容 ID 记（`CONTENT_EXPLORE`：对白开始、电话录音、自言自语），加上街机榜单（E2/E4）、开机画面（E17）、调试画面（E9）、收音机台、拍摄点、贴纸、片尾预告、加载提示；只记第一次，存 `vars.explore_<key>` | 单测：除电视 4 条外每个 key 都有触发点，内容 ID 都存在 |
+| E9 调试画面 | 秘籍 EZR 用过或三枚纪念章齐、制作者彩蛋开着、没进过 → 开机画面 / 榜单上按 E 进出戏方框；方向键选右下角「？」格子，E 显示格中文字（给 1 枚代币）；不选格子按 E 回开机画面 | 进入、选格子、文字、代币 +1 |
+| E10 | 第一批已有，没动 | — |
+| E14 贴纸机 | `device_type: sticker_machine`，「投币」：先用古斯的代币道具（E13），再用代币存量 `vars.token_bank`；固定顺序吐 8 张（`vars.sticker_n`），机器换 dispense 图 1.2 s；没代币 / 吐完有对应文字 | 无币提示、道具币和存量币各吐一张、dispense 图 |
+| E15 片尾预告 | 「第一章 完」之后保持黑屏，10 秒或按任意键 / 点一下后出一行字 3.5 秒（制作者彩蛋关掉时跳过） | 直接调用 `endTeaser`：按键提前出字、记日志 |
+| E16 加载提示 | JS 包到了以后把 11 条制作者提示和 index.html 原来的 11 条隔条混排（`addCreatorTips`）；开关读 `mistpine_meta_eggs`；看到过记 `localStorage mistpine_tip_seen`，进图后补进探索日志 | 刷新后记上了 |
+| E17 小雾团 | 街机开机画面右下角角标 `ui_arcade_mascot_badge` + 一句；第一次看过后关街机，古斯在后屋说 `gus_remark`（气泡在古斯头上） | 截图看过角标；古斯气泡出现 |
+| 遗留特写叠字 | `inspect_photo_shop_counter` 改用 `cu_photo_shop_pickup_slip`，叠字落在 text_area（「派克照相馆 / 电话 555-0142」，不再垫纸条）；`inspect_backroom_arcade` 正面去掉纸条，关掉后接着弹第二张 `cu_backroom_arcade_back`（特写新字段 `then`），维修贴纸上叠「故障请拨 / 555-0117」 | 两张都截图核对，字在空白框里 |
+| 设置 | 「制作者彩蛋」开关沿用第一批的 `mistpine_meta_eggs`（剧情文档写的 `mistpine_creator_eggs` 没用，以代码为准） | — |
+
+### 待主会话裁决（新格式、ID 对不上、数量）
+1. **三方 ID 对照表在程序里**（`src/game/extras2.ts`），以后谁改 ID 都要同步：
+   - 收音机：关卡 `device_backroom_radio` / `device_photo_shop_radio` ↔ 剧情 `radio_backroom` / `radio_photo_shop`（`RADIO_DEVICE_LINK`）。
+   - 拍摄点：关卡 photo_id、剧情 `ps_*`、美术照片是三套，按地图 / 题材配（`PHOTO_SECRET_LINK`）：后屋荧光 → 箭头 + glow_scrawl；主街橱窗 → 倒影 + window_reflection；格雷家水渍 → 指印 + fog_handprint；学校前院 → 水渍 + stain_figure；**松林人影 → 划痕 + puddle_sky、五金店防盗镜 → 纸飞机 + empty_swing，这两组图文对不上**，要剧情改文字或美术重画，或关卡挪位置。剧情写的地图（主街后巷纸飞机、学校走廊水渍、格雷家二楼窗、照相馆通风口）和关卡放的位置也不完全一致。
+   - 贴纸：剧情 8 张、美术 6 张图；2「打哈欠」、6「红灯」暂用小雾团 sleepy / wink 表情帧（`STICKER_ART`），等美术补两张。
+2. **代币来源**（剧情建议，机制没定）：E13 道具 1 + 三枚纪念章各 1 + 榜首 E10 1 + 拍摄点集齐 2 + E9 格子 1 = 8，正好吐完 8 张（`TOKEN_SOURCES`）。剧情原建议是 7 枚 + 「第 8 枚来自 E9」，我把榜首加了 1 枚凑齐。冲突文字：E9 格子说"它不给你任何东西"，但这里给了代币；古斯代币道具说明"街机厅里没有哪台机器收它"，现在贴纸机收。请剧情改字或总控改来源。
+3. **数据格式**：`photo_secret` 物件类型（属性 `photo_id`、`requires_flag`）、`device_type: radio | sticker_machine`、特写 `then` 字段、`vars` 新键（`explore_*`、`ps_shot_*`、`ps_dev_*`、`dial_<收音机>_<频率>_i`、`radio_freq_*`、`sticker_n`、`token_bank`、`token_from_*`、`arcade_debug_seen` / `_cell`、`gus_mascot_remark`）都没写进 `data_schema.md`（不是我负责的目录）。
+4. **C 层数量**：E9、E10、E15、E16 共 4 处，超过 systems §14.7 的每章 3 处；现在 4 处都受「制作者彩蛋」开关控制，删哪处由总控定（剧情建议 E9 降为 A 层）。
+5. **D9 老电视没做**：关卡没放电视物件、美术没画静帧，`radio_stations.json` 的 `tv` 和探索日志 `tv_*` 4 条暂时触发不到（日志里显示 ？？？）。
+6. 收音机 100.3 的 `cue`（合成器曲子）现在只播一声界面音，没接 `src/audio` 的曲子；暗面"大动静"没区分，暗面里一律算有杂音。
+7. 机箱背面那张特写的标题、正文（「机箱背面」「转到背面，胶合板上贴着一张维修贴纸。」）是程序占位，请剧情替换。
+
+### 测试脚本注意
+- 收音机 / 街机 / 贴纸机可以直接 `S().openRadio(S().world.obj('device_backroom_radio'))`、`S().useStickerMachine(...)`、`S().openArcade()`；`goto` 在格雷家从门口找不到路时直接设 `S().active.x / y`。
+- 从街机特写走 `interact` 时，关掉特写会接着开街机，`advance()` 会按 E 开一局并一直循环，测完要 `closeAll()`。

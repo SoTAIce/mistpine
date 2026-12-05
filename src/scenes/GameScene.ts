@@ -2231,7 +2231,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const t0 = this.now;
     this.hud.card(' ', '#000'); // 保持黑屏
     await new Promise<void>((resolve) => {
-      const tick = () => { if (this.now - t0 >= 10 || (this.now - t0 > 0.5 && this.inp.anyDown())) { ev.remove(); resolve(); } };
+      // 很快的轻按也要算：直接听 keydown / pointerdown，不靠逐帧轮询
+      let poked = false;
+      const poke = () => { if (this.now - t0 > 0.5) poked = true; };
+      window.addEventListener('keydown', poke); window.addEventListener('pointerdown', poke);
+      const tick = () => {
+        if (this.now - t0 < 10 && !poked) return;
+        ev.remove(); window.removeEventListener('keydown', poke); window.removeEventListener('pointerdown', poke); resolve();
+      };
       const ev = this.time.addEvent({ delay: 50, loop: true, callback: tick });
     });
     this.explore('ch1_end_teaser');
