@@ -100,3 +100,27 @@
 - 之前报告里说"(37,9)、(39,3)、(11,6) 背景里可能是空地"不对，那三处都有树，当时只截了 x≤36 的范围。这次没有删掉任何一棵树。
 - 坑：`pine()` 要放在 `rect(15,8,18,10,';')` 这类铺地面的调用之后，否则 (18,8) 的碰撞会被冲掉。已经挪了位置并加了注释。
 - 验证：`build_ch1.mjs` 全 OK（包括叠影环线 14×8 碰撞框不穿墙、所有交互点可达、谜题自检）；`check_guides.mjs` 0 个 ✗；`npm test` 106 通过；构建通过。环线 (12,2)→(26,2)→(26,9)→(12,9)、土路 x22–24、6.2 东侧绕墙路线 (27,16)→(34,12)→(34,7)→(33,6) 都没被挡住。
+
+---
+
+# 第二批互动物件（2026-12-04，分支 `claude/level-interactions-2`）
+
+依据：`interactions_design.md` D3、D4、§4A E14。改的是 `src/tools/levels/maps/*.mjs` 和 `lib.mjs`（`photo_secret` 默认 `real` 层），JSON 由 `node src/tools/levels/build_ch1.mjs` 重新生成。`build_ch1.mjs` 全 OK（含交互点可达自检），`npx vitest run` 180 通过。格坐标 = 地图格 (x,y)，世界单位 ×16。
+
+| 地图 | ID | 类型 | 格 | 交互站位 / 说明 |
+|---|---|---|---|---|
+| 后屋 | `device_backroom_radio` | device（`device_type: radio`，`state: on`） | (12,2) | D3 收音机，北墙边，从 (12,3) 交互 |
+| 照相馆 | `device_photo_shop_radio` | device（radio） | (16,3) | D3 收音机，东侧后墙地面，从 (16,2) 交互 |
+| 后屋 | `device_backroom_sticker_machine` | device（`device_type: sticker_machine`） | (17,2) | E14 贴纸机，东北角，从 (17,3) 交互，不在前门到古斯的路上 |
+| 后屋 | `photo_secret_backroom_glow` | photo_secret（`photo_id: photo_secret_backroom_glow`） | (1,10) | 西南角荧光涂鸦 |
+| 主街 | `photo_secret_main_window` | photo_secret（`photo_secret_window_reflection`） | (46,6) | 橱窗倒影里的人影，人行道 |
+| 格雷家 | `photo_secret_gray_stain` | photo_secret（`photo_secret_water_stain`） | (9,16) | 客厅西南墙上的水渍轮廓 |
+| 学校 | `photo_secret_school_yard` | photo_secret（`photo_secret_yard_glow`） | (50,29) | 前院东侧荧光涂鸦，远离正门和南侧土路 |
+| 松林边缘 | `photo_secret_forest_figure` | photo_secret（`photo_secret_forest_figure`） | (38,22) | 林间树干之间的人影，离土路 x22–24 很远 |
+| 五金店 | `photo_secret_hardware_mirror` | photo_secret（`photo_secret_hardware_mirror`） | (18,8) | 圆形防盗镜里的倒影 |
+
+- `photo_secret` 都带 `requires_flag: flag_has_camera`，**没有 `tier`、不画"!"**（O 级），不在任何主线必经格上，也不和现有物件重叠。
+- 都放在现实层；暗面不放。
+- **待主会话裁决**：① `photo_secret` 不在 `data_schema.md` §10 类型表里，我按设计文档写了（属性 `photo_id`、`requires_flag`），schema 需补一行；② 贴纸机用 `device` + `device_type: sticker_machine`（没用 inspect，免得改 42 个调查点的分级计数测试），`device_type` 取值表（radio/tv/fusebox/keypad）要加；③ E14 的"抽卡赌博联想"G4 仍待用户拍板，物件只是位置，不含随机逻辑。
+- 给剧情：4 个 photo_id 对应的说明文字、收音机台词。给美术：收音机/贴纸机物件图（现在用通用 `obj_device`），6 张彩蛋照片和取景框亮边。给程序：`photo_secret` 渲染分支和相册，`RadioModal`。
+- 背景整图里这些位置没有专门画；荧光涂鸦、水渍、人影、防盗镜要美术在对应格补画（取景框外应不可见）。

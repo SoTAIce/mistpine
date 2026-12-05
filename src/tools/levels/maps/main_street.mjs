@@ -75,6 +75,7 @@ const objects = [
   // 汽水招牌：不稳定红光点（只能窥视 / 拍照）
   { type: 'gate', id: 'gate_main_street_soda', state: 'unstable', x: 27, y: 6 },
   { type: 'photo_spot', id: 'photo_spot_soda_sign', photo_id: 'photo_soda_sign', requires_flag: 'flag_has_camera', highlight_flag: 'flag_knows_soda_spot', x: 27, y: 7 },
+  { type: 'photo_secret', id: 'photo_secret_main_window', photo_id: 'photo_secret_window_reflection', requires_flag: 'flag_has_camera', x: 46, y: 6, note: 'D4 橱窗倒影里的人影；人行道上，离主线出口都远' },
   { type: 'echo_spot', id: 'echo_main_street_soda', layer: 'real', sync: 'layer_only', requires_tune: true, radio: 'radio_ezra_echo_soda', once: true, set_flags: ['flag_knows_soda_spot'], x: 27, y: 8,
     note: 'P3 路线 B：琼调频标亮后走近触发。马路上，不挡路' },
   { type: 'inspect', id: 'inspect_main_street_soda_sign', tier: 'optional', text: '红色霓虹的"汽水"招牌，一半的灯管坏了，一闪一闪。', x: 28, y: 5 },
