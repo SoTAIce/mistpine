@@ -6164,8 +6164,8 @@
    "key": "portrait_theo",
    "type": "spritesheet",
    "file": "portraits/portrait_theo.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 4,
    "columns": 4,
    "layer": "ui",
@@ -6176,14 +6176,16 @@
     "scared": 2,
     "happy": 3
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 512,
+   "height": 128
   },
   {
    "key": "portrait_june",
    "type": "spritesheet",
    "file": "portraits/portrait_june.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 4,
    "columns": 4,
    "layer": "ui",
@@ -6194,14 +6196,16 @@
     "scared": 2,
     "happy": 3
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 512,
+   "height": 128
   },
   {
    "key": "portrait_felix",
    "type": "spritesheet",
    "file": "portraits/portrait_felix.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 4,
    "columns": 4,
    "layer": "ui",
@@ -6212,14 +6216,16 @@
     "worried": 2,
     "scared": 3
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 512,
+   "height": 128
   },
   {
    "key": "portrait_ezra",
    "type": "spritesheet",
    "file": "portraits/portrait_ezra.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 2,
    "columns": 2,
    "layer": "ui",
@@ -6228,14 +6234,16 @@
     "neutral": 0,
     "scared": 1
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 256,
+   "height": 128
   },
   {
    "key": "portrait_wren",
    "type": "spritesheet",
    "file": "portraits/portrait_wren.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6243,14 +6251,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_ruth",
    "type": "spritesheet",
    "file": "portraits/portrait_ruth.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6258,14 +6268,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_sheriff_caldwell",
    "type": "spritesheet",
    "file": "portraits/portrait_sheriff_caldwell.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6273,14 +6285,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_dr_fenn",
    "type": "spritesheet",
    "file": "portraits/portrait_dr_fenn.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6288,14 +6302,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_harvey_pike",
    "type": "spritesheet",
    "file": "portraits/portrait_harvey_pike.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6303,14 +6319,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_gus",
    "type": "spritesheet",
    "file": "portraits/portrait_gus.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6318,14 +6336,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_otis",
    "type": "spritesheet",
    "file": "portraits/portrait_otis.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6333,14 +6353,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_lydia",
    "type": "spritesheet",
    "file": "portraits/portrait_lydia.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6348,14 +6370,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_marlene",
    "type": "spritesheet",
    "file": "portraits/portrait_marlene.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6363,7 +6387,9 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "photo_ezra_room",

@@ -276,3 +276,10 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 没做：相册 / 探索日志 UI 框——现有 `ui_clue_photo_frame` 可复用，程序没提需求就没画；取景框"亮边"提示、旋钮面板（D3 设计文档提过）也没画，要的话各 1 次出图。
 验证：只做了图片检查（text_area 叠框目视对准、透明底抠图目视），没进游戏；没有跑 `npm test`。
 - **补图（用户批准，剧情 8 张贴纸对齐）**：`icon_sticker_yawn`（第 2 张打哈欠）、`icon_sticker_redlight`（第 6 张红灯，暗房红安全灯下通体泛红），128×128，风格尺寸同原 6 张。出图 1 次（两张同一张表，`gen2.py mascot_stickers2` + `process2b.py`）。程序 `STICKER_ART` 里 2、6 改用这两个 icon 即可，不再用 sleepy / wink 帧。
+
+## 2026-12-05 对白头像按新画风重画（13 个，分支 `claude/art-interactions-2`）
+`public/assets/portraits/portrait_*.png` 全部重画，key 和 manifest `frame_names` 不变（程序取第 0 帧）。**帧数照旧补齐**：西奥 4（neutral / worried / scared / happy）、琼 4（neutral / angry / scared / happy）、菲利克斯 4（neutral / happy / worried / scared）、以斯拉 2（neutral / scared），其余 9 人各 1 帧 neutral（wren、ruth、sheriff_caldwell、dr_fenn、harvey_pike、gus、otis、lydia、marlene）。
+- **尺寸**：每帧 **128×128**（原 48×48），横向 spritesheet（4 帧 = 512×128），透明底，半身像（头顶到胸口），底边对齐、人物居中，同一角色各帧统一缩放。manifest 的 `frame_width/height`、`width/height` 已改。对白框头像格是 32 逻辑像素（`.dlg .portrait`，`background-size: frames*100% 100%`），所以 128 px 是 4 倍余量；`image-rendering: pixelated` 下缩小用最近邻，4× 缩小（z=1 时）会有点粗，z≥2 以上正常。对话记录里的 16 px 小头像已按最近邻缩到 64 px 检查，轮廓和发型 / 帽子 / 眼镜仍能分辨。
+- **做法**：`art/portraits/scripts/gen_p.py`（img-gen，参考图 = 新精灵正面帧 + 风格 C1，提示词英文写具体长相 / 衣服，多表情同一张图出 2×2 / 1×2 排版）、`process_p.py`（严格品红距离抠图 → 连通域切帧 → 统一缩放 → 拼表 → 改 manifest）。原图 `art/portraits/work/*_raw.png`，参考帧 `work/ref/`。
+- **出图次数 13**（每人 1 次，全部一次通过；孩子的多表情在同一张图里）。长相 / 发型 / 衣服与精灵一致：西奥红帽浅蓝夹克、琼双辫圆眼镜橙毛衣背带裤带对讲机、菲利克斯黑色乱发牛仔夹克、以斯拉卷发灰开衫红相机带、雨衣女孩灰发黄雨衣帽、等等。
+- ⚠ **没做**：用程序分支生产构建在对白框里截图核对（本分支没有程序分支的代码，只用 `.dlg .portrait` 的 CSS 规则在静态合成图里核对了 128 px 和 64 px 的显示效果 `art/portraits/work/check.png`）。**请程序分支合并后在对白框里目视一遍**，尤其头像框 `background-size: cover` 与 `frames*100% 100%` 对 128 方帧的显示。
