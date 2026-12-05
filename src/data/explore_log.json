@@ -1,0 +1,306 @@
+{
+  "_note": "探索日志条目文字（GDD §11 #64 第二批）。文字归剧情；触发由程序挂接。口吻统一：西奥的笔记本，一句过去式陈述句，不解释、不剧透、不评分，标题 ≤ 8 字，正文 ≤ 26 字，句号收尾；发现什么只记发生了什么。group：egg 彩蛋 / hidden 隐藏点 / radio 收音机 / tv 电视 / photo 隐藏拍摄点 / sticker 贴纸。source 是 easter_eggs.md 里的 ID（D 开头为玩法，对应 interactions_design.md）。key 对应的触发：程序在该彩蛋 / 隐藏点首次发生时记一次（建议 vars.explore_<key> = 1）；radio / tv / photo 类的 key 与 radio_stations.json、photo_secrets.json 里的 explore 字段同名；bark_* 对应 barks.json 里同一个彩蛋（bark_fence = inspect_forest_fence，bark_patrol = inspect_school_police_tape，bark_chips = event_save_chips，bark_hide = event_hide_20s）；不得出现没有触发点的 key。制作者彩蛋（C 层：arcade_top_beaten、arcade_debug_room、arcade_debug_inner、ch1_end_teaser、loading_tip_seen）在设置里关掉时，对应条目不记也不显示。",
+  "creator_keys": [
+    "arcade_top_beaten",
+    "arcade_debug_room",
+    "arcade_debug_inner",
+    "ch1_end_teaser",
+    "loading_tip_seen"
+  ],
+  "entries": {
+    "arcade_cheat_ezr": {
+      "group": "egg",
+      "title": "纸飞机火箭",
+      "text": "在榜单上敲了三个字母，火箭变成了纸飞机。",
+      "source": "E1"
+    },
+    "arcade_ranking_zzz": {
+      "group": "egg",
+      "title": "第十名",
+      "text": "街机榜单的最后一名，永远在睡觉。",
+      "source": "E2"
+    },
+    "arcade_badge_dust": {
+      "group": "egg",
+      "title": "吃灰奖",
+      "text": "连着三局零分。机台替你记了一枚章。",
+      "source": "E3"
+    },
+    "arcade_badge_full": {
+      "group": "egg",
+      "title": "满载奖",
+      "text": "一局接满二十个零件。机台替你记了一枚章。",
+      "source": "E3"
+    },
+    "arcade_badge_empty": {
+      "group": "egg",
+      "title": "空手奖",
+      "text": "一局一个零件都没接。机台也替你记了。",
+      "source": "E3"
+    },
+    "arcade_fastest": {
+      "group": "egg",
+      "title": "最快纪录",
+      "text": "榜单旁写着四十一秒。有人比这更快。",
+      "source": "E4"
+    },
+    "arcade_top_beaten": {
+      "group": "egg",
+      "title": "榜首",
+      "text": "擦开了涂改液。底下有一行刻出来的字。",
+      "source": "E10"
+    },
+    "arcade_debug_room": {
+      "group": "egg",
+      "title": "测试关卡",
+      "text": "走到了一个什么都没有的地方，还是走进来了。",
+      "source": "E9"
+    },
+    "arcade_debug_inner": {
+      "group": "egg",
+      "title": "彩蛋里的彩蛋",
+      "text": "在什么都没有的地方，找到了一个格子。",
+      "source": "E9"
+    },
+    "bark_fence": {
+      "group": "egg",
+      "title": "看不见的墙",
+      "text": "铁丝网。菲利克斯说，这叫“主持人不让你去”。",
+      "source": "E5"
+    },
+    "bark_patrol": {
+      "group": "egg",
+      "title": "巡逻线",
+      "text": "奥蒂斯一直走同一条线。西奥看了好一会儿。",
+      "source": "E6"
+    },
+    "bark_chips": {
+      "group": "egg",
+      "title": "薯条",
+      "text": "吃完古斯的薯条，琼说像多续了一条命。",
+      "source": "E7"
+    },
+    "bark_hide": {
+      "group": "egg",
+      "title": "我没卡住",
+      "text": "菲利克斯在柜子里躲了二十秒，在思考。",
+      "source": "E8"
+    },
+    "phone_not_here": {
+      "group": "egg",
+      "title": "这条线路",
+      "text": "拨了 0404，得到一句话：不在这里。",
+      "source": "E11"
+    },
+    "phone_answering": {
+      "group": "egg",
+      "title": "旧答录机",
+      "text": "0101，一台 1983 年的答录机还在等人留言。",
+      "source": "X1"
+    },
+    "phone_request_line": {
+      "group": "egg",
+      "title": "点歌热线",
+      "text": "0123，深夜点歌热线，只剩一首歌。",
+      "source": "X2"
+    },
+    "phone_video_rental": {
+      "group": "egg",
+      "title": "录像带租赁",
+      "text": "0199，街角录像带租赁。限制级，请自带押金。",
+      "source": "X3"
+    },
+    "phone_911": {
+      "group": "egg",
+      "title": "别开玩笑",
+      "text": "拨了 911。电话那头让孩子挂断。",
+      "source": "X5"
+    },
+    "dice_nat20": {
+      "group": "egg",
+      "title": "自然 20",
+      "text": "骰子掷出了 20。三个人各说了一句。",
+      "source": "E12"
+    },
+    "dice_nat1": {
+      "group": "egg",
+      "title": "灌铅骰子",
+      "text": "骰子掷出了 1。琼说骰子灌了铅。",
+      "source": "E12"
+    },
+    "dice_three20": {
+      "group": "egg",
+      "title": "八千分之一",
+      "text": "连着三次 20。菲利克斯要把这写进编年史。",
+      "source": "X4"
+    },
+    "dice_three1": {
+      "group": "egg",
+      "title": "供一根薯条",
+      "text": "连着三次 1。琼有数据了。",
+      "source": "X4"
+    },
+    "knock_secret": {
+      "group": "hidden",
+      "title": "暗号",
+      "text": "两下，停一拍，再两下。古斯回敲了两下。",
+      "source": "E13"
+    },
+    "knock_early": {
+      "group": "hidden",
+      "title": "后门",
+      "text": "敲了三下，门没有开。古斯在里面。",
+      "source": "D7"
+    },
+    "booth_call": {
+      "group": "hidden",
+      "title": "来电",
+      "text": "电话亭响了。接起来，那边压着嗓子。",
+      "source": "D8"
+    },
+    "crossed_out_call": {
+      "group": "hidden",
+      "title": "划掉的号码",
+      "text": "拨了被划掉的那个。只有一口呼吸。",
+      "source": "D2"
+    },
+    "radio_news": {
+      "group": "radio",
+      "title": "雾松调频",
+      "text": "91.7，雾，水塔的灯，和一则寻人启事。",
+      "source": "D3"
+    },
+    "radio_synth": {
+      "group": "radio",
+      "title": "夜航合成器",
+      "text": "100.3，一段没有人声的曲子，像雾里的灯。",
+      "source": "D3"
+    },
+    "radio_clicks": {
+      "group": "radio",
+      "title": "咔咔声",
+      "text": "95.5，静电里有个节拍，数到第七下停了。",
+      "source": "D3"
+    },
+    "radio_farm": {
+      "group": "radio",
+      "title": "农业气象",
+      "text": "107.1，明晨有霜。古斯说没人听这个。",
+      "source": "D3"
+    },
+    "radio_numbers": {
+      "group": "radio",
+      "title": "数字台",
+      "text": "103.9，一个女声在念七个数字。记下来了。",
+      "source": "D3"
+    },
+    "radio_story": {
+      "group": "radio",
+      "title": "夜间故事",
+      "text": "99.3，会冲洗声音的人。故事没讲完。",
+      "source": "D3"
+    },
+    "radio_shutter": {
+      "group": "radio",
+      "title": "快门声",
+      "text": "106.5，静电里有一声快门。不是收音机的。",
+      "source": "D3"
+    },
+    "tv_midnight": {
+      "group": "tv",
+      "title": "午夜录像带剧场",
+      "text": "三台，今夜单元《会响的壁橱》，画面抖了一下。",
+      "source": "D9"
+    },
+    "tv_farm": {
+      "group": "tv",
+      "title": "晚间农业气象",
+      "text": "五台，明晨有霜，请给南瓜盖好被子。",
+      "source": "D9"
+    },
+    "tv_gym": {
+      "group": "tv",
+      "title": "少儿体操",
+      "text": "八台，伸手，踮脚。够不着也没关系。",
+      "source": "D9"
+    },
+    "tv_signoff": {
+      "group": "tv",
+      "title": "信号终止",
+      "text": "十一台，本台今日节目到此结束。",
+      "source": "D9"
+    },
+    "photo_paper_plane": {
+      "group": "photo",
+      "title": "纸飞机",
+      "text": "后巷的墙上，荧光的纸飞机。拍下来了。",
+      "source": "D4"
+    },
+    "photo_water_stain": {
+      "group": "photo",
+      "title": "水渍",
+      "text": "走廊尽头的水渍像个人。拍下来了。",
+      "source": "D4"
+    },
+    "photo_reflection": {
+      "group": "photo",
+      "title": "倒影",
+      "text": "橱窗里的人影，回头没人。拍下来了。",
+      "source": "D4"
+    },
+    "photo_prints": {
+      "group": "photo",
+      "title": "指印",
+      "text": "二楼窗外的指印，很小一排。拍下来了。",
+      "source": "D4"
+    },
+    "photo_tree_marks": {
+      "group": "photo",
+      "title": "划痕",
+      "text": "树干上一圈一样高的划痕。拍下来了。",
+      "source": "D4"
+    },
+    "photo_vent": {
+      "group": "photo",
+      "title": "箭头",
+      "text": "通风口旁的淡箭头，指向后门。拍下来了。",
+      "source": "D4"
+    },
+    "photo_set": {
+      "group": "photo",
+      "title": "拼起来",
+      "text": "六张照片摆开，亮光连成一条线，通向北边。",
+      "source": "D4"
+    },
+    "sticker_1": {
+      "group": "sticker",
+      "title": "小雾团·刚醒",
+      "text": "贴纸机吐出了第一张。小雾团刚醒。",
+      "source": "E14"
+    },
+    "sticker_all": {
+      "group": "sticker",
+      "title": "贴纸全集",
+      "text": "八张贴纸，一张不少。机器里只剩背衬纸。",
+      "source": "E14"
+    },
+    "ch1_end_teaser": {
+      "group": "egg",
+      "title": "片尾之后",
+      "text": "等了一会儿，黑屏上又出现了一行字。",
+      "source": "E15"
+    },
+    "mascot_seen": {
+      "group": "egg",
+      "title": "小雾团",
+      "text": "街机的角落里有团雾，长着两只眼睛。",
+      "source": "E17"
+    },
+    "loading_tip_seen": {
+      "group": "egg",
+      "title": "制作者",
+      "text": "加载时看到一行不属于这个镇的小字。",
+      "source": "E16"
+    }
+  }
+}
