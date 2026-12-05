@@ -37,9 +37,9 @@ export interface ArcadeHost {
   debugCell?(): void;
 }
 
-/** E9 调试画面（制作者彩蛋）：秘籍 EZR 用过、或三枚纪念章集齐，开着"制作者彩蛋"，且还没进过 → 下一次按开始进 */
-export function debugRoomReady(get: (k: string) => unknown, metaEggs: boolean): boolean {
-  if (!metaEggs || get('arcade_debug_seen')) return false;
+/** E9 调试画面（A 层，不受"制作者彩蛋"开关控制，2026-12-04 裁决）：秘籍 EZR 用过、或三枚纪念章集齐，且还没进过 → 下一次按开始进 */
+export function debugRoomReady(get: (k: string) => unknown): boolean {
+  if (get('arcade_debug_seen')) return false;
   return !!get('egg_ezr') || ['dust', 'full', 'empty'].every((b) => get(`arcade_badge_${b}`));
 }
 
@@ -137,7 +137,7 @@ export class ArcadeModal implements Modal {
 
   private confirm(): void {
     switch (this.phase) {
-      case 'title': if (debugRoomReady((k) => this.host.get(k), this.host.metaEggs())) this.enterDebug(); else this.start(); break;
+      case 'title': if (debugRoomReady((k) => this.host.get(k))) this.enterDebug(); else this.start(); break;
       case 'debug': if (this.debugSel) this.debugCellHit(); else { this.phase = 'title'; this.render(); } break;
       case 'result':
         if (makesBoard(this.playerRows, this.g.score)) { this.phase = 'entry'; this.entry = { s: ['A', 'A', 'A'], i: 0 }; }
@@ -153,7 +153,7 @@ export class ArcadeModal implements Modal {
         if (isCheat(name) && !this.host.get('egg_ezr')) { this.host.set('egg_ezr', 1); this.host.sfx('good'); this.pending.push('dlg_extra_arcade_cheat_ezr'); }
         this.phase = 'board'; this.render(); break;
       }
-      case 'board': if (debugRoomReady((k) => this.host.get(k), this.host.metaEggs())) this.enterDebug(); else this.start(); break;
+      case 'board': if (debugRoomReady((k) => this.host.get(k))) this.enterDebug(); else this.start(); break;
       default: break;
     }
   }

@@ -773,3 +773,13 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 ### 测试脚本注意
 - 收音机 / 街机 / 贴纸机可以直接 `S().openRadio(S().world.obj('device_backroom_radio'))`、`S().useStickerMachine(...)`、`S().openArcade()`；`goto` 在格雷家从门口找不到路时直接设 `S().active.x / y`。
 - 从街机特写走 `interact` 时，关掉特写会接着开街机，`advance()` 会按 E 开一局并一直循环，测完要 `closeAll()`。
+
+## 程序会话 · 第二批收尾（2026-12-04 PST，分支 `claude/code-interactions-2`）
+用户批准上一节的待裁决项。合入 `origin/claude/story-interactions-2` b1f60f1（拍摄点文字按 `PHOTO_SECRET_LINK` 和关卡位置重写、代币定 8 枚、矛盾文字改好、E9 改 A 层、机箱背面特写文字、`data_schema.md` 补齐）和 `origin/claude/art-interactions-2` 70c8db1（贴纸图标 `icon_sticker_yawn`、`icon_sticker_redlight`），没有冲突。202 项测试、`npm run build` 通过。
+
+- `STICKER_ART`：2 号 → `icon_sticker_yawn`，6 号 → `icon_sticker_redlight`，8 张都用图标（单测改成"每张都有图标"）。
+- **E9 改 A 层**：`debugRoomReady` 去掉制作者彩蛋开关参数；探索日志的 `creator_keys` 由剧情改成 E10 / E15 / E16 三条，E9 两条开关关掉也列出（单测）。C 层现为 E10、E15、E16。
+- **ID 核对**：剧情没改 `ps_*`、收音机、贴纸、E9 / E14–E17 的键名，代码引用全对得上（单测"每个条目都有触发点""内容 ID 都存在"仍通过）。代币 8 枚和 `TOKEN_SOURCES` 一致；只有 E13 由对白 `give` 道具，其余 7 枚由程序发，不会重复。
+- 实测（生产构建 + testkit）：贴纸机连吐 6 张，贴纸页 2 号「打哈欠」、6 号「红灯」显示新图标；相册里松林那张显示「水洼」+ 新说明 + `puddle_sky` 照片，图文一致。
+- 裁决记录：D9 老电视不做；收音机 100.3 曲子先不接；"界面里写死的键名跟着换绑变"进待办。
+- 小遗留（剧情记的）：`fog_handprint` 画的是车后窗，文字按格雷家客厅墙上水汽写，美术有空可重画。

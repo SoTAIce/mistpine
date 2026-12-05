@@ -4,7 +4,7 @@ import manifestJson from '../../public/assets/manifest.json';
 import { DATA } from '../data';
 import {
   CONTENT_EXPLORE, EXPLORE, EXTRAS, PHOTO_SECRETS, PHOTO_SECRET_LINK, RADIO, RADIO_DEVICE_LINK, STICKERS, STICKER_ART, TOKEN_SOURCES,
-  clampFreq, exploreRows, psDeveloped, stationMessage, stickerInsert, tune,
+  clampFreq, exploreRows, isCreatorKey, psDeveloped, stationMessage, stickerInsert, tune,
 } from '../game/extras2';
 import { debugRoomReady } from '../ui/arcade';
 import { mixTips } from '../ui/loading';
@@ -100,19 +100,20 @@ describe('E14 贴纸机', () => {
   });
   it('代币总数（E13 一枚 + 各来源）正好够吐完；每张贴纸都有图', () => {
     expect(1 + Object.values(TOKEN_SOURCES).reduce((a, b) => a + b, 0)).toBe(STICKERS.length);
-    for (const st of STICKERS) { const a = STICKER_ART[st.n]; expect(!!a && (!!a.mascot || keys.has(a.icon!)), String(st.n)).toBe(true); }
+    for (const st of STICKERS) expect(keys.has(STICKER_ART[st.n]?.icon ?? ''), String(st.n)).toBe(true); // 8 张都有图标
     expect(DATA.items.item_arcade_token).toBeTruthy();
   });
 });
 
 describe('E9 / E16 / 遗留特写', () => {
-  it('调试画面：开着制作者彩蛋、秘籍或三章集齐、没进过', () => {
+  it('调试画面（A 层，不看制作者彩蛋开关）：秘籍或三章集齐、没进过', () => {
     const v = (o: Record<string, number>) => (k: string) => o[k];
-    expect(debugRoomReady(v({ egg_ezr: 1 }), true)).toBe(true);
-    expect(debugRoomReady(v({ egg_ezr: 1 }), false)).toBe(false);
-    expect(debugRoomReady(v({ egg_ezr: 1, arcade_debug_seen: 1 }), true)).toBe(false);
-    expect(debugRoomReady(v({ arcade_badge_dust: 1, arcade_badge_full: 1 }), true)).toBe(false);
-    expect(debugRoomReady(v({ arcade_badge_dust: 1, arcade_badge_full: 1, arcade_badge_empty: 1 }), true)).toBe(true);
+    expect(debugRoomReady(v({ egg_ezr: 1 }))).toBe(true);
+    expect(debugRoomReady(v({ egg_ezr: 1, arcade_debug_seen: 1 }))).toBe(false);
+    expect(debugRoomReady(v({ arcade_badge_dust: 1, arcade_badge_full: 1 }))).toBe(false);
+    expect(debugRoomReady(v({ arcade_badge_dust: 1, arcade_badge_full: 1, arcade_badge_empty: 1 }))).toBe(true);
+    expect(isCreatorKey('arcade_debug_room') || isCreatorKey('arcade_debug_inner')).toBe(false);
+    expect(EXPLORE.creator_keys.sort()).toEqual(['arcade_top_beaten', 'ch1_end_teaser', 'loading_tip_seen']);
     expect(EXTRAS.e9_debug_room.hidden_cell.text).toBeTruthy();
   });
   it('加载提示隔条混排', () => {

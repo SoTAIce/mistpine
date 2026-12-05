@@ -95,10 +95,10 @@ export const EXTRAS = extrasJson as unknown as {
   e17_mascot: { name: string; arcade_corner_caption: string; gus_remark: string; gus_remark_char: string };
 };
 export const STICKERS = EXTRAS.e14_sticker_machine.stickers;
-/** 贴纸图：美术画了 6 张图标，剧情写了 8 张；没有图标的用小雾团表情帧（spr_mascot_mist 的 frame_names）。待美术补齐 */
+/** 贴纸图：8 张都有图标（mascot 字段保留给以后没图的贴纸，用 spr_mascot_mist 的表情帧） */
 export const STICKER_ART: Record<number, { icon?: string; mascot?: string }> = {
-  1: { icon: 'icon_sticker_smile' }, 2: { mascot: 'sleepy' }, 3: { icon: 'icon_sticker_flashlight' }, 4: { icon: 'icon_sticker_camera' },
-  5: { icon: 'icon_sticker_gold' }, 6: { mascot: 'wink' }, 7: { icon: 'icon_sticker_rocket' }, 8: { icon: 'icon_sticker_sleep' },
+  1: { icon: 'icon_sticker_smile' }, 2: { icon: 'icon_sticker_yawn' }, 3: { icon: 'icon_sticker_flashlight' }, 4: { icon: 'icon_sticker_camera' },
+  5: { icon: 'icon_sticker_gold' }, 6: { icon: 'icon_sticker_redlight' }, 7: { icon: 'icon_sticker_rocket' }, 8: { icon: 'icon_sticker_sleep' },
 };
 export const MASCOT_FRAMES = ['neutral', 'happy', 'sleepy', 'surprised', 'sad', 'wink'];
 /** 已吐几张（vars.sticker_n）；代币：古斯的代币道具（E13）+ 代币存量 vars.token_bank（纪念章 / 榜首 / 拍摄点集齐 / E9 格子） */
