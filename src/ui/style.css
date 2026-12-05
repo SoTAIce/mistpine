@@ -85,6 +85,8 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .log { z-index: 4; background: rgba(10, 10, 16, 0.985); }
 .log .log-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--z) * 3px); padding-right: calc(var(--z) * 2px); }
 .log-row { display: flex; gap: calc(var(--z) * 4px); align-items: flex-start; }
+/* 头像：新画风 128×128 绘画图平滑缩放，旧像素头像最近邻（方图铺满方格，不裁） */
+.dlg .portrait.smooth, .log-portrait.smooth { image-rendering: auto; }
 .log-portrait { flex: 0 0 calc(var(--z) * 16px); height: calc(var(--z) * 16px); border: 1px solid #555; image-rendering: pixelated; background-repeat: no-repeat; background-position: 0 0; background-size: 100% 100%; background-color: #222; }
 .log-body { flex: 1; min-width: 0; }
 .log-name { color: var(--gold); font-size: calc(var(--z) * 6px); }

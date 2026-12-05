@@ -6,3 +6,6 @@ export function portraitKey(sp: string, nodePortrait: string | null | undefined,
   for (const k of [nodePortrait, DATA.characters[sp]?.portrait, DATA.speakers[sp]?.portrait]) if (k && exists(k)) return k;
   return null;
 }
+
+/** 新画风头像（每帧 ≥ 96 px，2026-12-05 起 128×128）平滑缩放；旧 48×48 像素头像用最近邻（GDD §11 #55） */
+export const portraitSmooth = (frameW: number): boolean => frameW >= 96;

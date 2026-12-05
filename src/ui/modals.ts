@@ -17,10 +17,11 @@ export function applyPortrait(el: HTMLElement, look: PortraitLook | null | undef
     el.style.backgroundSize = `${(look.frames ?? 1) * 100}% 100%`;
     el.style.backgroundPosition = '0 0';
     el.classList.add('has-img');
+    el.classList.toggle('smooth', !!look.smooth);
   } else {
     el.style.backgroundImage = 'none';
     el.style.backgroundColor = look?.color ?? '#555';
-    el.classList.remove('has-img');
+    el.classList.remove('has-img', 'smooth');
   }
 }
 

@@ -38,7 +38,7 @@ import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVer
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { KeybindMenu } from '../ui/keybind_menu';
 import { RadioModal } from '../ui/radio_modal';
-import { portraitKey } from '../ui/portrait';
+import { portraitKey, portraitSmooth } from '../ui/portrait';
 import { TIP_SEEN_KEY } from '../ui/loading';
 import { assetUrl } from '../ui/closeup';
 import {
@@ -2063,6 +2063,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const key = portraitKey(sp, nodePortrait, (k) => this.textures.exists(k));
     const color = PORTRAIT[sp] ?? '#555';
     if (!key || !this.textures.exists(key)) return { color };
+    const smooth = portraitSmooth(this.textures.getFrame(key, 0)?.cutWidth ?? 0);
     let url = this.portraitUrls.get(key);
     if (url === undefined) {
       // 图集的 blob 地址加载后就失效了：把第 0 帧（neutral）画到小画布上转成 data URL
@@ -2076,7 +2077,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       } catch (e) { console.warn('[log] 头像转换失败', key, e); }
       this.portraitUrls.set(key, url);
     }
-    return url ? { url, frames: 1, color } : { color };
+    return url ? { url, frames: 1, color, smooth } : { color };
   }
 
   showTitle(): void {

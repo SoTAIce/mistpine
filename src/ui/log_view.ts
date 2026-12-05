@@ -4,7 +4,8 @@ import type { DialogueLog } from '../core/dialogue_log';
 import { h } from './dom';
 import { applyPortrait, type Modal, type ModalStack } from './modals';
 
-export interface PortraitLook { url?: string; frames?: number; color: string }
+/** smooth：新画风大图（≥ 96 px，GDD #55）平滑缩放；旧的小像素头像最近邻 */
+export interface PortraitLook { url?: string; frames?: number; color: string; smooth?: boolean }
 
 export class LogModal implements Modal {
   el: HTMLElement;

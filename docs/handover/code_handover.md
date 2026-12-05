@@ -789,3 +789,9 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **改法**：头像查找统一成 `portraitKey`（`src/ui/portrait.ts`）：对白节点写的 `portrait`（贴图存在才用）→ `characters.json` → 对白文件 `speakers`；都没有才是色块。对白框、单句 `say`（调查变体 by_char、贴纸机等）、对话记录共用 `applyPortrait`，取第 0 帧。顺手修了 `say` 的名字只查 `characters`、NPC 说话时名字为空的问题。
 - **其他路径**：自言自语是头顶气泡、电话录音和收音机是字幕条 / 面板，本来就不显示头像；它们进对话记录时按说话人查头像（电话里的哈维、古斯有图，`phone_voice`、`radio_host` 等没有图，用色块）。
 - 测试 206 项（新增 `portrait.test.ts`：以斯拉、古斯 / 露丝 / 莉迪亚、节点优先、所有对白和调查变体里的说话人除了本来没图的都有头像）、构建通过；生产构建截图核对以斯拉那句有头像，古斯单句、对话记录里也有。
+
+## 程序会话 · 合入新画风头像（2026-12-05 PST，分支 `claude/code-interactions-2`）
+- 合入 `origin/claude/art-interactions-2` 2075160：13 张头像改成每帧 128×128（manifest 帧宽高已改），无冲突。
+- **没有写死 48 的地方**：头像按 manifest 的 `frame_width` 加载成 spritesheet，对话记录 / 对白框转 data URL 用的是贴图第 0 帧的实际裁切尺寸；队伍栏 `ui_party_portraits` 是另一张 20×20 的图，和对话头像无关，没受影响。
+- **缩放**：新头像是平滑绘画风（不是硬像素），按 GDD §11 #55「新素材平滑缩放、旧素材最近邻」处理：帧宽 ≥ 96 的头像加 `smooth` 类（`image-rendering: auto`），旧的小像素头像仍是最近邻（`portraitSmooth`）。方图铺满方格（对白框 32、记录 16 逻辑像素），不裁头。如果美术 / 总控希望硬像素观感，把 `portraitSmooth` 改成恒 false 即可。
+- 测试 207 项（单测：13 张头像都是 128×128、平滑规则）、构建通过；生产构建截图核对以斯拉序章那句、露丝单句、对话记录两行，头像清楚完整。

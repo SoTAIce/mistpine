@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import manifestJson from '../../public/assets/manifest.json';
 import { DATA } from '../data';
-import { portraitKey } from '../ui/portrait';
+import { portraitKey, portraitSmooth } from '../ui/portrait';
 
 const m = manifestJson as unknown as { key: string }[] | { assets?: { key: string }[]; entries?: { key: string }[] };
 const keys = new Set((Array.isArray(m) ? m : m.assets ?? m.entries ?? []).map((e) => e.key));
@@ -31,5 +31,13 @@ describe('对白头像', () => {
     for (const v of Object.values(DATA.inspect_variants)) JSON.stringify(v).replace(/"(?:speaker|char)":\s*"([a-z_]+)"/g, (_, s) => { sps.add(s); return ''; });
     const missing = [...sps].filter((s) => !portraitKey(s, undefined, has) && !DIALOGUE_SPEAKERS_WITHOUT_ART.includes(s));
     expect(missing).toEqual([]);
+  });
+  it('新画风 128 帧平滑缩放，旧 48 帧最近邻；manifest 头像都是 128×128', () => {
+    expect(portraitSmooth(128)).toBe(true);
+    expect(portraitSmooth(48)).toBe(false);
+    const list = (Array.isArray(m) ? m : m.assets ?? m.entries ?? []) as { key: string; frame_width?: number; frame_height?: number }[];
+    const ps = list.filter((e) => e.key.startsWith('portrait_'));
+    expect(ps.length).toBe(13);
+    for (const e of ps) expect([e.key, e.frame_width, e.frame_height]).toEqual([e.key, 128, 128]);
   });
 });
