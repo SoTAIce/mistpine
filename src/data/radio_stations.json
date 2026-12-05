@@ -1,0 +1,43 @@
+{
+  "_note": "D3 收音机调频 + D9 老电视（GDD §11 #64 第二批）。文字归剧情，台内容的文字在 radio.json 的 radio_dial_*。格式：devices.<物件 id>.stations[]：freq 频率（88.0–108.0，听得清的窗口 ±0.3）；name 台名（中文，不用字母台号）；radio 对应 radio.json 消息 ID，数组 = 每次调到这里按顺序轮流（存 vars.dial_<device>_<freq>_i）；dark 暗面里这个台的变体（ID），省略 = 用 radio 再叠 dark_overlay；cue 可选，程序用 src/audio 里的原创曲，不模仿任何已知旋律；explore 命中时记入探索日志的 key（见 explore_log.json）。stations 之外的频率 = 只有静电，从 static_hints 里轮流挑一句字幕。dark_overlay：暗面里有大动静时（systems §9.1）每个台多一层杂音，从这 3 条里随机叠一句。device 物件（后屋 / 照相馆各一台）由关卡会话加；没加之前这些数据不会被读到。",
+
+  "devices": {
+    "radio_backroom": {
+      "name": "古斯的旧收音机",
+      "stations": [
+        { "freq": 91.7,  "name": "雾松调频",   "radio": ["radio_dial_news_1", "radio_dial_news_2", "radio_dial_news_3"], "dark": "radio_dial_news_dark", "explore": "radio_news" },
+        { "freq": 100.3, "name": "夜航合成器", "radio": "radio_dial_synth", "dark": "radio_dial_synth_dark", "cue": "radio_synth", "explore": "radio_synth" },
+        { "freq": 95.5,  "name": "（没有台名）", "radio": "radio_dial_clicks", "dark": "radio_dial_clicks_dark", "explore": "radio_clicks" },
+        { "freq": 107.1, "name": "晚间农业气象", "radio": "radio_dial_farm", "explore": "radio_farm" }
+      ]
+    },
+    "radio_photo_shop": {
+      "name": "哈维的冲洗间收音机",
+      "stations": [
+        { "freq": 91.7,  "name": "雾松调频",   "radio": ["radio_dial_news_1", "radio_dial_news_2", "radio_dial_news_3"], "dark": "radio_dial_news_dark", "explore": "radio_news" },
+        { "freq": 103.9, "name": "数字台",     "radio": "radio_dial_numbers", "dark": "radio_dial_numbers_dark", "explore": "radio_numbers" },
+        { "freq": 99.3,  "name": "夜间故事台", "radio": "radio_dial_story", "dark": "radio_dial_story_dark", "explore": "radio_story" },
+        { "freq": 106.5, "name": "（没有台名）", "radio": "radio_dial_shutter", "dark": "radio_dial_shutter_dark", "explore": "radio_shutter" }
+      ]
+    }
+  },
+
+  "static_hints": [
+    "（只有静电。）",
+    "（沙沙。远处有一点点人声，抓不住。）",
+    "（一阵高音，很快沉下去了。）",
+    "（什么都没有。旋钮很松。）"
+  ],
+
+  "dark_overlay": ["radio_dial_overlay_1", "radio_dial_overlay_2", "radio_dial_overlay_3"],
+
+  "tv": {
+    "_note": "D9 老电视（照相馆 / 后屋可各放一台）：按 E 换台，每台一张静帧 + 一句字幕，纯气氛，不给线索。image 是静帧贴图名，美术出图时按 art 栏的英文描述画；没图时只显示字幕。",
+    "channels": [
+      { "ch": 3,  "name": "午夜录像带剧场", "caption": "今夜单元：《会响的壁橱》。（画面一抖，雪花。）", "image": "tv_midnight_tape", "art": "1984 American small-town living-room CRT television still: a late-night horror anthology title card, grainy scanlines, a wardrobe door slightly ajar in a dark bedroom, no readable text, no logos, no real show or brand references", "explore": "tv_midnight" },
+      { "ch": 5,  "name": "晚间农业气象",   "caption": "明晨有霜，请为南瓜盖好被子。", "image": "tv_farm_weather", "art": "1984 American local TV weather segment still: a hand-painted map of a farm county with simple cloud and frost symbols, a presenter's blurred silhouette at the side, grainy CRT look, no readable text, no logos", "explore": "tv_farm" },
+      { "ch": 8,  "name": "少儿体操",       "caption": "来，跟着一起：伸手，踮脚，再伸手。够不着也没关系。", "image": "tv_kids_gym", "art": "1984 American morning kids exercise show still: a cheerful instructor in a pastel tracksuit stretching up on a bright set with foam mats, grainy CRT look, no readable text, no logos", "explore": "tv_gym" },
+      { "ch": 11, "name": "（信号终止）",   "caption": "本台今日节目到此结束。感谢收看，明天再见。", "image": "tv_sign_off", "art": "1984 American TV station sign-off test pattern: vertical colour bars with a plain circle in the middle, scanline glow, empty room reflected faintly in the glass, no readable text, no logos", "explore": "tv_signoff" }
+    ]
+  }
+}
