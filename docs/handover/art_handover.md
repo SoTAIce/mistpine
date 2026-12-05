@@ -275,3 +275,4 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 | `closeups/photo_secret_*.webp`（1024×1024，6 张） | D4 隐藏拍摄点照片（取自设计文档候选，剧情 / 关卡没给新的）：`glow_scrawl` 后巷砖墙荧光符号、`stain_figure` 走廊墙上人形水渍、`window_reflection` 橱窗倒影里街心的人影（真实街上没人）、`puddle_sky` 水洼倒影里不存在的水塔和天空、`fog_handprint` 车后窗雾上的手印和一只眼、`empty_swing` 空操场自己晃的秋千。⚠ glow_scrawl 的荧光符号里有一两个笔画像字母（M / Z），是抽象符号，不是可读文字；如要彻底避免可重出。 |
 没做：相册 / 探索日志 UI 框——现有 `ui_clue_photo_frame` 可复用，程序没提需求就没画；取景框"亮边"提示、旋钮面板（D3 设计文档提过）也没画，要的话各 1 次出图。
 验证：只做了图片检查（text_area 叠框目视对准、透明底抠图目视），没进游戏；没有跑 `npm test`。
+- **补图（用户批准，剧情 8 张贴纸对齐）**：`icon_sticker_yawn`（第 2 张打哈欠）、`icon_sticker_redlight`（第 6 张红灯，暗房红安全灯下通体泛红），128×128，风格尺寸同原 6 张。出图 1 次（两张同一张表，`gen2.py mascot_stickers2` + `process2b.py`）。程序 `STICKER_ART` 里 2、6 改用这两个 icon 即可，不再用 sleepy / wink 帧。
