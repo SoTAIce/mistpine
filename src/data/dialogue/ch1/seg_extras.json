@@ -1,153 +1,370 @@
 {
   "version": 1,
   "speakers": {
-    "narrator": { "name": "", "portrait": null },
-    "system": { "name": "", "portrait": null },
-    "arcade_screen": { "name": "街机屏幕", "portrait": null },
-    "npc_gus_albright": { "name": "古斯", "portrait": "portrait_gus" },
-    "phone_voice": { "name": "（电话里）", "portrait": null },
-    "phone_sheriff": { "name": "警长（电话里）", "portrait": null }
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "arcade_screen": {
+      "name": "街机屏幕",
+      "portrait": null
+    },
+    "npc_gus_albright": {
+      "name": "古斯",
+      "portrait": "portrait_gus"
+    },
+    "phone_voice": {
+      "name": "（电话里）",
+      "portrait": null
+    },
+    "phone_sheriff": {
+      "name": "警长（电话里）",
+      "portrait": null
+    }
   },
   "dialogues": {
-
     "dlg_extra_arcade_boot": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "arcade_screen", "text": "《火箭回收》", "next": "n2" },
-        "n2": { "speaker": "arcade_screen", "text": "投币开始。接住零件，躲开陨石。三条命，没有存档。", "next": "n3" },
-        "n3": { "speaker": "arcade_screen", "text": "机箱右下角有一张褪色的维修贴纸：故障请拨 555-0117。", "next": null }
+        "n1": {
+          "speaker": "arcade_screen",
+          "text": "《火箭回收》",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "arcade_screen",
+          "text": "投币开始。接住零件，躲开陨石。三条命，没有存档。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "arcade_screen",
+          "text": "机箱右下角有一张褪色的维修贴纸：故障请拨 555-0117。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_arcade_top": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "narrator", "text": "榜首那一格的涂改液，被擦掉了。", "next": "n2" },
-        "n2": { "speaker": "narrator", "text": "底下露出一行字，像是用指甲一笔一笔刻出来的：", "next": "n3" },
-        "n3": { "speaker": "char_ezra", "text": "不管你是谁，你比我快。", "next": "n4" },
-        "n4": { "speaker": "char_ezra", "text": "……这一局，算你赢。", "next": null }
+        "n1": {
+          "speaker": "narrator",
+          "text": "榜首那一格的涂改液，被擦掉了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "底下露出一行字，像是用指甲一笔一笔刻出来的：",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "不管你是谁，你比我快。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_ezra",
+          "text": "……这一局，算你赢。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "留言底下，粘着一枚代币。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_arcade_top_alt": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "narrator", "text": "榜首那一格的涂改液，被擦掉了。", "next": "n2" },
-        "n2": { "speaker": "narrator", "text": "底下露出一行字，像是用指甲一笔一笔刻出来的：", "next": "n3" },
-        "n3": { "speaker": "char_ezra", "text": "留给追上来的人：下一局，轮到你当主持人。", "next": null }
+        "n1": {
+          "speaker": "narrator",
+          "text": "榜首那一格的涂改液，被擦掉了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "底下露出一行字，像是用指甲一笔一笔刻出来的：",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "留给追上来的人：下一局，轮到你当主持人。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "留言底下，粘着一枚代币。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_arcade_badge_dust": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "arcade_screen", "text": "纪念章「吃灰奖」", "next": "n2" },
-        "n2": { "speaker": "arcade_screen", "text": "连着三局，一分没拿。机器很体谅，什么也没说，只在屏幕角上落了一层灰。", "next": null }
+        "n1": {
+          "speaker": "arcade_screen",
+          "text": "纪念章「吃灰奖」",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "arcade_screen",
+          "text": "连着三局，一分没拿。机器很体谅，什么也没说，只在屏幕角上落了一层灰。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_arcade_badge_full": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "arcade_screen", "text": "纪念章「满载奖」", "next": "n2" },
-        "n2": { "speaker": "arcade_screen", "text": "一局接满二十个零件。小火箭的货舱塞得关不上门了。", "next": null }
+        "n1": {
+          "speaker": "arcade_screen",
+          "text": "纪念章「满载奖」",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "arcade_screen",
+          "text": "一局接满二十个零件。小火箭的货舱塞得关不上门了。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_arcade_badge_empty": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "arcade_screen", "text": "纪念章「空手奖」", "next": "n2" },
-        "n2": { "speaker": "arcade_screen", "text": "一局里，一个零件也没接。小火箭空着肚子，飞得倒是又快又轻。", "next": null }
+        "n1": {
+          "speaker": "arcade_screen",
+          "text": "纪念章「空手奖」",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "arcade_screen",
+          "text": "一局里，一个零件也没接。小火箭空着肚子，飞得倒是又快又轻。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_arcade_cheat_ezr": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "narrator", "text": "榜单上，你输入了三个字母：E、Z、R。屏幕闪了一下，小火箭抖了抖，变成了一架纸飞机。", "next": "n2" },
-        "n2": { "speaker": "char_theo", "text": "……折得很整齐。以斯拉折的就是这种，翅膀一边长一边短，他说这样才飞得远。", "emotion": "worried", "next": null }
+        "n1": {
+          "speaker": "narrator",
+          "text": "榜单上，你输入了三个字母：E、Z、R。屏幕闪了一下，小火箭抖了抖，变成了一架纸飞机。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "……折得很整齐。以斯拉折的就是这种，翅膀一边长一边短，他说这样才飞得远。",
+          "emotion": "worried",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_dice_nat20": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "char_theo", "text": "自然 20！", "emotion": "happy", "next": "n2" },
-        "n2": { "speaker": "char_felix", "text": "没有加值也算吗？", "emotion": "happy", "next": "n3" },
-        "n3": { "speaker": "char_june", "text": "算。规则书上没写不算。", "next": null }
+        "n1": {
+          "speaker": "char_theo",
+          "text": "自然 20！",
+          "emotion": "happy",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "没有加值也算吗？",
+          "emotion": "happy",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "算。规则书上没写不算。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_dice_nat1": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "char_june", "text": "……这颗骰子是灌了铅的。", "next": "n2" },
-        "n2": { "speaker": "char_theo", "text": "我上周检查过，没灌。你只是运气不好。", "next": null }
+        "n1": {
+          "speaker": "char_june",
+          "text": "……这颗骰子是灌了铅的。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "我上周检查过，没灌。你只是运气不好。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_dice_three20": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "narrator", "text": "桌上的骰子，连着三次停在了 20。", "next": "n2" },
-        "n2": { "speaker": "char_felix", "text": "三次？三次！这得写进《灰塔编年史》里！", "emotion": "happy", "next": "n3" },
-        "n3": { "speaker": "char_june", "text": "概率是八千分之一。我不信。我要把它拿去称重。", "next": "n4" },
-        "n4": { "speaker": "char_theo", "text": "……你们别告诉以斯拉。", "emotion": "worried", "next": "n5" },
-        "n5": { "speaker": "narrator", "text": "没有人笑出来。那把空椅子，好像也听见了。", "next": null }
+        "n1": {
+          "speaker": "narrator",
+          "text": "桌上的骰子，连着三次停在了 20。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "三次？三次！这得写进《灰塔编年史》里！",
+          "emotion": "happy",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "概率是八千分之一。我不信。我要把它拿去称重。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "……你们别告诉以斯拉。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "没有人笑出来。那把空椅子，好像也听见了。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_dice_three1": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "narrator", "text": "桌上的骰子，连着三次停在了 1。", "next": "n2" },
-        "n2": { "speaker": "char_june", "text": "三个一。我早就说了，这颗骰子灌了铅。现在我有数据了。", "next": "n3" },
-        "n3": { "speaker": "char_felix", "text": "数据？这叫诅咒。我们应该给它供一根薯条。", "emotion": "happy", "next": "n4" },
-        "n4": { "speaker": "char_theo", "text": "记下来：三个一。下一把，换一颗骰子。", "next": null }
+        "n1": {
+          "speaker": "narrator",
+          "text": "桌上的骰子，连着三次停在了 1。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "三个一。我早就说了，这颗骰子灌了铅。现在我有数据了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "数据？这叫诅咒。我们应该给它供一根薯条。",
+          "emotion": "happy",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "记下来：三个一。下一把，换一颗骰子。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_knock_early": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "narrator", "text": "你们敲了三下。门后传来一声很低的咳嗽。", "next": "n2" },
-        "n2": { "speaker": "narrator", "text": "然后，什么也没有了。", "next": null }
+        "n1": {
+          "speaker": "narrator",
+          "text": "你们敲了三下。门后传来一声很低的咳嗽。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "然后，什么也没有了。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_knock_late": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "narrator", "text": "你们敲了三下。门后停了一会儿。", "next": "n2" },
-        "n2": { "speaker": "npc_gus_albright", "text": "……三下。是你们。", "next": "n3" },
-        "n3": { "speaker": "npc_gus_albright", "text": "要我做什么，你们说。我什么也不问。", "next": "n4" },
-        "n4": { "speaker": "narrator", "text": "你们还没想好要他帮什么。门后的脚步声又停了一会儿，才慢慢走开。", "next": null }
+        "n1": {
+          "speaker": "narrator",
+          "text": "你们敲了三下。门后停了一会儿。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "……三下。是你们。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_gus_albright",
+          "text": "要我做什么，你们说。我什么也不问。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "你们还没想好要他帮什么。门后的脚步声又停了一会儿，才慢慢走开。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_knock_secret": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "narrator", "text": "两下，停一拍，再两下。门后，有人回敲了两下。", "next": "n2" },
-        "n2": { "speaker": "narrator", "text": "一枚代币从门缝底下滚了出来，在地上转了两圈，才倒下。", "give": ["item_arcade_token"], "next": "n3" },
-        "n3": { "speaker": "npc_gus_albright", "text": "……别声张。", "next": null }
+        "n1": {
+          "speaker": "narrator",
+          "text": "两下，停一拍，再两下。门后，有人回敲了两下。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "一枚代币从门缝底下滚了出来，在地上转了两圈，才倒下。",
+          "give": [
+            "item_arcade_token"
+          ],
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_gus_albright",
+          "text": "……别声张。",
+          "next": null
+        }
       }
     },
-
     "dlg_extra_booth_call": {
       "start": "n1",
       "nodes": {
-        "n1": { "speaker": "narrator", "text": "听筒还没贴到耳朵上，就听见一阵很轻的、压着嗓子的呼吸。", "next": "n2" },
-        "n2": { "speaker": "phone_sheriff", "text": "……是我，考德威尔。别出声，听我说。", "next": "n3" },
-        "n3": { "speaker": "phone_sheriff", "text": "局里的电话我不能说这些。这条线，北岭的人听不到。", "next": "n4" },
-        "n4": { "speaker": "phone_sheriff", "text": "今晚松林那条路上，比平时多了几辆车，没挂牌的。我没跟任何人讲过。", "next": "n5" },
-        "n5": { "speaker": "phone_sheriff", "text": "我不知道你们在查什么。我只知道，天黑以后，那一带不是小孩该去的地方。", "next": "n6" },
-        "n6": { "speaker": "phone_sheriff", "text": "……要是非去不可，别让人看见你们。", "next": "n7" },
-        "n7": { "speaker": "phone_sheriff", "text": "我没打过这个电话。", "next": "n8" },
-        "n8": { "speaker": "narrator", "text": "咔哒。线断了，听筒里只剩下长长的嘟声。", "next": null }
+        "n1": {
+          "speaker": "narrator",
+          "text": "听筒还没贴到耳朵上，就听见一阵很轻的、压着嗓子的呼吸。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "phone_sheriff",
+          "text": "……是我，考德威尔。别出声，听我说。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "phone_sheriff",
+          "text": "局里的电话我不能说这些。这条线，北岭的人听不到。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "phone_sheriff",
+          "text": "今晚松林那条路上，比平时多了几辆车，没挂牌的。我没跟任何人讲过。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "phone_sheriff",
+          "text": "我不知道你们在查什么。我只知道，天黑以后，那一带不是小孩该去的地方。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "phone_sheriff",
+          "text": "……要是非去不可，别让人看见你们。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "phone_sheriff",
+          "text": "我没打过这个电话。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "narrator",
+          "text": "咔哒。线断了，听筒里只剩下长长的嘟声。",
+          "next": null
+        }
       }
     }
-
   }
 }

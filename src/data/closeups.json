@@ -65,7 +65,7 @@
     "title": "《火箭回收》",
     "text": "小火箭在星星之间捡零件。最高分榜第一名的缩写，是以斯拉的。",
     "once": true,
-    "then": {"image": "cu_backroom_arcade_back", "title": "机箱背面", "text": "转到背面，胶合板上贴着一张维修贴纸。", "overlay": {"box": [0.447, 0.515, 0.18], "lines": ["故障请拨", "555-0117"], "font": "print", "size": 3.6}}
+    "then": {"image": "cu_backroom_arcade_back", "title": "维修贴纸", "text": "机箱背后的胶合板上，贴着一张发黄的维修贴纸。字是古斯写的，笔画很重：出了毛病，打这个号码。", "overlay": {"box": [0.447, 0.515, 0.18], "lines": ["故障请拨", "555-0117"], "font": "print", "size": 3.6}}
   },
 
   "inspect_main_street_soda_sign": {

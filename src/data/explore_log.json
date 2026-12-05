@@ -1,9 +1,7 @@
 {
-  "_note": "探索日志条目文字（GDD §11 #64 第二批）。文字归剧情；触发由程序挂接。口吻统一：西奥的笔记本，一句过去式陈述句，不解释、不剧透、不评分，标题 ≤ 8 字，正文 ≤ 26 字，句号收尾；发现什么只记发生了什么。group：egg 彩蛋 / hidden 隐藏点 / radio 收音机 / tv 电视 / photo 隐藏拍摄点 / sticker 贴纸。source 是 easter_eggs.md 里的 ID（D 开头为玩法，对应 interactions_design.md）。key 对应的触发：程序在该彩蛋 / 隐藏点首次发生时记一次（建议 vars.explore_<key> = 1）；radio / tv / photo 类的 key 与 radio_stations.json、photo_secrets.json 里的 explore 字段同名；bark_* 对应 barks.json 里同一个彩蛋（bark_fence = inspect_forest_fence，bark_patrol = inspect_school_police_tape，bark_chips = event_save_chips，bark_hide = event_hide_20s）；不得出现没有触发点的 key。制作者彩蛋（C 层：arcade_top_beaten、arcade_debug_room、arcade_debug_inner、ch1_end_teaser、loading_tip_seen）在设置里关掉时，对应条目不记也不显示。",
+  "_note": "探索日志条目文字（GDD §11 #64 第二批）。文字归剧情；触发由程序挂接。口吻统一：西奥的笔记本，一句过去式陈述句，不解释、不剧透、不评分，标题 ≤ 8 字，正文 ≤ 26 字，句号收尾；发现什么只记发生了什么。group：egg 彩蛋 / hidden 隐藏点 / radio 收音机 / tv 电视 / photo 隐藏拍摄点 / sticker 贴纸。source 是 easter_eggs.md 里的 ID（D 开头为玩法，对应 interactions_design.md）。key 对应的触发：程序在该彩蛋 / 隐藏点首次发生时记一次（建议 vars.explore_<key> = 1）；radio / tv / photo 类的 key 与 radio_stations.json、photo_secrets.json 里的 explore 字段同名；bark_* 对应 barks.json 里同一个彩蛋（bark_fence = inspect_forest_fence，bark_patrol = inspect_school_police_tape，bark_chips = event_save_chips，bark_hide = event_hide_20s）；不得出现没有触发点的 key。制作者彩蛋（C 层：arcade_top_beaten、ch1_end_teaser、loading_tip_seen；E9 调试画面已改为 A 层，2026-12-04）在设置里关掉时，对应条目不记也不显示。",
   "creator_keys": [
     "arcade_top_beaten",
-    "arcade_debug_room",
-    "arcade_debug_inner",
     "ch1_end_teaser",
     "loading_tip_seen"
   ],
@@ -232,14 +230,14 @@
     },
     "photo_paper_plane": {
       "group": "photo",
-      "title": "纸飞机",
-      "text": "后巷的墙上，荧光的纸飞机。拍下来了。",
+      "title": "秋千",
+      "text": "五金店圆镜里，一架空秋千自己在晃。",
       "source": "D4"
     },
     "photo_water_stain": {
       "group": "photo",
       "title": "水渍",
-      "text": "走廊尽头的水渍像个人。拍下来了。",
+      "text": "前院墙上的水渍，像一个人。拍下来了。",
       "source": "D4"
     },
     "photo_reflection": {
@@ -250,20 +248,20 @@
     },
     "photo_prints": {
       "group": "photo",
-      "title": "指印",
-      "text": "二楼窗外的指印，很小一排。拍下来了。",
+      "title": "手印",
+      "text": "客厅墙上的水汽里，一只手印和一只眼。",
       "source": "D4"
     },
     "photo_tree_marks": {
       "group": "photo",
-      "title": "划痕",
-      "text": "树干上一圈一样高的划痕。拍下来了。",
+      "title": "水洼",
+      "text": "林间水洼里，倒映着不在那里的晴天。",
       "source": "D4"
     },
     "photo_vent": {
       "group": "photo",
-      "title": "箭头",
-      "text": "通风口旁的淡箭头，指向后门。拍下来了。",
+      "title": "符号",
+      "text": "后屋西南角的荧光符号，古斯说没见过。",
       "source": "D4"
     },
     "photo_set": {

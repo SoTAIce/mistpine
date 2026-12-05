@@ -82,7 +82,8 @@ describe('探索日志', () => {
     const all = exploreRows(() => false, true).length;
     const off = exploreRows(() => false, false);
     expect(all - off.length).toBe(EXPLORE.creator_keys.length);
-    expect(off.some((r) => r.key === 'arcade_debug_room')).toBe(false);
+    expect(off.some((r) => r.key === 'ch1_end_teaser')).toBe(false);
+    expect(off.some((r) => r.key === 'arcade_debug_room')).toBe(true); // E9 已改 A 层
   });
 });
 

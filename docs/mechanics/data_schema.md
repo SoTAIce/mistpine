@@ -530,7 +530,7 @@ update(dt):
 | `door` / `door_locked` / `door_frame_dark` | `open`、`key_item` |
 | `lamp` / `lamp_faulty` | `state`（on/off/broken/faulty）、`radius`、`circuit` |
 | `switch` / `switch_target` | `circuit`、`on` |
-| `device` | `device_type`（radio/tv/fusebox/keypad）、`state`、`circuit` |
+| `device` | `device_type`（radio/tv/fusebox/keypad/sticker_machine；radio、sticker_machine 见 §14.9）、`state`、`circuit` |
 | `pushable` | — |
 | `noise_target` | `radius`（默认 80） |
 | `hide_spot` | `capacity`（默认 1） |
@@ -538,6 +538,7 @@ update(dt):
 | `pickup` | `item`、`count` |
 | `inspect` | `dialogue` 或 `on_interact`；`tier`、`tier_if`、`action`、`pages`、`present`（§14.1） |
 | `photo_spot` | `photo_id` |
+| `photo_secret` | `photo_id`、`requires_flag`（`flag_has_camera`）；见 §14.8 |
 | `burn_spot` | `correct_symbol`、`on_correct`（effects）、`on_wrong`（effects） |
 | `echo_spot` | `radio`（消息 ID）、`once`（bool） |
 | `npc` | `npc`、`dialogue`、`body`（默认 `adult`）、`watcher`（bool，第一章只有奥蒂斯为 true）、`fov_deg`、`facing_seq`（如 `"down,left,down,right"`） |
@@ -750,7 +751,7 @@ update(dt):
 
 新增道具 `item_arcade_token`（`items.json`，`type: key`，名称"街机代币"，不占背包上限，只用来"证明发现了"），格式按 §5。
 
-localStorage（不进存档）：`mistpine_hints`（`guided` / `all` / `minimal`）、`mistpine_creator_eggs`（`on` / `off`）。
+localStorage（不进存档）：`mistpine_hints`（`guided` / `all` / `minimal`）、`mistpine_meta_eggs`（`on` / `off`，制作者彩蛋；以代码为准，早先写的 `mistpine_creator_eggs` 作废）。
 
 ### 14.5 `tuning.json` 新增段（建议值）
 
@@ -798,3 +799,52 @@ localStorage（不进存档）：`mistpine_hints`（`guided` / `all` / `minimal`
 
 - §1 文件清单增加：`barks.json`（剧情）、`phone_numbers.json`（剧情 + 机制）、`phone_incoming.json`（剧情 + 机制）。
 - §10 的 `inspect` 行：`dialogue` 或 `on_interact`，加 `tier`、`tier_if`、`action`、`pages`、`present`（见 §14.1）。
+
+### 14.7 第二批互动的数据文件（GDD §11 #64，2026-12-04，剧情 + 程序）
+
+| 文件 | 内容 | 归属 |
+|---|---|---|
+| `radio_stations.json` | `devices.<radio_backroom / radio_photo_shop>.stations[]`（`freq`、`name`、`radio`（ID 或数组轮播）、`dark`、`cue`、`explore`）、`static_hints`、`dark_overlay`、`tv`（D9，暂未启用） | 剧情 |
+| `radio.json` 里的 `radio_dial_*` | 各台内容，speaker 为自由字符串 `radio_host`，`garble` 多为 `never`（文字里已手写杂音） | 剧情 |
+| `photo_secrets.json` | `photo_secrets.<剧情 id>`（`map`、`anchor`、`title`、`caption`、`shoot_text`、`explore`）+ `set_bonus` | 剧情 |
+| `explore_log.json` | `entries.<key>`（`group`、`title`、`text`、`source`）、`creator_keys`（制作者彩蛋，关掉时不记不列） | 剧情 |
+| `extras_text.json` | E9 调试画面、E14 贴纸机、E15 片尾预告、E16 加载提示、E17 小雾团 | 剧情 |
+
+剧情 id ↔ 关卡物件 ↔ 美术图的对照表在代码里（`src/game/extras2.ts`：`RADIO_DEVICE_LINK`、`PHOTO_SECRET_LINK`、`STICKER_ART`），三方改 id 要同步。
+
+### 14.8 `photo_secret` 物件（D4）
+
+| 属性 | 类型 | 说明 |
+|---|---|---|
+| `photo_id` | string | 美术 / 程序用的照片 id，格式 `photo_secret_<名字>`，在 `PHOTO_SECRET_LINK` 里对应剧情 id（文字）和照片贴图（`closeups/photo_secret_*`） |
+| `requires_flag` | string | 通常 `flag_has_camera`：没相机时物件不生效 |
+| `layer` | string | 只放现实层；没有 `tier`、不画"!"（O 级，靠取景框里的淡亮边发现） |
+
+行为：举相机时，没拍过的点在取景框里有一圈很淡的亮边；对准按 E 拍。**不占胶卷**；主线拍照点优先；换一次地图后算"冲洗好"，出提示、记探索日志；6 张都洗好后给"拼起来"整套彩蛋和 2 枚代币。
+
+### 14.9 `device` 的新类型（D3、E14）
+
+- `device_type: radio`：`state: on`。按 E 开 `RadioModal`。物件 id 与 `radio_stations.json` 的设备键用 `RADIO_DEVICE_LINK` 对应（`device_backroom_radio → radio_backroom`、`device_photo_shop_radio → radio_photo_shop`）。
+- `device_type: sticker_machine`：按 E「投币」。先用道具 `item_arcade_token`（E13），再用存量 `vars.token_bank`；固定顺序吐 8 张（`vars.sticker_n`），吐完给"done"文字。代币共 8 枚：E13 道具 1、三枚纪念章各 1、榜首 E10 1、拍摄点集齐 2、E9 格子 1。
+
+### 14.10 特写的 `then` 字段
+
+`closeups.json` 的条目可带 `then`：一个完整的特写条目（`image`、`title`、`text`、可选 `overlay`），关掉当前特写后接着弹，再关才接调查文字 / 玩法。例：街机正面特写 → `then` 机箱背面。`then` 里不再嵌套 `then`。
+
+### 14.11 第二批新增 `vars` 键
+
+| 键 | 值 | 说明 |
+|---|---|---|
+| `explore_<key>` | 1 | 探索日志条目已发现（key 见 `explore_log.json`），只记第一次 |
+| `ps_shot_<photo_id>` | 数字 | 拍到了隐藏拍摄点；值 = 拍时的 `var_map_transitions` + 1 |
+| `ps_dev_<photo_id>` | 1 | 这张已"冲洗好"（换过一次地图后） |
+| `dial_<收音机>_<频率>_i` | 数字 | 该台轮播内容的位置，频率的小数点写成下划线，如 `dial_radio_backroom_91_7_i` |
+| `radio_freq_<收音机>` | 数字 | 上次停的频率（默认 96.0） |
+| `sticker_n` | 数字 | 贴纸机已吐几张 |
+| `token_bank` | 数字 | 代币存量（除 E13 道具外的 7 枚） |
+| `token_from_<来源>` | 1 | 该来源的代币已发过（`arcade_badge_dust/full/empty`、`arcade_top_beaten`、`photo_set`、`arcade_debug_inner`），防重复给 |
+| `arcade_debug_seen` / `arcade_debug_cell` | 1 | E9 调试画面进过 / 格子点过 |
+| `gus_mascot_remark` | 1 | 古斯已说过小雾团那句 |
+
+注：`dial_<号码>` 与 `dial_fb`（§14.4、拨号用）和收音机的 `dial_<收音机>_…_i` 前缀相近但不冲突，收音机的键一定含设备名。
+
