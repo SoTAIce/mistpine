@@ -259,3 +259,19 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 **出图次数**：状态图 idle 2（斜角版弃用）、ring 各 1、暗面 4（d_a 第一次丢了品红底，重出 1）、背景 2（现实 / 暗面各 1）、特写 1，共 13 次。原图和中间图在会话临时目录，没入库。
 **验证**：`npm test` 173 项、`npm run build` 通过；生产构建 + Playwright + `?debug&testkit`：`jump('seg2')` 进主街，现实面只剩一个美式亭、位置对准壁龛；设 `flag_deduced_tower` 后 ring_a / ring_b 交替、头顶"!"正常。暗面：实机里暗面几乎全黑且走位没跑通，**没有实机截到暗面电话亭**，只做了按引擎锚点公式（格中心、origin 0.617/0.75）的静态合成，对位和色调正常。
 **还剩**：暗面实机目视（带手电走到 (13,7)）；`_dark` 状态图是否也要在暗面响铃时用（现在 `inspectStateTex` 会自动取 `_dark`，应当行）；特写弹窗没逐条触发。
+
+## 2026-12-04 PST 互动素材第二批 + 两张遗留特写（GDD #64，分支 `claude/art-interactions-2`，基于 main 76211c2）
+出图 `art/interactions2/scripts/gen2.py`（img-gen，提示词英文、1984 美国小镇、无作品名、无可读字；吉祥物写"原创，不参考任何已有吉祥物"），后处理 `process2.py`（抠品红 / 切片 / 统一缩放 / 写 manifest；特写 4:3 原图居中裁成 3:2，不拉伸）。原图 `art/interactions2/work/*_raw.png`（`v1/` 是弃用的第一版小雾团表）。特写已跑 `closeups_webp.py`，manifest 的 file 指向 `.webp`（PNG 留作后备）。
+**出图次数共 13**：取件单 1、机箱背面 1、小雾团表情表 2（第一版头顶卷太像软冰淇淋，以贴纸图为参考重出）、贴纸 1、贴纸机 1、收音机 1、隐藏照片 6，全部一次通过（除表情表）。
+| 素材 | 说明 |
+|---|---|
+| `cu_photo_shop_pickup_slip`（1536×1024，webp） | 照相馆取件单（奶黄三联单、柜台、黄铜灯）。右下空白框 `text_area` = {x850,y648,w474,h119}，程序叠 **555-0142**。 |
+| `cu_backroom_arcade_back`（同上） | 街机机箱背面（胶合板、通风格栅、电源线、蛛网），中间白色维修贴纸（条码条 + 空白框）。`text_area` = {x672,y504,w296,h114}，程序叠 **555-0117**。 |
+| `spr_mascot_mist`（768×128，6 格 128×128 spritesheet） | 小雾团（E17）：圆圆一团蓝灰雾、两颗黑豆眼、没有嘴 / 手脚、顶上一缕卷须。`frame_names` = neutral / happy / sleepy / surprised / sad / wink，统一缩放，透明底。 |
+| `ui_arcade_mascot_badge`（96×96） | 街机开机画面角标：平静表情缩成 32 格、12 色、放大 3 倍，粗像素。 |
+| `icon_sticker_smile / sleep / rocket / camera / flashlight / gold`（128×128） | 贴纸 6 张（**数量没等到剧情会话定，按 6 张**）：开心、睡帽、骑火箭、拿相机、拿手电、稀有金箔星形（gold）。白边不干胶质感，和机器顺序 1→6 对应；要多于 6 张再补。 |
+| `st_sticker_machine_idle / _dispense`（128×168，display 32×42，origin [0.5,0.92]） | 街机厅贴纸机（E14，固定顺序）：红色铁皮机身 + 玻璃罩里满是彩色贴纸页 + 投币旋钮 + 出口。dispense = 罩子亮黄、出口吐出一张贴纸、旋钮有动线。⚠ 贴图名里的 id 是我拟的 `sticker_machine`，**关卡定了物件 id 后程序 / 关卡改名即可**。 |
+| `st_radio_off / _on`（128×112，display 32×28） | 台式 AM/FM 收音机（D3）：米色塑料 + 木纹侧板 + 伸缩天线。on = 刻度窗琥珀色亮 + 红指针 + 喇叭声波弧。同上，id 待关卡定。 |
+| `closeups/photo_secret_*.webp`（1024×1024，6 张） | D4 隐藏拍摄点照片（取自设计文档候选，剧情 / 关卡没给新的）：`glow_scrawl` 后巷砖墙荧光符号、`stain_figure` 走廊墙上人形水渍、`window_reflection` 橱窗倒影里街心的人影（真实街上没人）、`puddle_sky` 水洼倒影里不存在的水塔和天空、`fog_handprint` 车后窗雾上的手印和一只眼、`empty_swing` 空操场自己晃的秋千。⚠ glow_scrawl 的荧光符号里有一两个笔画像字母（M / Z），是抽象符号，不是可读文字；如要彻底避免可重出。 |
+没做：相册 / 探索日志 UI 框——现有 `ui_clue_photo_frame` 可复用，程序没提需求就没画；取景框"亮边"提示、旋钮面板（D3 设计文档提过）也没画，要的话各 1 次出图。
+验证：只做了图片检查（text_area 叠框目视对准、透明底抠图目视），没进游戏；没有跑 `npm test`。
