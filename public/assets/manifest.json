@@ -13613,6 +13613,24 @@
     "w": 32,
     "h": 28
    }
+  },
+  {
+   "key": "icon_sticker_yawn",
+   "type": "image",
+   "file": "icons/icon_sticker_yawn.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标补图，打哈欠（张大嘴、眼睛挤成 > <，嘴里只有一团雾），128×128 透明底，风格尺寸同 icon_sticker_smile 等；对应剧情第 2 张"
+  },
+  {
+   "key": "icon_sticker_redlight",
+   "type": "image",
+   "file": "icons/icon_sticker_redlight.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标补图，红灯（暗房红色安全灯下，通体泛红，眼睛放松半闭），128×128 透明底，风格尺寸同 icon_sticker_smile 等；对应剧情第 6 张"
   }
  ],
  "named_frames": {
