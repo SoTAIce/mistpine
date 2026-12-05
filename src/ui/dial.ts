@@ -37,11 +37,25 @@ export function dialKey(key: string, calling: boolean): 'hangup' | 'digit' | 'ba
   return null;
 }
 
+export const DIAL_LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+/** 手柄 / 方向键选键：4 行 × 3 列，边上回绕；还没选过（-1）时第一下落在 5 */
+export function dialMove(sel: number, dir: 'up' | 'down' | 'left' | 'right'): number {
+  if (sel < 0) return 4;
+  const r = Math.floor(sel / 3), c = sel % 3;
+  if (dir === 'up') return ((r + 3) % 4) * 3 + c;
+  if (dir === 'down') return ((r + 1) % 4) * 3 + c;
+  if (dir === 'left') return r * 3 + (c + 2) % 3;
+  return r * 3 + (c + 1) % 3;
+}
+
 export class DialModal implements Modal {
   el: HTMLElement;
   private digits = '';
   private disp: HTMLElement;
   private calling = -1;
+  /** 手柄选中的键（-1 = 还没用方向键选过，不显示光标） */
+  sel = -1;
+  private keyEls: HTMLElement[] = [];
   private onKey = (e: KeyboardEvent) => {
     const k = dialKey(e.key, this.calling >= 0);
     if (k === 'hangup') { this.stack.close(this); e.preventDefault(); e.stopPropagation(); }
@@ -50,7 +64,7 @@ export class DialModal implements Modal {
   };
   constructor(private stack: ModalStack, private onDial: (digits: string) => void) {
     this.disp = h('div', { class: 'dial-disp' }, '　');
-    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map((k) => {
+    const keys = DIAL_LABELS.map((k) => {
       const b = h('div', { class: 'dial-key' }, k);
       b.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.press(k); });
       return b;
@@ -58,12 +72,13 @@ export class DialModal implements Modal {
     const back = h('div', { class: 'dial-btn' }, '⌫ 退格'); back.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.back(); });
     const hang = h('div', { class: 'dial-btn' }, '挂断'); hang.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.stack.close(this); });
     // 美术的拨号面板（767×1190，manifest keys = 12 个按键矩形，顺序 1 2 3 / 4 5 6 / 7 8 9 / * 0 #）：键面空白，数字由这里叠
+    this.keyEls = keys;
     const face = h('div', { class: 'dial-face' }, this.disp, ...keys);
     face.style.backgroundImage = `url(${assetUrl('ui/ui_payphone_dialpad.png')})`;
     const pct = (r: number[], el: HTMLElement) => Object.assign(el.style, { left: `${(r[0] / PAD.w) * 100}%`, top: `${(r[1] / PAD.h) * 100}%`, width: `${(r[2] / PAD.w) * 100}%`, height: `${(r[3] / PAD.h) * 100}%` });
     pct(DIAL_DISPLAY, this.disp);
     keys.forEach((b, i) => { const r = DIAL_KEYS[i]; Object.assign(b.style, { left: `${(r[0] / PAD.w) * 100}%`, top: `${(r[1] / PAD.h) * 100}%`, width: `${(r[2] / PAD.w) * 100}%`, height: `${(r[3] / PAD.h) * 100}%` }); });
-    this.el = h('div', { class: 'closeup dial' }, h('div', { class: 'dial-wrap' }, face, h('div', { class: 'dial-row' }, back, hang), h('div', { class: 'cu-foot dial-foot' }, '数字键拨号　Backspace 退格　Esc 挂断')));
+    this.el = h('div', { class: 'closeup dial' }, h('div', { class: 'dial-wrap' }, face, h('div', { class: 'dial-row' }, back, hang), h('div', { class: 'cu-foot dial-foot' }, '数字键拨号　Backspace 退格　Esc 挂断　｜　手柄：方向键选　A 按　X 退格　B 挂断')));
     window.addEventListener('keydown', this.onKey, true);
   }
   get number(): string { return this.digits; }
@@ -74,6 +89,7 @@ export class DialModal implements Modal {
     this.disp.textContent = fmtNumber(this.digits);
     if (dialComplete(this.digits)) { this.calling = 0; this.disp.textContent = `${fmtNumber(this.digits)}　拨号中…`; setTimeout(ringback, 250); }
   }
+  select(i: number): void { this.sel = i; this.keyEls.forEach((el, j) => el.classList.toggle('sel', j === i)); }
   private back(): void { if (this.calling < 0) { this.digits = this.digits.slice(0, -1); this.disp.textContent = fmtNumber(this.digits) || '　'; } }
   onClose(): void { window.removeEventListener('keydown', this.onKey, true); }
   update(inp: InputMap, dt: number): void {
@@ -82,7 +98,11 @@ export class DialModal implements Modal {
       if (this.calling >= DIAL_RING_S) { const d = this.digits; this.stack.close(this); this.onDial(d); }
       return;
     }
-    if (inp.justDown('cancel') && this.digits.length === 0) this.stack.close(this);
+    // 手柄 / 方向键：选键、A（互动）按、X（能力）退格、B 挂断
+    for (const d of ['up', 'down', 'left', 'right'] as const) if (inp.justDown(`move_${d}`)) this.select(dialMove(this.sel, d));
+    if (this.sel >= 0 && inp.justDown('interact')) this.press(DIAL_LABELS[this.sel]);
+    if (inp.lastDevice === 'gamepad' && inp.justDown('ability')) this.back();
+    if (inp.justDown('cancel') && (this.digits.length === 0 || inp.lastDevice === 'gamepad')) this.stack.close(this);
     else if (inp.justDown('pause')) this.stack.close(this);
   }
 }

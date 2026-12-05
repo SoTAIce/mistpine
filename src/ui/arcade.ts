@@ -32,6 +32,11 @@ export interface ArcadeHost {
   metaEggs(): boolean;
 }
 
+/** 榜单每行拆成四列（名次 / 缩写 / 分数 / 留言记号），交给 CSS 网格对齐 */
+export function boardCells(rows: { name: string; score: number; who?: string }[], egg: boolean): { rank: string; name: string; score: string; mark: string }[] {
+  return rows.map((r, i) => ({ rank: String(i + 1), name: r.name, score: r.who === 'zzz' ? '睡着了' : String(r.score), mark: r.who === 'ezra' && egg ? '✎' : '' }));
+}
+
 type Phase = 'title' | 'play' | 'result' | 'entry' | 'board';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
@@ -223,10 +228,12 @@ export class ArcadeModal implements Modal {
     } else {
       const rows = boardRows(this.playerRows);
       this.top.textContent = '最高分榜';
-      this.drawText([
-        ...rows.map((r, i) => `${String(i + 1).padStart(2, ' ')} ${r.name.padEnd(3, ' ')} ${r.who === 'zzz' ? '睡着了' : String(r.score).padStart(4, ' ')}${r.who === 'ezra' && this.host.get('egg_arcade_top') ? ' ✎' : ''}`),
-        `最快满载 ${fmtTime(fastest)} ─ ${fastName}`,
-      ], null, 0.55, true);
+      this.drawText([], null, 0.55, true);
+      const cells = boardCells(rows, !!this.host.get('egg_arcade_top'));
+      this.screenText.append(
+        h('div', { class: 'arc-board' }, ...cells.flatMap((c) => [h('span', { class: 'r' }, c.rank), h('span', { class: 'n' }, c.name), h('span', { class: 's' }, c.score), h('span', { class: 'm' }, c.mark)])),
+        h('div', { class: 'arc-board-foot' }, `最快满载 ${fmtTime(fastest)} ─ ${fastName}`),
+      );
       this.bottom.textContent = 'E 再来一局　Esc 离开';
     }
   }

@@ -36,6 +36,8 @@ import { BOOTH_CALL, boothCallActive, boothRingAudible, radioDeferred, resolveCa
 import { canKnock, classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
 import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
+import { KeybindMenu } from '../ui/keybind_menu';
+import { mergeBinds, nameForKeyCode, readSavedBinds, setCurrentBinds, writeSavedBinds, type Binds } from '../core/keybinds';
 import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, pick, wrongLinkQuip } from '../story/quips';
 import { DialogueLog } from '../core/dialogue_log';
 import { LogModal, type PortraitLook } from '../ui/log_view';
@@ -184,7 +186,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     LayerTransition.register(this.game);
     this.state = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
     this.state.host = this;
-    this.inp = new InputMap(this.input.keyboard!, DATA.bindings, debugAllowed());
+    // 按键换绑：存档里的改动合到默认绑定上（未知键名丢掉）
+    const binds = mergeBinds(DATA.bindings.keyboard, readSavedBinds(), (n) => n in Phaser.Input.Keyboard.KeyCodes);
+    setCurrentBinds(binds);
+    this.inp = new InputMap(this.input.keyboard!, { ...DATA.bindings, keyboard: binds }, debugAllowed());
     this.hud = new Hud();
     this.minimap = new Minimap();
     this.keyGuide = new KeyGuide();
@@ -2081,6 +2086,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       items.push({ label: `制作者彩蛋：${readMetaEggs() ? '开' : '关'}`, desc: '街机榜首留言用"对玩家说"的版本（关掉就只对追上来的人说）', action: () => writeMetaEggs(!readMetaEggs()) });
       items.push({ label: `小地图：${this.minimap.on ? '开' : '关'}`, right: 'N', desc: '右下角的手绘小地图', action: () => { this.minimap.toggle(); } });
       items.push({ label: `按键提示：${this.keyGuide.on ? '开' : '关'}`, desc: '左下角的常用按键提示条（触屏时不显示）', action: () => { this.keyGuide.toggle(); } });
+      items.push({ label: '按键', desc: '改键盘按键（冲突会提示、可恢复默认）；手柄暂不能改', action: () => this.openKeybinds() });
       items.push({ label: '操作说明', desc: '所有按键和触屏按钮', action: () => this.openControls() });
       items.push({ label: `轻松潜行：${this.easyStealth ? '开' : '关'}`, desc: '叠影速度 −20%，声波扩张 −25%', action: () => { this.easyStealth = !this.easyStealth; } });
       items.push({ label: '回到标题', action: () => { this.modals.closeAll(); this.showTitle(); } });
@@ -2089,9 +2095,18 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.modals.push(menu);
   }
 
+  private openKeybinds(): void {
+    this.modals.push(new KeybindMenu(this.modals, {
+      defaults: DATA.bindings.keyboard,
+      get: () => this.inp.keyboard,
+      set: (b: Binds) => { this.inp.rebind(b); setCurrentBinds(b); writeSavedBinds(DATA.bindings.keyboard, b); this.keyGuide.refresh(); },
+      nameOf: (e) => nameForKeyCode(Phaser.Input.Keyboard.KeyCodes as Record<string, number>, e.keyCode),
+    }));
+  }
+
   private openControls(): void {
     const touch = this.hud.touchKeys;
-    this.modals.push(new ListMenu(this.modals, () => CONTROLS.map(([k, t, what]) => ({ label: touch ? t : k, right: what } as MenuItem)), { title: touch ? '操作说明（触屏）' : '操作说明（键盘）', foot: touch ? '点 返回 关闭' : 'Esc 关闭　手柄：左摇杆移动，A 互动，Start 暂停' }));
+    this.modals.push(new ListMenu(this.modals, () => CONTROLS().map(([k, t, what]) => ({ label: touch ? t : k, right: what } as MenuItem)), { title: touch ? '操作说明（触屏）' : '操作说明（键盘）', foot: touch ? '点 返回 关闭' : 'Esc 关闭　手柄：左摇杆移动，A 互动，Start 暂停' }));
   }
 
   private openInventory(): void {
