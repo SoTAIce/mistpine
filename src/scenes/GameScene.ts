@@ -38,6 +38,7 @@ import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVer
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { KeybindMenu } from '../ui/keybind_menu';
 import { RadioModal } from '../ui/radio_modal';
+import { portraitKey } from '../ui/portrait';
 import { TIP_SEEN_KEY } from '../ui/loading';
 import { assetUrl } from '../ui/closeup';
 import {
@@ -1829,7 +1830,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (CONTENT_EXPLORE[id]) this.explore(CONTENT_EXPLORE[id]);
     this.modals.push(new DialogueModal(this.modals, runner, {
       speakerName: (sp) => (sp === 'narrator' || sp === 'system' ? '' : DATA.speakers[sp]?.name ?? DATA.characters[sp]?.name ?? sp),
-      portraitColor: (sp) => PORTRAIT[sp] ?? '#555',
+      portrait: (sp, np) => this.portraitLook(sp, np),
       onCheck: (check, done) => this.openCheck(check, done),
       onLine: (sp, name, text) => this.dlog.line(sp, name, text),
       onChoice: (opts, i) => this.dlog.choice(opts, i),
@@ -1857,7 +1858,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   say(text: string, speaker = 'narrator', onEnd?: () => void): void {
     const def: DialogueDef = { start: 'n', nodes: { n: { speaker, text, next: null } } };
     this.modals.push(new DialogueModal(this.modals, new DialogueRunner('dlg_inline', def, this.state), {
-      speakerName: (sp) => DATA.characters[sp]?.name ?? '', portraitColor: (sp) => PORTRAIT[sp] ?? '#555',
+      // 调查变体（by_char）、自言自语等单句也有说话人：名字和头像跟正式对白一样查（NPC 也有）
+      speakerName: (sp) => (sp === 'narrator' || sp === 'system' ? '' : DATA.speakers[sp]?.name ?? DATA.characters[sp]?.name ?? sp),
+      portrait: (sp) => this.portraitLook(sp),
       onCheck: () => undefined, onEnd: () => onEnd?.(),
       onLine: (sp, name, t) => this.dlog.line(sp, name, t),
     }));
@@ -2055,8 +2058,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     return out;
   }
 
-  portraitLook(sp: string): PortraitLook {
-    const key = DATA.characters[sp]?.portrait ?? DATA.speakers[sp]?.portrait ?? null;
+  /** 说话人的头像（第 0 帧转 data URL）：对白节点写的 portrait → characters.json → 对白文件 speakers；都没有图才是色块 */
+  portraitLook(sp: string, nodePortrait?: string | null): PortraitLook {
+    const key = portraitKey(sp, nodePortrait, (k) => this.textures.exists(k));
     const color = PORTRAIT[sp] ?? '#555';
     if (!key || !this.textures.exists(key)) return { color };
     let url = this.portraitUrls.get(key);

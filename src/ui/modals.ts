@@ -6,6 +6,23 @@ import type { DialogueCheck, DialogueChoice } from '../types/data';
 import { h, uiRoot } from './dom';
 import { touchKeyText } from './hud';
 import { assetUrl, closeupImg, setCg } from './closeup';
+import type { PortraitLook } from './log_view';
+
+/** 头像格：有图铺图（第 0 帧），没图才用色块；对白框和对话记录共用 */
+export function applyPortrait(el: HTMLElement, look: PortraitLook | null | undefined): void {
+  el.style.background = '';
+  if (look?.url) {
+    el.style.backgroundColor = look.color;
+    el.style.backgroundImage = `url("${look.url}")`;
+    el.style.backgroundSize = `${(look.frames ?? 1) * 100}% 100%`;
+    el.style.backgroundPosition = '0 0';
+    el.classList.add('has-img');
+  } else {
+    el.style.backgroundImage = 'none';
+    el.style.backgroundColor = look?.color ?? '#555';
+    el.classList.remove('has-img');
+  }
+}
 
 /** 触屏模式下把对白里的键名换成按钮名（GDD #61） */
 const keyText = (s: string): string => (document.body.classList.contains('touch-ui') ? touchKeyText(s) : s);
@@ -36,7 +53,8 @@ export class ModalStack {
 // ───────────────────────── 对白 ─────────────────────────
 export interface DialogueHooks {
   speakerName(id: string): string;
-  portraitColor(id: string): string;
+  /** 头像：有图给 url，没图给色块（对白节点写了 portrait 就优先用它） */
+  portrait(id: string, nodePortrait?: string | null): PortraitLook;
   onCheck(check: DialogueCheck, done: (r: 'success' | 'fail' | 'crit') => void): void;
   onEnd(): void;
   /** 对话记录（GDD §11 #47）：显示一句时 / 选定选项时 */
@@ -81,7 +99,8 @@ export class DialogueModal implements Modal {
     const name = this.hooks.speakerName(sp);
     this.nameEl.textContent = name;
     this.portraitEl.classList.toggle('hidden', sp === 'narrator' || sp === 'system');
-    this.portraitEl.style.background = this.hooks.portraitColor(sp);
+    const look = this.hooks.portrait(sp, (v.node as { portrait?: string | null }).portrait);
+    applyPortrait(this.portraitEl, look);
     this.textEl.style.color = sp === 'system' ? '#9fd0ff' : sp === 'narrator' ? '#c8c2b4' : '';
     this.full = keyText(v.node.text);
     this.hooks.onLine?.(sp, name, v.node.text);

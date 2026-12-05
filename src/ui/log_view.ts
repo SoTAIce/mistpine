@@ -2,7 +2,7 @@
 import type { InputMap } from '../core/input';
 import type { DialogueLog } from '../core/dialogue_log';
 import { h } from './dom';
-import type { Modal, ModalStack } from './modals';
+import { applyPortrait, type Modal, type ModalStack } from './modals';
 
 export interface PortraitLook { url?: string; frames?: number; color: string }
 
@@ -25,11 +25,7 @@ export class LogModal implements Modal {
       const row = h('div', { class: `log-row ${e.kind}${narr ? ' narr' : ''}` });
       if (!narr) {
         const pe = h('div', { class: 'log-portrait' });
-        const look = portrait(e.speaker);
-        if (look?.url) {
-          pe.style.backgroundImage = `url("${look.url}")`;
-          pe.style.backgroundSize = `${(look.frames ?? 1) * 100}% 100%`;
-        } else pe.style.background = look?.color ?? '#555';
+        applyPortrait(pe, portrait(e.speaker));
         row.append(pe);
       }
       const body = h('div', { class: 'log-body' });
