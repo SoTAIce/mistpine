@@ -37,6 +37,13 @@ import { canKnock, classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, K
 import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { KeybindMenu } from '../ui/keybind_menu';
+import { RadioModal } from '../ui/radio_modal';
+import { TIP_SEEN_KEY } from '../ui/loading';
+import { assetUrl } from '../ui/closeup';
+import {
+  CONTENT_EXPLORE, EXPLORE, EXTRAS, PHOTO_SECRETS, PHOTO_SECRET_IDS, PHOTO_SECRET_LINK, RADIO, RADIO_DEVICE_LINK, MASCOT_FRAMES, STICKERS, STICKER_ART, STICKER_VAR, TOKEN_BANK, TOKEN_SOURCES,
+  exploreRows, exploreVar, isCreatorKey, psDeveloped, psShotVar, stationMessage, stationVar, stickerInsert, type Station,
+} from '../game/extras2';
 import { mergeBinds, nameForKeyCode, readSavedBinds, setCurrentBinds, writeSavedBinds, type Binds } from '../core/keybinds';
 import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, pick, wrongLinkQuip } from '../story/quips';
 import { DialogueLog } from '../core/dialogue_log';
@@ -382,7 +389,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.viewKey = '';
     this.insideTriggers = new Set(parsed.triggers.filter((t) => this.inRect(this.active, t)).map((t) => t.id));
     this.visitedMaps.add(mapId);
-    if (isTransition) this.state.incVar('var_map_transitions');
+    if (isTransition) { this.state.incVar('var_map_transitions'); this.developSecrets(); }
+    this.syncTipSeen();
     this.debug.dirty();
     this.director.onMapLoaded(mapId, isTransition);
     const cp = party ? null : mapCheckpointId(mapId, this.active.layer);
@@ -955,6 +963,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const chips = DATA.barks.event_save_chips;
     if (chips && this.world?.id === 'map_backroom' && this.state.hasFlag('flag_school_dark_done') && !this.state.getVar(barkVar('event_save_chips')) && (!chips.char || chips.char === this.active.id)) {
       this.state.setVar(barkVar('event_save_chips'), 1);
+      this.explore(CONTENT_EXPLORE.event_save_chips);
       this.showBark(chips.text, this.active.id, undefined, chips.follow, chips.follow_delay_ms);
     }
     const snap = this.buildSave(id);
@@ -1131,6 +1140,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (bk && d < BARK_RADIUS && w.existsIn(o, a.layer) && !this.state.getVar(barkVar(o.def.id)) && (!bk.char || bk.char === a.id) && !(this.barkCd.get(a.id)! > 0) && this.cutscene <= 0) {
         this.state.setVar(barkVar(o.def.id), 1);
         this.barkCd.set(a.id, BARK_COOLDOWN);
+        if (CONTENT_EXPLORE[o.def.id]) this.explore(CONTENT_EXPLORE[o.def.id]);
         this.showBark(bk.text, a.id, undefined, bk.follow, bk.follow_delay_ms);
       }
     }
@@ -1177,7 +1187,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       case 'gate': return s.state === 'open' ? '穿过' : s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : '查看';
       case 'lamp': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : o.def.props.requires_item || o.def.props.pull_cord ? '拉灯绳' : null;
       case 'door_locked': return s.open ? null : '查看';
-      case 'device': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : null;
+      case 'device': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : o.def.props.device_type === 'radio' ? '调台' : o.def.props.device_type === 'sticker_machine' ? '投币' : null;
       case 'burn_spot': return '查看';
       default: return null;
     }
@@ -1277,6 +1287,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       sfx: (id) => { const c = sfx[id]; if (c) this.audio?.play(c, { bus: 'ui' }); },
       after: (d) => this.afterArcade.push(d),
       metaEggs: () => readMetaEggs(),
+      explore: (k) => this.explore(k),
     }));
   }
 
@@ -1317,7 +1328,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 街机关掉后依次播的对白（纪念章、榜首、秘籍） */
   private afterArcade: string[] = [];
   private flushAfterArcade(): void {
-    if (!this.afterArcade.length || this.modals.open || this.cutscene > 0) return;
+    if (this.modals.open || this.cutscene > 0) return;
+    // E17：第一次看过街机角标的小雾团之后，古斯在门口说一句
+    if (this.state.getVar('arcade_booted') && this.state.getVar(exploreVar('mascot_seen')) && !this.state.getVar('gus_mascot_remark') && this.world?.id === 'map_backroom') {
+      const m = EXTRAS.e17_mascot, gus = this.world.obj(m.gus_remark_char);
+      this.state.setVar('gus_mascot_remark', 1);
+      if (gus) this.showBark(m.gus_remark, m.gus_remark_char, () => ({ x: gus.sprite?.x ?? gus.def.x, y: (gus.sprite?.y ?? gus.def.y) - px(30) }));
+    }
+    if (!this.afterArcade.length) return;
     const ids = this.afterArcade.splice(0);
     void (async () => { for (const id of ids) await this.playDialogue(id); })();
   }
@@ -1330,6 +1348,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.hideEggT += dt;
     if (this.hideEggT < 20) return;
     this.state.setVar(barkVar('event_hide_20s'), 1);
+    this.explore(CONTENT_EXPLORE.event_hide_20s);
     this.showBark(b.text, a.id, undefined, b.follow, b.follow_delay_ms);
   }
 
@@ -1361,7 +1380,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const seenKey = `ev_cu_${o.def.id}`;
     if (cu && (!cu.requires_flag || this.state.hasFlag(cu.requires_flag)) && !(cu.once && this.state.getVar(seenKey))) {
       this.state.setVar(seenKey, 1);
-      this.modals.push(new CloseupModal(this.modals, cu, () => this.time.delayedCall(0, () => this.interactNow(o))));
+      const next = () => this.time.delayedCall(0, () => this.interactNow(o));
+      this.modals.push(new CloseupModal(this.modals, cu, cu.then ? () => this.time.delayedCall(0, () => this.modals.push(new CloseupModal(this.modals, cu.then!, next))) : next));
       return;
     }
     this.interactNow(o);
@@ -1411,7 +1431,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         break;
       }
       case 'door_locked': this.say(String(p.text ?? '锁着。')); break;
-      case 'device': if (o.s.state === 'broken') this.startRepair(o); break;
+      case 'device':
+        if (o.s.state === 'broken') this.startRepair(o);
+        else if (o.def.props.device_type === 'radio') this.openRadio(o);
+        else if (o.def.props.device_type === 'sticker_machine') this.useStickerMachine(o);
+        break;
       case 'burn_spot': this.say(String(p.text ?? '平整的墙面。')); break;
       case 'pickup':
         if (this.state.giveItem(String(p.item), Number(p.count ?? 1)) > 0) w.setObj(o.def.id, { taken: true }, v);
@@ -1802,6 +1826,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.setBike(false);
     this.cameraUp = false;
     const runner = new DialogueRunner(id, def, this.state);
+    if (CONTENT_EXPLORE[id]) this.explore(CONTENT_EXPLORE[id]);
     this.modals.push(new DialogueModal(this.modals, runner, {
       speakerName: (sp) => (sp === 'narrator' || sp === 'system' ? '' : DATA.speakers[sp]?.name ?? DATA.characters[sp]?.name ?? sp),
       portraitColor: (sp) => PORTRAIT[sp] ?? '#555',
@@ -1885,6 +1910,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   radio(id: string, opts: { phone?: boolean } = {}): void {
     const r = DATA.radio[id];
     if (!r) { console.warn(`[radio] 没有消息 ${id}`); return; }
+    if (CONTENT_EXPLORE[id]) this.explore(CONTENT_EXPLORE[id]);
     if (radioDeferred(this.radioMuted, r.channel, !!opts.phone)) { this.radioQueue.push(id); this.hud.toast('🔇 对讲机有新消息'); return; }
     const a = this.active;
     const nearGate = [...(this.world?.objects.values() ?? [])].some((o) => o.def.type === 'gate' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= TU.radio.clear_radius_tiles * TILE);
@@ -2086,6 +2112,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       items.push({ label: `制作者彩蛋：${readMetaEggs() ? '开' : '关'}`, desc: '街机榜首留言用"对玩家说"的版本（关掉就只对追上来的人说）', action: () => writeMetaEggs(!readMetaEggs()) });
       items.push({ label: `小地图：${this.minimap.on ? '开' : '关'}`, right: 'N', desc: '右下角的手绘小地图', action: () => { this.minimap.toggle(); } });
       items.push({ label: `按键提示：${this.keyGuide.on ? '开' : '关'}`, desc: '左下角的常用按键提示条（触屏时不显示）', action: () => { this.keyGuide.toggle(); } });
+      items.push({ label: '收集册', desc: '探索日志、隐藏照片相册、贴纸', action: () => this.openCollection() });
       items.push({ label: '按键', desc: '改键盘按键（冲突会提示、可恢复默认）；手柄暂不能改', action: () => this.openKeybinds() });
       items.push({ label: '操作说明', desc: '所有按键和触屏按钮', action: () => this.openControls() });
       items.push({ label: `轻松潜行：${this.easyStealth ? '开' : '关'}`, desc: '叠影速度 −20%，声波扩张 −25%', action: () => { this.easyStealth = !this.easyStealth; } });
@@ -2093,6 +2120,122 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       return items;
     }, { title: '暂停' });
     this.modals.push(menu);
+  }
+
+  // ═════════════════════════════ 第二批互动（GDD #64 第二批） ═════════════════════════════
+  /** 探索日志记一条（只记第一次）；制作者彩蛋关着时 C 层条目不记。代币来源同时发代币（不受开关影响） */
+  /** E16：加载画面看到过制作者提示（localStorage），进游戏后补记 */
+  private syncTipSeen(): void { try { if (localStorage.getItem(TIP_SEEN_KEY)) this.explore('loading_tip_seen'); } catch { /* */ } }
+  explore(key: string | undefined): void {
+    if (!key || !EXPLORE.entries[key]) return;
+    const tk = `token_from_${key}`, n = TOKEN_SOURCES[key];
+    if (n && !this.state.getVar(tk)) {
+      this.state.setVar(tk, 1);
+      this.state.setVar(TOKEN_BANK, Number(this.state.getVar(TOKEN_BANK) ?? 0) + n);
+      this.hud.toast(`得到 ${n} 枚古斯的代币（后屋的贴纸机收这个）`);
+    }
+    if (isCreatorKey(key) && !readMetaEggs()) return;
+    if (this.state.getVar(exploreVar(key))) return;
+    this.state.setVar(exploreVar(key), 1);
+    this.debug.dirty();
+  }
+
+  /** D3 收音机 */
+  private openRadio(o: WObj): void {
+    const key = RADIO_DEVICE_LINK[o.def.id] ?? o.def.id;
+    const dev = RADIO.devices[key];
+    if (!dev) { this.say('收音机沙沙地响着。'); return; }
+    this.cameraUp = false;
+    const dark = () => this.active.layer === 'layer_dark';
+    this.world!.setObj(o.def.id, { state: 'on' }, this.viewLayer);
+    this.modals.push(new RadioModal(this.modals, {
+      device: dev,
+      freq: Number(this.state.getVar(`radio_freq_${key}`) ?? 96.0),
+      onStation: (st: Station) => {
+        const vk = stationVar(key, st), i = Number(this.state.getVar(vk) ?? 0);
+        this.state.setVar(vk, i + 1);
+        const id = stationMessage(st, i, dark());
+        const r = DATA.radio[id];
+        if (!r) return { lines: ['（沙沙……）'] };
+        this.explore(st.explore);
+        this.dlog.radio(r.speaker, st.name, r.lines.join(' '));
+        // 暗面里没有专门变体的台，多叠一句杂音
+        const ov = dark() && !st.dark ? DATA.radio[RADIO.dark_overlay[Math.floor(Math.random() * RADIO.dark_overlay.length)]]?.lines.join(' ') : undefined;
+        if (st.cue) this.audio?.play('ui_confirm', { bus: 'ui' });
+        return { lines: r.lines, overlay: ov };
+      },
+      staticHint: (i) => RADIO.static_hints[i % RADIO.static_hints.length],
+      onClose: (f) => { this.state.setVar(`radio_freq_${key}`, f); },
+    }));
+  }
+
+  /** E14 贴纸机：固定顺序，一枚代币一张 */
+  private useStickerMachine(o: WObj): void {
+    const T = EXTRAS.e14_sticker_machine;
+    const n = Number(this.state.getVar(STICKER_VAR) ?? 0), bank = Number(this.state.getVar(TOKEN_BANK) ?? 0);
+    const r = stickerInsert(n, this.state.itemCount('item_arcade_token') > 0, bank);
+    if (r.kind === 'done') { this.say(T.done); return; }
+    if (r.kind === 'no_token') { this.say(n === 0 ? `${T.inspect_text}\n${T.need_token}` : T.need_token); return; }
+    if (r.useItem) this.state.removeItem('item_arcade_token'); else this.state.setVar(TOKEN_BANK, bank - 1);
+    this.state.setVar(STICKER_VAR, n + 1);
+    if (n === 0) this.explore('sticker_1');
+    if (r.last) this.explore('sticker_all');
+    this.world!.setObj(o.def.id, { state: 'dispense' }, this.viewLayer);
+    this.time.delayedCall(1200, () => this.world?.obj(o.def.id) && this.world.setObj(o.def.id, { state: 'on' }, this.viewLayer));
+    this.audio?.play('ui_confirm', { bus: 'ui' });
+    this.say(`${T.insert}\n得到贴纸：${r.sticker.name}。${r.sticker.text}${r.last ? `\n${T.all_collected_note}` : ''}`);
+  }
+
+  /** 收集册：探索日志 / 相册 / 贴纸 */
+  private openCollection(): void {
+    const creator = readMetaEggs();
+    const rows = exploreRows((k) => !!this.state.getVar(exploreVar(k)), creator);
+    const devd = PHOTO_SECRET_IDS.filter((id) => this.state.getVar(`ps_dev_${id}`)).length;
+    const nSt = Number(this.state.getVar(STICKER_VAR) ?? 0);
+    const menu: ListMenu = new ListMenu(this.modals, () => [
+      { label: '探索日志', right: `${rows.filter((r) => r.found).length} / ${rows.length}`, action: () => this.openExploreLog() },
+      { label: '相册', right: `${devd} / ${PHOTO_SECRET_IDS.length}`, action: () => this.openAlbum() },
+      { label: '贴纸', right: `${nSt} / ${STICKERS.length}`, desc: `手里的代币：${this.state.itemCount('item_arcade_token') + Number(this.state.getVar(TOKEN_BANK) ?? 0)} 枚`, action: () => this.openStickers() },
+    ], { title: '收集册' });
+    this.modals.push(menu);
+  }
+  private openExploreLog(): void {
+    const GROUP: Record<string, string> = { egg: '彩蛋', hidden: '隐藏', radio: '收音机', tv: '电视', photo: '照片', sticker: '贴纸' };
+    const rows = exploreRows((k) => !!this.state.getVar(exploreVar(k)), readMetaEggs());
+    this.modals.push(new ListMenu(this.modals, () => rows.map((r) => ({ label: r.found ? r.e.title : '？？？', right: GROUP[r.e.group] ?? '', desc: r.found ? r.e.text : '还没发现。', disabled: !r.found } as MenuItem)),
+      { title: `探索日志　${rows.filter((r) => r.found).length} / ${rows.length}` }));
+  }
+  private openAlbum(): void {
+    const items = (): MenuItem[] => {
+      const list: MenuItem[] = PHOTO_SECRET_IDS.map((id) => {
+        const ok = !!this.state.getVar(`ps_dev_${id}`), shot = !!this.state.getVar(psShotVar(id));
+        const t = PHOTO_SECRETS.photo_secrets[PHOTO_SECRET_LINK[id].text];
+        return { label: ok ? t?.title ?? id : shot ? '（冲洗中）' : '？？？', desc: ok ? t?.caption : shot ? '换个地方，哈维就冲好了。' : '举起相机，取景框里有时能看见别的东西。', image: ok ? PHOTO_SECRET_LINK[id].image : null };
+      });
+      if (PHOTO_SECRET_IDS.every((id) => this.state.getVar(`ps_dev_${id}`))) list.push({ label: PHOTO_SECRETS.set_bonus.title, desc: PHOTO_SECRETS.set_bonus.caption });
+      return list;
+    };
+    this.modals.push(new ListMenu(this.modals, items, { title: '相册（隐藏照片）' }));
+  }
+  private openStickers(): void {
+    const n = Number(this.state.getVar(STICKER_VAR) ?? 0);
+    this.modals.push(new ListMenu(this.modals, () => STICKERS.map((st, i) => {
+      const got = i < n, art = STICKER_ART[st.n] ?? {};
+      return { label: got ? `${st.n}. ${st.name}` : `${st.n}. ？？？`, desc: got ? st.text : '贴纸机按顺序吐，一枚代币一张。', imageUrl: got && art.icon ? assetUrl(`icons/${art.icon}.png`) : undefined, mascotFrame: got && art.mascot ? MASCOT_FRAMES.indexOf(art.mascot) : undefined } as MenuItem;
+    }), { title: `贴纸　${n} / ${STICKERS.length}` }));
+  }
+
+  /** E15：第一章完之后的片尾预告（制作者彩蛋）：黑屏等 10 秒或按任意键，出一行字 3 秒 */
+  async endTeaser(): Promise<void> {
+    if (!readMetaEggs()) return;
+    const t0 = this.now;
+    this.hud.card(' ', '#000'); // 保持黑屏
+    await new Promise<void>((resolve) => {
+      const tick = () => { if (this.now - t0 >= 10 || (this.now - t0 > 0.5 && this.inp.anyDown())) { ev.remove(); resolve(); } };
+      const ev = this.time.addEvent({ delay: 50, loop: true, callback: tick });
+    });
+    this.explore('ch1_end_teaser');
+    await this.titleCard(EXTRAS.e15_ch1_teaser.text, 3.5);
   }
 
   private openKeybinds(): void {
@@ -2406,6 +2549,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (o.def.type === 'photo_spot' && this.cameraUp && w.existsIn(o, view) && photoHighlighted(!o.def.props.requires_flag || this.state.hasFlag(String(o.def.props.requires_flag)), o.def.props.highlight_flag ? String(o.def.props.highlight_flag) : undefined, (f) => this.state.hasFlag(f))) {
         g.lineStyle(1, 0xffe080, 0.5 + 0.4 * Math.sin(this.now * 6)).strokeCircle(o.def.x, o.def.y, px(6));
       }
+      // D4：隐藏拍摄点只在取景框里有一圈淡淡的亮边
+      if (o.def.type === 'photo_secret' && this.cameraUp && w.existsIn(o, view) && !this.state.getVar(psShotVar(String(o.def.props.photo_id))) && (!o.def.props.requires_flag || this.state.hasFlag(String(o.def.props.requires_flag)))) {
+        g.lineStyle(1, 0xbfe8ff, 0.25 + 0.2 * Math.sin(this.now * 3)).strokeCircle(o.def.x, o.def.y, px(7));
+      }
       if (o.def.type === 'echo_spot' && !o.s.done && o.markedUntil > this.now && w.existsIn(o, view)) g.lineStyle(1, 0x9fd0ff, 0.8).strokeCircle(o.def.x, o.def.y, px(4) + px(2) * Math.sin(this.now * 5));
       if (o.def.type === 'burn_spot' && w.existsIn(o, view)) {
         const bp = this.burnProgress.get(o.def.id) ?? 0;
@@ -2506,6 +2653,34 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (this.inp.justDown('interact')) this.shoot();
   }
 
+  /** D4：取景框里能看见、还没拍过的隐藏拍摄点 */
+  private secretInView(): WObj | null {
+    const aim = this.cameraAim();
+    let best: WObj | null = null, bd = TU.photo.spot_radius;
+    for (const o of this.world!.objects.values()) {
+      if (o.def.type !== 'photo_secret' || !this.world!.existsIn(o, 'layer_real') || this.state.getVar(psShotVar(String(o.def.props.photo_id)))) continue;
+      if (o.def.props.requires_flag && !this.state.hasFlag(String(o.def.props.requires_flag))) continue;
+      const d = Math.hypot(o.def.x - aim.x, o.def.y - aim.y);
+      if (d <= bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+  /** 换图时：拍过、还没冲好的隐藏照片冲洗完成 */
+  private developSecrets(): void {
+    const tr = Number(this.state.getVar('var_map_transitions') ?? 0);
+    let n = 0;
+    for (const id of PHOTO_SECRET_IDS) {
+      const at = Number(this.state.getVar(psShotVar(id)) ?? 0);
+      if (!psDeveloped(at, tr) || this.state.getVar(`ps_dev_${id}`)) continue;
+      this.state.setVar(`ps_dev_${id}`, 1); n++;
+      const t = PHOTO_SECRETS.photo_secrets[PHOTO_SECRET_LINK[id].text];
+      if (t) this.explore(t.explore);
+    }
+    if (!n) return;
+    this.hud.toast(`隐藏照片冲好了 ${n} 张（暂停 → 收集册 → 相册）`);
+    if (PHOTO_SECRET_IDS.every((id) => this.state.getVar(`ps_dev_${id}`))) this.explore(PHOTO_SECRETS.set_bonus.explore);
+  }
+
   /** 当前取景框能拍到的拍照点（requires_flag 满足、在半径内） */
   private photoSpotInView(): WObj | null {
     const aim = this.cameraAim();
@@ -2520,6 +2695,16 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   private shoot(): void {
+    // D4 隐藏拍摄点：取景框里有、主线拍照点没有 → 拍它（不占胶卷，换一次地图后"冲洗好"进相册）
+    const sec = this.photoSpotInView() ? null : this.secretInView();
+    if (sec) {
+      const id = String(sec.def.props.photo_id);
+      this.state.setVar(psShotVar(id), Number(this.state.getVar('var_map_transitions') ?? 0) + 1);
+      this.shutterFlash = 0.25;
+      const t = PHOTO_SECRETS.photo_secrets[PHOTO_SECRET_LINK[id]?.text ?? '']?.shoot_text;
+      this.hud.toast(`咔嚓。${t ?? ''}（隐藏的一张，换个地方就冲好了）`);
+      return;
+    }
     const film = this.state.d.film;
     if (film.shots >= TU.photo.roll_size) { this.hud.toast('这卷胶卷拍完了。交给哈维冲洗吧。'); return; }
     const spot = this.photoSpotInView();

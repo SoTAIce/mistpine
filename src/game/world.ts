@@ -346,6 +346,12 @@ export class WorldMap {
   private ownStateTex(o: WObj, generic: string, view: LayerId): string | null {
     const ins = this.inspectStateTex(o, view);
     if (ins) return ins;
+    // 第二批 device（收音机 / 贴纸机）：美术按 device_type 出图 st_<device_type>_<状态>，几台共用
+    const dtype = o.def.type === 'device' ? o.def.props.device_type : undefined;
+    if (dtype === 'radio' || dtype === 'sticker_machine') {
+      const k = `st_${dtype}_${dtype === 'radio' ? (o.s.state === 'off' ? 'off' : 'on') : o.s.state === 'dispense' ? 'dispense' : 'idle'}`;
+      if (this.scene.textures.exists(k)) return k;
+    }
     const base = OWN_STATE[generic];
     if (!base) return null;
     // 坏掉的开关（电闸）用 broken 图、刚被打响的铃用 ring 图；没有这张图就退回 on/off/idle

@@ -20,6 +20,7 @@ import {
   ARC, ARC_H, ARC_W, BADGE_DESC, BADGE_NAME, DEFAULT_FASTEST, EZRA_TOP, badgesFor, boardRows, cleanInitials, fmtTime, isCheat, laneX, makesBoard, newGame, stepGame,
   type ArcState, type Badge, type BoardRow,
 } from '../game/arcade';
+import { EXTRAS } from '../game/extras2';
 
 /** 存档读写（GameState.vars）和事件回调 */
 export interface ArcadeHost {
@@ -30,6 +31,16 @@ export interface ArcadeHost {
   after(dialogue: string): void;
   /** "制作者彩蛋"开关：开着时榜首彩蛋播破第四面墙的版本 */
   metaEggs(): boolean;
+  /** 第二批：记探索日志（E2 / E4 / E17 / E9） */
+  explore?(key: string): void;
+  /** E9 调试画面的格子（给一枚代币，只一次） */
+  debugCell?(): void;
+}
+
+/** E9 调试画面（制作者彩蛋）：秘籍 EZR 用过、或三枚纪念章集齐，开着"制作者彩蛋"，且还没进过 → 下一次按开始进 */
+export function debugRoomReady(get: (k: string) => unknown, metaEggs: boolean): boolean {
+  if (!metaEggs || get('arcade_debug_seen')) return false;
+  return !!get('egg_ezr') || ['dust', 'full', 'empty'].every((b) => get(`arcade_badge_${b}`));
 }
 
 /** 榜单每行拆成四列（名次 / 缩写 / 分数 / 留言记号），交给 CSS 网格对齐 */
@@ -37,7 +48,7 @@ export function boardCells(rows: { name: string; score: number; who?: string }[]
   return rows.map((r, i) => ({ rank: String(i + 1), name: r.name, score: r.who === 'zzz' ? '睡着了' : String(r.score), mark: r.who === 'ezra' && egg ? '✎' : '' }));
 }
 
-type Phase = 'title' | 'play' | 'result' | 'entry' | 'board';
+type Phase = 'title' | 'play' | 'result' | 'entry' | 'board' | 'debug';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
 export class ArcadeModal implements Modal {
@@ -86,6 +97,22 @@ export class ArcadeModal implements Modal {
   private num(k: string): number { return Number(this.host.get(k) ?? 0); }
   private get plane(): boolean { return !!this.host.get('egg_ezr'); }
 
+  /** E9：方向键选中右下角的小格子 */
+  private debugSel = false;
+  private enterDebug(): void {
+    this.host.set('arcade_debug_seen', 1);
+    this.host.explore?.('arcade_debug_room');
+    this.phase = 'debug'; this.debugSel = false; this.render();
+  }
+  private debugCellHit(): void {
+    const d = EXTRAS.e9_debug_room.hidden_cell;
+    const first = !this.host.get('arcade_debug_cell');
+    this.host.set('arcade_debug_cell', 1);
+    if (first) this.host.debugCell?.();
+    this.host.explore?.('arcade_debug_inner');
+    this.host.sfx('good');
+    this.screenText.querySelector('.arc-debug-msg')?.replaceChildren(d.text, h('br'), d.after);
+  }
   private start(): void { this.g = newGame(); this.phase = 'play'; this.t = 0; this.host.sfx('start'); this.render(); }
   private exit(): void { this.stack.close(this); }
   onClose(): void { for (const d of this.pending) this.host.after(d); }
@@ -110,7 +137,8 @@ export class ArcadeModal implements Modal {
 
   private confirm(): void {
     switch (this.phase) {
-      case 'title': this.start(); break;
+      case 'title': if (debugRoomReady((k) => this.host.get(k), this.host.metaEggs())) this.enterDebug(); else this.start(); break;
+      case 'debug': if (this.debugSel) this.debugCellHit(); else { this.phase = 'title'; this.render(); } break;
       case 'result':
         if (makesBoard(this.playerRows, this.g.score)) { this.phase = 'entry'; this.entry = { s: ['A', 'A', 'A'], i: 0 }; }
         else this.phase = 'board';
@@ -125,7 +153,7 @@ export class ArcadeModal implements Modal {
         if (isCheat(name) && !this.host.get('egg_ezr')) { this.host.set('egg_ezr', 1); this.host.sfx('good'); this.pending.push('dlg_extra_arcade_cheat_ezr'); }
         this.phase = 'board'; this.render(); break;
       }
-      case 'board': this.start(); break;
+      case 'board': if (debugRoomReady((k) => this.host.get(k), this.host.metaEggs())) this.enterDebug(); else this.start(); break;
       default: break;
     }
   }
@@ -158,6 +186,7 @@ export class ArcadeModal implements Modal {
       if (edgeY) { const c = LETTERS.indexOf(this.entry.s[this.entry.i]); this.entry.s[this.entry.i] = LETTERS[(c - edgeY + LETTERS.length) % LETTERS.length]; }
       this.render();
     }
+    if (this.phase === 'debug' && (edgeX || edgeY)) { this.debugSel = edgeX > 0 || edgeY > 0; this.screenText.querySelector('.arc-debug-cell')?.classList.toggle('sel', this.debugSel); }
     if (this.t > 0.25 && inp.justDown('interact')) this.confirm();
   }
 
@@ -216,7 +245,19 @@ export class ArcadeModal implements Modal {
     if (this.phase === 'title') {
       this.top.textContent = `最高分 ${best}`;
       this.drawText(['', '', '', '', '接住零件　躲开陨石', '', '按 E 开始'], 'attract', 0.15);
+      // E17 小雾团：开机画面右下角的角标 + 一句
+      const m = EXTRAS.e17_mascot;
+      this.screenText.append(h('div', { class: 'arc-mascot' }, h('img', { src: assetUrl('ui/ui_arcade_mascot_badge.png'), alt: m.name }), h('span', {}, m.arcade_corner_caption)));
+      this.host.explore?.('mascot_seen');
       this.bottom.textContent = 'E 开始　Esc 离开';
+    } else if (this.phase === 'debug') {
+      const d = EXTRAS.e9_debug_room;
+      this.top.textContent = d.title;
+      this.drawText([], null, 0.55);
+      const cell = h('div', { class: 'arc-debug-cell' }, d.hidden_cell.label);
+      cell.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.debugSel = true; this.debugCellHit(); });
+      this.screenText.append(h('div', { class: 'arc-debug' }, h('div', { class: 'arc-debug-title' }, d.title), ...d.body.split('\n').map((l) => h('div', {}, l)), h('div', { class: 'arc-debug-msg' }), cell));
+      this.bottom.textContent = d.exit_hint;
     } else if (this.phase === 'result') {
       this.top.textContent = 'GAME OVER';
       this.drawText(this.resultLines, 'over', 0.5);
@@ -229,6 +270,7 @@ export class ArcadeModal implements Modal {
       const rows = boardRows(this.playerRows);
       this.top.textContent = '最高分榜';
       this.drawText([], null, 0.55, true);
+      this.host.explore?.('arcade_ranking_zzz'); this.host.explore?.('arcade_fastest');
       const cells = boardCells(rows, !!this.host.get('egg_arcade_top'));
       this.screenText.append(
         h('div', { class: 'arc-board' }, ...cells.flatMap((c) => [h('span', { class: 'r' }, c.rank), h('span', { class: 'n' }, c.name), h('span', { class: 's' }, c.score), h('span', { class: 'm' }, c.mark)])),

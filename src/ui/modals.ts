@@ -5,7 +5,7 @@ import type { CheckPreview, CheckResult } from '../core/d20';
 import type { DialogueCheck, DialogueChoice } from '../types/data';
 import { h, uiRoot } from './dom';
 import { touchKeyText } from './hud';
-import { closeupImg, setCg } from './closeup';
+import { assetUrl, closeupImg, setCg } from './closeup';
 
 /** 触屏模式下把对白里的键名换成按钮名（GDD #61） */
 const keyText = (s: string): string => (document.body.classList.contains('touch-ui') ? touchKeyText(s) : s);
@@ -233,6 +233,10 @@ export interface MenuItem {
   picked?: boolean;
   /** 说明栏里配的图（线索卡配图，GDD #59） */
   image?: string | null;
+  /** 说明栏里配的界面图地址（贴纸图标这类不在 closeups/ 下的图） */
+  imageUrl?: string;
+  /** 小雾团表情帧（spr_mascot_mist 的第几格） */
+  mascotFrame?: number;
   action?: () => void;
 }
 
@@ -282,7 +286,9 @@ export class ListMenu implements Modal {
     [...this.listEl.children].forEach((c, i) => c.classList.toggle('sel', i === this.sel));
     const it = this.items[this.sel];
     this.descEl.textContent = it?.desc ?? '';
-    const img = closeupImg(it?.image, 'desc-img');
+    let img = closeupImg(it?.image, 'desc-img');
+    if (!img && it?.imageUrl) img = h('img', { class: 'desc-img icon', src: it.imageUrl, alt: '' });
+    if (!img && it?.mascotFrame !== undefined) { img = h('div', { class: 'desc-img mascot' }); img.style.backgroundImage = `url(${assetUrl('sprites/spr_mascot_mist.png')})`; img.style.backgroundPosition = `${(it.mascotFrame / 5) * 100}% 0`; }
     if (img) this.descEl.prepend(img);
     this.descEl.classList.toggle('with-img', !!img);
     this.descEl.classList.toggle('hidden', !this.items.some((i) => i.desc));

@@ -18,6 +18,8 @@ export interface CloseupDef {
   once?: boolean;
   /** 叠在图上的 DOM 文字（GDD #64）：号码清单这类要清楚的字不画进图里 */
   overlay?: CloseupOverlay;
+  /** 关掉这张后接着弹的下一张（街机正面 → 机箱背面的维修贴纸） */
+  then?: CloseupDef;
 }
 
 /**
