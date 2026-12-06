@@ -1,0 +1,1073 @@
+{
+ "main": {
+  "duration": 60,
+  "fps": 30,
+  "bpm": 110,
+  "shots": [
+   {
+    "id": "A01",
+    "start": 0,
+    "end": 2.182,
+    "note": "西奥在汽水招牌前举相机，取景框出现"
+   },
+   {
+    "id": "A02",
+    "start": 2.182,
+    "end": 2.727,
+    "note": "快门白闪"
+   },
+   {
+    "id": "A03",
+    "start": 2.727,
+    "end": 5.455,
+    "note": "同一位置翻成暗面，取景框里叠影转向镜头"
+   },
+   {
+    "id": "A04",
+    "start": 5.455,
+    "end": 8.182,
+    "note": "暗房红灯，显影盘里浮出 A03 的暗面画面"
+   },
+   {
+    "id": "A05",
+    "start": 8.182,
+    "end": 10.909,
+    "note": "碰水面穿越进暗面"
+   },
+   {
+    "id": "A06",
+    "start": 10.909,
+    "end": 16.364,
+    "note": "暗面长走廊，三人潜行，手电扫过藤蔓；远处叠影横穿"
+   },
+   {
+    "id": "A07",
+    "start": 16.364,
+    "end": 19.091,
+    "note": "三人骑车 x18→40，刹车停下（取景不越过 x=14）"
+   },
+   {
+    "id": "A08",
+    "start": 19.091,
+    "end": 21.818,
+    "note": "情感镜头：菲利克斯问西奥（新头像，合入 code-interactions-2 后可用）"
+   },
+   {
+    "id": "A09",
+    "start": 21.818,
+    "end": 23.455,
+    "note": "警局公告栏，寻人启事特写卡"
+   },
+   {
+    "id": "A10",
+    "start": 23.455,
+    "end": 24,
+    "note": "手电熄灭，黑里只剩叠影头上的白点；一拍绝对静音"
+   },
+   {
+    "id": "A11",
+    "start": 24,
+    "end": 25.091,
+    "note": "街机《火箭回收》"
+   },
+   {
+    "id": "A12",
+    "start": 25.091,
+    "end": 26.182,
+    "note": "电话亭拨号盘"
+   },
+   {
+    "id": "A13",
+    "start": 26.182,
+    "end": 27.273,
+    "note": "线索板连红线、推论成立"
+   },
+   {
+    "id": "A14",
+    "start": 27.273,
+    "end": 28.364,
+    "note": "警长的 d20 正式检定"
+   },
+   {
+    "id": "A15",
+    "start": 28.364,
+    "end": 29.455,
+    "note": "菲利克斯拉弹弓打坏路灯（需美术 felix aim）"
+   },
+   {
+    "id": "A16",
+    "start": 29.455,
+    "end": 30.545,
+    "note": "琼在小屋用对讲机调频，听到回声"
+   },
+   {
+    "id": "A17",
+    "start": 30.545,
+    "end": 31.636,
+    "note": "西奥标记叠影，巡逻路线亮出来"
+   },
+   {
+    "id": "A18",
+    "start": 31.636,
+    "end": 32.727,
+    "note": "手电聚光定住叠影"
+   },
+   {
+    "id": "A19",
+    "start": 32.727,
+    "end": 33.818,
+    "note": "躲进储物柜，叠影擦过柜门（需美术柜门状态图）"
+   },
+   {
+    "id": "A20",
+    "start": 33.818,
+    "end": 34.909,
+    "note": "踢到罐子，声波环荡开，远处叠影转头"
+   },
+   {
+    "id": "A21",
+    "start": 34.909,
+    "end": 36,
+    "note": "琼把蒙红玻璃纸的手电挂上小屋门，红光点亮起"
+   },
+   {
+    "id": "A22",
+    "start": 36,
+    "end": 37.091,
+    "note": "暗面松林，树倒着长，西奥和菲利克斯潜行"
+   },
+   {
+    "id": "A23",
+    "start": 37.091,
+    "end": 37.636,
+    "note": "叠影猛地转向镜头（1 拍）"
+   },
+   {
+    "id": "A24",
+    "start": 37.636,
+    "end": 40.364,
+    "note": "菲利克斯独自跑向坏路灯，路灯闪烁引走两只叠影"
+   },
+   {
+    "id": "A25",
+    "start": 40.364,
+    "end": 44.182,
+    "note": "4.4 红雾走廊，西奥朝镜头狂奔，叠影紧追"
+   },
+   {
+    "id": "A26",
+    "start": 44.182,
+    "end": 44.727,
+    "note": "扑进红光点，加速穿越回现实"
+   },
+   {
+    "id": "A27",
+    "start": 44.727,
+    "end": 48,
+    "note": "雾里的巨大轮廓转过来，所有叠影同时转向它"
+   },
+   {
+    "id": "A28",
+    "start": 48,
+    "end": 53.455,
+    "note": "M1 片基上显影出标题"
+   },
+   {
+    "id": "A29",
+    "start": 53.455,
+    "end": 54.545,
+    "note": "深夜后屋，三人在台球桌边，吊灯轻晃"
+   },
+   {
+    "id": "A30",
+    "start": 54.545,
+    "end": 56.182,
+    "note": "咚、咚、咚，三人同时回头（需美术 startle），每下镜头跳近一档"
+   },
+   {
+    "id": "A31",
+    "start": 56.182,
+    "end": 57.273,
+    "note": "门开，雨和冷光涌进来；门外站着穿黄雨衣的小小身影。后门在后屋下墙，她朝上（面向屋里），镜头从上方只看到雨衣背面和兜帽：不露脸、不说话"
+   },
+   {
+    "id": "A32",
+    "start": 57.273,
+    "end": 60,
+    "note": "结尾卡：第一章 · 网页免费试玩 + 网址（网址未定，占位）"
+   }
+  ],
+  "cues": [
+   {
+    "name": "wind_bed",
+    "t": 0,
+    "frame": 0,
+    "bar": 1,
+    "beat": 1,
+    "shot": "A01",
+    "gain": 0.5
+   },
+   {
+    "name": "viewfinder_on",
+    "t": 1.4,
+    "frame": 42,
+    "bar": 1,
+    "beat": 3.57,
+    "shot": "A01",
+    "gain": 1,
+    "note": "取景框四角出现"
+   },
+   {
+    "name": "film_advance",
+    "t": 1.6,
+    "frame": 48,
+    "bar": 1,
+    "beat": 3.93,
+    "shot": "A01",
+    "gain": 1
+   },
+   {
+    "name": "shutter",
+    "t": 2.182,
+    "frame": 65,
+    "bar": 2,
+    "beat": 1,
+    "shot": "A02",
+    "gain": 1,
+    "note": "落第 2 小节第 1 拍"
+   },
+   {
+    "name": "impact_low",
+    "t": 2.727,
+    "frame": 82,
+    "bar": 2,
+    "beat": 2,
+    "shot": "A03",
+    "gain": 1
+   },
+   {
+    "name": "afterimage_reel",
+    "t": 2.827,
+    "frame": 85,
+    "bar": 2,
+    "beat": 2.18,
+    "shot": "A03",
+    "gain": 0.7
+   },
+   {
+    "name": "cut_to_black",
+    "t": 5.454,
+    "frame": 164,
+    "bar": 3,
+    "beat": 3,
+    "shot": "A03",
+    "gain": 1
+   },
+   {
+    "name": "drums_in_kick_hat",
+    "t": 5.455,
+    "frame": 164,
+    "bar": 3,
+    "beat": 3,
+    "shot": "A04",
+    "gain": 1,
+    "note": "底鼓 + 闭镲进"
+   },
+   {
+    "name": "developer_liquid",
+    "t": 5.655,
+    "frame": 170,
+    "bar": 3,
+    "beat": 3.37,
+    "shot": "A04",
+    "gain": 1
+   },
+   {
+    "name": "water_touch",
+    "t": 9.232,
+    "frame": 277,
+    "bar": 5,
+    "beat": 1.93,
+    "shot": "A05",
+    "gain": 1
+   },
+   {
+    "name": "cross_whoosh",
+    "t": 9.282,
+    "frame": 278,
+    "bar": 5,
+    "beat": 2.02,
+    "shot": "A05",
+    "gain": 1
+   },
+   {
+    "name": "footsteps_soft",
+    "t": 10.909,
+    "frame": 327,
+    "bar": 5,
+    "beat": 5,
+    "shot": "A06",
+    "gain": 0.6
+   },
+   {
+    "name": "riff_filtered_in",
+    "t": 10.909,
+    "frame": 327,
+    "bar": 5,
+    "beat": 5,
+    "shot": "A06",
+    "gain": 1,
+    "note": "riff 闷着出现"
+   },
+   {
+    "name": "afterimage_reel",
+    "t": 13.609,
+    "frame": 408,
+    "bar": 7,
+    "beat": 1.95,
+    "shot": "A06",
+    "gain": 0.5
+   },
+   {
+    "name": "bike_bell",
+    "t": 17.464,
+    "frame": 524,
+    "bar": 9,
+    "beat": 1.02,
+    "shot": "A07",
+    "gain": 1
+   },
+   {
+    "name": "bike_brake",
+    "t": 18.864,
+    "frame": 566,
+    "bar": 9,
+    "beat": 3.58,
+    "shot": "A07",
+    "gain": 1
+   },
+   {
+    "name": "music_drop_pad",
+    "t": 19.091,
+    "frame": 573,
+    "bar": 9,
+    "beat": 4,
+    "shot": "A08",
+    "gain": 1,
+    "note": "音乐降到只剩长音"
+   },
+   {
+    "name": "lamp_creak",
+    "t": 20.691,
+    "frame": 621,
+    "bar": 10,
+    "beat": 2.93,
+    "shot": "A08",
+    "gain": 0.4
+   },
+   {
+    "name": "paper_rustle",
+    "t": 22.068,
+    "frame": 662,
+    "bar": 11,
+    "beat": 1.46,
+    "shot": "A09",
+    "gain": 1
+   },
+   {
+    "name": "flashlight_off",
+    "t": 23.455,
+    "frame": 704,
+    "bar": 11,
+    "beat": 4,
+    "shot": "A10",
+    "gain": 1
+   },
+   {
+    "name": "silence_start",
+    "t": 23.475,
+    "frame": 704,
+    "bar": 11,
+    "beat": 4.04,
+    "shot": "A10",
+    "gain": 1,
+    "note": "音乐、音效全停"
+   },
+   {
+    "name": "heartbeat_single",
+    "t": 23.855,
+    "frame": 716,
+    "bar": 11,
+    "beat": 4.73,
+    "shot": "A10",
+    "gain": 1
+   },
+   {
+    "name": "drop_impact",
+    "t": 24,
+    "frame": 720,
+    "bar": 12,
+    "beat": 1,
+    "shot": "A11",
+    "gain": 1,
+    "note": "爆发：鼓组 + riff 全开"
+   },
+   {
+    "name": "arcade_blips",
+    "t": 24.1,
+    "frame": 723,
+    "bar": 12,
+    "beat": 1.18,
+    "shot": "A11",
+    "gain": 1
+   },
+   {
+    "name": "dial_keys",
+    "t": 25.091,
+    "frame": 753,
+    "bar": 12,
+    "beat": 3,
+    "shot": "A12",
+    "gain": 1
+   },
+   {
+    "name": "pin_tap",
+    "t": 26.232,
+    "frame": 787,
+    "bar": 13,
+    "beat": 1.09,
+    "shot": "A13",
+    "gain": 1
+   },
+   {
+    "name": "deduce_stamp",
+    "t": 26.882,
+    "frame": 806,
+    "bar": 13,
+    "beat": 2.28,
+    "shot": "A13",
+    "gain": 1
+   },
+   {
+    "name": "d20_roll",
+    "t": 27.273,
+    "frame": 818,
+    "bar": 13,
+    "beat": 3,
+    "shot": "A14",
+    "gain": 1
+   },
+   {
+    "name": "d20_success",
+    "t": 28.023,
+    "frame": 841,
+    "bar": 13,
+    "beat": 4.38,
+    "shot": "A14",
+    "gain": 1
+   },
+   {
+    "name": "slingshot",
+    "t": 28.764,
+    "frame": 863,
+    "bar": 14,
+    "beat": 1.73,
+    "shot": "A15",
+    "gain": 1
+   },
+   {
+    "name": "glass_ping",
+    "t": 28.964,
+    "frame": 869,
+    "bar": 14,
+    "beat": 2.1,
+    "shot": "A15",
+    "gain": 1
+   },
+   {
+    "name": "radio_static",
+    "t": 29.455,
+    "frame": 884,
+    "bar": 14,
+    "beat": 3,
+    "shot": "A16",
+    "gain": 1
+   },
+   {
+    "name": "mark_ping",
+    "t": 30.845,
+    "frame": 925,
+    "bar": 15,
+    "beat": 1.55,
+    "shot": "A17",
+    "gain": 1
+   },
+   {
+    "name": "focus_hiss",
+    "t": 31.836,
+    "frame": 955,
+    "bar": 15,
+    "beat": 3.37,
+    "shot": "A18",
+    "gain": 1
+   },
+   {
+    "name": "locker_slam",
+    "t": 32.827,
+    "frame": 985,
+    "bar": 16,
+    "beat": 1.18,
+    "shot": "A19",
+    "gain": 1
+   },
+   {
+    "name": "breath_held",
+    "t": 33.027,
+    "frame": 991,
+    "bar": 16,
+    "beat": 1.55,
+    "shot": "A19",
+    "gain": 1
+   },
+   {
+    "name": "can_kick",
+    "t": 33.918,
+    "frame": 1018,
+    "bar": 16,
+    "beat": 3.18,
+    "shot": "A20",
+    "gain": 1
+   },
+   {
+    "name": "ring_low",
+    "t": 34.418,
+    "frame": 1033,
+    "bar": 16,
+    "beat": 4.1,
+    "shot": "A20",
+    "gain": 1
+   },
+   {
+    "name": "red_gate_hum",
+    "t": 35.309,
+    "frame": 1059,
+    "bar": 17,
+    "beat": 1.73,
+    "shot": "A21",
+    "gain": 1
+   },
+   {
+    "name": "afterimage_reel",
+    "t": 36,
+    "frame": 1080,
+    "bar": 17,
+    "beat": 3,
+    "shot": "A22",
+    "gain": 0.4
+   },
+   {
+    "name": "impact_hit",
+    "t": 37.141,
+    "frame": 1114,
+    "bar": 18,
+    "beat": 1.09,
+    "shot": "A23",
+    "gain": 1
+   },
+   {
+    "name": "footsteps_run",
+    "t": 37.636,
+    "frame": 1129,
+    "bar": 18,
+    "beat": 2,
+    "shot": "A24",
+    "gain": 1
+   },
+   {
+    "name": "riser_to_climax",
+    "t": 39.236,
+    "frame": 1177,
+    "bar": 18,
+    "beat": 4.93,
+    "shot": "A24",
+    "gain": 1
+   },
+   {
+    "name": "climax_drums",
+    "t": 40.364,
+    "frame": 1211,
+    "bar": 19,
+    "beat": 3,
+    "shot": "A25",
+    "gain": 1,
+    "note": "鼓组全开 + tom 滚奏"
+   },
+   {
+    "name": "afterimage_reel",
+    "t": 40.364,
+    "frame": 1211,
+    "bar": 19,
+    "beat": 3,
+    "shot": "A25",
+    "gain": 1,
+    "note": "越来越响"
+   },
+   {
+    "name": "cross_whoosh",
+    "t": 44.182,
+    "frame": 1325,
+    "bar": 21,
+    "beat": 2,
+    "shot": "A26",
+    "gain": 1
+   },
+   {
+    "name": "sub_swell",
+    "t": 44.727,
+    "frame": 1342,
+    "bar": 21,
+    "beat": 3,
+    "shot": "A27",
+    "gain": 1,
+    "note": "越来越响的低音"
+   },
+   {
+    "name": "hard_cut",
+    "t": 47.999,
+    "frame": 1440,
+    "bar": 22,
+    "beat": 5,
+    "shot": "A27",
+    "gain": 1,
+    "note": "48.0 一刀切断"
+   },
+   {
+    "name": "logo_impact",
+    "t": 48,
+    "frame": 1440,
+    "bar": 23,
+    "beat": 1,
+    "shot": "A28",
+    "gain": 1
+   },
+   {
+    "name": "shutter",
+    "t": 48.05,
+    "frame": 1442,
+    "bar": 23,
+    "beat": 1.09,
+    "shot": "A28",
+    "gain": 0.6
+   },
+   {
+    "name": "clock_tick",
+    "t": 53.455,
+    "frame": 1604,
+    "bar": 25,
+    "beat": 3,
+    "shot": "A29",
+    "gain": 1
+   },
+   {
+    "name": "knock",
+    "t": 54.545,
+    "frame": 1636,
+    "bar": 25,
+    "beat": 5,
+    "shot": "A30",
+    "gain": 1,
+    "note": "第 26 小节第 1 拍"
+   },
+   {
+    "name": "knock",
+    "t": 55.091,
+    "frame": 1653,
+    "bar": 26,
+    "beat": 2,
+    "shot": "A30",
+    "gain": 1
+   },
+   {
+    "name": "knock",
+    "t": 55.636,
+    "frame": 1669,
+    "bar": 26,
+    "beat": 3,
+    "shot": "A30",
+    "gain": 1
+   },
+   {
+    "name": "door_open_rain",
+    "t": 56.182,
+    "frame": 1685,
+    "bar": 26,
+    "beat": 4,
+    "shot": "A31",
+    "gain": 1
+   },
+   {
+    "name": "riff_last_phrase",
+    "t": 57.273,
+    "frame": 1718,
+    "bar": 27,
+    "beat": 2,
+    "shot": "A32",
+    "gain": 1
+   },
+   {
+    "name": "film_runout",
+    "t": 58.873,
+    "frame": 1766,
+    "bar": 27,
+    "beat": 4.93,
+    "shot": "A32",
+    "gain": 1
+   }
+  ]
+ },
+ "vertical": {
+  "duration": 25,
+  "fps": 30,
+  "bpm": 110,
+  "shots": [
+   {
+    "id": "V1a",
+    "start": 0,
+    "end": 2.182,
+    "note": "举相机（竖屏）"
+   },
+   {
+    "id": "V1b",
+    "start": 2.182,
+    "end": 3.273,
+    "note": "快门白闪 → 同一位置翻暗面，叠影转向镜头"
+   },
+   {
+    "id": "V2a",
+    "start": 3.273,
+    "end": 5.455,
+    "note": "显影盘里浮出暗面照片"
+   },
+   {
+    "id": "V2b",
+    "start": 5.455,
+    "end": 7.636,
+    "note": "碰水面穿越 → 暗面走廊手电"
+   },
+   {
+    "id": "V3a",
+    "start": 7.636,
+    "end": 9.273,
+    "note": "三人骑车（竖屏跟拍，只在 x≥18 段）"
+   },
+   {
+    "id": "V3b",
+    "start": 9.273,
+    "end": 10.364,
+    "note": "寻人启事特写卡"
+   },
+   {
+    "id": "V4",
+    "start": 10.364,
+    "end": 10.909,
+    "note": "手电熄灭，黑里一个白点；一拍静音"
+   },
+   {
+    "id": "V5a",
+    "start": 10.909,
+    "end": 12,
+    "note": "街机"
+   },
+   {
+    "id": "V5b",
+    "start": 12,
+    "end": 13.091,
+    "note": "拨号"
+   },
+   {
+    "id": "V5c",
+    "start": 13.091,
+    "end": 14.182,
+    "note": "弹弓"
+   },
+   {
+    "id": "V5d",
+    "start": 14.182,
+    "end": 15.273,
+    "note": "标记"
+   },
+   {
+    "id": "V5e",
+    "start": 15.273,
+    "end": 16.364,
+    "note": "躲柜子"
+   },
+   {
+    "id": "V5f",
+    "start": 16.364,
+    "end": 17.455,
+    "note": "聚光定身"
+   },
+   {
+    "id": "V5g",
+    "start": 17.455,
+    "end": 19.091,
+    "note": "追逐（3 拍）"
+   },
+   {
+    "id": "V6",
+    "start": 19.091,
+    "end": 21.273,
+    "note": "logo（M1-V 竖版片基）"
+   },
+   {
+    "id": "V7",
+    "start": 21.273,
+    "end": 23.455,
+    "note": "敲门 ×3 → 门开 → 黄雨衣背影（不露脸、不说话）"
+   },
+   {
+    "id": "V8",
+    "start": 23.455,
+    "end": 25,
+    "note": "CTA + 网址（占位）"
+   }
+  ],
+  "cues": [
+   {
+    "name": "viewfinder_on",
+    "t": 1.2,
+    "frame": 36,
+    "bar": 1,
+    "beat": 3.2,
+    "shot": "V1a",
+    "gain": 1
+   },
+   {
+    "name": "shutter",
+    "t": 2.182,
+    "frame": 65,
+    "bar": 2,
+    "beat": 1,
+    "shot": "V1b",
+    "gain": 1
+   },
+   {
+    "name": "impact_low",
+    "t": 2.282,
+    "frame": 68,
+    "bar": 2,
+    "beat": 1.18,
+    "shot": "V1b",
+    "gain": 1
+   },
+   {
+    "name": "developer_liquid",
+    "t": 3.273,
+    "frame": 98,
+    "bar": 2,
+    "beat": 3,
+    "shot": "V2a",
+    "gain": 1
+   },
+   {
+    "name": "drums_in_kick_hat",
+    "t": 3.273,
+    "frame": 98,
+    "bar": 2,
+    "beat": 3,
+    "shot": "V2a",
+    "gain": 1
+   },
+   {
+    "name": "water_touch",
+    "t": 5.655,
+    "frame": 170,
+    "bar": 3,
+    "beat": 3.37,
+    "shot": "V2b",
+    "gain": 1
+   },
+   {
+    "name": "cross_whoosh",
+    "t": 5.705,
+    "frame": 171,
+    "bar": 3,
+    "beat": 3.46,
+    "shot": "V2b",
+    "gain": 1
+   },
+   {
+    "name": "bike_bell",
+    "t": 8.436,
+    "frame": 253,
+    "bar": 4,
+    "beat": 4.47,
+    "shot": "V3a",
+    "gain": 1
+   },
+   {
+    "name": "paper_rustle",
+    "t": 9.373,
+    "frame": 281,
+    "bar": 5,
+    "beat": 2.18,
+    "shot": "V3b",
+    "gain": 1
+   },
+   {
+    "name": "flashlight_off",
+    "t": 10.364,
+    "frame": 311,
+    "bar": 5,
+    "beat": 4,
+    "shot": "V4",
+    "gain": 1
+   },
+   {
+    "name": "silence_start",
+    "t": 10.384,
+    "frame": 312,
+    "bar": 5,
+    "beat": 4.04,
+    "shot": "V4",
+    "gain": 1
+   },
+   {
+    "name": "heartbeat_single",
+    "t": 10.714,
+    "frame": 321,
+    "bar": 5,
+    "beat": 4.64,
+    "shot": "V4",
+    "gain": 1
+   },
+   {
+    "name": "drop_impact",
+    "t": 10.909,
+    "frame": 327,
+    "bar": 5,
+    "beat": 5,
+    "shot": "V5a",
+    "gain": 1
+   },
+   {
+    "name": "dial_keys",
+    "t": 12,
+    "frame": 360,
+    "bar": 6,
+    "beat": 3,
+    "shot": "V5b",
+    "gain": 1
+   },
+   {
+    "name": "slingshot",
+    "t": 13.391,
+    "frame": 402,
+    "bar": 7,
+    "beat": 1.55,
+    "shot": "V5c",
+    "gain": 1
+   },
+   {
+    "name": "mark_ping",
+    "t": 14.432,
+    "frame": 433,
+    "bar": 7,
+    "beat": 3.46,
+    "shot": "V5d",
+    "gain": 1
+   },
+   {
+    "name": "locker_slam",
+    "t": 15.373,
+    "frame": 461,
+    "bar": 8,
+    "beat": 1.18,
+    "shot": "V5e",
+    "gain": 1
+   },
+   {
+    "name": "focus_hiss",
+    "t": 16.514,
+    "frame": 495,
+    "bar": 8,
+    "beat": 3.28,
+    "shot": "V5f",
+    "gain": 1
+   },
+   {
+    "name": "climax_drums",
+    "t": 17.455,
+    "frame": 524,
+    "bar": 9,
+    "beat": 1,
+    "shot": "V5g",
+    "gain": 1
+   },
+   {
+    "name": "hard_cut",
+    "t": 19.09,
+    "frame": 573,
+    "bar": 9,
+    "beat": 4,
+    "shot": "V5g",
+    "gain": 1
+   },
+   {
+    "name": "logo_impact",
+    "t": 19.091,
+    "frame": 573,
+    "bar": 9,
+    "beat": 4,
+    "shot": "V6",
+    "gain": 1
+   },
+   {
+    "name": "knock",
+    "t": 21.273,
+    "frame": 638,
+    "bar": 10,
+    "beat": 4,
+    "shot": "V7",
+    "gain": 1
+   },
+   {
+    "name": "knock",
+    "t": 21.709,
+    "frame": 651,
+    "bar": 10,
+    "beat": 4.8,
+    "shot": "V7",
+    "gain": 1
+   },
+   {
+    "name": "knock",
+    "t": 22.145,
+    "frame": 664,
+    "bar": 11,
+    "beat": 1.6,
+    "shot": "V7",
+    "gain": 1
+   },
+   {
+    "name": "door_open_rain",
+    "t": 22.582,
+    "frame": 677,
+    "bar": 11,
+    "beat": 2.4,
+    "shot": "V7",
+    "gain": 1
+   },
+   {
+    "name": "riff_last_phrase",
+    "t": 23.455,
+    "frame": 704,
+    "bar": 11,
+    "beat": 4,
+    "shot": "V8",
+    "gain": 1
+   }
+  ]
+ }
+}

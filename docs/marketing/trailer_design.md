@@ -567,3 +567,24 @@ M1–M6 全部完成。出图用本机 `img-gen`（1536×1024 / 1024×1536），
 2. 雷恩在结尾露脸并说一句话（#31），还是只露黄雨衣背影、不说话？
 3. 动画帧只补"必须"四项，还是连"建议"三项一起补？
 4. 结尾卡上写的试玩网址。
+
+### 11.8 用户裁决（2026-12-05）和时间轴初稿
+
+**裁决**
+1. 按动画分镜方向做。
+2. 雷恩**只露黄雨衣背影**，不露脸、不说话。#31 和 V7 已改：后门开，她站在门外朝屋里（`face: 'up'`），镜头从上方只看到雨衣背面和兜帽，没有对白框。"建议"里的雷恩 `hold_camera` 取消。
+3. 动画帧只补"必须"四项：西奥 `photo` 左 / 右 / 上三向、菲利克斯新画风 `aim`、学校储物柜开关状态图、西奥 / 琼 / 菲利克斯 `startle`。琼的 `radio`、叠影 `turn_head` 不做（#16 用 idle + 对讲机字幕，#3 / #23 用现有 `focus` / `chase`）。
+4. 试玩网址未定，结尾卡留占位。
+5. 额度：本周已用 89%，12-08 01:00 PST 重置；重置前只写时间轴初稿和 cue 表，不写引擎代码、不录制。重置后再开程序、美术、音效三路。
+
+**初稿文件**（只有数据和类型，没有引擎代码；`npx tsc --noEmit` 通过）
+- `src/dev/trailer/types.ts`：轨道类型（actor / camera / fx / ui / cue）、`at(小节, 拍)` 节拍换算、`cueTable()` 导出音效对位表、`checkTimeline()` 检查镜头首尾相接。
+- `src/dev/trailer/timeline_main.ts`：A 版 32 个镜头（A01–A32），镜头边界全部落在拍上。
+- `src/dev/trailer/timeline_vertical.ts`：B 版 17 个镜头（V1a–V8，25 秒）。和 11.3 的差别：为了落在拍上，V2 / V3 各压了半拍，追逐 3 拍，logo 4 拍。
+- `src/dev/trailer/export_cues.ts` → `docs/marketing/trailer_cues_draft.json`：两版的镜头表和音效点（A 版 57 个、B 版 26 个），每个点有秒、帧号、小节、拍。音效会话按这份做音乐和音效。
+  重新导出：`node_modules/.bin/esbuild src/dev/trailer/export_cues.ts --bundle --platform=node --format=esm --outfile=<临时目录>/export_cues.mjs`，再 `node <临时目录>/export_cues.mjs > docs/marketing/trailer_cues_draft.json`。
+
+**给程序会话的待核对项**
+- 时间轴里引用的物件 ID 大多取自地图（`photo_spot_soda_sign`、`inspect_darkroom_trays`、`inspect_darkroom_sink`、`gate_school_darkroom`、`hide_school_locker_1/2`、`pebbles_school_dark_hall`、`door_backroom_back`、`lamp_backroom_ceiling`、`spawn_forest_june_guard`、`obj_cabin_hook`、`gate_forest_cabin`、`hide_outskirts_bush`、`lamp_outskirts_faulty`、`spawn_guardian_silhouette`、`inspect_main_street_police`）；**`lamp_school_darkroom_safelight` 是猜的**，实现时换成学校地图里暗房安全灯的真实 ID。
+- 学校暗面走廊、4.4 追逐路线、暗面松林里的格子坐标是按地图大致位置写的，调镜头时以实际碰撞为准再改。
+- 引擎实现时把 `checkTimeline()` 接进单测。
