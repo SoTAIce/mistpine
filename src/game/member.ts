@@ -4,6 +4,7 @@ import type { CharacterDef, Facing, LayerId, PartyMode } from '../types/data';
 import type { MemberSave } from '../core/save';
 import { footBox, type FootBox, type Manifest } from '../assets/manifest';
 import { darkTex, pickTex, sheetInfo } from '../assets/v3';
+import { recMode } from '../ui/rec_mode';
 import { bikeFrame } from './facing';
 import { px, snap, texScale } from '../core/units';
 
@@ -46,6 +47,10 @@ export class Member {
   foot: FootBox;
   /** 实际用的精灵 key：有 spr_<角色>_c（V3 36×54）就用它，否则旧精灵放大 1.5 倍 */
   readonly base: string;
+  /** 预告片模式：强制播某个动画名（如 'photo'、'sneak'、'interact'；先找 <key>_<名>_<朝向>，再找 <key>_<名>），null = 按移动状态自动选 */
+  animOverride: string | null = null;
+  /** 预告片模式：animOverride 播到最后一帧就停住（举相机、回头这类一次性动作） */
+  animHold = false;
 
   constructor(scene: Phaser.Scene, readonly id: string, readonly def: CharacterDef) {
     this.base = pickTex(scene, def.sprite);
@@ -88,11 +93,14 @@ export class Member {
     const riding = this.onBike && scene.textures.exists(rideKey) && scene.anims.exists(rideAnim);
     const sc = texScale(riding ? rideKey : key);
     if (sp.scaleX !== sc) sp.setScale(sc);
-    const anim = riding ? rideAnim : `${key}_${this.moving && !this.onBike ? (this.running ? 'run' : 'walk') : 'idle'}_${this.facing}`;
+    const ov = this.animOverride;
+    const ovAnim = ov && !riding ? [`${key}_${ov}_${this.facing}`, `${key}_${ov}`].find((k) => scene.anims.exists(k)) : undefined;
+    const anim = ovAnim ?? (riding ? rideAnim : `${key}_${this.moving && !this.onBike ? (this.running ? 'run' : 'walk') : 'idle'}_${this.facing}`);
     if (scene.anims.exists(anim)) {
       if (sp.anims.currentAnim?.key !== anim) sp.play(anim, true);
       // 骑车停着时不蹬：停在第一帧
       if (riding) { if (this.moving && sp.anims.isPaused) sp.anims.resume(); else if (!this.moving && !sp.anims.isPaused) { sp.anims.pause(sp.anims.currentAnim!.frames[0]); } }
+      else if (ovAnim && this.animHold) { if (sp.anims.isPlaying && sp.anims.currentFrame?.isLast) sp.anims.pause(); }
       else if (sp.anims.isPaused) sp.anims.resume();
       sp.setFlipX(false);
     } else {
@@ -102,7 +110,7 @@ export class Member {
     const showBike = visible && this.onBike && !this.hidden && !riding;
     if (showBike) this.syncBike(scene, dark);
     this.bike.setPosition(snap(this.x), snap(y)).setDepth(y - 0.1).setVisible(showBike);
-    this.label.setPosition(snap(this.x), snap(y - this.height - px(2))).setDepth(y + 0.1).setVisible(visible && active && !this.hidden);
+    this.label.setPosition(snap(this.x), snap(y - this.height - px(2))).setDepth(y + 0.1).setVisible(visible && active && !this.hidden && !recMode.on);
   }
 
   /** 自行车按骑车人朝向换帧；暗面优先用 <key>_dark；旧侧面占位图朝左时翻转 */

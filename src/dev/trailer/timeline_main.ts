@@ -1,435 +1,399 @@
-// A 版主预告（60 秒，1920×1080）剧本时间轴初稿。对应 docs/marketing/trailer_design.md §11.2。
-// 镜头边界都落在节拍上（at(小节, 拍)）；事件时间 t 相对镜头开始。
-// 主街取景限制：镜头左边界不小于 x=14 格（避开街机厅橱窗的图案），或用暗面层。
-import { at, BEAT, type Shot, type Timeline } from './types';
+// A 版主预告（60 秒，1920×1080）剧本时间轴。对应 docs/marketing/trailer_design.md §11.2 / §11.8。
+// 格式见 types.ts（引擎归程序会话）；本文件归宣传会话。
+// 主街取景限制：镜头中心 x ≥ 18 格（视野左边界不越过 x≈14，避开街机厅橱窗的图案），或用暗面层。
+// 标 TODO(引擎) 的地方是现在的 op 做不到、先用近似写法的效果，清单见 trailer_design §11.9。
+import { beat, type Ev, type Timeline, type TilePt } from './types';
 
-const B = BEAT;
-const THEO = 'char_theo', JUNE = 'char_june', FELIX = 'char_felix';
+const BT = 60 / 110; // 一拍（秒）
+type Face = 'down' | 'up' | 'left' | 'right';
 
-const shots: Shot[] = [
-  // ── 钩子 ──
-  {
-    id: 'A01', start: 0, end: at(2, 1), map: 'map_main_street', layer: 'layer_real', reset: true,
-    note: '西奥在汽水招牌前举相机，取景框出现',
-    events: [
-      { t: 0, do: { op: 'spawn', id: THEO, at: { obj: 'photo_spot_soda_sign', dy: 1 }, face: 'down', anim: 'idle' } },
-      { t: 0, do: { op: 'cut', at: { obj: 'photo_spot_soda_sign', dy: 1 }, zoom: 3.0, offset: [0, -0.5] } },
-      { t: 0, do: { op: 'push', zoom: 3.3, dur: at(2, 1), ease: 'inOut' } },
-      { t: 0, do: { op: 'particles', kind: 'leaves', rate: 0.4 } },
-      { t: 0, do: { op: 'grain', amount: 0.35 } },
-      { t: 0, do: { op: 'cue', name: 'wind_bed', gain: 0.5 } },
-      { t: 0.8, do: { op: 'play', id: THEO, anim: 'photo', dir: 'down' } },
-      { t: 1.4, do: { op: 'cue', name: 'viewfinder_on', note: '取景框四角出现' } },
-      { t: 1.6, do: { op: 'cue', name: 'film_advance' } },
-    ],
-  },
-  {
-    id: 'A02', start: at(2, 1), end: at(2, 2), map: 'same',
-    note: '快门白闪',
-    events: [
-      { t: 0, do: { op: 'snapshot', key: 'hook_real' } },
-      { t: 0, do: { op: 'flash', color: '#ffffff', frames: 3 } },
-      { t: 0, do: { op: 'cue', name: 'shutter', gain: 1.0, note: '落第 2 小节第 1 拍' } },
-    ],
-  },
-  {
-    id: 'A03', start: at(2, 2), end: at(3, 3), map: 'same', layer: 'layer_dark',
-    note: '同一位置翻成暗面，取景框里叠影转向镜头',
-    events: [
-      { t: 0, do: { op: 'layer', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'negative', mode: 'develop', dur: 0.6 } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_a', at: { obj: 'photo_spot_soda_sign', dy: 4 }, face: 'left', anim: 'wander', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'particles', kind: 'leaves', rate: 0 } },
-      { t: 0, do: { op: 'particles', kind: 'spores', rate: 0.6 } },
-      { t: 0, do: { op: 'push', zoom: 3.6, dur: 2.7, ease: 'in' } },
-      { t: 0, do: { op: 'cue', name: 'impact_low' } },
-      { t: 0.1, do: { op: 'cue', name: 'afterimage_reel', gain: 0.7 } },
-      { t: 1.0, do: { op: 'play', id: 'afterimage_a', anim: 'focus', dir: 'down' } },
-      { t: 2.0, do: { op: 'play', id: 'afterimage_a', anim: 'listen', dir: 'down' } },
-      { t: 2.2, do: { op: 'shake', amp: 3, dur: 0.5 } },
-      { t: at(3, 3) - at(2, 2) - 0.001, do: { op: 'black' } },
-      { t: at(3, 3) - at(2, 2) - 0.001, do: { op: 'cue', name: 'cut_to_black' } },
-    ],
-  },
-  // ── 玩法循环 ──
-  {
-    id: 'A04', start: at(3, 3), end: at(4, 4), map: 'map_school', layer: 'layer_real', reset: true,
-    note: '暗房红灯，显影盘里浮出 A03 的暗面画面',
-    events: [
-      { t: 0, do: { op: 'safelight', on: true } },
-      { t: 0, do: { op: 'spawn', id: THEO, at: { obj: 'inspect_darkroom_trays', dy: 1 }, face: 'up', anim: 'interact' } },
-      { t: 0, do: { op: 'cut', at: { obj: 'inspect_darkroom_trays' }, zoom: 2.4 } },
-      { t: 0, do: { op: 'push', zoom: 2.8, dur: 2.7, ease: 'out' } },
-      { t: 0, do: { op: 'photoDevelop', key: 'hook_real', at: { obj: 'inspect_darkroom_trays' }, dur: 2.2 } },
-      { t: 0, do: { op: 'card', text: '拍下它', dur: 1.05 } },
-      { t: 0, do: { op: 'cue', name: 'drums_in_kick_hat', note: '底鼓 + 闭镲进' } },
-      { t: 0.2, do: { op: 'cue', name: 'developer_liquid' } },
-      { t: 1.65, do: { op: 'card', text: '冲洗出来', dur: 1.05 } },
-    ],
-  },
-  {
-    id: 'A05', start: at(4, 4), end: at(6, 1), map: 'same',
-    note: '碰水面穿越进暗面',
-    events: [
-      { t: 0, do: { op: 'moveTo', id: THEO, to: { obj: 'inspect_darkroom_sink', dy: 1 }, speed: 2.5, anim: 'walk' } },
-      { t: 0, do: { op: 'follow', id: THEO, zoom: 2.6 } },
-      { t: 1.0, do: { op: 'play', id: THEO, anim: 'interact', dir: 'up' } },
-      { t: 1.05, do: { op: 'cue', name: 'water_touch' } },
-      { t: 1.1, do: { op: 'cross', to: 'layer_dark', dur: 1.2 } },
-      { t: 1.1, do: { op: 'push', zoom: 3.2, dur: 1.2, ease: 'in' } },
-      { t: 1.1, do: { op: 'cue', name: 'cross_whoosh' } },
-      { t: 1.6, do: { op: 'card', text: '走进去', dur: 1.1 } },
-    ],
-  },
-  {
-    id: 'A06', start: at(6, 1), end: at(8, 3), map: 'map_school', layer: 'layer_dark', reset: true,
-    note: '暗面长走廊，三人潜行，手电扫过藤蔓；远处叠影横穿',
-    events: [
-      { t: 0, do: { op: 'spawn', id: THEO, at: { tile: [30, 8] }, face: 'left', anim: 'sneak', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: JUNE, at: { tile: [31, 8] }, face: 'left', anim: 'sneak', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: FELIX, at: { tile: [32, 8] }, face: 'left', anim: 'sneak', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_a', at: { tile: [9, 7] }, face: 'right', anim: 'wander', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'light', id: THEO, on: true } },
-      { t: 0, do: { op: 'particles', kind: 'spores', rate: 0.5 } },
-      { t: 0, do: { op: 'follow', id: THEO, lead: [-2, 0], zoom: 2.2, lag: 0.15 } },
-      { t: 0, do: { op: 'moveTo', id: THEO, to: { tile: [20, 8] }, speed: 1.8, anim: 'sneak' } },
-      { t: 0.15, do: { op: 'moveTo', id: JUNE, to: { tile: [21, 8] }, speed: 1.8, anim: 'sneak' } },
-      { t: 0.3, do: { op: 'moveTo', id: FELIX, to: { tile: [22, 8] }, speed: 1.8, anim: 'sneak' } },
-      { t: 0, do: { op: 'cue', name: 'footsteps_soft', gain: 0.6 } },
-      { t: 0, do: { op: 'cue', name: 'riff_filtered_in', note: 'riff 闷着出现' } },
-      { t: 2.7, do: { op: 'moveTo', id: 'afterimage_a', to: { tile: [14, 7] }, speed: 1.2, anim: 'wander' } },
-      { t: 2.7, do: { op: 'pan', to: { tile: [13, 7] }, dur: 0.9, ease: 'inOut' } },
-      { t: 2.7, do: { op: 'cue', name: 'afterimage_reel', gain: 0.5 } },
-      { t: 3.9, do: { op: 'follow', id: THEO, lead: [-2, 0], zoom: 2.2, lag: 0.3 } },
-    ],
-  },
-  // ── 人物与世界 ──
-  {
-    id: 'A07', start: at(8, 3), end: at(9, 4), map: 'map_main_street', layer: 'layer_real', reset: true,
-    note: '三人骑车 x18→40，刹车停下（取景不越过 x=14）',
-    events: [
-      { t: 0, do: { op: 'spawn', id: THEO, at: { tile: [20, 9] }, face: 'right', anim: 'ride' } },
-      { t: 0, do: { op: 'spawn', id: JUNE, at: { tile: [18.6, 9] }, face: 'right', anim: 'ride' } },
-      { t: 0, do: { op: 'spawn', id: FELIX, at: { tile: [17.2, 9] }, face: 'right', anim: 'ride' } },
-      { t: 0, do: { op: 'follow', id: THEO, lead: [3, 0], zoom: 2.0, lag: 0.2 } },
-      { t: 0, do: { op: 'moveTo', id: THEO, to: { tile: [38, 9] }, speed: 7, anim: 'ride' } },
-      { t: 0, do: { op: 'moveTo', id: JUNE, to: { tile: [36.6, 9] }, speed: 7, anim: 'ride' } },
-      { t: 0, do: { op: 'moveTo', id: FELIX, to: { tile: [35.2, 9] }, speed: 7, anim: 'ride' } },
-      { t: 0, do: { op: 'particles', kind: 'leaves', rate: 0.8 } },
-      { t: 0, do: { op: 'card', text: '1984 · 雾松镇', dur: 1.4 } },
-      { t: 1.1, do: { op: 'cue', name: 'bike_bell' } },
-      { t: 2.5, do: { op: 'cue', name: 'bike_brake' } },
-    ],
-  },
-  {
-    id: 'A08', start: at(9, 4), end: at(11, 1), map: 'map_backroom', layer: 'layer_real', reset: true,
-    note: '情感镜头：菲利克斯问西奥（新头像，合入 code-interactions-2 后可用）',
-    events: [
-      { t: 0, do: { op: 'lamp', obj: 'lamp_backroom_ceiling', state: 'on' } },
-      { t: 0, do: { op: 'spawn', id: THEO, at: { obj: 'inspect_backroom_pool_table', dx: -1, dy: 2 }, face: 'down', anim: 'idle' } },
-      { t: 0, do: { op: 'spawn', id: FELIX, at: { obj: 'inspect_backroom_pool_table', dx: 1, dy: 2 }, face: 'down', anim: 'idle' } },
-      { t: 0, do: { op: 'cut', at: { obj: 'inspect_backroom_pool_table', dy: 2 }, zoom: 2.4 } },
-      { t: 0, do: { op: 'push', zoom: 2.8, dur: 2.7, ease: 'out' } },
-      { t: 0, do: { op: 'cue', name: 'music_drop_pad', note: '音乐降到只剩长音' } },
-      { t: 0.3, do: { op: 'face', id: FELIX, dir: 'left' } },
-      { t: 0.4, do: { op: 'dialogue', speaker: '菲利克斯', portrait: 'portrait_felix', text: '那天晚上你本来要去暗房的，对吧？', dur: 2.1, cps: 9 } },
-      { t: 1.6, do: { op: 'cue', name: 'lamp_creak', gain: 0.4 } },
-      { t: 1.9, do: { op: 'face', id: THEO, dir: 'down' } },
-    ],
-  },
-  {
-    id: 'A09', start: at(11, 1), end: at(11, 4), map: 'map_main_street', layer: 'layer_real', reset: true,
-    note: '警局公告栏，寻人启事特写卡',
-    events: [
-      { t: 0, do: { op: 'cut', at: { obj: 'inspect_main_street_police', dy: 1 }, zoom: 2.6 } },
-      { t: 0, do: { op: 'push', zoom: 3.0, dur: 1.6, ease: 'linear' } },
-      { t: 0.25, do: { op: 'closeup', id: 'inspect_main_street_police', dur: 1.35 } },
-      { t: 0.25, do: { op: 'cue', name: 'paper_rustle' } },
-      { t: 0.5, do: { op: 'card', text: '他失踪了', dur: 1.1 } },
-    ],
-  },
-  // ── 静 ──
-  {
-    id: 'A10', start: at(11, 4), end: at(12, 1), map: 'map_school', layer: 'layer_dark', reset: true,
-    note: '手电熄灭，黑里只剩叠影头上的白点；一拍绝对静音',
-    events: [
-      { t: 0, do: { op: 'spawn', id: THEO, at: { tile: [20, 8] }, face: 'left', anim: 'idle', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_a', at: { tile: [14, 7] }, face: 'right', anim: 'listen', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'cut', at: { tile: [17, 8] }, zoom: 2.0 } },
-      { t: 0, do: { op: 'light', id: THEO, on: false } },
-      { t: 0, do: { op: 'cue', name: 'flashlight_off' } },
-      { t: 0.02, do: { op: 'cue', name: 'silence_start', note: '音乐、音效全停' } },
-      { t: 0.4, do: { op: 'cue', name: 'heartbeat_single' } },
-    ],
-  },
-  // ── 爆发蒙太奇：每刀 2 拍 ──
-  {
-    id: 'A11', start: at(12, 1), end: at(12, 3), map: 'map_backroom', layer: 'layer_real', reset: true,
-    note: '街机《火箭回收》',
-    events: [
-      { t: 0, do: { op: 'arcade', dur: 2 * B, inputs: 'D..A..A.D' } },
-      { t: 0, do: { op: 'cue', name: 'drop_impact', note: '爆发：鼓组 + riff 全开' } },
-      { t: 0.1, do: { op: 'cue', name: 'arcade_blips' } },
-    ],
-  },
-  {
-    id: 'A12', start: at(12, 3), end: at(13, 1), map: 'map_main_street', layer: 'layer_real', reset: true,
-    note: '电话亭拨号盘',
-    events: [
-      { t: 0, do: { op: 'dial', number: '5550117', dur: 2 * B } },
-      { t: 0, do: { op: 'cue', name: 'dial_keys' } },
-    ],
-  },
-  {
-    id: 'A13', start: at(13, 1), end: at(13, 3), map: 'map_backroom', layer: 'layer_real', reset: true,
-    note: '线索板连红线、推论成立',
-    events: [
-      { t: 0, do: { op: 'clueboard', link: ['clue_symbol_tower', 'clue_symbol_drop'], dur: 2 * B } },
-      { t: 0.05, do: { op: 'cue', name: 'pin_tap' } },
-      { t: 0.7, do: { op: 'cue', name: 'deduce_stamp' } },
-    ],
-  },
-  {
-    id: 'A14', start: at(13, 3), end: at(14, 1), map: 'map_main_street', layer: 'layer_real', reset: true,
-    note: '警长的 d20 正式检定',
-    events: [
-      { t: 0, do: { op: 'd20', roll: 17, result: 'success', dur: 2 * B } },
-      { t: 0, do: { op: 'cue', name: 'd20_roll' } },
-      { t: 0.75, do: { op: 'cue', name: 'd20_success' } },
-    ],
-  },
-  {
-    id: 'A15', start: at(14, 1), end: at(14, 3), map: 'map_northridge_outskirts', layer: 'layer_dark', reset: true,
-    note: '菲利克斯拉弹弓打坏路灯（需美术 felix aim）',
-    events: [
-      { t: 0, do: { op: 'spawn', id: FELIX, at: { obj: 'hide_outskirts_bush', dy: 1 }, face: 'right', anim: 'aim', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'cut', at: { obj: 'hide_outskirts_bush', dx: 1 }, zoom: 2.4 } },
-      { t: 0.4, do: { op: 'pebble', from: FELIX, to: { obj: 'lamp_outskirts_faulty' } } },
-      { t: 0.4, do: { op: 'cue', name: 'slingshot' } },
-      { t: 0.6, do: { op: 'lamp', obj: 'lamp_outskirts_faulty', state: 'flicker' } },
-      { t: 0.6, do: { op: 'cue', name: 'glass_ping' } },
-    ],
-  },
-  {
-    id: 'A16', start: at(14, 3), end: at(15, 1), map: 'map_forest_edge', layer: 'layer_real', reset: true,
-    note: '琼在小屋用对讲机调频，听到回声',
-    events: [
-      { t: 0, do: { op: 'spawn', id: JUNE, at: { obj: 'spawn_forest_june_guard' }, face: 'down', anim: 'idle' } },
-      { t: 0, do: { op: 'cut', at: { obj: 'spawn_forest_june_guard' }, zoom: 2.6 } },
-      { t: 0, do: { op: 'radioLine', text: '……西奥……你说过……会来的……', dur: 2 * B } },
-      { t: 0, do: { op: 'cue', name: 'radio_static' } },
-    ],
-  },
-  {
-    id: 'A17', start: at(15, 1), end: at(15, 3), map: 'map_school', layer: 'layer_dark', reset: true,
-    note: '西奥标记叠影，巡逻路线亮出来',
-    events: [
-      { t: 0, do: { op: 'spawn', id: THEO, at: { tile: [22, 8] }, face: 'down', anim: 'idle', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_a', at: { tile: [18, 7] }, face: 'left', anim: 'wander', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'cut', at: { tile: [20, 8] }, zoom: 2.2 } },
-      { t: 0.15, do: { op: 'play', id: THEO, anim: 'mark', dir: 'down' } },
-      { t: 0.3, do: { op: 'markRoute', id: 'afterimage_a' } },
-      { t: 0.3, do: { op: 'cue', name: 'mark_ping' } },
-    ],
-  },
-  {
-    id: 'A18', start: at(15, 3), end: at(16, 1), map: 'same',
-    note: '手电聚光定住叠影',
-    events: [
-      { t: 0, do: { op: 'face', id: THEO, dir: 'left' } },
-      { t: 0, do: { op: 'light', id: THEO, on: true, cone: 'focus' } },
-      { t: 0, do: { op: 'cut', at: { tile: [19, 7.5] }, zoom: 2.4 } },
-      { t: 0.2, do: { op: 'play', id: 'afterimage_a', anim: 'stun', dir: 'right' } },
-      { t: 0.2, do: { op: 'cue', name: 'focus_hiss' } },
-      { t: 0.6, do: { op: 'card', text: '解谜 · 潜行 · 逃跑', dur: 1.4 } },
-      { t: 0.7, do: { op: 'play', id: 'afterimage_a', anim: 'recoil', dir: 'right' } },
-    ],
-  },
-  {
-    id: 'A19', start: at(16, 1), end: at(16, 3), map: 'map_school', layer: 'layer_dark', reset: true,
-    note: '躲进储物柜，叠影擦过柜门（需美术柜门状态图）',
-    events: [
-      { t: 0, do: { op: 'state', obj: 'hide_school_locker_1', state: 'open' } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_a', at: { tile: [6, 12] }, face: 'left', anim: 'focus', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'cut', at: { obj: 'hide_school_locker_2' }, zoom: 2.6 } },
-      { t: 0.1, do: { op: 'state', obj: 'hide_school_locker_1', state: 'closed' } },
-      { t: 0.1, do: { op: 'cue', name: 'locker_slam' } },
-      { t: 0.2, do: { op: 'moveTo', id: 'afterimage_a', to: { tile: [3, 13] }, speed: 1.5, anim: 'focus' } },
-      { t: 0.3, do: { op: 'cue', name: 'breath_held' } },
-    ],
-  },
-  {
-    id: 'A20', start: at(16, 3), end: at(17, 1), map: 'same',
-    note: '踢到罐子，声波环荡开，远处叠影转头',
-    events: [
-      { t: 0, do: { op: 'spawn', id: FELIX, at: { obj: 'pebbles_school_dark_hall' }, face: 'left', anim: 'walk', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'cut', at: { obj: 'pebbles_school_dark_hall', dx: -2 }, zoom: 2.0 } },
-      { t: 0.1, do: { op: 'soundRing', at: { obj: 'pebbles_school_dark_hall' } } },
-      { t: 0.1, do: { op: 'cue', name: 'can_kick' } },
-      { t: 0.6, do: { op: 'cue', name: 'ring_low' } },
-    ],
-  },
-  {
-    id: 'A21', start: at(17, 1), end: at(17, 3), map: 'map_forest_edge', layer: 'layer_real', reset: true,
-    note: '琼把蒙红玻璃纸的手电挂上小屋门，红光点亮起',
-    events: [
-      { t: 0, do: { op: 'spawn', id: JUNE, at: { obj: 'obj_cabin_hook', dy: 1 }, face: 'up', anim: 'interact' } },
-      { t: 0, do: { op: 'cut', at: { obj: 'gate_forest_cabin' }, zoom: 2.4 } },
-      { t: 0, do: { op: 'fog', density: 0.35 } },
-      { t: 0.4, do: { op: 'state', obj: 'gate_forest_cabin', state: 'open' } },
-      { t: 0.4, do: { op: 'cue', name: 'red_gate_hum' } },
-    ],
-  },
-  {
-    id: 'A22', start: at(17, 3), end: at(18, 1), map: 'map_forest_edge', layer: 'layer_dark', reset: true,
-    note: '暗面松林，树倒着长，西奥和菲利克斯潜行',
-    events: [
-      { t: 0, do: { op: 'spawn', id: THEO, at: { tile: [26, 9] }, face: 'up', anim: 'sneak', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: FELIX, at: { tile: [27, 10] }, face: 'up', anim: 'sneak', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'moveTo', id: THEO, to: { tile: [28, 6] }, speed: 1.6, anim: 'sneak' } },
-      { t: 0, do: { op: 'moveTo', id: FELIX, to: { tile: [29, 7] }, speed: 1.6, anim: 'sneak' } },
-      { t: 0, do: { op: 'cut', at: { tile: [27, 8] }, zoom: 1.6 } },
-      { t: 0, do: { op: 'pan', to: { tile: [29, 6] }, dur: 2 * B, ease: 'linear' } },
-      { t: 0, do: { op: 'fog', density: 0.6, speed: 0.3 } },
-      { t: 0, do: { op: 'particles', kind: 'spores', rate: 0.5 } },
-      { t: 0, do: { op: 'cue', name: 'afterimage_reel', gain: 0.4 } },
-    ],
-  },
-  {
-    id: 'A23', start: at(18, 1), end: at(18, 2), map: 'map_school', layer: 'layer_dark', reset: true,
-    note: '叠影猛地转向镜头（1 拍）',
-    events: [
-      { t: 0, do: { op: 'spawn', id: 'afterimage_a', at: { tile: [18, 7] }, face: 'left', anim: 'focus', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'cut', at: { tile: [18, 6.5] }, zoom: 2.6 } },
-      { t: 0, do: { op: 'push', zoom: 3.2, dur: B, ease: 'in' } },
-      { t: 0.05, do: { op: 'play', id: 'afterimage_a', anim: 'chase', dir: 'down' } },
-      { t: 0.05, do: { op: 'negative', mode: 'expose', dur: 0.07 } },
-      { t: 0.05, do: { op: 'cue', name: 'impact_hit' } },
-    ],
-  },
-  {
-    id: 'A24', start: at(18, 2), end: at(19, 3), map: 'map_northridge_outskirts', layer: 'layer_dark', reset: true,
-    note: '菲利克斯独自跑向坏路灯，路灯闪烁引走两只叠影',
-    events: [
-      { t: 0, do: { op: 'spawn', id: FELIX, at: { tile: [20, 15] }, face: 'left', anim: 'run', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_a', at: { tile: [22, 10] }, face: 'left', anim: 'wander', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_b', at: { tile: [25, 11] }, face: 'left', anim: 'wander', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'follow', id: FELIX, lead: [-2, 0], zoom: 2.0, lag: 0.2 } },
-      { t: 0, do: { op: 'moveTo', id: FELIX, to: { obj: 'lamp_outskirts_faulty', dx: 1, dy: 1 }, speed: 4, anim: 'run' } },
-      { t: 0, do: { op: 'lamp', obj: 'lamp_outskirts_faulty', state: 'flicker' } },
-      { t: 1.0, do: { op: 'moveTo', id: 'afterimage_a', to: { obj: 'lamp_outskirts_faulty', dx: 2 }, speed: 1.6, anim: 'chase' } },
-      { t: 1.2, do: { op: 'moveTo', id: 'afterimage_b', to: { obj: 'lamp_outskirts_faulty', dx: 3, dy: -1 }, speed: 1.6, anim: 'chase' } },
-      { t: 0, do: { op: 'cue', name: 'footsteps_run' } },
-      { t: 1.6, do: { op: 'cue', name: 'riser_to_climax' } },
-    ],
-  },
-  // ── 高潮 ──
-  {
-    id: 'A25', start: at(19, 3), end: at(21, 2), map: 'map_school', layer: 'layer_dark', reset: true,
-    note: '4.4 红雾走廊，西奥朝镜头狂奔，叠影紧追',
-    events: [
-      { t: 0, do: { op: 'spawn', id: THEO, at: { tile: [25, 3] }, face: 'down', anim: 'run', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_a', at: { tile: [25, 0] }, face: 'down', anim: 'chase', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'light', id: THEO, on: true } },
-      { t: 0, do: { op: 'fog', density: 0.5 } },
-      { t: 0, do: { op: 'follow', id: THEO, lead: [0, 2.5], zoom: 2.0, lag: 0.1 } },
-      { t: 0, do: { op: 'moveTo', id: THEO, to: { obj: 'gate_school_darkroom', dy: -1 }, speed: 3.6, anim: 'run' } },
-      { t: 0.3, do: { op: 'moveTo', id: 'afterimage_a', to: { obj: 'gate_school_darkroom', dy: -2 }, speed: 3.9, anim: 'chase' } },
-      { t: 0, do: { op: 'shake', amp: 2, dur: 3.8 } },
-      { t: 0, do: { op: 'cue', name: 'climax_drums', note: '鼓组全开 + tom 滚奏' } },
-      { t: 0, do: { op: 'cue', name: 'afterimage_reel', gain: 1.0, note: '越来越响' } },
-      { t: 3.1, do: { op: 'push', zoom: 2.6, dur: 0.7, ease: 'in' } },
-    ],
-  },
-  {
-    id: 'A26', start: at(21, 2), end: at(21, 3), map: 'same',
-    note: '扑进红光点，加速穿越回现实',
-    events: [
-      { t: 0, do: { op: 'cross', to: 'layer_real', dur: 0.55 } },
-      { t: 0, do: { op: 'push', zoom: 3.2, dur: 0.55, ease: 'in' } },
-      { t: 0, do: { op: 'cue', name: 'cross_whoosh' } },
-    ],
-  },
-  {
-    id: 'A27', start: at(21, 3), end: at(23, 1), map: 'map_northridge_outskirts', layer: 'layer_dark', reset: true,
-    note: '雾里的巨大轮廓转过来，所有叠影同时转向它',
-    events: [
-      { t: 0, do: { op: 'spawn', id: 'guardian', at: { obj: 'spawn_guardian_silhouette' }, face: 'down', anim: 'idle', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_a', at: { tile: [16, 10] }, face: 'right', anim: 'wander', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'spawn', id: 'afterimage_b', at: { tile: [25, 11] }, face: 'left', anim: 'wander', layer: 'layer_dark' } },
-      { t: 0, do: { op: 'fog', density: 0.8, speed: 0.15 } },
-      { t: 0, do: { op: 'cut', at: { tile: [20, 7] }, zoom: 1.2 } },
-      { t: 0, do: { op: 'push', zoom: 0.9, dur: 3.2, ease: 'out' } },
-      { t: 0.6, do: { op: 'play', id: 'guardian', anim: 'turn' } },
-      { t: 1.4, do: { op: 'play', id: 'afterimage_a', anim: 'focus', dir: 'up' } },
-      { t: 1.4, do: { op: 'play', id: 'afterimage_b', anim: 'focus', dir: 'up' } },
-      { t: 0, do: { op: 'cue', name: 'sub_swell', note: '越来越响的低音' } },
-      { t: at(23, 1) - at(21, 3) - 0.001, do: { op: 'black' } },
-      { t: at(23, 1) - at(21, 3) - 0.001, do: { op: 'cue', name: 'hard_cut', note: '48.0 一刀切断' } },
-    ],
-  },
-  // ── logo ──
-  {
-    id: 'A28', start: at(23, 1), end: at(25, 3), map: 'title', reset: true,
-    note: 'M1 片基上显影出标题',
-    events: [
-      { t: 0, do: { op: 'title', variant: 'logo', dur: at(25, 3) - at(23, 1) } },
-      { t: 0, do: { op: 'negative', mode: 'develop', dur: 1.2 } },
-      { t: 0, do: { op: 'particles', kind: 'dust', rate: 0.4 } },
-      { t: 0, do: { op: 'cue', name: 'logo_impact' } },
-      { t: 0.05, do: { op: 'cue', name: 'shutter', gain: 0.6 } },
-      { t: 4.4, do: { op: 'push', zoom: 1.03, dur: 1.0, ease: 'in' } },
-    ],
-  },
-  // ── 敲门结尾 ──
-  {
-    id: 'A29', start: at(25, 3), end: at(26, 1), map: 'map_backroom', layer: 'layer_real', reset: true,
-    note: '深夜后屋，三人在台球桌边，吊灯轻晃',
-    events: [
-      { t: 0, do: { op: 'lamp', obj: 'lamp_backroom_ceiling', state: 'on' } },
-      { t: 0, do: { op: 'spawn', id: THEO, at: { obj: 'inspect_backroom_pool_table', dy: 2 }, face: 'up', anim: 'idle' } },
-      { t: 0, do: { op: 'spawn', id: JUNE, at: { obj: 'inspect_backroom_pool_table', dx: 2, dy: 1 }, face: 'left', anim: 'idle' } },
-      { t: 0, do: { op: 'spawn', id: FELIX, at: { obj: 'inspect_backroom_pool_table', dx: -2, dy: 1 }, face: 'right', anim: 'idle' } },
-      { t: 0, do: { op: 'cut', at: { tile: [7, 8] }, zoom: 1.8 } },
-      { t: 0, do: { op: 'cue', name: 'clock_tick' } },
-    ],
-  },
-  {
-    id: 'A30', start: at(26, 1), end: at(26, 4), map: 'same',
-    note: '咚、咚、咚，三人同时回头（需美术 startle），每下镜头跳近一档',
-    events: [
-      { t: 0, do: { op: 'cue', name: 'knock', note: '第 26 小节第 1 拍' } },
-      { t: 0, do: { op: 'play', id: THEO, anim: 'startle', dir: 'left' } },
-      { t: 0, do: { op: 'play', id: JUNE, anim: 'startle', dir: 'left' } },
-      { t: 0, do: { op: 'play', id: FELIX, anim: 'startle', dir: 'left' } },
-      { t: B, do: { op: 'cue', name: 'knock' } },
-      { t: B, do: { op: 'cut', at: { tile: [6, 9] }, zoom: 2.2 } },
-      { t: 2 * B, do: { op: 'cue', name: 'knock' } },
-      { t: 2 * B, do: { op: 'cut', at: { obj: 'door_backroom_back', dy: -1 }, zoom: 2.6 } },
-    ],
-  },
-  {
-    id: 'A31', start: at(26, 4), end: at(27, 2), map: 'same',
-    note: '门开，雨和冷光涌进来；门外站着穿黄雨衣的小小身影。后门在后屋下墙，她朝上（面向屋里），镜头从上方只看到雨衣背面和兜帽：不露脸、不说话',
-    events: [
-      { t: 0, do: { op: 'state', obj: 'door_backroom_back', state: 'open' } },
-      { t: 0, do: { op: 'spawn', id: 'char_wren', at: { obj: 'door_backroom_back', dy: 1 }, face: 'up', anim: 'idle' } },
-      { t: 0, do: { op: 'rain', intensity: 0.8 } },
-      { t: 0, do: { op: 'push', zoom: 3.0, dur: 1.09, ease: 'out' } },
-      { t: 0, do: { op: 'cue', name: 'door_open_rain' } },
-      { t: at(27, 2) - at(26, 4) - 0.001, do: { op: 'black' } },
-    ],
-  },
-  // ── CTA ──
-  {
-    id: 'A32', start: at(27, 2), end: 60, map: 'title', reset: true,
-    note: '结尾卡：第一章 · 网页免费试玩 + 网址（网址未定，占位）',
-    events: [
-      { t: 0, do: { op: 'title', variant: 'cta', dur: 60 - at(27, 2) } },
-      { t: 0, do: { op: 'cue', name: 'riff_last_phrase' } },
-      { t: 1.6, do: { op: 'cue', name: 'film_runout' } },
-    ],
-  },
-];
+// 地图物件的格坐标（取自 src/data/maps/ch1/*.json）
+const P = {
+  sodaSpot: [27, 7] as TilePt, police: [46, 5] as TilePt, phone: [13, 5] as TilePt, sheriff: [49, 6] as TilePt,
+  trays: [21, 18] as TilePt, sink: [24, 14] as TilePt, darkGate: [25, 15] as TilePt,
+  locker1: [3, 11] as TilePt, locker2: [3, 12] as TilePt, pebbles: [19, 22] as TilePt,
+  poolTable: [9, 6] as TilePt, backDoor: [3, 11] as TilePt,
+  juneGuard: [18, 15] as TilePt, cabinHook: [18, 13] as TilePt, cabinGate: [18, 14] as TilePt,
+  bush: [13, 15] as TilePt, faultyLamp: [15, 13] as TilePt, guardian: [20, 1] as TilePt,
+};
+const add = (p: TilePt, dx: number, dy: number): TilePt => [p[0] + dx, p[1] + dy];
+const kid = (id: string, char: string) => (at: TilePt, face: Face = 'down', anim?: string, layer?: 'real' | 'dark'): Ev =>
+  ({ track: 'actor', op: 'spawn', t: 0, id, char, at, face, anim, layer });
+const theo = kid('theo', 'char_theo'), june = kid('june', 'char_june'), felix = kid('felix', 'char_felix');
+const ghost = (id: string, at: TilePt, anim: string, alpha?: number): Ev =>
+  ({ track: 'actor', op: 'spawn', t: 0, id, monster: 'monster_afterimage', at, face: 'left', anim, alpha, layer: 'dark' });
+const cue = (t: number, name: string): Ev => ({ track: 'cue', t, name });
+const lamp = (t: number, id: string, state: string): Ev => ({ track: 'fx', op: 'object', t, id, state });
 
-export const TIMELINE_MAIN: Timeline = { id: 'main', size: [1920, 1080], fps: 30, bpm: 110, duration: 60, shots };
+export const timeline: Timeline = {
+  id: 'main', canvas: 'landscape', fps: 30, bpm: 110, duration: 60, grain: 0.35, vignette: 0.3,
+  shots: [
+    // ═══ 钩子 ═══
+    {
+      id: '#1', at: 0, map: 'map_main_street', layer: 'real', events: [
+        cue(0, 'wind'),
+        lamp(0, 'gate_main_street_soda', 'closed'),
+        theo(P.sodaSpot, 'down'),
+        { track: 'camera', op: 'cut', t: 0, at: add(P.sodaSpot, 0, -0.9), zoom: 3.0 },
+        { track: 'camera', op: 'push', t: 0, zoom: 3.3, dur: beat(2, 1), ease: 'inOut' },
+        { track: 'fx', op: 'particles', t: 0, kind: 'leaves', rate: 6 },
+        { track: 'actor', op: 'play', t: 0.6, id: 'theo', anim: 'photo', hold: true },
+        { track: 'ui', op: 'viewfinder', t: 1.4, on: true },
+        cue(1.6, 'film_advance'),
+      ],
+    },
+    {
+      id: '#2', at: beat(2, 1), keep: true, events: [
+        { track: 'fx', op: 'snapshot', t: 0, key: 'hook_real' },
+        cue(0, 'shutter'),
+        { track: 'fx', op: 'flash', t: 0, dur: 0.1, hold: 0.1 },
+      ],
+    },
+    {
+      id: '#3', at: beat(2, 2), map: 'map_main_street', layer: 'dark', events: [
+        cue(0, 'low_impact'), cue(0, 'film_whir'),
+        lamp(0, 'gate_main_street_soda', 'closed'),
+        theo(P.sodaSpot, 'down', 'photo', 'dark'),
+        { track: 'actor', op: 'play', t: 0, id: 'theo', anim: 'photo', hold: true },
+        ghost('ghost', [29.2, 10.2], 'wander_left', 0),
+        { track: 'actor', op: 'fade', t: 0.2, id: 'ghost', to: 0.9, dur: 0.9 },
+        { track: 'actor', op: 'play', t: 1.1, id: 'ghost', anim: 'focus_down' },
+        { track: 'actor', op: 'play', t: 2.1, id: 'ghost', anim: 'listen_down' },
+        { track: 'camera', op: 'cut', t: 0, at: [28.1, 7.5], zoom: 3.3 },
+        { track: 'camera', op: 'push', t: 0, zoom: 3.6, dur: 2.7, ease: 'out' },
+        { track: 'camera', op: 'shake', t: 2.2, dur: 0.5, amp: 0.8 },
+        { track: 'ui', op: 'viewfinder', t: 0, on: true },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.62 },
+        { track: 'fx', op: 'flash', t: 0, dur: 0.5, hold: 0.05 },
+        { track: 'fx', op: 'negative', t: 0, from: 1, to: 0, dur: 1.6, ease: 'out' },
+        { track: 'fx', op: 'particles', t: 0, kind: 'ash', rate: 14 },
+        { track: 'fx', op: 'fog', t: 0, density: 0.35, speed: 0.3 },
+        cue(beat(3, 3) - beat(2, 2) - 0.01, 'cut_black'),
+        { track: 'fx', op: 'fade', t: beat(3, 3) - beat(2, 2) - 0.01, to: 1 },
+      ],
+    },
+    // ═══ 玩法循环 ═══
+    {
+      // TODO(引擎)：暗房红色安全灯（学校地图里没有灯物件），先用 tod night + 暗度近似
+      id: '#4', at: beat(3, 3), map: 'map_school', layer: 'real', tod: 'night', events: [
+        cue(0, 'drums_in'), cue(0.2, 'developer_liquid'),
+        theo(add(P.trays, 0, 1), 'up'),
+        { track: 'actor', op: 'play', t: 0, id: 'theo', anim: 'interact', hold: true },
+        // 显影盘里的相纸 = #2 截下的画面，由暗慢慢浮现
+        { track: 'actor', op: 'spawn', t: 0, id: 'print', tex: 'hook_real', at: add(P.trays, 0, -0.1), scale: 0.06, alpha: 0, depth: 5 },
+        { track: 'actor', op: 'fade', t: 0.2, id: 'print', to: 0.95, dur: 2.0 },
+        { track: 'camera', op: 'cut', t: 0, at: add(P.trays, 0, 0.2), zoom: 2.4 },
+        { track: 'camera', op: 'push', t: 0, zoom: 2.8, dur: 2.7, ease: 'out' },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.55 },
+        { track: 'ui', op: 'card', t: 0, text: '拍下它', dur: 1.05 },
+        { track: 'ui', op: 'card', t: 1.65, text: '冲洗出来', dur: 1.05 },
+      ],
+    },
+    {
+      id: '#5', at: beat(4, 4), keep: true, events: [
+        { track: 'actor', op: 'hide', t: 0, id: 'print' },
+        { track: 'actor', op: 'moveTo', t: 0, id: 'theo', path: [add(P.sink, 0, 1)], dur: 1.0, anim: 'walk', face: 'up' },
+        { track: 'camera', op: 'follow', t: 0, target: 'theo', lead: [0, -0.5] },
+        { track: 'camera', op: 'push', t: 0, zoom: 2.6, dur: 1.0 },
+        { track: 'actor', op: 'play', t: 1.0, id: 'theo', anim: 'interact', hold: true },
+        cue(1.05, 'water_touch'),
+        { track: 'fx', op: 'cross', t: 1.1, to: 'dark', dur: 1.2 },
+        { track: 'camera', op: 'push', t: 1.1, zoom: 3.2, dur: 1.2, ease: 'in' },
+        cue(1.1, 'cross_whoosh'),
+        { track: 'ui', op: 'card', t: 1.6, text: '走进去', dur: 1.1 },
+      ],
+    },
+    {
+      id: '#6', at: beat(6, 1), map: 'map_school', layer: 'dark', events: [
+        cue(0, 'footsteps_soft'), cue(0, 'riff_filtered'),
+        theo([30, 8], 'left', 'sneak', 'dark'), june([31, 8], 'left', 'sneak', 'dark'), felix([32, 8], 'left', 'sneak', 'dark'),
+        ghost('ghost', [9, 7], 'wander_right'),
+        { track: 'fx', op: 'light', t: 0, id: 'theo', on: true, dir: 180 },
+        { track: 'fx', op: 'particles', t: 0, kind: 'ash', rate: 10 },
+        { track: 'camera', op: 'cut', t: 0, at: [28, 8], zoom: 2.2 },
+        { track: 'camera', op: 'follow', t: 0, target: 'theo', lead: [-2, 0], lerp: 0.12 },
+        { track: 'actor', op: 'moveTo', t: 0, id: 'theo', path: [[20, 8]], speed: 1.8, anim: 'sneak' },
+        { track: 'actor', op: 'moveTo', t: 0.15, id: 'june', path: [[21, 8]], speed: 1.8, anim: 'sneak' },
+        { track: 'actor', op: 'moveTo', t: 0.3, id: 'felix', path: [[22, 8]], speed: 1.8, anim: 'sneak' },
+        { track: 'actor', op: 'moveTo', t: 2.7, id: 'ghost', path: [[14, 7]], speed: 1.2, anim: 'wander' },
+        { track: 'camera', op: 'pan', t: 2.7, to: [14, 7], dur: 0.9, ease: 'inOut' },
+        cue(2.7, 'afterimage_reel'),
+        { track: 'camera', op: 'follow', t: 3.9, target: 'theo', lead: [-2, 0], lerp: 0.1 },
+      ],
+    },
+    // ═══ 人物与世界 ═══
+    {
+      id: '#7', at: beat(8, 3), map: 'map_main_street', layer: 'real', events: [
+        theo([20, 9], 'right', 'ride'), june([18.6, 9], 'right', 'ride'), felix([17.2, 9], 'right', 'ride'),
+        { track: 'camera', op: 'cut', t: 0, at: [23, 8.5], zoom: 2.0 },
+        { track: 'camera', op: 'follow', t: 0, target: 'theo', lead: [3, -0.5], lerp: 0.2 },
+        { track: 'actor', op: 'moveTo', t: 0, id: 'theo', path: [[38, 9]], dur: 2.6, anim: 'ride', ease: 'out' },
+        { track: 'actor', op: 'moveTo', t: 0, id: 'june', path: [[36.6, 9]], dur: 2.6, anim: 'ride', ease: 'out' },
+        { track: 'actor', op: 'moveTo', t: 0, id: 'felix', path: [[35.2, 9]], dur: 2.6, anim: 'ride', ease: 'out' },
+        { track: 'fx', op: 'particles', t: 0, kind: 'leaves', rate: 10 },
+        { track: 'ui', op: 'card', t: 0, text: '1984 · 雾松镇', dur: 1.4 },
+        cue(1.1, 'bike_bell'), cue(2.5, 'bike_brake'),
+      ],
+    },
+    {
+      id: '#8', at: beat(9, 4), map: 'map_backroom', layer: 'real', events: [
+        cue(0, 'music_drop'),
+        lamp(0, 'lamp_backroom_ceiling', 'on'),
+        theo(add(P.poolTable, -1, 2), 'down'), felix(add(P.poolTable, 1, 2), 'down'),
+        { track: 'camera', op: 'cut', t: 0, at: add(P.poolTable, 0, 1.6), zoom: 2.4 },
+        { track: 'camera', op: 'push', t: 0, zoom: 2.8, dur: 2.7, ease: 'out' },
+        { track: 'actor', op: 'face', t: 0.3, id: 'felix', dir: 'left' },
+        { track: 'ui', op: 'dialogue', t: 0.4, speaker: '菲利克斯', text: '那天晚上你本来要去暗房的，对吧？', dur: 2.1, cps: 9 },
+        cue(1.6, 'lamp_creak'),
+        { track: 'actor', op: 'face', t: 1.9, id: 'theo', dir: 'down' },
+      ],
+    },
+    {
+      id: '#9', at: beat(11, 1), map: 'map_main_street', layer: 'real', events: [
+        { track: 'camera', op: 'cut', t: 0, at: add(P.police, 0, 1), zoom: 2.6 },
+        { track: 'camera', op: 'push', t: 0, zoom: 3.0, dur: 1.6, ease: 'linear' },
+        { track: 'ui', op: 'closeup', t: 0.25, id: 'inspect_main_street_police', dur: 1.35 },
+        cue(0.25, 'paper_rustle'),
+        { track: 'ui', op: 'card', t: 0.5, text: '他失踪了', dur: 1.1 },
+      ],
+    },
+    // ═══ 静：一拍 ═══
+    {
+      id: '#10', at: beat(11, 4), map: 'map_school', layer: 'dark', events: [
+        theo([20, 8], 'left', undefined, 'dark'),
+        ghost('ghost', [14, 7], 'listen_right'),
+        { track: 'camera', op: 'cut', t: 0, at: [17, 8], zoom: 2.0 },
+        { track: 'fx', op: 'light', t: 0, id: 'theo', on: false, blackout: true },
+        cue(0, 'flashlight_off'), cue(0.02, 'silence'), cue(0.4, 'heartbeat'),
+      ],
+    },
+    // ═══ 爆发蒙太奇：每刀 2 拍 ═══
+    {
+      id: '#11', at: beat(12, 1), map: 'map_backroom', layer: 'real', events: [
+        cue(0, 'drop_impact'), cue(0.1, 'arcade_blips'),
+        { track: 'ui', op: 'arcade', t: 0, dur: 2 * BT, input: ['D', 'A', 'A', 'D'] },
+      ],
+    },
+    {
+      id: '#12', at: beat(12, 3), map: 'map_main_street', layer: 'real', events: [
+        { track: 'camera', op: 'cut', t: 0, at: [18, 6], zoom: 2.0 },
+        { track: 'ui', op: 'dial', t: 0, dur: 2 * BT, digits: '5550117' },
+        cue(0, 'dial_keys'),
+      ],
+    },
+    {
+      id: '#13', at: beat(13, 1), map: 'map_backroom', layer: 'real', events: [
+        { track: 'ui', op: 'clueboard', t: 0, dur: 2 * BT, input: ['clue_symbol_tower', 'clue_symbol_drop'] },
+        cue(0.05, 'pin_tap'), cue(0.7, 'deduce_stamp'),
+      ],
+    },
+    {
+      id: '#14', at: beat(13, 3), map: 'map_main_street', layer: 'real', events: [
+        { track: 'camera', op: 'cut', t: 0, at: add(P.sheriff, -1, 1), zoom: 1.8 },
+        { track: 'ui', op: 'd20', t: 0, dur: 2 * BT, value: 17 },
+        cue(0, 'd20_roll'), cue(0.75, 'd20_success'),
+      ],
+    },
+    {
+      // 需美术：菲利克斯新画风 aim。TODO(引擎)：弹弓石子轨迹，先只有音效 + 灯闪
+      id: '#15', at: beat(14, 1), map: 'map_northridge_outskirts', layer: 'dark', events: [
+        felix(add(P.bush, 0, 1), 'right', undefined, 'dark'),
+        { track: 'actor', op: 'play', t: 0, id: 'felix', anim: 'aim', hold: true },
+        { track: 'camera', op: 'cut', t: 0, at: add(P.bush, 1, 0.5), zoom: 2.4 },
+        cue(0.4, 'slingshot'), cue(0.6, 'glass_ping'),
+        lamp(0.6, 'lamp_outskirts_faulty', 'off'), lamp(0.75, 'lamp_outskirts_faulty', 'on'),
+        lamp(0.85, 'lamp_outskirts_faulty', 'off'), lamp(1.0, 'lamp_outskirts_faulty', 'on'),
+      ],
+    },
+    {
+      id: '#16', at: beat(14, 3), map: 'map_forest_edge', layer: 'real', tod: 'night', events: [
+        june(P.juneGuard, 'down'),
+        { track: 'camera', op: 'cut', t: 0, at: P.juneGuard, zoom: 2.6 },
+        { track: 'ui', op: 'dialogue', t: 0, speaker: '对讲机', text: '……西奥……你说过……会来的……', dur: 2 * BT, cps: 14 },
+        cue(0, 'radio_static'),
+      ],
+    },
+    {
+      // TODO(引擎)：西奥标记 → 叠影头顶标记框 + 虚线巡逻路线
+      id: '#17', at: beat(15, 1), map: 'map_school', layer: 'dark', events: [
+        theo([22, 8], 'down', undefined, 'dark'),
+        ghost('ghost', [18, 7], 'wander_left'),
+        { track: 'camera', op: 'cut', t: 0, at: [20, 7.6], zoom: 2.2 },
+        { track: 'actor', op: 'play', t: 0.15, id: 'theo', anim: 'mark', hold: true },
+        cue(0.3, 'mark_ping'),
+      ],
+    },
+    {
+      id: '#18', at: beat(15, 3), keep: true, events: [
+        { track: 'actor', op: 'play', t: 0, id: 'theo', anim: null },
+        { track: 'actor', op: 'face', t: 0, id: 'theo', dir: 'left' },
+        { track: 'fx', op: 'light', t: 0, id: 'theo', on: true, focus: true, dir: 195 },
+        { track: 'camera', op: 'cut', t: 0, at: [19, 7.5], zoom: 2.4 },
+        { track: 'actor', op: 'play', t: 0.2, id: 'ghost', anim: 'stun_right' },
+        cue(0.2, 'focus_hiss'),
+        { track: 'ui', op: 'card', t: 0.6, text: '解谜 · 潜行 · 逃跑', dur: 1.4 },
+        { track: 'actor', op: 'play', t: 0.7, id: 'ghost', anim: 'recoil_right' },
+      ],
+    },
+    {
+      // 需美术：储物柜开 / 关状态图
+      id: '#19', at: beat(16, 1), map: 'map_school', layer: 'dark', events: [
+        lamp(0, 'hide_school_locker_1', 'open'),
+        ghost('ghost', [6, 12], 'focus_left'),
+        { track: 'camera', op: 'cut', t: 0, at: P.locker2, zoom: 2.6 },
+        lamp(0.1, 'hide_school_locker_1', 'closed'),
+        cue(0.1, 'locker_slam'),
+        { track: 'actor', op: 'moveTo', t: 0.2, id: 'ghost', path: [[3.6, 13]], speed: 1.5, anim: 'focus' },
+        cue(0.3, 'breath_held'),
+      ],
+    },
+    {
+      // TODO(引擎)：声波环，先只有音效
+      id: '#20', at: beat(16, 3), map: 'map_school', layer: 'dark', events: [
+        felix(P.pebbles, 'left', undefined, 'dark'),
+        ghost('ghost', add(P.pebbles, -6, -1), 'wander_left'),
+        { track: 'camera', op: 'cut', t: 0, at: add(P.pebbles, -2, 0), zoom: 2.0 },
+        cue(0.1, 'can_kick'),
+        { track: 'actor', op: 'play', t: 0.5, id: 'ghost', anim: 'listen_right' },
+        cue(0.6, 'ring_low'),
+      ],
+    },
+    {
+      id: '#21', at: beat(17, 1), map: 'map_forest_edge', layer: 'real', tod: 'night', events: [
+        june(add(P.cabinHook, 0, 1), 'up'),
+        { track: 'actor', op: 'play', t: 0, id: 'june', anim: 'interact', hold: true },
+        lamp(0, 'gate_forest_cabin', 'closed'),
+        { track: 'camera', op: 'cut', t: 0, at: P.cabinGate, zoom: 2.4 },
+        { track: 'fx', op: 'fog', t: 0, density: 0.35 },
+        lamp(0.4, 'gate_forest_cabin', 'open'),
+        cue(0.4, 'red_gate_hum'),
+      ],
+    },
+    {
+      id: '#22', at: beat(17, 3), map: 'map_forest_edge', layer: 'dark', events: [
+        theo([26, 9], 'up', 'sneak', 'dark'), felix([27, 10], 'up', 'sneak', 'dark'),
+        { track: 'actor', op: 'moveTo', t: 0, id: 'theo', path: [[28, 6]], speed: 1.6, anim: 'sneak' },
+        { track: 'actor', op: 'moveTo', t: 0, id: 'felix', path: [[29, 7]], speed: 1.6, anim: 'sneak' },
+        { track: 'camera', op: 'cut', t: 0, at: [27, 8], zoom: 1.6 },
+        { track: 'camera', op: 'pan', t: 0, to: [29, 6], dur: 2 * BT, ease: 'linear' },
+        { track: 'fx', op: 'fog', t: 0, density: 0.6, speed: 0.3 },
+        { track: 'fx', op: 'particles', t: 0, kind: 'ash', rate: 10 },
+        cue(0, 'afterimage_reel'),
+      ],
+    },
+    {
+      id: '#23', at: beat(18, 1), map: 'map_school', layer: 'dark', events: [
+        ghost('ghost', [18, 7], 'focus_left'),
+        { track: 'camera', op: 'cut', t: 0, at: [18, 6.5], zoom: 2.6 },
+        { track: 'camera', op: 'push', t: 0, zoom: 3.2, dur: BT, ease: 'in' },
+        { track: 'actor', op: 'play', t: 0.05, id: 'ghost', anim: 'chase_down' },
+        { track: 'fx', op: 'negative', t: 0.05, from: 1, to: 0, dur: 0.1 },
+        cue(0.05, 'impact_hit'),
+      ],
+    },
+    {
+      id: '#24', at: beat(18, 2), map: 'map_northridge_outskirts', layer: 'dark', events: [
+        felix([20, 15], 'left', 'run', 'dark'),
+        ghost('ghost', [22, 10], 'wander_left'), ghost('ghost2', [25, 11], 'wander_left'),
+        { track: 'camera', op: 'cut', t: 0, at: [18, 14.5], zoom: 2.0 },
+        { track: 'camera', op: 'follow', t: 0, target: 'felix', lead: [-2, 0], lerp: 0.2 },
+        { track: 'actor', op: 'moveTo', t: 0, id: 'felix', path: [add(P.faultyLamp, 1, 1)], speed: 4, anim: 'run' },
+        lamp(0.6, 'lamp_outskirts_faulty', 'on'), lamp(0.9, 'lamp_outskirts_faulty', 'off'),
+        lamp(1.1, 'lamp_outskirts_faulty', 'on'), lamp(1.6, 'lamp_outskirts_faulty', 'off'), lamp(1.8, 'lamp_outskirts_faulty', 'on'),
+        { track: 'actor', op: 'moveTo', t: 1.0, id: 'ghost', path: [add(P.faultyLamp, 2, 0)], speed: 1.6, anim: 'chase' },
+        { track: 'actor', op: 'moveTo', t: 1.2, id: 'ghost2', path: [add(P.faultyLamp, 3, -1)], speed: 1.6, anim: 'chase' },
+        cue(0, 'footsteps_run'), cue(1.6, 'riser'),
+      ],
+    },
+    // ═══ 高潮 ═══
+    {
+      // 4.4 追逐路线按地图大致位置写，调镜头时以实际碰撞为准
+      id: '#25', at: beat(19, 3), map: 'map_school', layer: 'dark', events: [
+        theo([25, 3], 'down', 'run', 'dark'),
+        ghost('ghost', [25, 0], 'chase_down'),
+        { track: 'fx', op: 'light', t: 0, id: 'theo', on: true, dir: 90 },
+        { track: 'fx', op: 'fog', t: 0, density: 0.5, color: '#5a1010' },
+        { track: 'camera', op: 'cut', t: 0, at: [25, 5.5], zoom: 2.0 },
+        { track: 'camera', op: 'follow', t: 0, target: 'theo', lead: [0, 2.5], lerp: 0.15 },
+        { track: 'actor', op: 'moveTo', t: 0, id: 'theo', path: [add(P.darkGate, 0, -1)], speed: 3.6, anim: 'run' },
+        { track: 'actor', op: 'moveTo', t: 0.3, id: 'ghost', path: [add(P.darkGate, 0, -2)], speed: 3.9, anim: 'chase' },
+        { track: 'camera', op: 'shake', t: 0, dur: 3.8, amp: 0.6, freq: 9 },
+        cue(0, 'climax_drums'), cue(0, 'afterimage_reel_loud'),
+        { track: 'camera', op: 'push', t: 3.1, zoom: 2.6, dur: 0.7, ease: 'in' },
+      ],
+    },
+    {
+      id: '#26', at: beat(21, 2), keep: true, events: [
+        { track: 'fx', op: 'cross', t: 0, to: 'real', dur: 0.55 },
+        { track: 'camera', op: 'push', t: 0, zoom: 3.2, dur: 0.55, ease: 'in' },
+        cue(0, 'cross_whoosh'),
+      ],
+    },
+    {
+      id: '#27', at: beat(21, 3), map: 'map_northridge_outskirts', layer: 'dark', events: [
+        { track: 'actor', op: 'spawn', t: 0, id: 'guardian', tex: 'spr_guardian_silhouette', at: P.guardian, layer: 'dark', alpha: 0.85 },
+        ghost('ghost', [16, 10], 'wander_right'), ghost('ghost2', [25, 11], 'wander_left'),
+        { track: 'fx', op: 'fog', t: 0, density: 0.8, speed: 0.15 },
+        { track: 'camera', op: 'cut', t: 0, at: [20, 7], zoom: 1.2 },
+        { track: 'camera', op: 'pull', t: 0, zoom: 0.9, dur: 3.2, ease: 'out' },
+        { track: 'actor', op: 'play', t: 0.6, id: 'guardian', anim: 'spr_guardian_silhouette_turn', hold: true },
+        { track: 'actor', op: 'play', t: 1.4, id: 'ghost', anim: 'focus_up' },
+        { track: 'actor', op: 'play', t: 1.4, id: 'ghost2', anim: 'focus_up' },
+        cue(0, 'sub_swell'),
+        cue(beat(23, 1) - beat(21, 3) - 0.01, 'hard_cut'),
+        { track: 'fx', op: 'fade', t: beat(23, 1) - beat(21, 3) - 0.01, to: 1 },
+      ],
+    },
+    // ═══ logo ═══
+    {
+      // TODO(引擎)：标题场景（M1 片基 + 显影标题）。先用黑底 + 大字卡近似
+      id: '#28', at: beat(23, 1), map: 'map_backroom', layer: 'real', events: [
+        { track: 'fx', op: 'fade', t: 0, to: 1 },
+        cue(0, 'logo_impact'), cue(0.05, 'shutter'),
+        { track: 'ui', op: 'card', t: 0, text: '雾松镇', sub: '第一章：没有主持人的周六', size: 180, dur: beat(25, 3) - beat(23, 1) },
+      ],
+    },
+    // ═══ 敲门结尾 ═══
+    {
+      id: '#29', at: beat(25, 3), map: 'map_backroom', layer: 'real', tod: 'night', events: [
+        lamp(0, 'lamp_backroom_ceiling', 'on'),
+        theo(add(P.poolTable, 0, 2), 'up'), june(add(P.poolTable, 2, 1), 'left'), felix(add(P.poolTable, -2, 1), 'right'),
+        { track: 'camera', op: 'cut', t: 0, at: [7, 8], zoom: 1.8 },
+        cue(0, 'clock_tick'),
+      ],
+    },
+    {
+      // 需美术：三人 startle
+      id: '#30', at: beat(26, 1), keep: true, events: [
+        cue(0, 'knock'),
+        { track: 'actor', op: 'play', t: 0, id: 'theo', anim: 'startle', hold: true },
+        { track: 'actor', op: 'play', t: 0, id: 'june', anim: 'startle', hold: true },
+        { track: 'actor', op: 'play', t: 0, id: 'felix', anim: 'startle', hold: true },
+        cue(BT, 'knock'),
+        { track: 'camera', op: 'cut', t: BT, at: [6, 9], zoom: 2.2 },
+        cue(2 * BT, 'knock'),
+        { track: 'camera', op: 'cut', t: 2 * BT, at: add(P.backDoor, 0, -1), zoom: 2.6 },
+      ],
+    },
+    {
+      // 雷恩只露黄雨衣背影：后门在下墙，她站在门外朝上（面向屋里），镜头从上方只看到雨衣背面和兜帽；不露脸、不说话
+      id: '#31', at: beat(26, 4), keep: true, events: [
+        lamp(0, 'door_backroom_back', 'open'),
+        { track: 'actor', op: 'spawn', t: 0, id: 'wren', char: 'char_wren', at: add(P.backDoor, 0, 1), face: 'up' },
+        { track: 'fx', op: 'rain', t: 0, intensity: 0.8 },
+        { track: 'camera', op: 'push', t: 0, zoom: 3.0, dur: BT * 2, ease: 'out' },
+        cue(0, 'door_open_rain'),
+        { track: 'fx', op: 'fade', t: beat(27, 2) - beat(26, 4) - 0.01, to: 1 },
+      ],
+    },
+    // ═══ CTA ═══
+    {
+      // TODO(引擎)：标题场景（M1 片基压暗）。网址未定，占位
+      id: '#32', at: beat(27, 2), map: 'map_backroom', layer: 'real', events: [
+        { track: 'fx', op: 'fade', t: 0, to: 1 },
+        cue(0, 'riff_last'), cue(1.6, 'film_runout'),
+        { track: 'ui', op: 'card', t: 0, text: '第一章 · 网页免费试玩', sub: '（试玩网址）', size: 90, dur: 60 - beat(27, 2) },
+      ],
+    },
+  ],
+};

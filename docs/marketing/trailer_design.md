@@ -588,3 +588,16 @@ M1–M6 全部完成。出图用本机 `img-gen`（1536×1024 / 1024×1536），
 - 时间轴里引用的物件 ID 大多取自地图（`photo_spot_soda_sign`、`inspect_darkroom_trays`、`inspect_darkroom_sink`、`gate_school_darkroom`、`hide_school_locker_1/2`、`pebbles_school_dark_hall`、`door_backroom_back`、`lamp_backroom_ceiling`、`spawn_forest_june_guard`、`obj_cabin_hook`、`gate_forest_cabin`、`hide_outskirts_bush`、`lamp_outskirts_faulty`、`spawn_guardian_silhouette`、`inspect_main_street_police`）；暗房红色安全灯在学校地图里**没有灯物件**，时间轴改用新加的 `fx.safelight`（复用序章暗房的红灯效果），由引擎实现。
 - 学校暗面走廊、4.4 追逐路线、暗面松林里的格子坐标是按地图大致位置写的，调镜头时以实际碰撞为准再改。
 - 引擎实现时把 `checkTimeline()` 接进单测。
+
+### 11.9 时间轴改用引擎格式（2026-12-05）
+
+程序会话的引擎第一版（`claude/trailer-engine` 8474abb）自己定了时间轴格式（`src/dev/trailer/types.ts`，引擎归它）。我已把它合进 `claude/marketing-trailer`，`types.ts` 用引擎版，11.8 的旧格式作废；`timeline_main.ts` / `timeline_vertical.ts` 按新格式重写（镜头用绝对 `at`、事件 `track` + `op`、格坐标 `[x, y]`、`beat(小节, 拍)`），内容和 11.2 / 11.3 / 11.8 一致。文件分别导出 `timeline` 和 `vertical`。
+
+- 检查：`npx tsc --noEmit` 通过；`src/tests/trailer_timeline.test.ts` 检查镜头排序、事件不越界。
+- cue 表草稿：`docs/marketing/trailer_cues_draft.json`（A 版 32 镜头、B 版 17 镜头），格式同引擎的 `trailer_cues.json`，多了 `bar` / `beat`。重新导出：`node_modules/.bin/esbuild src/dev/trailer/export_cues.ts --bundle --platform=node --format=esm --outfile=<临时目录>/export_cues.mjs`，再 `node <临时目录>/export_cues.mjs > docs/marketing/trailer_cues_draft.json`。正式渲染以 `render_engine.py` 输出的为准。
+
+**请引擎补的效果**（时间轴里标了 `TODO(引擎)`，现在用近似写法）
+1. **暗房红色安全灯**（#4、#5、V2）：学校地图里没有灯物件，现在用 `tod: 'night'` + `darkness` 近似；希望 `fx light` 加一个 `tint`（如 `#ff3020`），或者复用序章暗房的红灯效果。
+2. **标题场景**（#28 logo、#32 CTA、V6、V8）：M1 / M1-V 片基做背景，标题从负片显影；现在用黑屏 + 大字卡近似。
+3. **弹弓石子轨迹**（#15）、**声波环**（#20）、**标记框 + 虚线巡逻路线**（#17）：游戏里都有现成画法，希望各给一个 fx op。
+4. 物件状态：`hide_school_locker_1` 的 `open` / `closed` 要等美术的储物柜状态图；`gate_forest_cabin` 用 `open` 表示红光门亮起，`lamp_outskirts_faulty` 用连续 `on` / `off` 做闪烁，请确认引擎按这些状态名处理。

@@ -10,6 +10,8 @@ export class Lighting {
   private rt: Phaser.GameObjects.RenderTexture;
   private g: Phaser.GameObjects.Graphics;
   readonly glow: Phaser.GameObjects.Graphics;
+  /** 当前遮罩对应的镜头倍数和画布尺寸（平时恒为 ZOOM、CANVAS_W×CANVAS_H；预告片模式会推拉镜头、换竖屏画布） */
+  private fit = { z: ZOOM, w: CANVAS_W, h: CANVAS_H };
 
   /** 遮罩按画布分辨率画（光照边缘平滑），再缩回 1/ZOOM 摆进屏幕空间 */
   constructor(private scene: Phaser.Scene) {
@@ -22,6 +24,8 @@ export class Lighting {
   draw(alpha: number, tint: number, shapes: LightShape[], red: { x: number; y: number; r: number }[]): void {
     const cam = this.scene.cameras.main;
     const ox = cam.worldView.x, oy = cam.worldView.y;
+    const Z = cam.zoom;
+    this.refit(Z, cam.width, cam.height);
     this.rt.clear();
     this.glow.clear();
     for (const c of red) {
@@ -36,14 +40,14 @@ export class Lighting {
     for (const s of shapes) {
       const k = s.strength ?? 1;
       if (s.kind === 'circle' && s.r) {
-        const x = (s.x - ox) * ZOOM, y = (s.y - oy) * ZOOM, R = s.r * ZOOM;
+        const x = (s.x - ox) * Z, y = (s.y - oy) * Z, R = s.r * Z;
         if (s.soft !== false) {
           g.fillStyle(0xffffff, 0.35 * k).fillCircle(x, y, R);
           g.fillStyle(0xffffff, 0.35 * k).fillCircle(x, y, R * 0.8);
           g.fillStyle(0xffffff, 0.6 * k).fillCircle(x, y, R * 0.55);
         } else g.fillStyle(0xffffff, k).fillCircle(x, y, R);
       } else if (s.kind === 'poly' && s.pts && s.pts.length > 2) {
-        const pts = s.pts.map((p) => new Phaser.Math.Vector2((p.x - ox) * ZOOM, (p.y - oy) * ZOOM));
+        const pts = s.pts.map((p) => new Phaser.Math.Vector2((p.x - ox) * Z, (p.y - oy) * Z));
         g.fillStyle(0xffffff, 0.55 * k).fillPoints(pts, true);
         // 内层更亮：向原点收缩 70%
         const o = pts[0];
@@ -52,6 +56,15 @@ export class Lighting {
       }
     }
     this.rt.erase(g, 0, 0);
+  }
+
+  /** 镜头倍数或画布尺寸变了：遮罩按新画布尺寸重建，摆到 scrollFactor 0 时正好铺满画布的位置（同 SCREEN_OX 的推导） */
+  private refit(z: number, w: number, h: number): void {
+    const f = this.fit;
+    if (f.z === z && f.w === w && f.h === h) return;
+    if (f.w !== w || f.h !== h) this.rt.resize(w, h);
+    this.fit = { z, w, h };
+    this.rt.setPosition((w / 2) * (1 - 1 / z), (h / 2) * (1 - 1 / z)).setScale(1 / z);
   }
 
   destroy(): void { this.rt.destroy(); this.g.destroy(); this.glow.destroy(); }

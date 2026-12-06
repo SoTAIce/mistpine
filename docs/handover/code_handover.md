@@ -723,3 +723,17 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 ## 云端程序会话 · 暗面电话亭静音不晃（2026-12-04 01:10 PST，用户裁决）
 - 来电响铃期间进暗面：暗面电话亭（布景）一律显示静止的 `_dark` idle 图（`inspectStateName`），铃声只在现实层、200 px 内响（`boothRingAudible`）。现实层照旧 ring_a / ring_b 交替 + 铃声 + "!"。物件状态本身仍是 ring，回到现实层继续响，接听规则不变。
 - 实测（生产构建 + Playwright，按 1000 Hz 铃声振荡器计数）：现实层有铃声、两帧交替；暗面 6 s 内铃声 0 次、贴图始终 `st_inspect_main_street_phone_booth_idle_dark`。测试 180 项、tsc、build 通过。
+
+## 程序会话 · 预告片引擎模式第一版（2026-12-05 PST，分支 `claude/trailer-engine`，不合 main）
+按 `docs/marketing/trailer_design.md` §11.4 实现，演示时间轴（钩子 #1–3，5.6 秒）横竖两版都已逐帧导出成功。
+- **入口**：`?trailer=main` / `?trailer=vertical`（`&tl=<名>` 指定 `src/dev/trailer/timeline_<名>.ts`，`&capture=1` 逐帧导出）。`src/ui/trailer_flag.ts` 只读参数；`src/dev/trailer/` 由 main.ts 懒加载（构建里是独立分块，正常游戏不加载）。自动带录制模式（`recRequested` 认 `trailer`）。
+- **对游戏代码的改动（不带 ?trailer 时行为不变）**：
+  - `GameScene.trailer`：平时 null；预告片模式下 `update` 整个交给 `director.tick`（不读输入、不跑叠影 AI / 剧情 / 提示 / 跟随），再照常 `render`；`render` 里多一个光照钩子（熄灯、改黑暗度）。
+  - `Lighting`：遮罩按 `cam.zoom` 和镜头尺寸重新摆放（平时恒为 ZOOM、1920×1080，结果和原来一样），所以预告片能推拉镜头、用竖屏画布。
+  - `Member.animOverride / animHold`、`Monster.animOverride / alphaOverride`：强制播动画（平时 null）。录制模式下不画当前角色头顶的白条。
+  - main.ts：`?trailer` 时 `Math.random` 和 Phaser RND 换成种子 1984、`preserveDrawingBuffer`、竖版画布 1080×1920；`applyZoom` 改读 `game.scale` 尺寸（平时相同）。
+  - 预告片模式里摘掉的副作用（在 `src/dev/trailer/index.ts` 里覆盖，不改游戏文件）：自动存档 `setCheckpoint`、剧情导演 `onMapLoaded/onFlag/onClue`、`GameAudio` 的 POST_UPDATE 轮询。
+- **定步长**：`game.loop.sleep()` 后每帧 `game.step(t, 1000/30)`；director 只按帧号计时，补间不用 Phaser tween；字卡 / 对白框的淡入和打字由 director 每帧写进 DOM（不用 CSS 动画）。
+- **时间轴格式**：`src/dev/trailer/types.ts`（镜头 `at` 绝对秒、事件 `t` 相对镜头、位置用格坐标、`beat(小节, 拍)`）。五类轨道：actor spawn/moveTo/face/play/hide/fade；camera cut/push/pull/follow/pan/shake；fx flash/fade/negative/cross/light/fog/rain/particles/snapshot/grain/vignette/object；ui card/dialogue/closeup/viewfinder（arcade/dial/clueboard/d20 类型已定义，引擎待做）；cue。
+- **导出**：`npm run build` 后 `python tools/trailer_video/render_engine.py --mode main|vertical [--tl demo] [--gpu] [--frames A:B] [--audio x.wav] [--check N]`。自己起 vite preview + Playwright 的 Chromium（CDP），每帧截 PNG，写 `trailer_cues.json`，ffmpeg（imageio-ffmpeg）编 H.264 9 Mbps。默认 SwiftShader 软件渲染约 2.4 帧/秒（逐像素可复现，`--check` 已验证），`--gpu` 快很多。输出在 `out/`（已 gitignore）。
+- 测试 188 项、tsc、build 通过。
