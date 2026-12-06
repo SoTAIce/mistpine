@@ -9,7 +9,7 @@ REPO = 'D:/tries/strange_things-trailer'
 CU = f'{REPO}/public/assets/closeups'
 AS = f'{REPO}/docs/marketing/assets'
 AU = f'{REPO}/art/marketing/audio'
-OUT = f'{REPO}/docs/marketing/video'
+OUT = f'{REPO}/art/marketing/video'
 FPS = 30
 FONT_SERIF = 'C:/Windows/Fonts/NotoSerifSC-VF.ttf'
 FONT_TITLE = 'C:/Windows/Fonts/STXINGKA.TTF'
@@ -180,7 +180,7 @@ def shots_main():
         k = 1.0 + 0.04 * max(0, 1 - ((t % 0.5) / 0.12))  # 每下敲门一个微推
         return zoom(img(f'{AS}/trailer_back_door_knob.png'), 1.08 * k, 0.55, 0.55)
     add(52.0, 1.5, s23)
-    add(53.5, 2.5, lambda t, f: zoom(img(f'{AS}/trailer_wren_doorway.png'), 1.0 + 0.05 * t / 2.5, 0.53, 0.5), ('"你们是在找以斯拉·格雷吗？"', 0.4, 2.1))
+    add(53.5, 2.5, lambda t, f: zoom(img(f'{AS}/trailer_wren_doorway.png'), 1.4 + 0.05 * t / 2.5, 0.52, 0.40), ('"你们是在找以斯拉·格雷吗？"', 0.4, 2.1))
     def s25(t, f):
         bg = img(f'{AS}/trailer_title_bg.png')
         im = zoom(bg, 1.02 + 0.02 * t / 2)

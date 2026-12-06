@@ -319,3 +319,5 @@ M1–M6 全部完成。出图用本机 `img-gen`（1536×1024 / 1024×1536），
 5. **剪辑**：A 版 → B 版 → C 版贴片。
 
 1、2、3 互不依赖，可以同时开。
+- 更新：成片移到 `art/marketing/video/`。M6（雷恩门口）在 60 秒版里放大 1.4 倍、居中女孩，左边街机屏幕上的像素小外星人不入画；竖版本来就是居中竖裁，也不入画。主街背景橱窗的图案仍在 #1–#3 里，待定。
+- 重做：录屏帧放 `tools/trailer_video/out/r*/`（不入库），用 `cdp.py` + `helpers.js` 录（命令见文件头），`python tools/trailer_video/compose.py main|vertical` 合成，之后用 ffmpeg `-b:v 9M` 再压一遍控制体积。
