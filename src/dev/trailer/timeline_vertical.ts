@@ -41,7 +41,7 @@ const shots: Shot[] = [
     id: 'V2a', start: at(2, 3), end: at(3, 3), map: 'map_school', layer: 'layer_real', reset: true,
     note: '显影盘里浮出暗面照片',
     events: [
-      { t: 0, do: { op: 'lamp', obj: 'lamp_school_darkroom_safelight', state: 'on' } },
+      { t: 0, do: { op: 'safelight', on: true } },
       { t: 0, do: { op: 'cut', at: { obj: 'inspect_darkroom_trays' }, zoom: 2.8 } },
       { t: 0, do: { op: 'photoDevelop', key: 'hook_real', at: { obj: 'inspect_darkroom_trays' }, dur: 1.8 } },
       { t: 0, do: { op: 'cue', name: 'developer_liquid' } },

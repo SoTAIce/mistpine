@@ -585,6 +585,6 @@ M1–M6 全部完成。出图用本机 `img-gen`（1536×1024 / 1024×1536），
   重新导出：`node_modules/.bin/esbuild src/dev/trailer/export_cues.ts --bundle --platform=node --format=esm --outfile=<临时目录>/export_cues.mjs`，再 `node <临时目录>/export_cues.mjs > docs/marketing/trailer_cues_draft.json`。
 
 **给程序会话的待核对项**
-- 时间轴里引用的物件 ID 大多取自地图（`photo_spot_soda_sign`、`inspect_darkroom_trays`、`inspect_darkroom_sink`、`gate_school_darkroom`、`hide_school_locker_1/2`、`pebbles_school_dark_hall`、`door_backroom_back`、`lamp_backroom_ceiling`、`spawn_forest_june_guard`、`obj_cabin_hook`、`gate_forest_cabin`、`hide_outskirts_bush`、`lamp_outskirts_faulty`、`spawn_guardian_silhouette`、`inspect_main_street_police`）；**`lamp_school_darkroom_safelight` 是猜的**，实现时换成学校地图里暗房安全灯的真实 ID。
+- 时间轴里引用的物件 ID 大多取自地图（`photo_spot_soda_sign`、`inspect_darkroom_trays`、`inspect_darkroom_sink`、`gate_school_darkroom`、`hide_school_locker_1/2`、`pebbles_school_dark_hall`、`door_backroom_back`、`lamp_backroom_ceiling`、`spawn_forest_june_guard`、`obj_cabin_hook`、`gate_forest_cabin`、`hide_outskirts_bush`、`lamp_outskirts_faulty`、`spawn_guardian_silhouette`、`inspect_main_street_police`）；暗房红色安全灯在学校地图里**没有灯物件**，时间轴改用新加的 `fx.safelight`（复用序章暗房的红灯效果），由引擎实现。
 - 学校暗面走廊、4.4 追逐路线、暗面松林里的格子坐标是按地图大致位置写的，调镜头时以实际碰撞为准再改。
 - 引擎实现时把 `checkTimeline()` 接进单测。

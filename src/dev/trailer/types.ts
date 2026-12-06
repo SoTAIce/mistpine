@@ -49,6 +49,7 @@ export type FxOp =
   | { op: 'layer'; layer: Layer } // 立即换层（不带过场）
   | { op: 'light'; id: ActorId; on: boolean; cone?: 'normal' | 'focus' }
   | { op: 'lamp'; obj: string; state: 'on' | 'off' | 'broken' | 'flicker' }
+  | { op: 'safelight'; on: boolean } // 暗房红色安全灯（学校地图里没有灯物件，用序章暗房的红灯效果）
   | { op: 'state'; obj: string; state: string } // 物件状态图，如门 open / closed
   | { op: 'fog'; density: number /* 0–1 */; speed?: number }
   | { op: 'rain'; intensity: number /* 0 = 关 */ }

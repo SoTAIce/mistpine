@@ -56,7 +56,7 @@ const shots: Shot[] = [
     id: 'A04', start: at(3, 3), end: at(4, 4), map: 'map_school', layer: 'layer_real', reset: true,
     note: '暗房红灯，显影盘里浮出 A03 的暗面画面',
     events: [
-      { t: 0, do: { op: 'lamp', obj: 'lamp_school_darkroom_safelight', state: 'on' } },
+      { t: 0, do: { op: 'safelight', on: true } },
       { t: 0, do: { op: 'spawn', id: THEO, at: { obj: 'inspect_darkroom_trays', dy: 1 }, face: 'up', anim: 'interact' } },
       { t: 0, do: { op: 'cut', at: { obj: 'inspect_darkroom_trays' }, zoom: 2.4 } },
       { t: 0, do: { op: 'push', zoom: 2.8, dur: 2.7, ease: 'out' } },
