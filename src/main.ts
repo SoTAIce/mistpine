@@ -5,6 +5,7 @@ import { fetchManifest } from './assets/manifest';
 import { DATA, validateData } from './data';
 import { debugAllowed } from './ui/debug';
 import { hideLoading, setLoadLabel } from './ui/loading';
+import { initRecMode } from './ui/rec_mode';
 
 import { CANVAS_H, CANVAS_W, VIEW_H, VIEW_W } from './core/units';
 export { VIEW_W, VIEW_H };
@@ -50,6 +51,7 @@ async function start(): Promise<void> {
   });
   (window as unknown as { game: Phaser.Game }).game = game;
   // 测试工具和 F1 调试面板同一规则：只在开发模式或网址带 ?debug 时加载（正式部署默认不暴露）
+  initRecMode();
   if (debugAllowed()) void import('./dev/testkit').then((m) => m.installTestkit(game));
   applyZoom(game);
   window.addEventListener('resize', () => applyZoom(game));

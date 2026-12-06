@@ -44,6 +44,7 @@ import { Minimap } from '../ui/minimap';
 import { TouchControls, type TouchMode } from '../ui/touch';
 import { activeObjective, allEdges, allParsed, currentTarget, displayName, guidePoint, mainFirst, overviewLayout, sideObjectives } from '../game/guide_runtime';
 import { arrowPlacement } from '../world/guide';
+import { recMode } from '../ui/rec_mode';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
 import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
@@ -1095,6 +1096,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   // ── 调查点分级与互动提示（GDD #64，interactions_design §2） ──
   /** 这个调查点现在要不要画"!" */
   inspectBang(o: WObj): boolean {
+    if (recMode.on) return false; // 录制模式：不画"!"
     const p = o.def.props;
     if (String(o.s.state ?? '').startsWith('ring')) return this.hintMode !== 'minimal'; // D8 来电：唯一一次电话亭上有"!"
     const t = currentTarget(this.state.d.objectives.active, this.objDone);
@@ -1963,7 +1965,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   /** 目标指引箭头（GDD §11 #46）：屏幕边缘指向目标；目标在别的地图时指向出口；靠近后消失 */
   private drawGuideArrow(g: Phaser.GameObjects.Graphics): void {
-    if (!this.guideOn || !this.world || this.cutscene > 0 || this.cameraUp || this.aim || this.transitioning) return;
+    if (!this.guideOn || recMode.on || !this.world || this.cutscene > 0 || this.cameraUp || this.aim || this.transitioning) return;
     const t = currentTarget(this.state.d.objectives.active, this.objDone);
     const gp = guidePoint(this.world.id, t, (f) => this.state.hasFlag(f));
     if (!gp) return;
@@ -2365,13 +2367,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       g.lineStyle(3, 0xffd84a, 1).beginPath().arc(a.x, a.y - a.height - px(6), px(5), -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2).strokePath();
     }
     // O/G 走近浮淡光点（GDD #64）
-    if (!this.aim) for (const id of this.glowNear) {
+    if (!this.aim && !recMode.on) for (const id of this.glowNear) {
       const o = w.obj(id);
       if (!o || o === this.candidate?.o) continue;
       const al = glowAlpha(Math.hypot(o.def.x - a.x, o.def.y - a.y), this.now);
       if (al > 0.01) g.fillStyle(0xffffff, al).fillCircle(o.def.x, o.def.y - px(10), px(1.5)).fillStyle(0xffffff, al * 0.35).fillCircle(o.def.x, o.def.y - px(10), px(3));
     }
-    if (this.candidate && !this.aim && !a.hidden) {
+    if (this.candidate && !this.aim && !a.hidden && !recMode.on) {
       const o = this.candidate.o;
       g.fillStyle(0xffd84a, 1).fillTriangle(o.def.x - px(2), o.def.y - px(13), o.def.x + px(2), o.def.y - px(13), o.def.x, o.def.y - px(10));
     }
