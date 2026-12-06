@@ -137,10 +137,12 @@ export const vertical: Timeline = {
     },
     {
       id: 'V5e', at: beat(8, 1), map: 'map_school', layer: 'dark', events: [
-        obj(0, 'hide_school_locker_1', 'open'),
+        // 柜子没有状态贴图映射：用 tex 演员换图（锚点底边中点，柜子图锚点 0.5,0.75，所以 y 往下挪 0.5 格）
+        { track: 'actor', op: 'spawn', t: 0, id: 'locker_open', tex: 'st_hide_school_locker_open_dark', at: [3, 11.5], layer: 'dark' },
         ghost('ghost', [5, 12], 'focus_left'),
         { track: 'camera', op: 'cut', t: 0, at: add(P.locker2, 0, -1), zoom: 3.0 },
-        obj(0.1, 'hide_school_locker_1', 'closed'),
+        { track: 'actor', op: 'hide', t: 0.1, id: 'locker_open' },
+        { track: 'actor', op: 'spawn', t: 0.1, id: 'locker_closed', tex: 'st_hide_school_locker_closed_dark', at: [3, 11.5], layer: 'dark' },
         cue(0.1, 'locker_slam'),
         { track: 'actor', op: 'moveTo', t: 0.2, id: 'ghost', path: [[3.6, 13]], speed: 1.5, anim: 'focus' },
       ],

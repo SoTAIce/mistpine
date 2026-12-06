@@ -601,3 +601,5 @@ M1–M6 全部完成。出图用本机 `img-gen`（1536×1024 / 1024×1536），
 2. **标题场景**（#28 logo、#32 CTA、V6、V8）：M1 / M1-V 片基做背景，标题从负片显影；现在用黑屏 + 大字卡近似。
 3. **弹弓石子轨迹**（#15）、**声波环**（#20）、**标记框 + 虚线巡逻路线**（#17）：游戏里都有现成画法，希望各给一个 fx op。
 4. 物件状态：`hide_school_locker_1` 的 `open` / `closed` 要等美术的储物柜状态图；`gate_forest_cabin` 用 `open` 表示红光门亮起，`lamp_outskirts_faulty` 用连续 `on` / `off` 做闪烁，请确认引擎按这些状态名处理。
+
+**引擎回复（2026-12-05）**：`gate_forest_cabin` 的 open / unstable 发红光，closed 不发；`lamp_outskirts_faulty` 用 on / off 来回切做闪烁（目前光照会变、贴图不一定换，引擎补的时候一起修）。储物柜没有状态贴图映射，#19 / V5e 已改用 tex 演员 `st_hide_school_locker_open_dark` / `_closed_dark` 换图（y 下移 0.5 格对锚点，等引擎给 spawn 加 origin 后再改回）。aim、startle 帧已到；西奥朝下的 photo 暂时是旧帧。§11.9 的效果等引擎额度重置后补，字段会先发来确认。
