@@ -1,0 +1,121 @@
+// 预告片时间轴的类型（docs/marketing/trailer_design.md §11.4）。引擎（director.ts）归程序会话，时间轴数据（timeline_*.ts）归宣传会话。
+// 改格式时先改这里，再通知宣传会话。
+//
+// 约定：
+// - 时间一律用秒。镜头的 at 是绝对时间；镜头里每个事件的 t 是相对镜头开始的秒数。按节拍写可以用 beat(小节, 拍)。
+// - 位置一律用格坐标 [x, y]（可以带小数），换算成世界像素是格子中心：(x + 0.5) × 16。
+// - 镜头倍数 zoom 相对游戏正常视野：1 = 正常（横版约 20×11 格），2 = 视野一半。竖版画布每格像素数和横版一样，所以 1 倍时视野约 11×20 格。
+// - 层写 'real' / 'dark'。
+// - 渲染按 fps（默认 30）逐帧走，帧号 = round(秒 × fps)。
+
+export type Sec = number;
+export type TilePt = [number, number];
+export type Layer = 'real' | 'dark';
+export type Facing = 'down' | 'up' | 'left' | 'right';
+export type Ease = 'linear' | 'in' | 'out' | 'inOut';
+
+/** 节拍 → 秒（BPM 110，一拍 0.545 秒）。beat(12, 1) = 第 12 小节第 1 拍 = 24.0 秒 */
+export const BPM = 110;
+export function beat(bar: number, b = 1, bpm = BPM): Sec {
+  return Math.round(((bar - 1) * 4 + (b - 1)) * (60 / bpm) * 1000) / 1000;
+}
+
+export interface Timeline {
+  id: string;
+  /** landscape = 1920×1080；vertical = 1080×1920（网址要配 ?trailer=vertical） */
+  canvas: 'landscape' | 'vertical';
+  fps?: number;
+  bpm?: number;
+  /** 总长（秒），到这里停止 */
+  duration: Sec;
+  /** 胶片颗粒 / 暗角的默认强度（0–1），镜头里可以用 fx grain / vignette 改 */
+  grain?: number;
+  vignette?: number;
+  shots: Shot[];
+}
+
+export interface Shot {
+  /** 分镜编号，如 '#1'、'V3' */
+  id: string;
+  /** 绝对开始时间（秒）。镜头之间是硬切 */
+  at: Sec;
+  /** 换图：载入这张地图（不写就沿用上一个镜头的地图） */
+  map?: string;
+  /** 视图层；换层是硬切（要过场用 fx cross） */
+  layer?: Layer;
+  /** 时间段覆盖（'day' | 'dusk' | 'night' …，同地图的 timeOfDay） */
+  tod?: string;
+  /** true：保留上一镜头的演员、镜头、特效（同一场景连续镜头）。默认 false：切镜头时清空演员和特效，镜头复位 */
+  keep?: boolean;
+  /** 本镜头的事件，t 相对镜头开始 */
+  events: Ev[];
+}
+
+// ─────────────── actor ───────────────
+/** 演员三类：char = 游戏里的队员（有走跑动画、手电和光照）；monster = 叠影；tex = 任意贴图（剪影、道具、截图贴图） */
+export interface ActorSpawn { track: 'actor'; op: 'spawn'; t: Sec; id: string; char?: string; monster?: string; tex?: string; at: TilePt; layer?: Layer; face?: Facing; anim?: string; alpha?: number; scale?: number; frame?: number | string; depth?: number }
+/** 沿路径走：dur 或 speed（格/秒）给一个；anim = walk | run | sneak | ride | 其他动画名 */
+export interface ActorMove { track: 'actor'; op: 'moveTo'; t: Sec; id: string; path: TilePt[]; dur?: Sec; speed?: number; anim?: string; ease?: Ease; /** 走完后的朝向（默认保持最后一段的方向） */ face?: Facing }
+export interface ActorFace { track: 'actor'; op: 'face'; t: Sec; id: string; dir: Facing }
+/** 播一个动画（队员：'photo'、'interact'、'mark'… 自动接朝向；叠影：'focus_down' 这样的全名；贴图：动画 key）。anim=null 恢复自动。hold：停在最后一帧 */
+export interface ActorPlay { track: 'actor'; op: 'play'; t: Sec; id: string; anim: string | null; hold?: boolean }
+export interface ActorHide { track: 'actor'; op: 'hide'; t: Sec; id: string }
+/** 淡入淡出（透明度补间） */
+export interface ActorFade { track: 'actor'; op: 'fade'; t: Sec; id: string; to: number; dur: Sec }
+export type ActorEv = ActorSpawn | ActorMove | ActorFace | ActorPlay | ActorHide | ActorFade;
+
+// ─────────────── camera ───────────────
+export interface CamCut { track: 'camera'; op: 'cut'; t: Sec; at: TilePt; zoom: number }
+/** push / pull：倍数补间，可同时移到 to */
+export interface CamPush { track: 'camera'; op: 'push' | 'pull'; t: Sec; zoom: number; dur: Sec; to?: TilePt; ease?: Ease }
+/** 跟拍：lead 是镜头相对目标的偏移（格），lerp 是每帧追赶比例（默认 0.15，1 = 锁死） */
+export interface CamFollow { track: 'camera'; op: 'follow'; t: Sec; target: string; lead?: TilePt; lerp?: number }
+export interface CamPan { track: 'camera'; op: 'pan'; t: Sec; to: TilePt; dur: Sec; ease?: Ease }
+/** 抖动：amp 是世界像素振幅；freq 次/秒 */
+export interface CamShake { track: 'camera'; op: 'shake'; t: Sec; dur: Sec; amp?: number; freq?: number }
+export type CameraEv = CamCut | CamPush | CamFollow | CamPan | CamShake;
+
+// ─────────────── fx ───────────────
+/** 闪：整屏盖成 color，在 dur 里退掉（白闪 3 帧 = dur 0.1） */
+export interface FxFlash { track: 'fx'; op: 'flash'; t: Sec; dur: Sec; color?: string; hold?: Sec }
+/** 整屏颜色遮罩补间（切黑 / 淡入）：to = 0–1 */
+export interface FxFade { track: 'fx'; op: 'fade'; t: Sec; to: number; dur?: Sec; color?: string }
+/** 负片程度补间：from → to（1 = 全负片）。显影 = from 1 to 0 */
+export interface FxNegative { track: 'fx'; op: 'negative'; t: Sec; from: number; to: number; dur: Sec; ease?: Ease }
+/** 游戏现成的穿越过场（底片曝光），中点换层 */
+export interface FxCross { track: 'fx'; op: 'cross'; t: Sec; to: Layer; dur?: Sec }
+/** 光：id 的手电开关 / 聚光 / 方向（度，0 = 向右，90 = 向下）；blackout = 本层全黑只剩叠影头上的白点 */
+export interface FxLight { track: 'fx'; op: 'light'; t: Sec; id?: string; on?: boolean; focus?: boolean; dir?: number; blackout?: boolean; darkness?: number | null; ambient?: boolean }
+/** 雾：density 0–1，speed 格/秒（水平飘），dur 是渐变时间 */
+export interface FxFog { track: 'fx'; op: 'fog'; t: Sec; density: number; speed?: number; dur?: Sec; color?: string }
+export interface FxRain { track: 'fx'; op: 'rain'; t: Sec; intensity: number }
+/** 粒子：leaves 落叶、ash 灰絮、dust 灰尘、embers 火星。rate 每秒个数（0 = 停） */
+export interface FxParticles { track: 'fx'; op: 'particles'; t: Sec; kind: 'leaves' | 'ash' | 'dust' | 'embers'; rate: number }
+/** 截当前画面存成贴图 key，之后可以当 actor 的 tex 用（#4 显影盘里的相纸） */
+export interface FxSnapshot { track: 'fx'; op: 'snapshot'; t: Sec; key: string }
+export interface FxGrain { track: 'fx'; op: 'grain'; t: Sec; amount: number }
+export interface FxVignette { track: 'fx'; op: 'vignette'; t: Sec; amount: number }
+/** 改地图物件的状态（如红光点 gate 设 'closed' 不发红光，灯 'on' / 'off'） */
+export interface FxObject { track: 'fx'; op: 'object'; t: Sec; id: string; state: string }
+export type FxEv = FxObject | FxFlash | FxFade | FxNegative | FxCross | FxLight | FxFog | FxRain | FxParticles | FxSnapshot | FxGrain | FxVignette;
+
+// ─────────────── ui ───────────────
+/** 字卡：居中大字（约 110 px），pos=top 时在上三分之一（竖版） */
+export interface UiCard { track: 'ui'; op: 'card'; t: Sec; text: string; dur: Sec; pos?: 'center' | 'top' | 'bottom'; size?: number; sub?: string }
+/** 对白框：逐字打出（cps 字/秒，默认按 dur 的 60% 打完） */
+export interface UiDialogue { track: 'ui'; op: 'dialogue'; t: Sec; speaker: string; text: string; dur: Sec; cps?: number }
+export interface UiCloseup { track: 'ui'; op: 'closeup'; t: Sec; id: string; dur: Sec }
+/** 相机取景框四角（游戏的拍照 UI） */
+export interface UiViewfinder { track: 'ui'; op: 'viewfinder'; t: Sec; on: boolean; at?: TilePt }
+/** 打开游戏界面并喂脚本输入（第二批实现）：arcade 街机、dial 拨号、clueboard 线索板、d20 检定 */
+export interface UiGame { track: 'ui'; op: 'arcade' | 'dial' | 'clueboard' | 'd20'; t: Sec; dur: Sec; input?: string[]; digits?: string; value?: number }
+export type UiEv = UiCard | UiDialogue | UiCloseup | UiViewfinder | UiGame;
+
+// ─────────────── cue ───────────────
+/** 音效点：渲染时把帧号写进 trailer_cues.json */
+export interface CueEv { track: 'cue'; t: Sec; name: string }
+
+export type Ev = ActorEv | CameraEv | FxEv | UiEv | CueEv;
+
+/** trailer_cues.json 的格式 */
+export interface CueSheet { timeline: string; fps: number; frames: number; cues: { name: string; shot: string; frame: number; sec: number }[] }

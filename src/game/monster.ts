@@ -31,6 +31,9 @@ export class Monster {
   harmless = false;
   litTime = 0;
   foot: FootBox;
+  /** 预告片模式：强制播的动画名（如 'focus_down'、'listen_down'），null = 按 AI 状态自动选；alpha 同理 */
+  animOverride: string | null = null;
+  alphaOverride: number | null = null;
 
   constructor(scene: Phaser.Scene, readonly id: string, def: MonsterDef, start: Pt, patrol: Pt[], startState: AIState) {
     this.brain = new AfterimageBrain(id, def, start, patrol, startState);
@@ -65,11 +68,12 @@ export class Monster {
     const st = this.state;
     const name = st === 'STUNNED' ? 'stun_down' : st === 'ALERT' && b.focus > 0 ? 'focus_down' : st === 'EDGE_WAIT' ? 'listen_down'
       : st === 'CHASE' || st === 'SCRIPTED_CHASE' ? `chase_${dir}` : `wander_${dir}`;
-    const anim = `${this.body.texture.key}_${name}`;
+    const anim = `${this.body.texture.key}_${this.animOverride ?? name}`;
     if (this.body.scene.anims.exists(anim)) { if (this.body.anims.currentAnim?.key !== anim) this.body.play(anim, true); }
     else this.body.setFlipX(b.facing < 0);
     this.body.setAlpha(this.state === 'STUNNED' ? 0.5 : 0.85).setTint(this.state === 'STUNNED' ? 0x445566 : 0xffffff);
     if (this.state === 'ALERT' && b.focus > 0) this.body.setAlpha(1); // "对焦"：轮廓变清楚
+    if (this.alphaOverride !== null) this.body.setAlpha(this.alphaOverride);
     const headY = y - this.body.displayHeight + px(6);
     this.head.setPosition(x, headY).setVisible(viewIsDark);
     this.stateDot.setPosition(x, headY - px(6)).setFillStyle(STATE_COLOR[this.state]).setVisible(viewIsDark && revealed);

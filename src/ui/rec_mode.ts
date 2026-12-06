@@ -16,7 +16,8 @@ body.rec, body.rec * { cursor: none !important; }`;
 
 /** 网址里有没有 ?rec（单独抽出来方便测试） */
 export function recRequested(search: string): boolean {
-  return new URLSearchParams(search).has('rec');
+  const q = new URLSearchParams(search);
+  return q.has('rec') || q.has('trailer'); // 预告片模式自动带录制模式
 }
 
 export function setRecMode(on: boolean): void {

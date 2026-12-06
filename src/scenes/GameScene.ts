@@ -174,6 +174,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   showCollision = false;
   timeScale = 1;
   easyStealth = false;
+  /**
+   * 预告片模式（src/dev/trailer，只在 ?trailer 时设置）：接管每帧更新——不读输入、不跑叠影 AI、剧情和提示，只按时间轴摆好再画；
+   * light 可以改本帧的黑暗度和光源（手电熄灭等）。平时为 null，update/render 走原来的路径。
+   */
+  trailer: { tick(deltaMs: number): void; light?(alpha: number, shapes: LightShape[], red: { x: number; y: number; r: number }[], dark: boolean): number } | null = null;
 
   constructor() { super('game'); }
 
@@ -422,6 +427,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   // ═════════════════════════════ 主循环 ═════════════════════════════
   update(time: number, delta: number): void {
+    if (this.trailer) { this.trailer.tick(delta); this.render(); return; }
     this.inp.menuOpen = this.modals.open;
     this.inp.update(time);
     const dt = Math.min(delta, 50) / 1000 * this.timeScale;
@@ -2323,6 +2329,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const i = red.findIndex((c) => c.x === pg.def.x && c.y === pg.def.y);
       if (i >= 0) red.splice(i, 1); // 没电：门在闪
     }
+    if (this.trailer?.light) alpha = this.trailer.light(alpha, shapes, red, dark);
     this.lighting.draw(alpha, dark ? 0x05060c : 0x0a0a18, shapes, red);
 
     // ── 声波（暗面可见；代码画，1 px 白线，透明度随半径 0.9 → 0） ──
