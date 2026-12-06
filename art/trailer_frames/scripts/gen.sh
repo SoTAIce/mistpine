@@ -1,0 +1,16 @@
+#!/bin/bash
+# 预告片补帧出图：bash gen.sh <sheetname> ，提示词在 prompts/ 下；参考 = 孩子 _c 精灵表。出图用本机 img-gen
+cd "$(dirname "$0")/.."
+D=../pilot_c/work/chars
+STYLE="Pixel art game character sprites in exactly the art style of the reference sprite sheet (crisp pixels, clean dark outlines, muted autumn palette, same proportions and size as the kid in the reference). The character is CHAR, a kid of about 12 in 1984 America, keep the exact outfit, colors, hairstyle and accessories of the reference. Flat pure magenta (#FF00FF) background, all figures the same scale, evenly spaced, not touching, feet on the same baseline within a row, no shadows, no ground, no text, no labels."
+declare -A CH=( [theo]="a small skinny worried-looking boy with a faded red baseball cap, light blue zip-up windbreaker, khaki trousers, white sneakers and a brown canvas shoulder bag" [june]="a Black girl with two long braids and round glasses, orange turtleneck, blue denim overalls with rolled cuffs, a green pouch on a belt, a walkie-talkie with a long antenna, brown shoes" [felix]="a tall skinny boy with spiky messy black hair, open light-blue denim jacket over a cream t-shirt, dark jeans, red sneakers, a slingshot in his back pocket" )
+declare -A REF=( [theo]=theo [june]=joan [felix]=felix )
+name=$1; who=${name%%_*}; kind=${name#*_}
+S=${STYLE/CHAR/${CH[$who]}}
+case $kind in
+ photo) P="$S Layout: exactly 4 rows by 2 columns. Rows from top: row 1 facing the viewer (front view), row 2 facing LEFT (strict side profile, face toward the left), row 3 facing RIGHT (strict side profile, face toward the right), row 4 facing away from the viewer (back view). The kid holds an old black 35mm film camera. Column 1: the camera is raised in both hands up to the face, kid looking through the viewfinder, elbows out. Column 2: same pose, the right index finger pressing the shutter button on top of the camera, head slightly tucked. Everything else identical between the two columns." ;;
+ aim) P="$S Layout: exactly 4 rows by 2 columns. Rows from top: row 1 facing the viewer (front view), row 2 facing LEFT (strict side profile, aiming toward the left), row 3 facing RIGHT (strict side profile, aiming toward the right), row 4 facing away from the viewer (back view, aiming away). The kid aims a wooden Y-shaped slingshot with a rubber band: the slingshot is in the front hand held out at shoulder height, the other hand holds a small stone in the pouch. Column 1: the band is half drawn, one eye narrowing. Column 2: the band fully drawn back to the cheek, tense squint, knees slightly bent. Everything else identical between the two columns." ;;
+ startle) P="$S Layout: exactly 2 rows by 2 columns. Row 1: the kid is looking toward the LEFT side of the picture. Row 2: the kid is looking toward the RIGHT side of the picture. Column 1: standing, head just turned sharply toward that side over the shoulder, eyes wide, mouth slightly open. Column 2: a startled flinch, jumping back slightly with one foot off the ground, shoulders up, both hands raised near the chest, mouth open in a gasp. Everything else identical between the two columns." ;;
+esac
+img-gen -s 1536x1024 -i $D/${REF[$who]}_sheet.png -p "$P" -o work/${name}_sheet.png --json > work/$name.log 2>&1
+tail -c 200 work/$name.log

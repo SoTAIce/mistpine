@@ -13385,6 +13385,683 @@
     "w": 233,
     "h": 294
    }
+  },
+  {
+   "key": "spr_theo_c_photo",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo_c_photo.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_theo_c_photo_left",
+     "name": "photo_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_photo_right",
+     "name": "photo_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_photo_up",
+     "name": "photo_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "left_0": 2,
+    "left_1": 3,
+    "right_0": 4,
+    "right_1": 5,
+    "up_0": 6,
+    "up_1": 7
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "举相机拍照：每向 2 帧（0 举起、1 按下快门）。行 = down/left/right/up；down 行（第 0 行）只在贴图里，没注册动画（朝下用 spr_theo_c 里原有的 photo_down，key 不能重名），需要时可用帧名 down_0 / down_1。动画 repeat 0，播完停在按下帧。"
+  },
+  {
+   "key": "spr_theo_c_dark_photo",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo_c_dark_photo.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_theo_c_dark_photo_left",
+     "name": "photo_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_dark_photo_right",
+     "name": "photo_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_dark_photo_up",
+     "name": "photo_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "left_0": 2,
+    "left_1": 3,
+    "right_0": 4,
+    "right_1": 5,
+    "up_0": 6,
+    "up_1": 7
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "举相机拍照：每向 2 帧（0 举起、1 按下快门）。行 = down/left/right/up；down 行（第 0 行）只在贴图里，没注册动画（朝下用 spr_theo_c 里原有的 photo_down，key 不能重名），需要时可用帧名 down_0 / down_1。动画 repeat 0，播完停在按下帧。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_theo_c_photo"
+  },
+  {
+   "key": "spr_felix_c_aim",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix_c_aim.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_felix_c_aim_down",
+     "name": "aim_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_aim_left",
+     "name": "aim_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_aim_right",
+     "name": "aim_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_aim_up",
+     "name": "aim_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "down_0": 0,
+    "down_1": 1,
+    "left_0": 2,
+    "left_1": 3,
+    "right_0": 4,
+    "right_1": 5,
+    "up_0": 6,
+    "up_1": 7
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "拉弹弓瞄准：每向 2 帧（0 半拉、1 拉满贴脸眯眼）。行 = down/left/right/up。repeat 0，播完停在拉满帧。"
+  },
+  {
+   "key": "spr_felix_c_dark_aim",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix_c_dark_aim.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 8,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_felix_c_dark_aim_down",
+     "name": "aim_down",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_dark_aim_left",
+     "name": "aim_left",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_dark_aim_right",
+     "name": "aim_right",
+     "frames": [
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_dark_aim_up",
+     "name": "aim_up",
+     "frames": [
+      6,
+      7
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "down_0": 0,
+    "down_1": 1,
+    "left_0": 2,
+    "left_1": 3,
+    "right_0": 4,
+    "right_1": 5,
+    "up_0": 6,
+    "up_1": 7
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "拉弹弓瞄准：每向 2 帧（0 半拉、1 拉满贴脸眯眼）。行 = down/left/right/up。repeat 0，播完停在拉满帧。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_felix_c_aim"
+  },
+  {
+   "key": "spr_theo_c_startle",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo_c_startle.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_theo_c_startle_left",
+     "name": "startle_left",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_startle_right",
+     "name": "startle_right",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "left_0": 0,
+    "left_1": 1,
+    "right_0": 2,
+    "right_1": 3
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "回头 / 吓一跳：朝左、朝右各 2 帧（0 猛回头睁大眼、1 吓得后跳双手上抬）。行 = left/right。repeat 0。"
+  },
+  {
+   "key": "spr_theo_c_dark_startle",
+   "type": "spritesheet",
+   "file": "sprites/spr_theo_c_dark_startle.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_theo_c_dark_startle_left",
+     "name": "startle_left",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_theo_c_dark_startle_right",
+     "name": "startle_right",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "left_0": 0,
+    "left_1": 1,
+    "right_0": 2,
+    "right_1": 3
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "回头 / 吓一跳：朝左、朝右各 2 帧（0 猛回头睁大眼、1 吓得后跳双手上抬）。行 = left/right。repeat 0。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_theo_c_startle"
+  },
+  {
+   "key": "spr_june_c_startle",
+   "type": "spritesheet",
+   "file": "sprites/spr_june_c_startle.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_june_c_startle_left",
+     "name": "startle_left",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_c_startle_right",
+     "name": "startle_right",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "left_0": 0,
+    "left_1": 1,
+    "right_0": 2,
+    "right_1": 3
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "回头 / 吓一跳：朝左、朝右各 2 帧（0 猛回头睁大眼、1 吓得后跳双手上抬）。行 = left/right。repeat 0。"
+  },
+  {
+   "key": "spr_june_c_dark_startle",
+   "type": "spritesheet",
+   "file": "sprites/spr_june_c_dark_startle.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_june_c_dark_startle_left",
+     "name": "startle_left",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_june_c_dark_startle_right",
+     "name": "startle_right",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "left_0": 0,
+    "left_1": 1,
+    "right_0": 2,
+    "right_1": 3
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "回头 / 吓一跳：朝左、朝右各 2 帧（0 猛回头睁大眼、1 吓得后跳双手上抬）。行 = left/right。repeat 0。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_june_c_startle"
+  },
+  {
+   "key": "spr_felix_c_startle",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix_c_startle.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_felix_c_startle_left",
+     "name": "startle_left",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_startle_right",
+     "name": "startle_right",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "left_0": 0,
+    "left_1": 1,
+    "right_0": 2,
+    "right_1": 3
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "回头 / 吓一跳：朝左、朝右各 2 帧（0 猛回头睁大眼、1 吓得后跳双手上抬）。行 = left/right。repeat 0。"
+  },
+  {
+   "key": "spr_felix_c_dark_startle",
+   "type": "spritesheet",
+   "file": "sprites/spr_felix_c_dark_startle.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_felix_c_dark_startle_left",
+     "name": "startle_left",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_felix_c_dark_startle_right",
+     "name": "startle_right",
+     "frames": [
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    }
+   ],
+   "frame_names": {
+    "left_0": 0,
+    "left_1": 1,
+    "right_0": 2,
+    "right_1": 3
+   },
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "回头 / 吓一跳：朝左、朝右各 2 帧（0 猛回头睁大眼、1 吓得后跳双手上抬）。行 = left/right。repeat 0。 暗面版 ×0.78 压暗。",
+   "dark_of": "spr_felix_c_startle"
+  },
+  {
+   "key": "st_hide_school_locker_closed",
+   "type": "image",
+   "file": "states/st_hide_school_locker_closed.png",
+   "width": 64,
+   "height": 128,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "origin": [
+    0.5,
+    0.75
+   ],
+   "note": "学校储物柜状态图（预告片用），一格宽两格高；origin 同 spr_locker_hide：对准 hide_school_locker_N 的物件点（格中心）。柜门关着。"
+  },
+  {
+   "key": "st_hide_school_locker_open",
+   "type": "image",
+   "file": "states/st_hide_school_locker_open.png",
+   "width": 64,
+   "height": 128,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "origin": [
+    0.5,
+    0.75
+   ],
+   "note": "学校储物柜状态图（预告片用），一格宽两格高；origin 同 spr_locker_hide：对准 hide_school_locker_N 的物件点（格中心）。柜门开着，里面空，能藏人。"
+  },
+  {
+   "key": "st_hide_school_locker_closed_dark",
+   "type": "image",
+   "file": "states/st_hide_school_locker_closed_dark.png",
+   "width": 64,
+   "height": 128,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "origin": [
+    0.5,
+    0.75
+   ],
+   "note": "学校储物柜状态图（预告片用），一格宽两格高；origin 同 spr_locker_hide：对准 hide_school_locker_N 的物件点（格中心）。柜门关着。暗面：冷青灰，爬灰藤。",
+   "dark_of": "st_hide_school_locker_closed"
+  },
+  {
+   "key": "st_hide_school_locker_open_dark",
+   "type": "image",
+   "file": "states/st_hide_school_locker_open_dark.png",
+   "width": 64,
+   "height": 128,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "origin": [
+    0.5,
+    0.75
+   ],
+   "note": "学校储物柜状态图（预告片用），一格宽两格高；origin 同 spr_locker_hide：对准 hide_school_locker_N 的物件点（格中心）。柜门开着，里面空，能藏人。暗面：冷青灰，爬灰藤。",
+   "dark_of": "st_hide_school_locker_open"
   }
  ],
  "named_frames": {
