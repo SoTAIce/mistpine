@@ -5,7 +5,21 @@
 
 ## 0. 最新状态（2026-12-02，本地 → 云端交接）⚠ 先读这一节
 
-> **0.20 云端总控收尾（2026-12-04 01:15 PST）⚠ 最新，冲突时以这里为准**
+> **0.21 本地总控（2026-12-05 18:20 PST，5 小时额度 75%，暂停）⚠ 最新，冲突时以这里为准**
+> - 规矩（用户 12-04 定）：新活一律从 main 开新分支，不直接改 main；做完推送，等用户看过效果再合。本节也写在分支 `claude/handover-0.21` 上。
+> - 已删除 5 个已进 main 的远端分支（mech-interactions-2、art-interactions、story-interactions-text、art-phone-booth、code-interactions）。
+> - **第二批互动 + 小遗留 + 按键换绑 + 新画风头像：全部完成，等用户试玩后合 main。** 最终分支 `claude/code-interactions-2` 47152bc，已含 `code-polish-2`、`story-interactions-2`、`art-interactions-2`、`level-interactions-2`，207 项测试、构建通过。用户裁决：贴纸机固定顺序 8 张；代币 8 枚；E9 改 A 层（C 层剩 E10/E15/E16）；D9 老电视不做；收音机 100.3 曲子先不接。合 main 后这五个分支可删（先问用户）。
+> - **待办**：按键换绑后，对白和菜单里写死的"按 E"等键名不跟着变（量大，以后做）。
+> - **宣传片（进行中）**：用户否掉第一版图片拼接剪辑，改为**引擎内动画短片**（方案 `docs/marketing/trailer_design.md` 第 11 节，分支 `claude/marketing-trailer` 9fc1e99）。裁决：雷恩只露黄雨衣背影、不露脸不说话；动画帧只补"必须"四项；结尾试玩网址待用户给。
+>   - `claude/trailer-engine` bc9e99d（程序 Opus，`local_0cf8a8a1…`）：预告片模式在做，已合入美术帧；正式时间轴（marketing-trailer df7491f 之后）还没合进来、没在引擎里跑。剩：暗房红灯、标题场景、四个游戏界面等效果，然后先出钩子 5 秒样片给用户看。
+>   - `claude/trailer-frames` 87414c8（美术）：西奥 photo 三向、菲利克斯 aim、三人 startle、储物柜开关图，已完成。
+>   - `claude/trailer-music` 37ca88f（音效）：音乐 v2（BPM 110、riff、鼓组、响度校准）+ 竖版 + 18 个音效，**没人耳听过**；等 `trailer_cues.json` 再对位。
+>   - `claude/trailer-art` 8e6706b：第一版 M1–M6 插图，新方案只用 M1 当 logo 背景。
+>   - 主街背景橱窗上有像经典街机敌人的外星人图案，镜头避开了；要不要改背景待用户定。
+> - 额度恢复后：程序继续预告片引擎 → 合时间轴 → 钩子样片给用户 → 宣传会话合并四路、调镜头、逐帧录制合成。
+> - 本地还有 4 个工作区停在已删分支上、`stash@{0}`（旧 HANDOVER 一行）用不上了，用户说先留着。
+>
+> **0.20 云端总控收尾（2026-12-04 01:15 PST）**
 > - main 已包含：第一批互动（GDD #64）、云端实测修正 6 处、特写点击放大（点图或 Z）、门开着不能敲暗号、主街电话亭改美式铝框玻璃亭（背景去掉多余亭子，状态图含暗面 _dark）、响铃时暗面电话亭静音不晃。180 项测试、构建通过。
 > - **待用户删的远端分支**（云端代理不允许删）：`claude/mech-interactions-2`、`claude/art-interactions`、`claude/story-interactions-text`、`claude/art-phone-booth`、`claude/code-interactions`，都已在 main 里。
 > - 云端会话：旧的程序、美术、关卡、机制、剧情会话都已归档；现役只有程序（Opus）`session_01YKb66hHqfofzUXHgBtrSyr` 和电话亭美术（Sonnet）`session_01YKb66inCGYjvFXY6bNQTgV`，都空闲。
