@@ -259,3 +259,17 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 **出图次数**：状态图 idle 2（斜角版弃用）、ring 各 1、暗面 4（d_a 第一次丢了品红底，重出 1）、背景 2（现实 / 暗面各 1）、特写 1，共 13 次。原图和中间图在会话临时目录，没入库。
 **验证**：`npm test` 173 项、`npm run build` 通过；生产构建 + Playwright + `?debug&testkit`：`jump('seg2')` 进主街，现实面只剩一个美式亭、位置对准壁龛；设 `flag_deduced_tower` 后 ring_a / ring_b 交替、头顶"!"正常。暗面：实机里暗面几乎全黑且走位没跑通，**没有实机截到暗面电话亭**，只做了按引擎锚点公式（格中心、origin 0.617/0.75）的静态合成，对位和色调正常。
 **还剩**：暗面实机目视（带手电走到 (13,7)）；`_dark` 状态图是否也要在暗面响铃时用（现在 `inspectStateTex` 会自动取 `_dark`，应当行）；特写弹窗没逐条触发。
+
+## 2026-12-05 预告片补帧（PST，美术会话，分支 `claude/trailer-frames`，基于 `claude/marketing-trailer`）
+引擎内演出预告片（`trailer_design.md` §11.4）要的"必须"四项。本机 `img-gen`，英文提示词，参考 = 孩子原精灵表（`art/pilot_c/work/chars/*_sheet.png`）；脚本 `art/trailer_frames/scripts/gen.sh`（出图）、`slice.py`（抠品红、统一缩放到站立高 138 px、放进 96×144 帧、暗面 ×0.78、写 manifest）；原图和自查图在 `art/trailer_frames/work/`。**出图 7 次，全部一次通过**（5 张精灵表 + 储物柜现实 / 暗面各 1）。
+所有动画 repeat 0、frame_rate 6，播完停在第 2 帧。孩子帧 96×144、display 24×36、origin [0.5,1]、body 同 `_c`。动画 key = `<texture 基名>_<动作>_<朝向>`，暗面贴图基名带 `_dark`（做法同 ride：独立 spritesheet 条目，程序 `play` 动画 key 会自动换贴图）。
+
+| 贴图（现实 / 暗面） | 布局（2 列 = 两帧；行如下） | 动画 key | 帧 |
+|---|---|---|---|
+| `spr_theo_c_photo` / `spr_theo_c_dark_photo` | 4 行 down/left/right/up | `spr_theo_c_photo_left/right/up`（暗面 `spr_theo_c_dark_photo_left/right/up`） | 每向 0 = 举相机到脸前，1 = 食指按快门。帧名 `left_0` … `up_1`、`down_0/down_1` |
+| `spr_felix_c_aim` / `spr_felix_c_dark_aim` | 4 行 down/left/right/up | `spr_felix_c_aim_down/left/right/up`（暗面同理） | 0 = 半拉，1 = 拉满贴脸眯眼 |
+| `spr_theo_c_startle`、`spr_june_c_startle`、`spr_felix_c_startle`（及 `_dark_startle`） | 2 行 left/right | `spr_<名>_c_startle_left/right`（暗面 `spr_<名>_c_dark_startle_left/right`） | 0 = 猛回头睁大眼，1 = 吓得后跳、一脚离地、双手上抬 |
+
+- 西奥 photo 的 **down 行在贴图里，但没注册动画**：`spr_theo_c` 里已有 `spr_theo_c_photo_down`，key 不能重名。要朝下用新版可用帧名 `down_0/down_1` 自己建动画，或沿用旧的。
+- 出图时朝向由模型各自画，没做镜像；startle 是 3/4 侧身回头，不是严格侧面。
+- **储物柜**：`st_hide_school_locker_closed` / `_open`（现实）、`_closed_dark` / `_open_dark`（暗面），`public/assets/states/`，64×128、display 16×32、**origin [0.5,0.75]**（同 `spr_locker_hide`，对准 `hide_school_locker_1/2/3` 物件点），一个柜子，现实是旧橄榄绿钢柜，暗面冷青灰带灰藤。开着的版本柜门朝右敞开，里面空（隔板 + 挂钩）。背景里该位置画的是窗户式的浅蓝格，没有柜子，状态图直接盖在上面。⚠ **待程序**：`world.ts` 目前没有把 `obj_hide_*` 映射到这些专属图，预告片导演里直接按贴图 key 放即可。

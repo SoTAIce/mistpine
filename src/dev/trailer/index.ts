@@ -14,6 +14,7 @@ import type { GameScene } from '../../scenes/GameScene';
 import { TRAILER_SEED, trailerState, type TrailerMode } from '../../ui/trailer_flag';
 import { setRecMode } from '../../ui/rec_mode';
 import { TrailerDirector } from './director';
+import { TitleScene } from './extras';
 import type { Timeline } from './types';
 
 const LOADERS = import.meta.glob('./timeline_*.ts') as Record<string, () => Promise<Record<string, unknown>>>;
@@ -77,8 +78,10 @@ export async function startTrailer(game: Phaser.Game, mode: TrailerMode): Promis
     s.rng = Math.random; // main.ts 已换成带种子的
     document.getElementById('boot-loader')?.classList.add('done');
 
+    fixTrailerAnims(s);
+    await TitleScene.preload(s);
     const dir = new TrailerDirector(s, tl, TRAILER_SEED);
-    s.trailer = { tick: (d) => dir.tick(d), light: dir.lightHook };
+    s.trailer = { tick: (d) => dir.tick(d), light: dir.lightHook, tint: dir.tintHook };
     (window as unknown as { __trailerDirector: TrailerDirector }).__trailerDirector = dir;
 
     game.loop.sleep();
@@ -114,5 +117,18 @@ export async function startTrailer(game: Phaser.Game, mode: TrailerMode): Promis
   } catch (e) {
     api.error = String(e);
     console.error(e);
+  }
+}
+
+/**
+ * 预告片补帧（美术 87414c8）：西奥新版朝下的 photo 在 spr_theo_c_photo 第 0、1 帧，但 spr_theo_c_photo_down 这个 key
+ * 已被旧版占用（在 spr_theo_c 上）。只在预告片模式里把它换成新版，游戏里不动。
+ */
+function fixTrailerAnims(s: GameScene): void {
+  for (const base of ['spr_theo_c', 'spr_theo_c_dark']) {
+    const tex = `${base}_photo`, key = `${base}_photo_down`;
+    if (!s.textures.exists(tex)) continue;
+    s.anims.remove(key);
+    s.anims.create({ key, frames: s.anims.generateFrameNumbers(tex, { frames: [0, 1] }), frameRate: 6, repeat: 0 });
   }
 }

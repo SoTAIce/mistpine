@@ -12,6 +12,7 @@ import { HALF_TILE, TILE, ZOOM, texScale } from '../../core/units';
 import type { LayerId } from '../../types/data';
 import { Overlay, TrailerFX, parseColor } from './fx';
 import { TrailerUi } from './ui';
+import { GameUi, TitleScene, WorldFx, tileWorld } from './extras';
 import type { CueSheet, Ease, Ev, Facing, Layer, Shot, Timeline, TilePt } from './types';
 
 const LAYER: Record<Layer, LayerId> = { real: 'layer_real', dark: 'layer_dark' };
@@ -78,7 +79,11 @@ export class TrailerDirector {
   private fade = { level: 0, color: [0, 0, 0] as [number, number, number], tw: null as null | Tween };
   private flash: { f0: number; n: number; hold: number; color: [number, number, number] } | null = null;
   private cross: LayerTransition | null = null;
-  private light = { blackout: false, darkness: null as number | null, ambient: true };
+  private light = { blackout: false, darkness: null as number | null, ambient: true, tint: null as number | null };
+  private lamps = new Map<string, { x: number; y: number; r: number; red?: boolean }>();
+  private wfx: WorldFx;
+  private gameUi: GameUi;
+  private title: TitleScene;
   private view: Layer = 'real';
   private overlay: Overlay;
   readonly ui: TrailerUi;
@@ -98,6 +103,9 @@ export class TrailerDirector {
     shots.forEach((sh, i) => sh.events.forEach((ev) => this.flat.push({ frame: Math.round((sh.at + ev.t) * this.fps), shot: i, ev })));
     this.flat.sort((a, b) => a.frame - b.frame); // 稳定排序：同一帧按书写顺序
     this.overlay = new Overlay(s, seed);
+    this.wfx = new WorldFx(s);
+    this.gameUi = new GameUi(s, this.fps);
+    this.title = new TitleScene(s, this.overlay.root);
     this.ui = new TrailerUi(this.vertical);
     this.grain0 = tl.grain ?? 0.07;
     this.vig0 = tl.vignette ?? 0.4;
@@ -128,13 +136,28 @@ export class TrailerDirector {
       try { this.fire(it.ev, it.frame); } catch (e) { console.error('[trailer] 事件出错', this.tl.shots[it.shot].id, it.ev, e); }
     }
     this.updateActors(f);
+    this.wfx.draw(f, (id) => this.headOf(id));
+    this.gameUi.tick(f);
     this.updateCamera(f);
     this.updateFx(f, deltaMs);
     this.overlay.update(dt, this.s.cameras.main);
     this.ui.update(this.now);
+    this.title.update(f, this.s.cameras.main.width, this.s.cameras.main.height);
     this.s.now += dt;
     this.frame++;
     if (this.frame >= this.frames) this.done = true;
+  }
+
+  /** 黑暗遮罩颜色（fx light tint） */
+  tintHook = (): number | null => this.light.tint;
+
+  /** 演员头顶和脚下（标记框用） */
+  private headOf(id: string): { top: { x: number; y: number }; foot: { x: number; y: number } } | null {
+    const a = this.actors.get(id);
+    if (!a) return null;
+    if (a.kind === 'monster') return { top: { x: a.mo.x, y: a.mo.topY }, foot: { x: a.mo.x, y: a.mo.y } };
+    if (a.kind === 'member') return { top: { x: a.m.x, y: a.m.y - a.m.height }, foot: { x: a.m.x, y: a.m.y } };
+    return { top: { x: a.sp.x, y: a.sp.y - a.sp.displayHeight }, foot: { x: a.sp.x, y: a.sp.y } };
   }
 
   /** GameScene.render 的光照钩子 */
@@ -150,11 +173,16 @@ export class TrailerDirector {
     if (!sh.keep) {
       this.clearActors();
       this.ui.clear();
+      this.wfx.reset();
+      this.gameUi.stop();
+      this.title.clear();
+      this.s.modals.closeAll();
+      this.lamps.clear();
       this.overlay.reset();
       this.cam.zt = null; this.cam.pan = null; this.cam.follow = null; this.cam.shake = null;
       this.neg = null; this.flash = null; this.fade = { level: 0, color: [0, 0, 0], tw: null };
       this.cross?.cancel(); this.cross = null;
-      this.light = { blackout: false, darkness: null, ambient: true };
+      this.light = { blackout: false, darkness: null, ambient: true, tint: null };
       this.resetFx();
       s.extraLights = [];
     }
@@ -266,6 +294,7 @@ export class TrailerDirector {
             if (ev.blackout !== undefined) this.light.blackout = ev.blackout;
             if (ev.darkness !== undefined) this.light.darkness = ev.darkness;
             if (ev.ambient !== undefined) this.light.ambient = ev.ambient;
+            if (ev.tint !== undefined) this.light.tint = ev.tint ? parseInt(ev.tint.replace('#', ''), 16) : null;
             if (ev.id) {
               const a = this.actors.get(ev.id);
               if (a?.kind === 'member') {
@@ -282,7 +311,22 @@ export class TrailerDirector {
           case 'rain': this.overlay.rates.rain = Math.round(ev.intensity * 240); this.overlay.prewarm('rain', s.cameras.main); return;
           case 'particles': { const was = this.overlay.rates[ev.kind]; this.overlay.rates[ev.kind] = ev.rate; if (!was && ev.rate) this.overlay.prewarm(ev.kind, s.cameras.main); return; }
           case 'snapshot': this.snapshot(ev.key); return;
-          case 'object': { const o = s.world?.obj(ev.id); if (o) o.s.state = ev.state; else console.warn('[trailer] 地图里没有物件', ev.id); return; }
+          case 'object': {
+            const o = s.world?.obj(ev.id);
+            if (!o) { console.warn('[trailer] 地图里没有物件', ev.id); return; }
+            o.s.state = ev.state;
+            s.world!.refreshSprite(o, LAYER[this.view]); // 预告片模式不跑地图物件的每帧更新，状态变了要手动换图
+            return;
+          }
+          case 'lamp': {
+            if (ev.on === false) this.lamps.delete(ev.id);
+            else if (ev.at) { const p = tileToWorld(ev.at); this.lamps.set(ev.id, { x: p.x, y: p.y, r: (ev.r ?? 3) * TILE, red: ev.red }); }
+            s.extraLights = [...this.lamps.values()];
+            return;
+          }
+          case 'projectile': this.wfx.projectile(f, n(ev.dur), tileWorld(ev.from), tileWorld(ev.to), (ev.arc ?? 0.6) * TILE); return;
+          case 'ring': this.wfx.ring(f, n(ev.dur), tileWorld(ev.at), ev.radius * TILE, !!ev.lure); return;
+          case 'mark': this.wfx.mark(f, n(ev.dur), ev.target, (ev.path ?? []).map(tileWorld)); return;
           case 'grain': if (this.fx) this.fx.grain = ev.amount; return;
           case 'vignette': if (this.fx) this.fx.vignette = ev.amount; return;
         }
@@ -306,7 +350,14 @@ export class TrailerDirector {
             return;
           }
           case 'viewfinder': this.overlay.viewfinder = { on: ev.on, t: 0 }; return;
-          default: console.warn(`[trailer] ui.${ev.op} 还没实现（第二批）`); return;
+          case 'title': {
+            const cam = s.cameras.main;
+            this.title.show(ev, f, n(ev.dur), cam.width, cam.height);
+            const dev = ev.develop ?? 1.2;
+            if (dev > 0 && this.fx) { this.neg = { f0: f, n: n(dev), from: 1, to: 0, ease: 'out' }; this.fx.invert = 1; }
+            return;
+          }
+          default: this.gameUi.open(ev, f); return;
         }
       }
     }
@@ -343,7 +394,8 @@ export class TrailerDirector {
       mo.animOverride = this.monsterAnim(rec, rec.anim);
       if (ev.alpha !== undefined) mo.alphaOverride = ev.alpha;
     } else if (ev.tex) {
-      const sp = s.add.sprite(p.x, p.y, s.textures.exists(ev.tex) ? ev.tex : '__MISSING', ev.frame).setOrigin(0.5, 1);
+      const org = ev.origin ?? (s.registry.get('manifest') as { byKey: Map<string, { origin?: [number, number] }> } | null)?.byKey.get(ev.tex)?.origin ?? [0.5, 1];
+      const sp = s.add.sprite(p.x, p.y, s.textures.exists(ev.tex) ? ev.tex : '__MISSING', ev.frame).setOrigin(org[0], org[1]);
       sp.setScale((ev.scale ?? 1) * texScale(ev.tex)).setAlpha(ev.alpha ?? 1).setDepth(ev.depth ?? p.y);
       if (ev.anim && s.anims.exists(ev.anim)) sp.play(ev.anim);
       this.actors.set(ev.id, { kind: 'sprite', id: ev.id, sp, hold: false });

@@ -53,7 +53,8 @@ export interface Shot {
 
 // ─────────────── actor ───────────────
 /** 演员三类：char = 游戏里的队员（有走跑动画、手电和光照）；monster = 叠影；tex = 任意贴图（剪影、道具、截图贴图） */
-export interface ActorSpawn { track: 'actor'; op: 'spawn'; t: Sec; id: string; char?: string; monster?: string; tex?: string; at: TilePt; layer?: Layer; face?: Facing; anim?: string; alpha?: number; scale?: number; frame?: number | string; depth?: number }
+/** tex 演员的锚点默认取素材清单里的 origin（储物柜 [0.5, 0.75]），没有就是底边中点 [0.5, 1]；origin 可以手动覆盖 */
+export interface ActorSpawn { track: 'actor'; op: 'spawn'; t: Sec; id: string; char?: string; monster?: string; tex?: string; at: TilePt; layer?: Layer; face?: Facing; anim?: string; alpha?: number; scale?: number; frame?: number | string; depth?: number; origin?: [number, number] }
 /** 沿路径走：dur 或 speed（格/秒）给一个；anim = walk | run | sneak | ride | 其他动画名 */
 export interface ActorMove { track: 'actor'; op: 'moveTo'; t: Sec; id: string; path: TilePt[]; dur?: Sec; speed?: number; anim?: string; ease?: Ease; /** 走完后的朝向（默认保持最后一段的方向） */ face?: Facing }
 export interface ActorFace { track: 'actor'; op: 'face'; t: Sec; id: string; dir: Facing }
@@ -85,7 +86,16 @@ export interface FxNegative { track: 'fx'; op: 'negative'; t: Sec; from: number;
 /** 游戏现成的穿越过场（底片曝光），中点换层 */
 export interface FxCross { track: 'fx'; op: 'cross'; t: Sec; to: Layer; dur?: Sec }
 /** 光：id 的手电开关 / 聚光 / 方向（度，0 = 向右，90 = 向下）；blackout = 本层全黑只剩叠影头上的白点 */
-export interface FxLight { track: 'fx'; op: 'light'; t: Sec; id?: string; on?: boolean; focus?: boolean; dir?: number; blackout?: boolean; darkness?: number | null; ambient?: boolean }
+/** tint：黑暗遮罩的颜色（暗房红光用 '#3a0606' 这类深红；null 恢复默认） */
+export interface FxLight { track: 'fx'; op: 'light'; t: Sec; id?: string; on?: boolean; focus?: boolean; dir?: number; blackout?: boolean; darkness?: number | null; ambient?: boolean; tint?: string | null }
+/** 临时光源（地图里没有灯物件时用）：在 at 放一盏半径 r 格的灯；red = 红色安全灯 / 红光点的光晕；on=false 关掉同 id 的灯 */
+export interface FxLamp { track: 'fx'; op: 'lamp'; t: Sec; id: string; at?: TilePt; r?: number; red?: boolean; on?: boolean }
+/** 弹弓石子：从 from 飞到 to（dur 秒），arc 是抛物线高度（格） */
+export interface FxProjectile { track: 'fx'; op: 'projectile'; t: Sec; from: TilePt; to: TilePt; dur: Sec; arc?: number }
+/** 声波环（游戏里的白线圈，lure = 引诱用的红圈）：从 at 扩到 radius 格，dur 秒 */
+export interface FxRing { track: 'fx'; op: 'ring'; t: Sec; at: TilePt; radius: number; dur: Sec; lure?: boolean }
+/** 标记：target 演员头顶的黄色标记框；path 给了就画虚线巡逻路线（从演员脚下依次连）；dur 秒后消失 */
+export interface FxMark { track: 'fx'; op: 'mark'; t: Sec; target: string; dur: Sec; path?: TilePt[] }
 /** 雾：density 0–1，speed 格/秒（水平飘），dur 是渐变时间 */
 export interface FxFog { track: 'fx'; op: 'fog'; t: Sec; density: number; speed?: number; dur?: Sec; color?: string }
 export interface FxRain { track: 'fx'; op: 'rain'; t: Sec; intensity: number }
@@ -97,7 +107,7 @@ export interface FxGrain { track: 'fx'; op: 'grain'; t: Sec; amount: number }
 export interface FxVignette { track: 'fx'; op: 'vignette'; t: Sec; amount: number }
 /** 改地图物件的状态（如红光点 gate 设 'closed' 不发红光，灯 'on' / 'off'） */
 export interface FxObject { track: 'fx'; op: 'object'; t: Sec; id: string; state: string }
-export type FxEv = FxObject | FxFlash | FxFade | FxNegative | FxCross | FxLight | FxFog | FxRain | FxParticles | FxSnapshot | FxGrain | FxVignette;
+export type FxEv = FxLamp | FxProjectile | FxRing | FxMark | FxObject | FxFlash | FxFade | FxNegative | FxCross | FxLight | FxFog | FxRain | FxParticles | FxSnapshot | FxGrain | FxVignette;
 
 // ─────────────── ui ───────────────
 /** 字卡：居中大字（约 110 px），pos=top 时在上三分之一（竖版） */
@@ -107,9 +117,20 @@ export interface UiDialogue { track: 'ui'; op: 'dialogue'; t: Sec; speaker: stri
 export interface UiCloseup { track: 'ui'; op: 'closeup'; t: Sec; id: string; dur: Sec }
 /** 相机取景框四角（游戏的拍照 UI） */
 export interface UiViewfinder { track: 'ui'; op: 'viewfinder'; t: Sec; on: boolean; at?: TilePt }
-/** 打开游戏界面并喂脚本输入（第二批实现）：arcade 街机、dial 拨号、clueboard 线索板、d20 检定 */
-export interface UiGame { track: 'ui'; op: 'arcade' | 'dial' | 'clueboard' | 'd20'; t: Sec; dur: Sec; input?: string[]; digits?: string; value?: number }
-export type UiEv = UiCard | UiDialogue | UiCloseup | UiViewfinder | UiGame;
+/**
+ * 打开游戏界面并喂脚本输入，dur 秒后关掉：
+ * - arcade 街机《火箭回收》：input 是一串 'A' / 'D'（左右换道），均匀排在 dur 里；warm 秒数先在后台玩一会儿，让画面里已经有陨石和齿轮（默认 2.5）
+ * - dial 拨号：digits 按键，均匀排在 dur 的前 70% 里
+ * - clueboard 线索板：input 是两三张线索卡 ID（自动给到线索板上），依次选中，最后盖"推论成立"章（stamp 改字）
+ * - d20：骰子滚动后停在 value，label 是停住后显示的字（如 '成功'）
+ */
+export interface UiGame { track: 'ui'; op: 'arcade' | 'dial' | 'clueboard' | 'd20'; t: Sec; dur: Sec; input?: string[]; digits?: string; value?: number; warm?: Sec; label?: string; stamp?: string; /** 街机放大倍数（默认 1.5） */ zoom?: number }
+/**
+ * 标题场景（#28 logo、#32 CTA）：盖住整个画面的片基背景 + 大字标题。bg：'title'（横版片基）/ 'title_vertical'（竖版）/ null 纯黑；
+ * develop 秒：标题从负片显影（同一个负片后处理，默认 1.2，0 = 直接出现）；dim：背景压暗 0–1；dur 后消失
+ */
+export interface UiTitle { track: 'ui'; op: 'title'; t: Sec; dur: Sec; text: string; sub?: string; small?: string; bg?: 'title' | 'title_vertical' | null; develop?: Sec; dim?: number; size?: number }
+export type UiEv = UiCard | UiDialogue | UiCloseup | UiViewfinder | UiGame | UiTitle;
 
 // ─────────────── cue ───────────────
 /** 音效点：渲染时把帧号写进 trailer_cues.json */
