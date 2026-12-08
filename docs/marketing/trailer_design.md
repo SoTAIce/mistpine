@@ -567,3 +567,39 @@ M1–M6 全部完成。出图用本机 `img-gen`（1536×1024 / 1024×1536），
 2. 雷恩在结尾露脸并说一句话（#31），还是只露黄雨衣背影、不说话？
 3. 动画帧只补"必须"四项，还是连"建议"三项一起补？
 4. 结尾卡上写的试玩网址。
+
+### 11.8 用户裁决（2026-12-05）和时间轴初稿
+
+**裁决**
+1. 按动画分镜方向做。
+2. 雷恩**只露黄雨衣背影**，不露脸、不说话。#31 和 V7 已改：后门开，她站在门外朝屋里（`face: 'up'`），镜头从上方只看到雨衣背面和兜帽，没有对白框。"建议"里的雷恩 `hold_camera` 取消。
+3. 动画帧只补"必须"四项：西奥 `photo` 左 / 右 / 上三向、菲利克斯新画风 `aim`、学校储物柜开关状态图、西奥 / 琼 / 菲利克斯 `startle`。琼的 `radio`、叠影 `turn_head` 不做（#16 用 idle + 对讲机字幕，#3 / #23 用现有 `focus` / `chase`）。
+4. 试玩网址未定，结尾卡留占位。
+5. 额度：本周已用 89%，12-08 01:00 PST 重置；重置前只写时间轴初稿和 cue 表，不写引擎代码、不录制。重置后再开程序、美术、音效三路。
+
+**初稿文件**（只有数据和类型，没有引擎代码；`npx tsc --noEmit` 通过）
+- `src/dev/trailer/types.ts`：轨道类型（actor / camera / fx / ui / cue）、`at(小节, 拍)` 节拍换算、`cueTable()` 导出音效对位表、`checkTimeline()` 检查镜头首尾相接。
+- `src/dev/trailer/timeline_main.ts`：A 版 32 个镜头（A01–A32），镜头边界全部落在拍上。
+- `src/dev/trailer/timeline_vertical.ts`：B 版 17 个镜头（V1a–V8，25 秒）。和 11.3 的差别：为了落在拍上，V2 / V3 各压了半拍，追逐 3 拍，logo 4 拍。
+- `src/dev/trailer/export_cues.ts` → `docs/marketing/trailer_cues_draft.json`：两版的镜头表和音效点（A 版 57 个、B 版 26 个），每个点有秒、帧号、小节、拍。音效会话按这份做音乐和音效。
+  重新导出：`node_modules/.bin/esbuild src/dev/trailer/export_cues.ts --bundle --platform=node --format=esm --outfile=<临时目录>/export_cues.mjs`，再 `node <临时目录>/export_cues.mjs > docs/marketing/trailer_cues_draft.json`。
+
+**给程序会话的待核对项**
+- 时间轴里引用的物件 ID 大多取自地图（`photo_spot_soda_sign`、`inspect_darkroom_trays`、`inspect_darkroom_sink`、`gate_school_darkroom`、`hide_school_locker_1/2`、`pebbles_school_dark_hall`、`door_backroom_back`、`lamp_backroom_ceiling`、`spawn_forest_june_guard`、`obj_cabin_hook`、`gate_forest_cabin`、`hide_outskirts_bush`、`lamp_outskirts_faulty`、`spawn_guardian_silhouette`、`inspect_main_street_police`）；暗房红色安全灯在学校地图里**没有灯物件**，时间轴改用新加的 `fx.safelight`（复用序章暗房的红灯效果），由引擎实现。
+- 学校暗面走廊、4.4 追逐路线、暗面松林里的格子坐标是按地图大致位置写的，调镜头时以实际碰撞为准再改。
+- 引擎实现时把 `checkTimeline()` 接进单测。
+
+### 11.9 时间轴改用引擎格式（2026-12-05）
+
+程序会话的引擎第一版（`claude/trailer-engine` 8474abb）自己定了时间轴格式（`src/dev/trailer/types.ts`，引擎归它）。我已把它合进 `claude/marketing-trailer`，`types.ts` 用引擎版，11.8 的旧格式作废；`timeline_main.ts` / `timeline_vertical.ts` 按新格式重写（镜头用绝对 `at`、事件 `track` + `op`、格坐标 `[x, y]`、`beat(小节, 拍)`），内容和 11.2 / 11.3 / 11.8 一致。文件分别导出 `timeline` 和 `vertical`。
+
+- 检查：`npx tsc --noEmit` 通过；`src/tests/trailer_timeline.test.ts` 检查镜头排序、事件不越界。
+- cue 表草稿：`docs/marketing/trailer_cues_draft.json`（A 版 32 镜头、B 版 17 镜头），格式同引擎的 `trailer_cues.json`，多了 `bar` / `beat`。重新导出：`node_modules/.bin/esbuild src/dev/trailer/export_cues.ts --bundle --platform=node --format=esm --outfile=<临时目录>/export_cues.mjs`，再 `node <临时目录>/export_cues.mjs > docs/marketing/trailer_cues_draft.json`。正式渲染以 `render_engine.py` 输出的为准。
+
+**请引擎补的效果**（时间轴里标了 `TODO(引擎)`，现在用近似写法）
+1. **暗房红色安全灯**（#4、#5、V2）：学校地图里没有灯物件，现在用 `tod: 'night'` + `darkness` 近似；希望 `fx light` 加一个 `tint`（如 `#ff3020`），或者复用序章暗房的红灯效果。
+2. **标题场景**（#28 logo、#32 CTA、V6、V8）：M1 / M1-V 片基做背景，标题从负片显影；现在用黑屏 + 大字卡近似。
+3. **弹弓石子轨迹**（#15）、**声波环**（#20）、**标记框 + 虚线巡逻路线**（#17）：游戏里都有现成画法，希望各给一个 fx op。
+4. 物件状态：`hide_school_locker_1` 的 `open` / `closed` 要等美术的储物柜状态图；`gate_forest_cabin` 用 `open` 表示红光门亮起，`lamp_outskirts_faulty` 用连续 `on` / `off` 做闪烁，请确认引擎按这些状态名处理。
+
+**引擎回复（2026-12-05）**：`gate_forest_cabin` 的 open / unstable 发红光，closed 不发；`lamp_outskirts_faulty` 用 on / off 来回切做闪烁（目前光照会变、贴图不一定换，引擎补的时候一起修）。储物柜没有状态贴图映射，#19 / V5e 已改用 tex 演员 `st_hide_school_locker_open_dark` / `_closed_dark` 换图（y 下移 0.5 格对锚点，等引擎给 spawn 加 origin 后再改回）。aim、startle 帧已到；西奥朝下的 photo 暂时是旧帧。§11.9 的效果等引擎额度重置后补，字段会先发来确认。
