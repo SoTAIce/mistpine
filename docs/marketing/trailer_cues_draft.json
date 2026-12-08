@@ -30,7 +30,7 @@
    },
    {
     "id": "2b",
-    "at": 11.455
+    "at": 12.545
    },
    {
     "id": "3a",
@@ -180,19 +180,19 @@
    },
    {
     "name": "white_flash",
-    "shot": "1d",
-    "frame": 237,
-    "sec": 7.891,
-    "bar": 4,
-    "beat": 3.47
-   },
-   {
-    "name": "silence",
     "shot": "1e",
     "frame": 245,
     "sec": 8.182,
     "bar": 4,
     "beat": 4
+   },
+   {
+    "name": "silence",
+    "shot": "1e",
+    "frame": 251,
+    "sec": 8.382,
+    "bar": 4,
+    "beat": 4.37
    },
    {
     "name": "saturday_pad",
@@ -205,10 +205,10 @@
    {
     "name": "paper_rustle",
     "shot": "2b",
-    "frame": 353,
-    "sec": 11.755,
+    "frame": 381,
+    "sec": 12.695,
     "bar": 6,
-    "beat": 2.55
+    "beat": 4.27
    },
    {
     "name": "drums_in",
@@ -590,26 +590,26 @@
    {
     "name": "turn_sting",
     "shot": "V1b",
-    "frame": 116,
-    "sec": 3.868,
-    "bar": 2,
-    "beat": 4.09
+    "frame": 147,
+    "sec": 4.909,
+    "bar": 3,
+    "beat": 2
    },
    {
     "name": "door_handle",
     "shot": "V1b",
-    "frame": 169,
-    "sec": 5.618,
+    "frame": 173,
+    "sec": 5.759,
     "bar": 3,
-    "beat": 3.3
+    "beat": 3.56
    },
    {
     "name": "white_flash",
     "shot": "V1b",
-    "frame": 175,
-    "sec": 5.818,
+    "frame": 180,
+    "sec": 6,
     "bar": 3,
-    "beat": 3.67
+    "beat": 4
    },
    {
     "name": "paper_rustle",

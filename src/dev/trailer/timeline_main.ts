@@ -78,15 +78,13 @@ export const timeline: Timeline = {
         { track: 'camera', op: 'push', t: 0, zoom: 3.4, dur: 0.6 },
         { track: 'actor', op: 'play', t: 0.62, id: 'ezra', anim: 'interact', hold: true },
         cue(0.65, 'door_handle'),
-        { track: 'fx', op: 'flash', t: 0.8, dur: 0.3, hold: 0.2, color: '#eef6ff' },
-        cue(0.8, 'white_flash'),
-        { track: 'actor', op: 'hide', t: 0.9, id: 'ezra' },
-        { track: 'fx', op: 'fade', t: D(13, 15) - 0.01, to: 1 },
       ],
     },
     {
       id: '1e', at: B(15), map: 'map_school', layer: 'real', events: [
-        { track: 'fx', op: 'fade', t: 0, to: 1 }, cue(0, 'silence'),
+        // 白光落在第 15 拍（音乐同点），随后一小段静
+        { track: 'fx', op: 'fade', t: 0, to: 1, color: '#eef6ff' }, cue(0, 'white_flash'),
+        { track: 'fx', op: 'fade', t: 0.2, to: 1, color: '#000000', dur: 0.15 }, cue(0.2, 'silence'),
       ],
     },
     // ═══ 2 周六，少了一个人（16–27）═══
@@ -96,17 +94,17 @@ export const timeline: Timeline = {
         // 以斯拉的位置（台球桌下方正中）空着
         theo(add(P.poolTable, -2, 1), 'right'), june(add(P.poolTable, 2, 1), 'left'), felix(add(P.poolTable, -1, 2.2), 'up'),
         { track: 'camera', op: 'cut', t: 0, at: add(P.poolTable, 0, 1.4), zoom: 2.2 },
-        { track: 'camera', op: 'push', t: 0, zoom: 2.6, dur: D(16, 21), to: add(P.poolTable, 1, 2), ease: 'out' },
-        card(0.3, '周六，他没有来', 2.3),
+        { track: 'camera', op: 'push', t: 0, zoom: 2.6, dur: D(16, 23), to: add(P.poolTable, 1, 2), ease: 'out' },
+        card(0.3, '周六，他没有来', 3.2),
         cue(0, 'saturday_pad'),
       ],
     },
     {
-      id: '2b', at: B(21), map: 'map_main_street', layer: 'real', events: [
+      id: '2b', at: B(23), map: 'map_main_street', layer: 'real', events: [
         { track: 'camera', op: 'cut', t: 0, at: add(P.police, 0, 1), zoom: 2.6 },
-        { track: 'camera', op: 'push', t: 0, zoom: 3.0, dur: D(21, 27), ease: 'linear' },
-        { track: 'ui', op: 'closeup', t: 0.3, id: 'inspect_main_street_police', dur: D(21, 27) - 0.4 },
-        cue(0.3, 'paper_rustle'),
+        { track: 'camera', op: 'push', t: 0, zoom: 3.0, dur: D(23, 27), ease: 'linear' },
+        { track: 'ui', op: 'closeup', t: 0.15, id: 'inspect_main_street_police', dur: D(23, 27) - 0.25 },
+        cue(0.15, 'paper_rustle'),
       ],
     },
     // ═══ 3 自己做决定（27–39）═══
