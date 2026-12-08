@@ -85,8 +85,8 @@ export const timeline: Timeline = {
         { track: 'actor', op: 'fade', t: 0.2, id: 'print', to: 0.95, dur: 2.0 },
         { track: 'camera', op: 'cut', t: 0, at: add(P.trays, 0, 0.2), zoom: 2.4 },
         { track: 'camera', op: 'push', t: 0, zoom: 2.8, dur: 2.7, ease: 'out' },
-        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 5, red: true },
-        { track: 'fx', op: 'light', t: 0, darkness: 0.8, tint: '#2a0304' },
+        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 3, red: true },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.88, tint: '#1c0203' },
         { track: 'ui', op: 'card', t: 0, text: '拍下它', dur: 1.05 },
         { track: 'ui', op: 'card', t: 1.65, text: '冲洗出来', dur: 1.05 },
       ],
@@ -201,6 +201,7 @@ export const timeline: Timeline = {
     {
       // 菲利克斯拉弹弓（aim），石子划弧打中坏路灯
       id: '#15', at: beat(14, 1), map: 'map_northridge_outskirts', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         felix(add(P.bush, 0, 1), 'right', undefined, 'dark'),
         { track: 'actor', op: 'play', t: 0, id: 'felix', anim: 'aim', hold: true },
         { track: 'camera', op: 'cut', t: 0, at: add(P.bush, 1, 0.5), zoom: 2.4 },
@@ -221,6 +222,7 @@ export const timeline: Timeline = {
     {
       // 西奥标记 → 叠影头顶标记框 + 虚线巡逻路线
       id: '#17', at: beat(15, 1), map: 'map_school', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         theo([22, 8], 'down', undefined, 'dark'),
         ghost('ghost', [18, 7], 'wander_left'),
         { track: 'camera', op: 'cut', t: 0, at: [20, 7.6], zoom: 2.2 },
@@ -237,13 +239,14 @@ export const timeline: Timeline = {
         { track: 'camera', op: 'cut', t: 0, at: [19, 7.5], zoom: 2.4 },
         { track: 'actor', op: 'play', t: 0.2, id: 'ghost', anim: 'stun_right' },
         cue(0.2, 'focus_hiss'),
-        { track: 'ui', op: 'card', t: 0.6, text: '解谜 · 潜行 · 逃跑', dur: 1.4 },
+        { track: 'ui', op: 'card', t: 0, text: '解谜 · 潜行 · 逃跑', dur: 2 * BT - 0.02 }, // 换镜头会清掉字卡，所以放满本镜头
         { track: 'actor', op: 'play', t: 0.7, id: 'ghost', anim: 'recoil_right' },
       ],
     },
     {
       // 储物柜状态图已由美术合进 claude/trailer-engine bc9e99d
       id: '#19', at: beat(16, 1), map: 'map_school', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         // 柜子没有状态贴图映射：用 tex 演员换图（锚点底边中点，柜子图锚点 0.5,0.75，所以 y 往下挪 0.5 格）
         { track: 'actor', op: 'spawn', t: 0, id: 'locker_open', tex: 'st_hide_school_locker_open_dark', at: [3, 11], layer: 'dark' },
         ghost('ghost', [6, 12], 'focus_left'),
@@ -258,6 +261,7 @@ export const timeline: Timeline = {
     {
       // 踢到罐子：声波环荡开
       id: '#20', at: beat(16, 3), map: 'map_school', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         felix(P.pebbles, 'left', undefined, 'dark'),
         ghost('ghost', add(P.pebbles, -6, -1), 'wander_left'),
         { track: 'camera', op: 'cut', t: 0, at: add(P.pebbles, -2, 0), zoom: 2.0 },
@@ -280,18 +284,20 @@ export const timeline: Timeline = {
     },
     {
       id: '#22', at: beat(17, 3), map: 'map_forest_edge', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         theo([26, 9], 'up', 'sneak', 'dark'), felix([27, 10], 'up', 'sneak', 'dark'),
         { track: 'actor', op: 'moveTo', t: 0, id: 'theo', path: [[28, 6]], speed: 1.6, anim: 'sneak' },
         { track: 'actor', op: 'moveTo', t: 0, id: 'felix', path: [[29, 7]], speed: 1.6, anim: 'sneak' },
         { track: 'camera', op: 'cut', t: 0, at: [27, 8], zoom: 1.6 },
         { track: 'camera', op: 'pan', t: 0, to: [29, 6], dur: 2 * BT, ease: 'linear' },
-        { track: 'fx', op: 'fog', t: 0, density: 0.6, speed: 0.3 },
+        { track: 'fx', op: 'fog', t: 0, density: 0.3, speed: 0.3 },
         { track: 'fx', op: 'particles', t: 0, kind: 'ash', rate: 10 },
         cue(0, 'afterimage_reel'),
       ],
     },
     {
       id: '#23', at: beat(18, 1), map: 'map_school', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         ghost('ghost', [18, 7], 'focus_left'),
         { track: 'camera', op: 'cut', t: 0, at: [18, 6.5], zoom: 2.6 },
         { track: 'camera', op: 'push', t: 0, zoom: 3.2, dur: BT, ease: 'in' },
@@ -302,6 +308,7 @@ export const timeline: Timeline = {
     },
     {
       id: '#24', at: beat(18, 2), map: 'map_northridge_outskirts', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         felix([20, 15], 'left', 'run', 'dark'),
         ghost('ghost', [22, 10], 'wander_left'), ghost('ghost2', [25, 11], 'wander_left'),
         { track: 'camera', op: 'cut', t: 0, at: [18, 14.5], zoom: 2.0 },
@@ -340,7 +347,8 @@ export const timeline: Timeline = {
     },
     {
       id: '#27', at: beat(21, 3), map: 'map_northridge_outskirts', layer: 'dark', events: [
-        { track: 'actor', op: 'spawn', t: 0, id: 'guardian', tex: 'spr_guardian_silhouette', at: P.guardian, layer: 'dark', alpha: 0.85 },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
+        { track: 'actor', op: 'spawn', t: 0, id: 'guardian', tex: 'spr_guardian_silhouette', at: P.guardian, layer: 'dark', alpha: 1 },
         ghost('ghost', [16, 10], 'wander_right'), ghost('ghost2', [25, 11], 'wander_left'),
         { track: 'fx', op: 'fog', t: 0, density: 0.8, speed: 0.15 },
         { track: 'camera', op: 'cut', t: 0, at: [20, 7], zoom: 1.2 },

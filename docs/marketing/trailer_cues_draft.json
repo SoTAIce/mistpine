@@ -838,26 +838,26 @@
    {
     "name": "knock",
     "shot": "V7",
-    "frame": 651,
-    "sec": 21.709,
+    "frame": 655,
+    "sec": 21.818,
     "bar": 10,
-    "beat": 4.8
+    "beat": 5
    },
    {
     "name": "knock",
     "shot": "V7",
-    "frame": 664,
-    "sec": 22.146,
+    "frame": 671,
+    "sec": 22.364,
     "bar": 11,
-    "beat": 1.6
+    "beat": 2
    },
    {
     "name": "door_open_rain",
     "shot": "V7",
-    "frame": 677,
-    "sec": 22.582,
+    "frame": 681,
+    "sec": 22.691,
     "bar": 11,
-    "beat": 2.4
+    "beat": 2.6
    },
    {
     "name": "riff_last",

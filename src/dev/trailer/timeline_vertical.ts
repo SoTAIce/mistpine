@@ -58,8 +58,8 @@ export const vertical: Timeline = {
         { track: 'actor', op: 'spawn', t: 0, id: 'print', tex: 'hook_real', at: add(P.trays, 0, -0.1), scale: 0.06, alpha: 0, depth: 5 },
         { track: 'actor', op: 'fade', t: 0.1, id: 'print', to: 0.95, dur: 1.6 },
         { track: 'camera', op: 'cut', t: 0, at: P.trays, zoom: 3.0 },
-        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 5, red: true },
-        { track: 'fx', op: 'light', t: 0, darkness: 0.8, tint: '#2a0304' },
+        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 3, red: true },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.88, tint: '#1c0203' },
       ],
     },
     {
@@ -67,8 +67,8 @@ export const vertical: Timeline = {
         theo(add(P.sink, 0, 1), 'up'),
         { track: 'actor', op: 'play', t: 0, id: 'theo', anim: 'interact', hold: true },
         { track: 'camera', op: 'cut', t: 0, at: add(P.sink, 0, 0), zoom: 2.8 },
-        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 5, red: true },
-        { track: 'fx', op: 'light', t: 0, darkness: 0.8, tint: '#2a0304' },
+        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 3, red: true },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.88, tint: '#1c0203' },
         card(0, '走进去', 2.0),
         cue(0.2, 'water_touch'),
         { track: 'fx', op: 'cross', t: 0.25, to: 'dark', dur: 1.0 },
@@ -112,18 +112,20 @@ export const vertical: Timeline = {
       id: 'V5a', at: beat(6, 1), map: 'map_backroom', layer: 'real', events: [
         cue(0, 'drop_impact'),
         { track: 'ui', op: 'arcade', t: 0, dur: 2 * BT, input: ['D', 'A', 'D'] },
-        card(0, '解谜 · 潜行 · 逃跑', 3.0),
+        card(0, '解谜 · 潜行 · 逃跑', 2 * BT - 0.02),
       ],
     },
     {
       id: 'V5b', at: beat(6, 3), map: 'map_main_street', layer: 'real', events: [
         { track: 'camera', op: 'cut', t: 0, at: [18, 6], zoom: 2.0 },
         { track: 'ui', op: 'dial', t: 0, dur: 2 * BT, digits: '5550117' },
+        card(0, '解谜 · 潜行 · 逃跑', 2 * BT - 0.02),
         cue(0, 'dial_keys'),
       ],
     },
     {
       id: 'V5c', at: beat(7, 1), map: 'map_northridge_outskirts', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         felix(add(P.bush, 0, 1), 'right', undefined, 'dark'),
         { track: 'actor', op: 'play', t: 0, id: 'felix', anim: 'aim', hold: true },
         { track: 'camera', op: 'cut', t: 0, at: add(P.bush, 0.5, 0), zoom: 2.8 },
@@ -134,6 +136,7 @@ export const vertical: Timeline = {
     },
     {
       id: 'V5d', at: beat(7, 3), map: 'map_school', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         theo([21, 8], 'down', undefined, 'dark'),
         ghost('ghost', [19, 6], 'wander_left'),
         { track: 'camera', op: 'cut', t: 0, at: [20, 6.5], zoom: 2.6 },
@@ -144,6 +147,7 @@ export const vertical: Timeline = {
     },
     {
       id: 'V5e', at: beat(8, 1), map: 'map_school', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         // 柜子没有状态贴图映射：用 tex 演员换图（锚点底边中点，柜子图锚点 0.5,0.75，所以 y 往下挪 0.5 格）
         { track: 'actor', op: 'spawn', t: 0, id: 'locker_open', tex: 'st_hide_school_locker_open_dark', at: [3, 11], layer: 'dark' },
         ghost('ghost', [5, 12], 'focus_left'),
@@ -165,6 +169,7 @@ export const vertical: Timeline = {
     },
     {
       id: 'V5g', at: beat(9, 1), map: 'map_school', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
         theo([25, 3], 'down', 'run', 'dark'),
         ghost('ghost', [25, 0], 'chase_down'),
         { track: 'fx', op: 'light', t: 0, id: 'theo', on: true, dir: 90 },
@@ -191,12 +196,13 @@ export const vertical: Timeline = {
         obj(0, 'lamp_backroom_ceiling', 'on'),
         { track: 'camera', op: 'cut', t: 0, at: add(P.backDoor, 0, -1), zoom: 2.2 },
         cue(0, 'knock'),
-        cue(BT * 0.8, 'knock'), { track: 'camera', op: 'push', t: BT * 0.8, zoom: 2.6, dur: 0.05 },
-        cue(BT * 1.6, 'knock'), { track: 'camera', op: 'push', t: BT * 1.6, zoom: 2.9, dur: 0.05 },
-        obj(BT * 2.4, 'door_backroom_back', 'open'),
-        { track: 'actor', op: 'spawn', t: BT * 2.4, id: 'wren', char: 'char_wren', at: add(P.backDoor, 0, 1), face: 'up' },
-        { track: 'fx', op: 'rain', t: BT * 2.4, intensity: 0.8 },
-        cue(BT * 2.4, 'door_open_rain'),
+        // 敲门对齐音乐里已有的三声（拍 39 / 40 / 41）
+        cue(BT, 'knock'), { track: 'camera', op: 'push', t: BT, zoom: 2.6, dur: 0.05 },
+        cue(BT * 2, 'knock'), { track: 'camera', op: 'push', t: BT * 2, zoom: 2.9, dur: 0.05 },
+        obj(BT * 2.6, 'door_backroom_back', 'open'),
+        { track: 'actor', op: 'spawn', t: BT * 2.6, id: 'wren', char: 'char_wren', at: add(P.backDoor, 0, 1), face: 'up' },
+        { track: 'fx', op: 'rain', t: BT * 2.6, intensity: 0.8 },
+        cue(BT * 2.6, 'door_open_rain'),
         { track: 'fx', op: 'fade', t: beat(11, 4) - beat(10, 4) - 0.01, to: 1 },
       ],
     },
