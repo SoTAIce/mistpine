@@ -601,3 +601,11 @@ M1–M6 全部完成。出图用本机 `img-gen`（1536×1024 / 1024×1536），
 4. 物件状态：`hide_school_locker_1` 的 `open` / `closed` 要等美术的储物柜状态图；`gate_forest_cabin` 用 `open` 表示红光门亮起，`lamp_outskirts_faulty` 用连续 `on` / `off` 做闪烁，请确认引擎按这些状态名处理。
 
 **引擎回复（2026-12-05）**：`gate_forest_cabin` 的 open / unstable 发红光，closed 不发；`lamp_outskirts_faulty` 用 on / off 来回切做闪烁（目前光照会变、贴图不一定换，引擎补的时候一起修）。储物柜没有状态贴图映射，#19 / V5e 已改用 tex 演员 `st_hide_school_locker_open_dark` / `_closed_dark` 换图（y 下移 0.5 格对锚点，等引擎给 spawn 加 origin 后再改回）。aim、startle 帧已到；西奥朝下的 photo 暂时是旧帧。§11.9 的效果等引擎额度重置后补，字段会先发来确认。
+
+### 11.10 引擎内动画版成片（2026-12-08）
+
+- `art/marketing/video/mistpine_trailer_60s.mp4`：1920×1080，30 fps，H.264 + AAC，60 秒（替换第一版图片拼接成片）。
+- `art/marketing/video/mistpine_trailer_25s_vertical.mp4`：1080×1920，25 秒。
+- 制作：时间轴 `src/dev/trailer/timeline_main.ts` / `timeline_vertical.ts`（本分支 9c1aa97），引擎 `claude/trailer-engine` 6e70fab，`npm run build` → `python tools/trailer_video/render_engine.py --mode main|vertical --gpu --audio <混音>`。混音：`python tools/trailer_video/mix_sfx.py main|vertical <out.wav>`（`mus_trailer` 配乐 + 按 cue 叠的游戏音效）。
+- 抽帧自查过的修正：暗房改成暗红遮罩（不放临时红灯）、暗面蒙太奇提亮、#22 雾减半、#27 用背光衬出巨大剪影、d20 停在 17 显示"成功"、对白框新画风头像（对讲机那句配以斯拉）、竖版字卡一行、竖版敲门对齐音乐。
+- 遗留：结尾卡网址是占位；#27 剪影带网点纹理（想更干净要美术出高分辨率实心剪影）；#4 显影盘里的相纸太小看不出；音频没有人耳试听过。
