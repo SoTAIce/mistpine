@@ -14,6 +14,7 @@ import type { GameScene } from '../../scenes/GameScene';
 import { TRAILER_SEED, trailerState, type TrailerMode } from '../../ui/trailer_flag';
 import { setRecMode } from '../../ui/rec_mode';
 import { TrailerDirector } from './director';
+import { TitleScene } from './extras';
 import type { Timeline } from './types';
 
 const LOADERS = import.meta.glob('./timeline_*.ts') as Record<string, () => Promise<Record<string, unknown>>>;
@@ -78,8 +79,9 @@ export async function startTrailer(game: Phaser.Game, mode: TrailerMode): Promis
     document.getElementById('boot-loader')?.classList.add('done');
 
     fixTrailerAnims(s);
+    await TitleScene.preload(s);
     const dir = new TrailerDirector(s, tl, TRAILER_SEED);
-    s.trailer = { tick: (d) => dir.tick(d), light: dir.lightHook };
+    s.trailer = { tick: (d) => dir.tick(d), light: dir.lightHook, tint: dir.tintHook };
     (window as unknown as { __trailerDirector: TrailerDirector }).__trailerDirector = dir;
 
     game.loop.sleep();
