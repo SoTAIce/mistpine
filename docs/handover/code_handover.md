@@ -737,3 +737,15 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **时间轴格式**：`src/dev/trailer/types.ts`（镜头 `at` 绝对秒、事件 `t` 相对镜头、位置用格坐标、`beat(小节, 拍)`）。五类轨道：actor spawn/moveTo/face/play/hide/fade；camera cut/push/pull/follow/pan/shake；fx flash/fade/negative/cross/light/fog/rain/particles/snapshot/grain/vignette/object；ui card/dialogue/closeup/viewfinder（arcade/dial/clueboard/d20 类型已定义，引擎待做）；cue。
 - **导出**：`npm run build` 后 `python tools/trailer_video/render_engine.py --mode main|vertical [--tl demo] [--gpu] [--frames A:B] [--audio x.wav] [--check N]`。自己起 vite preview + Playwright 的 Chromium（CDP），每帧截 PNG，写 `trailer_cues.json`，ffmpeg（imageio-ffmpeg）编 H.264 9 Mbps。默认 SwiftShader 软件渲染约 2.4 帧/秒（逐像素可复现，`--check` 已验证），`--gpu` 快很多。输出在 `out/`（已 gitignore）。
 - 测试 188 项、tsc、build 通过。
+
+## 程序会话 · 预告片引擎补齐（2026-12-08 PST，分支 `claude/trailer-engine`）
+- 合入宣传会话的正式时间轴（`claude/marketing-trailer` 9fc1e99：timeline_main 32 镜头、timeline_vertical 17 镜头）和美术补帧（87414c8）。
+- 新功能（types.ts 只加字段，旧写法不变；范例 `timeline_check.ts`，`?trailer=main&tl=check`）：
+  - `fx lamp`（临时灯，可红）+ `fx light tint`（黑暗遮罩颜色）：暗房红灯。GameScene 的 trailer 钩子多了 `tint()`（平时 null）。
+  - `fx projectile` / `ring` / `mark`：弹弓石子、声波环、标记框 + 虚线巡逻路线（`extras.ts` 的 WorldFx，世界坐标 depth 20010）。
+  - `fx object` 改状态后调 `world.refreshSprite` 立刻换贴图。
+  - `ui title`：标题场景，片基图 `art/marketing/trailer_title_bg(_vertical).png` 通过 `?url` 只打进预告片分块；标题从负片显影（复用 TrailerFX invert）、片门微抖、最后 1 秒微推。
+  - `ui arcade / dial / clueboard / d20`：打开游戏原有界面，用假输入（ScriptInput）按帧喂动作。街机先在后台玩 warm 秒；线索板自动给卡、依次选中、盖"推论成立"章（不调真正的推论，免得触发剧情）；d20 停住后显示 label。
+  - tex 演员默认用 manifest 的 origin（储物柜 0.5,0.75），可用 `origin` 覆盖。
+- 预告片模式里把 `spr_theo_c_photo_down` 换成美术新版（`spr_theo_c_photo` 第 0、1 帧），游戏里不动。颗粒着色器换成不用 sin 的哈希，去掉 GPU 上的竖条纹。
+- 钩子样片（#1–3 + mus_trailer_60s）：`out/hook/hook_sample_1-3.mp4`（本地，不入库）。
