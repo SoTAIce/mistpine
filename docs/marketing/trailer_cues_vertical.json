@@ -1,0 +1,163 @@
+{
+ "timeline": "vertical",
+ "fps": 30,
+ "frames": 750,
+ "cues": [
+  {
+   "name": "wind",
+   "shot": "V1a",
+   "frame": 0,
+   "sec": 0
+  },
+  {
+   "name": "shutter",
+   "shot": "V1b",
+   "frame": 65,
+   "sec": 2.167
+  },
+  {
+   "name": "low_impact",
+   "shot": "V1b",
+   "frame": 67,
+   "sec": 2.233
+  },
+  {
+   "name": "drums_in",
+   "shot": "V2a",
+   "frame": 98,
+   "sec": 3.267
+  },
+  {
+   "name": "developer_liquid",
+   "shot": "V2a",
+   "frame": 98,
+   "sec": 3.267
+  },
+  {
+   "name": "water_touch",
+   "shot": "V2b",
+   "frame": 170,
+   "sec": 5.667
+  },
+  {
+   "name": "cross_whoosh",
+   "shot": "V2b",
+   "frame": 171,
+   "sec": 5.7
+  },
+  {
+   "name": "bike_bell",
+   "shot": "V3a",
+   "frame": 253,
+   "sec": 8.433
+  },
+  {
+   "name": "paper_rustle",
+   "shot": "V3b",
+   "frame": 280,
+   "sec": 9.333
+  },
+  {
+   "name": "flashlight_off",
+   "shot": "V4",
+   "frame": 311,
+   "sec": 10.367
+  },
+  {
+   "name": "silence",
+   "shot": "V4",
+   "frame": 312,
+   "sec": 10.4
+  },
+  {
+   "name": "heartbeat",
+   "shot": "V4",
+   "frame": 321,
+   "sec": 10.7
+  },
+  {
+   "name": "drop_impact",
+   "shot": "V5a",
+   "frame": 327,
+   "sec": 10.9
+  },
+  {
+   "name": "dial_keys",
+   "shot": "V5b",
+   "frame": 360,
+   "sec": 12
+  },
+  {
+   "name": "slingshot",
+   "shot": "V5c",
+   "frame": 402,
+   "sec": 13.4
+  },
+  {
+   "name": "mark_ping",
+   "shot": "V5d",
+   "frame": 433,
+   "sec": 14.433
+  },
+  {
+   "name": "locker_slam",
+   "shot": "V5e",
+   "frame": 461,
+   "sec": 15.367
+  },
+  {
+   "name": "focus_hiss",
+   "shot": "V5f",
+   "frame": 495,
+   "sec": 16.5
+  },
+  {
+   "name": "climax_drums",
+   "shot": "V5g",
+   "frame": 524,
+   "sec": 17.467
+  },
+  {
+   "name": "hard_cut",
+   "shot": "V5g",
+   "frame": 572,
+   "sec": 19.067
+  },
+  {
+   "name": "logo_impact",
+   "shot": "V6",
+   "frame": 573,
+   "sec": 19.1
+  },
+  {
+   "name": "knock",
+   "shot": "V7",
+   "frame": 638,
+   "sec": 21.267
+  },
+  {
+   "name": "knock",
+   "shot": "V7",
+   "frame": 651,
+   "sec": 21.7
+  },
+  {
+   "name": "knock",
+   "shot": "V7",
+   "frame": 664,
+   "sec": 22.133
+  },
+  {
+   "name": "door_open_rain",
+   "shot": "V7",
+   "frame": 677,
+   "sec": 22.567
+  },
+  {
+   "name": "riff_last",
+   "shot": "V8",
+   "frame": 704,
+   "sec": 23.467
+  }
+ ]
+}

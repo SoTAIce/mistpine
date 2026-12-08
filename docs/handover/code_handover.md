@@ -749,3 +749,5 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
   - tex 演员默认用 manifest 的 origin（储物柜 0.5,0.75），可用 `origin` 覆盖。
 - 预告片模式里把 `spr_theo_c_photo_down` 换成美术新版（`spr_theo_c_photo` 第 0、1 帧），游戏里不动。颗粒着色器换成不用 sin 的哈希，去掉 GPU 上的竖条纹。
 - 钩子样片（#1–3 + mus_trailer_60s）：`out/hook/hook_sample_1-3.mp4`（本地，不入库）。
+- 全片（2026-12-08）：正式时间轴 5dd51f0 横版 60 秒 1800 帧、竖版 25 秒 750 帧都已渲染（GPU 模式，混入 trailer-music 37ca88f 的 mus_trailer_60s / 25s_vertical）。mp4 在本地 `out/full_main/main.mp4`、`out/full_vertical/vertical.mp4`（不入库）；cue 表入库为 `docs/marketing/trailer_cues.json` / `trailer_cues_vertical.json`（引擎实际帧号）。
+- 本轮修的引擎问题：① 上一镜头末尾的切黑和下一镜头开头取整到同一帧时会漏进新镜头（标题被盖黑）——同帧先执行旧镜头事件再切；② 竖屏下光照遮罩只盖住左边约 607 px（RenderTexture.resize 后投影不对）——尺寸变化时重建为边长取长边的正方形，横版游戏路径不变；③ 标题文字超过画面 90% 宽自动缩小。

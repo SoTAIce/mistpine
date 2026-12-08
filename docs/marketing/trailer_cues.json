@@ -1,0 +1,343 @@
+{
+ "timeline": "main",
+ "fps": 30,
+ "frames": 1800,
+ "cues": [
+  {
+   "name": "wind",
+   "shot": "#1",
+   "frame": 0,
+   "sec": 0
+  },
+  {
+   "name": "film_advance",
+   "shot": "#1",
+   "frame": 48,
+   "sec": 1.6
+  },
+  {
+   "name": "shutter",
+   "shot": "#2",
+   "frame": 65,
+   "sec": 2.167
+  },
+  {
+   "name": "low_impact",
+   "shot": "#3",
+   "frame": 82,
+   "sec": 2.733
+  },
+  {
+   "name": "film_whir",
+   "shot": "#3",
+   "frame": 82,
+   "sec": 2.733
+  },
+  {
+   "name": "cut_black",
+   "shot": "#3",
+   "frame": 163,
+   "sec": 5.433
+  },
+  {
+   "name": "drums_in",
+   "shot": "#4",
+   "frame": 164,
+   "sec": 5.467
+  },
+  {
+   "name": "developer_liquid",
+   "shot": "#4",
+   "frame": 170,
+   "sec": 5.667
+  },
+  {
+   "name": "water_touch",
+   "shot": "#5",
+   "frame": 277,
+   "sec": 9.233
+  },
+  {
+   "name": "cross_whoosh",
+   "shot": "#5",
+   "frame": 278,
+   "sec": 9.267
+  },
+  {
+   "name": "footsteps_soft",
+   "shot": "#6",
+   "frame": 327,
+   "sec": 10.9
+  },
+  {
+   "name": "riff_filtered",
+   "shot": "#6",
+   "frame": 327,
+   "sec": 10.9
+  },
+  {
+   "name": "afterimage_reel",
+   "shot": "#6",
+   "frame": 408,
+   "sec": 13.6
+  },
+  {
+   "name": "bike_bell",
+   "shot": "#7",
+   "frame": 524,
+   "sec": 17.467
+  },
+  {
+   "name": "bike_brake",
+   "shot": "#7",
+   "frame": 566,
+   "sec": 18.867
+  },
+  {
+   "name": "music_drop",
+   "shot": "#8",
+   "frame": 573,
+   "sec": 19.1
+  },
+  {
+   "name": "lamp_creak",
+   "shot": "#8",
+   "frame": 621,
+   "sec": 20.7
+  },
+  {
+   "name": "paper_rustle",
+   "shot": "#9",
+   "frame": 662,
+   "sec": 22.067
+  },
+  {
+   "name": "flashlight_off",
+   "shot": "#10",
+   "frame": 704,
+   "sec": 23.467
+  },
+  {
+   "name": "silence",
+   "shot": "#10",
+   "frame": 704,
+   "sec": 23.467
+  },
+  {
+   "name": "heartbeat",
+   "shot": "#10",
+   "frame": 716,
+   "sec": 23.867
+  },
+  {
+   "name": "drop_impact",
+   "shot": "#11",
+   "frame": 720,
+   "sec": 24
+  },
+  {
+   "name": "arcade_blips",
+   "shot": "#11",
+   "frame": 723,
+   "sec": 24.1
+  },
+  {
+   "name": "dial_keys",
+   "shot": "#12",
+   "frame": 753,
+   "sec": 25.1
+  },
+  {
+   "name": "pin_tap",
+   "shot": "#13",
+   "frame": 787,
+   "sec": 26.233
+  },
+  {
+   "name": "deduce_stamp",
+   "shot": "#13",
+   "frame": 806,
+   "sec": 26.867
+  },
+  {
+   "name": "d20_roll",
+   "shot": "#14",
+   "frame": 818,
+   "sec": 27.267
+  },
+  {
+   "name": "d20_success",
+   "shot": "#14",
+   "frame": 841,
+   "sec": 28.033
+  },
+  {
+   "name": "slingshot",
+   "shot": "#15",
+   "frame": 863,
+   "sec": 28.767
+  },
+  {
+   "name": "glass_ping",
+   "shot": "#15",
+   "frame": 869,
+   "sec": 28.967
+  },
+  {
+   "name": "radio_static",
+   "shot": "#16",
+   "frame": 884,
+   "sec": 29.467
+  },
+  {
+   "name": "mark_ping",
+   "shot": "#17",
+   "frame": 925,
+   "sec": 30.833
+  },
+  {
+   "name": "focus_hiss",
+   "shot": "#18",
+   "frame": 955,
+   "sec": 31.833
+  },
+  {
+   "name": "locker_slam",
+   "shot": "#19",
+   "frame": 985,
+   "sec": 32.833
+  },
+  {
+   "name": "breath_held",
+   "shot": "#19",
+   "frame": 991,
+   "sec": 33.033
+  },
+  {
+   "name": "can_kick",
+   "shot": "#20",
+   "frame": 1018,
+   "sec": 33.933
+  },
+  {
+   "name": "ring_low",
+   "shot": "#20",
+   "frame": 1033,
+   "sec": 34.433
+  },
+  {
+   "name": "red_gate_hum",
+   "shot": "#21",
+   "frame": 1059,
+   "sec": 35.3
+  },
+  {
+   "name": "afterimage_reel",
+   "shot": "#22",
+   "frame": 1080,
+   "sec": 36
+  },
+  {
+   "name": "impact_hit",
+   "shot": "#23",
+   "frame": 1114,
+   "sec": 37.133
+  },
+  {
+   "name": "footsteps_run",
+   "shot": "#24",
+   "frame": 1129,
+   "sec": 37.633
+  },
+  {
+   "name": "riser",
+   "shot": "#24",
+   "frame": 1177,
+   "sec": 39.233
+  },
+  {
+   "name": "climax_drums",
+   "shot": "#25",
+   "frame": 1211,
+   "sec": 40.367
+  },
+  {
+   "name": "afterimage_reel_loud",
+   "shot": "#25",
+   "frame": 1211,
+   "sec": 40.367
+  },
+  {
+   "name": "cross_whoosh",
+   "shot": "#26",
+   "frame": 1325,
+   "sec": 44.167
+  },
+  {
+   "name": "sub_swell",
+   "shot": "#27",
+   "frame": 1342,
+   "sec": 44.733
+  },
+  {
+   "name": "hard_cut",
+   "shot": "#27",
+   "frame": 1440,
+   "sec": 48
+  },
+  {
+   "name": "logo_impact",
+   "shot": "#28",
+   "frame": 1440,
+   "sec": 48
+  },
+  {
+   "name": "shutter",
+   "shot": "#28",
+   "frame": 1442,
+   "sec": 48.067
+  },
+  {
+   "name": "clock_tick",
+   "shot": "#29",
+   "frame": 1604,
+   "sec": 53.467
+  },
+  {
+   "name": "knock",
+   "shot": "#30",
+   "frame": 1636,
+   "sec": 54.533
+  },
+  {
+   "name": "knock",
+   "shot": "#30",
+   "frame": 1653,
+   "sec": 55.1
+  },
+  {
+   "name": "knock",
+   "shot": "#30",
+   "frame": 1669,
+   "sec": 55.633
+  },
+  {
+   "name": "door_open_rain",
+   "shot": "#31",
+   "frame": 1685,
+   "sec": 56.167
+  },
+  {
+   "name": "riff_last",
+   "shot": "#32",
+   "frame": 1718,
+   "sec": 57.267
+  },
+  {
+   "name": "film_runout",
+   "shot": "#32",
+   "frame": 1766,
+   "sec": 58.867
+  }
+ ]
+}
