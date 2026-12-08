@@ -5,7 +5,11 @@ import { seededRng, type Rng } from '../../core/rng';
 import { TILE } from '../../core/units';
 
 const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform sampler2D uMainSampler;
 uniform vec2 uRes;
 uniform float uFrame;
@@ -17,7 +21,8 @@ uniform vec3 uBurnColor;
 uniform float uSlip;
 varying vec2 outTexCoord;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// 不用 sin 哈希（大坐标时精度不够，会出竖条纹）
+float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 
 void main() {
   vec2 uv = outTexCoord;
@@ -28,7 +33,7 @@ void main() {
   vec3 col = mix(c.rgb, neg, uInvert);
   col = mix(vec3(0.5), col, 1.0 + 0.35 * uInvert);
   vec2 px = floor(outTexCoord * uRes / 2.0);
-  col += (hash(px + uFrame * 1.37) - 0.5) * uGrain;
+  col += (hash(px + vec2(uFrame * 17.0, uFrame * 31.0)) - 0.5) * uGrain;
   vec2 d = outTexCoord - 0.5;
   float vig = smoothstep(0.35, 0.85, length(d * vec2(uRes.x / max(uRes.x, uRes.y), uRes.y / max(uRes.x, uRes.y)) * 1.25));
   col *= 1.0 - vig * uVignette;
