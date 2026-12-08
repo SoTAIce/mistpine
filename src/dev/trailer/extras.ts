@@ -165,7 +165,7 @@ export class GameUi {
   private end = -1;
   private inp = new ScriptInput();
   private extra: HTMLElement | null = null;
-  private dice: { f0: number; label?: string; num: number } | null = null;
+  private dice: { f0: number; label?: string; num: number; roll: number } | null = null;
 
   constructor(private s: GameScene, private fps: number) {}
 
@@ -241,8 +241,12 @@ export class GameUi {
         const m = new DiceModal(s.modals, v, undefined, Math.random);
         s.modals.push(m);
         const num = m.el.querySelector('.dice-num') as HTMLElement | null;
-        this.dice = { f0: f, label: ev.label ?? (v >= 10 ? '成功' : undefined), num: v };
-        this.steps.push({ frame: f + Math.round((DICE_ROLL_S + 0.08) * this.fps), act: () => {
+        m.el.querySelectorAll('.cu-foot').forEach((e) => e.remove()); // 预告片里不要"E 关闭"
+        // 游戏里骰子滚 0.7 秒；蒙太奇一刀只有 1 秒，先在后台滚掉一截，roll 秒后停在点数上（默认 0.35）
+        const roll = Math.min(DICE_ROLL_S, ev.roll ?? 0.35);
+        for (let i = 0; i < Math.round((DICE_ROLL_S - roll) * this.fps); i++) m.update(this.inp as unknown as InputMap, dt);
+        this.dice = { f0: f, label: ev.label ?? (v >= 10 ? '成功' : undefined), num: v, roll };
+        this.steps.push({ frame: f + Math.round((roll + 0.08) * this.fps), act: () => {
           if (num && this.dice?.label) { this.extra = h('div', { class: 'trailer-d20-label' }, this.dice.label); Object.assign(this.extra.style, { color: '#2f8a3a', fontSize: 'calc(var(--z) * 12px)', marginTop: '0.1em', letterSpacing: '0.3em', fontWeight: 'bold' }); num.after(this.extra); }
         } });
         return;
@@ -268,7 +272,7 @@ export class GameUi {
     for (const st of this.steps) if (st.frame === f) st.act(this.inp);
     this.s.modals.update(this.inp as unknown as InputMap, 1 / this.fps);
     if (this.dice && this.extra && this.extra.classList.contains('trailer-stamp') === false) {
-      const k = Math.min(1, (f - this.dice.f0 - (DICE_ROLL_S + 0.08) * this.fps) / 6);
+      const k = Math.min(1, (f - this.dice.f0 - (this.dice.roll + 0.08) * this.fps) / 6);
       this.extra.style.opacity = String(Math.max(0, k));
     }
     if (this.extra?.classList.contains('trailer-stamp')) {

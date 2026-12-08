@@ -112,8 +112,12 @@ export type FxEv = FxLamp | FxProjectile | FxRing | FxMark | FxObject | FxFlash 
 // ─────────────── ui ───────────────
 /** 字卡：居中大字（约 110 px），pos=top 时在上三分之一（竖版） */
 export interface UiCard { track: 'ui'; op: 'card'; t: Sec; text: string; dur: Sec; pos?: 'center' | 'top' | 'bottom'; size?: number; sub?: string }
-/** 对白框：逐字打出（cps 字/秒，默认按 dur 的 60% 打完） */
-export interface UiDialogue { track: 'ui'; op: 'dialogue'; t: Sec; speaker: string; text: string; dur: Sec; cps?: number }
+/**
+ * 对白框：逐字打出（cps 字/秒，默认按 dur 的 60% 打完）。
+ * speaker 写角色 ID（char_felix）或显示名（菲利克斯）都行；头像默认用角色的 portrait_<名> 第 0 帧。
+ * portrait 可以指定头像贴图 key（如 'portrait_ezra'），写 null 不显示头像；找不到头像时也不显示（不画灰块）。
+ */
+export interface UiDialogue { track: 'ui'; op: 'dialogue'; t: Sec; speaker: string; text: string; dur: Sec; cps?: number; portrait?: string | null }
 export interface UiCloseup { track: 'ui'; op: 'closeup'; t: Sec; id: string; dur: Sec }
 /** 相机取景框四角（游戏的拍照 UI） */
 export interface UiViewfinder { track: 'ui'; op: 'viewfinder'; t: Sec; on: boolean; at?: TilePt }
@@ -124,7 +128,7 @@ export interface UiViewfinder { track: 'ui'; op: 'viewfinder'; t: Sec; on: boole
  * - clueboard 线索板：input 是两三张线索卡 ID（自动给到线索板上），依次选中，最后盖"推论成立"章（stamp 改字）
  * - d20：骰子滚动后停在 value，label 是停住后显示的字（如 '成功'）
  */
-export interface UiGame { track: 'ui'; op: 'arcade' | 'dial' | 'clueboard' | 'd20'; t: Sec; dur: Sec; input?: string[]; digits?: string; value?: number; warm?: Sec; label?: string; stamp?: string; /** 街机放大倍数（默认 1.5） */ zoom?: number }
+export interface UiGame { track: 'ui'; op: 'arcade' | 'dial' | 'clueboard' | 'd20'; t: Sec; dur: Sec; input?: string[]; digits?: string; value?: number; warm?: Sec; label?: string; stamp?: string; /** 街机放大倍数（默认 1.5） */ zoom?: number; /** d20：开场后几秒停在点数上（默认 0.35） */ roll?: Sec }
 /**
  * 标题场景（#28 logo、#32 CTA）：盖住整个画面的片基背景 + 大字标题。bg：'title'（横版片基）/ 'title_vertical'（竖版）/ null 纯黑；
  * develop 秒：标题从负片显影（同一个负片后处理，默认 1.2，0 = 直接出现）；dim：背景压暗 0–1；dur 后消失

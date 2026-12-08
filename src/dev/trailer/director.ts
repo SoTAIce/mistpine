@@ -345,10 +345,13 @@ export class TrailerDirector {
         switch (ev.op) {
           case 'card': this.ui.card(ev.text, this.now, ev.dur, px, { pos: ev.pos, size: ev.size, sub: ev.sub }); return;
           case 'dialogue': {
-            const look = s.portraitLook(ev.speaker);
-            const name = DATA.characters[ev.speaker]?.name ?? DATA.speakers?.[ev.speaker]?.name ?? ev.speaker;
+            // speaker 可以是角色 ID 或显示名
+            const id = DATA.characters[ev.speaker] ? ev.speaker : Object.keys(DATA.characters).find((k) => DATA.characters[k].name === ev.speaker) ?? ev.speaker;
+            const name = DATA.characters[id]?.name ?? DATA.speakers?.[id]?.name ?? ev.speaker;
+            const key = ev.portrait === null ? null : ev.portrait ?? DATA.characters[id]?.portrait ?? DATA.speakers?.[id]?.portrait ?? null;
+            const url = key ? texFrameUrl(s, key) : null;
             const cps = ev.cps ?? Math.max(4, ev.text.length / Math.max(0.3, ev.dur * 0.6));
-            this.ui.dialogue(name, ev.text, ev.speaker === 'narrator' ? null : look, this.now, ev.dur, cps, px);
+            this.ui.dialogue(name, ev.text, url ? { url, color: '#333' } : null, this.now, ev.dur, cps, px);
             return;
           }
           case 'closeup': {
@@ -562,4 +565,22 @@ export class TrailerDirector {
     const k = stage.clientWidth / this.s.scale.width || 1;
     return (n: number) => `${(n * k).toFixed(2)}px`;
   }
+}
+
+/** 贴图第 0 帧 → data URL（DOM 对白框的头像用）；没有这张图返回 null */
+const frameUrls = new Map<string, string | null>();
+function texFrameUrl(s: Phaser.Scene, key: string): string | null {
+  if (frameUrls.has(key)) return frameUrls.get(key)!;
+  let url: string | null = null;
+  if (s.textures.exists(key)) {
+    try {
+      const fr = s.textures.getFrame(key, 0) ?? s.textures.getFrame(key);
+      const cv = document.createElement('canvas');
+      cv.width = fr.cutWidth; cv.height = fr.cutHeight;
+      cv.getContext('2d')!.drawImage(fr.source.image as CanvasImageSource, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, fr.cutWidth, fr.cutHeight);
+      url = cv.toDataURL();
+    } catch (e) { console.warn('[trailer] 头像转换失败', key, e); }
+  }
+  frameUrls.set(key, url);
+  return url;
 }
