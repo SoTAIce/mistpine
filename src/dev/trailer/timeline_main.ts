@@ -253,12 +253,12 @@ export const timeline: Timeline = {
     {
       id: '5f', at: B(73), map: 'map_school', layer: 'dark', events: [
         theo([25, 3], 'down', 'run', 'dark'),
-        ghost('ghost', [25, 0], 'chase_down'),
+        ghost('ghost', [25, 1.3], 'chase_down'), // 离西奥近一点，两人都入画
         { track: 'fx', op: 'light', t: 0, id: 'theo', on: true, dir: 90 },
         { track: 'fx', op: 'light', t: 0, darkness: 0.6 },
         { track: 'fx', op: 'fog', t: 0, density: 0.5, color: '#5a1010' },
-        { track: 'camera', op: 'cut', t: 0, at: [25, 5.5], zoom: 2.2 },
-        { track: 'camera', op: 'follow', t: 0, target: 'theo', lead: [0, 2.5], lerp: 0.15 },
+        { track: 'camera', op: 'cut', t: 0, at: [25, 2.2], zoom: 1.8 },
+        { track: 'camera', op: 'follow', t: 0, target: 'theo', lead: [0, -0.8], lerp: 0.15 }, // 镜头别太靠前，身后追的叠影要入画
         { track: 'actor', op: 'moveTo', t: 0, id: 'theo', path: [add(P.darkGate, 0, -1)], speed: 3.6, anim: 'run' },
         { track: 'actor', op: 'moveTo', t: 0.2, id: 'ghost', path: [add(P.darkGate, 0, -2)], speed: 3.9, anim: 'chase' },
         { track: 'camera', op: 'shake', t: 0, dur: D(73, 76), amp: 0.6, freq: 9 },
