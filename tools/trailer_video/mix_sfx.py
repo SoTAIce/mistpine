@@ -18,6 +18,9 @@ MAP = {
     'radio_static': ('sfx_walkie_static', 0.5), 'footsteps_soft': ('sfx_footsteps_sneak', 0.4), 'footsteps_run': ('sfx_footsteps_sneak', 0.5),
     'heartbeat': ('sfx_heartbeat', 0.7), 'impact_hit': ('sfx_screech', 0.35), 'door_open_rain': ('sfx_rain_door', 0.6),
     'wind': ('sfx_projector_loop', 0.25),
+    # 主线版（§12）新增
+    'turn_sting': ('sfx_screech', 0.3), 'white_flash': ('sfx_screech', 0.45), 'film_reveal': ('sfx_afterimage_hum', 0.4),
+    'burn_rise': ('sfx_portal', 0.4), 'locker_slam': ('sfx_flashlight', 0.5), 'focus_hiss': ('sfx_flashlight', 0.4),
 }
 
 def read(name):

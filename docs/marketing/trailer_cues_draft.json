@@ -1,574 +1,490 @@
 {
  "main": {
-  "timeline": "main",
+  "timeline": "main_story",
   "fps": 30,
   "frames": 1800,
   "shots": [
    {
-    "id": "#1",
+    "id": "1a",
     "at": 0
    },
    {
-    "id": "#2",
-    "at": 2.182
+    "id": "1b",
+    "at": 3.273
    },
    {
-    "id": "#3",
-    "at": 2.727
-   },
-   {
-    "id": "#4",
+    "id": "1c",
     "at": 5.455
    },
    {
-    "id": "#5",
+    "id": "1d",
+    "at": 7.091
+   },
+   {
+    "id": "1e",
     "at": 8.182
    },
    {
-    "id": "#6",
-    "at": 10.909
+    "id": "2a",
+    "at": 8.727
    },
    {
-    "id": "#7",
-    "at": 16.364
+    "id": "2b",
+    "at": 11.455
    },
    {
-    "id": "#8",
-    "at": 19.091
+    "id": "3a",
+    "at": 14.727
    },
    {
-    "id": "#9",
-    "at": 21.818
+    "id": "3b",
+    "at": 18
    },
    {
-    "id": "#10",
-    "at": 23.455
+    "id": "4a",
+    "at": 21.273
    },
    {
-    "id": "#11",
-    "at": 24
+    "id": "4b",
+    "at": 24.545
    },
    {
-    "id": "#12",
+    "id": "4c",
     "at": 25.091
    },
    {
-    "id": "#13",
-    "at": 26.182
-   },
-   {
-    "id": "#14",
+    "id": "4d",
     "at": 27.273
    },
    {
-    "id": "#15",
-    "at": 28.364
+    "id": "5a",
+    "at": 30
    },
    {
-    "id": "#16",
-    "at": 29.455
+    "id": "5b",
+    "at": 32.182
    },
    {
-    "id": "#17",
-    "at": 30.545
+    "id": "5c",
+    "at": 35.455
    },
    {
-    "id": "#18",
-    "at": 31.636
+    "id": "5d",
+    "at": 36.545
    },
    {
-    "id": "#19",
-    "at": 32.727
-   },
-   {
-    "id": "#20",
-    "at": 33.818
-   },
-   {
-    "id": "#21",
-    "at": 34.909
-   },
-   {
-    "id": "#22",
-    "at": 36
-   },
-   {
-    "id": "#23",
-    "at": 37.091
-   },
-   {
-    "id": "#24",
+    "id": "5e",
     "at": 37.636
    },
    {
-    "id": "#25",
-    "at": 40.364
+    "id": "5f",
+    "at": 39.818
    },
    {
-    "id": "#26",
-    "at": 44.182
+    "id": "5g",
+    "at": 41.455
    },
    {
-    "id": "#27",
-    "at": 44.727
+    "id": "6a",
+    "at": 42
    },
    {
-    "id": "#28",
-    "at": 48
+    "id": "6b",
+    "at": 43.636
    },
    {
-    "id": "#29",
-    "at": 53.455
+    "id": "6c",
+    "at": 45.273
    },
    {
-    "id": "#30",
-    "at": 54.545
+    "id": "7a",
+    "at": 48.545
    },
    {
-    "id": "#31",
-    "at": 56.182
+    "id": "7b",
+    "at": 50.727
    },
    {
-    "id": "#32",
+    "id": "8",
+    "at": 52.909
+   },
+   {
+    "id": "9a",
+    "at": 55.091
+   },
+   {
+    "id": "9b",
+    "at": 56.454727272727276
+   },
+   {
+    "id": "10",
     "at": 57.273
    }
   ],
   "cues": [
    {
-    "name": "wind",
-    "shot": "#1",
+    "name": "drone_low",
+    "shot": "1a",
     "frame": 0,
     "sec": 0,
     "bar": 1,
     "beat": 1
    },
    {
-    "name": "film_advance",
-    "shot": "#1",
-    "frame": 48,
-    "sec": 1.6,
-    "bar": 1,
-    "beat": 3.93
-   },
-   {
-    "name": "shutter",
-    "shot": "#2",
-    "frame": 65,
-    "sec": 2.182,
-    "bar": 2,
-    "beat": 1
-   },
-   {
-    "name": "low_impact",
-    "shot": "#3",
-    "frame": 82,
-    "sec": 2.727,
-    "bar": 2,
-    "beat": 2
-   },
-   {
-    "name": "film_whir",
-    "shot": "#3",
-    "frame": 82,
-    "sec": 2.727,
-    "bar": 2,
-    "beat": 2
-   },
-   {
-    "name": "cut_black",
-    "shot": "#3",
-    "frame": 163,
-    "sec": 5.445,
-    "bar": 3,
-    "beat": 2.98
-   },
-   {
-    "name": "drums_in",
-    "shot": "#4",
-    "frame": 164,
-    "sec": 5.455,
-    "bar": 3,
-    "beat": 3
-   },
-   {
     "name": "developer_liquid",
-    "shot": "#4",
-    "frame": 170,
-    "sec": 5.655,
-    "bar": 3,
-    "beat": 3.37
-   },
-   {
-    "name": "water_touch",
-    "shot": "#5",
-    "frame": 277,
-    "sec": 9.232,
-    "bar": 5,
-    "beat": 1.93
-   },
-   {
-    "name": "cross_whoosh",
-    "shot": "#5",
-    "frame": 278,
-    "sec": 9.282,
-    "bar": 5,
-    "beat": 2.02
-   },
-   {
-    "name": "footsteps_soft",
-    "shot": "#6",
-    "frame": 327,
-    "sec": 10.909,
-    "bar": 5,
-    "beat": 5
-   },
-   {
-    "name": "riff_filtered",
-    "shot": "#6",
-    "frame": 327,
-    "sec": 10.909,
-    "bar": 5,
-    "beat": 5
-   },
-   {
-    "name": "afterimage_reel",
-    "shot": "#6",
-    "frame": 408,
-    "sec": 13.609,
-    "bar": 7,
-    "beat": 1.95
-   },
-   {
-    "name": "bike_bell",
-    "shot": "#7",
-    "frame": 524,
-    "sec": 17.464,
-    "bar": 9,
-    "beat": 1.02
-   },
-   {
-    "name": "bike_brake",
-    "shot": "#7",
-    "frame": 566,
-    "sec": 18.864,
-    "bar": 9,
-    "beat": 3.58
-   },
-   {
-    "name": "music_drop",
-    "shot": "#8",
-    "frame": 573,
-    "sec": 19.091,
-    "bar": 9,
-    "beat": 4
-   },
-   {
-    "name": "lamp_creak",
-    "shot": "#8",
-    "frame": 621,
-    "sec": 20.691,
-    "bar": 10,
-    "beat": 2.93
-   },
-   {
-    "name": "paper_rustle",
-    "shot": "#9",
-    "frame": 662,
-    "sec": 22.068,
-    "bar": 11,
-    "beat": 1.46
-   },
-   {
-    "name": "flashlight_off",
-    "shot": "#10",
-    "frame": 704,
-    "sec": 23.455,
-    "bar": 11,
-    "beat": 4
-   },
-   {
-    "name": "silence",
-    "shot": "#10",
-    "frame": 704,
-    "sec": 23.475,
-    "bar": 11,
-    "beat": 4.04
+    "shot": "1a",
+    "frame": 9,
+    "sec": 0.3,
+    "bar": 1,
+    "beat": 1.55
    },
    {
     "name": "heartbeat",
-    "shot": "#10",
-    "frame": 716,
-    "sec": 23.855,
-    "bar": 11,
+    "shot": "1a",
+    "frame": 36,
+    "sec": 1.2,
+    "bar": 1,
+    "beat": 3.2
+   },
+   {
+    "name": "heartbeat",
+    "shot": "1b",
+    "frame": 110,
+    "sec": 3.673,
+    "bar": 2,
+    "beat": 3.73
+   },
+   {
+    "name": "heartbeat",
+    "shot": "1b",
+    "frame": 140,
+    "sec": 4.673,
+    "bar": 3,
+    "beat": 1.57
+   },
+   {
+    "name": "turn_sting",
+    "shot": "1c",
+    "frame": 167,
+    "sec": 5.555,
+    "bar": 3,
+    "beat": 3.18
+   },
+   {
+    "name": "door_handle",
+    "shot": "1d",
+    "frame": 232,
+    "sec": 7.741,
+    "bar": 4,
+    "beat": 3.19
+   },
+   {
+    "name": "white_flash",
+    "shot": "1d",
+    "frame": 237,
+    "sec": 7.891,
+    "bar": 4,
+    "beat": 3.47
+   },
+   {
+    "name": "silence",
+    "shot": "1e",
+    "frame": 245,
+    "sec": 8.182,
+    "bar": 4,
+    "beat": 4
+   },
+   {
+    "name": "saturday_pad",
+    "shot": "2a",
+    "frame": 262,
+    "sec": 8.727,
+    "bar": 4,
+    "beat": 5
+   },
+   {
+    "name": "paper_rustle",
+    "shot": "2b",
+    "frame": 353,
+    "sec": 11.755,
+    "bar": 6,
+    "beat": 2.55
+   },
+   {
+    "name": "drums_in",
+    "shot": "3b",
+    "frame": 540,
+    "sec": 18,
+    "bar": 9,
+    "beat": 2
+   },
+   {
+    "name": "bike_bell",
+    "shot": "3b",
+    "frame": 564,
+    "sec": 18.8,
+    "bar": 9,
+    "beat": 3.47
+   },
+   {
+    "name": "pickup",
+    "shot": "4a",
+    "frame": 650,
+    "sec": 21.673,
+    "bar": 10,
     "beat": 4.73
    },
    {
-    "name": "drop_impact",
-    "shot": "#11",
-    "frame": 720,
-    "sec": 24,
-    "bar": 12,
-    "beat": 1
+    "name": "film_advance",
+    "shot": "4a",
+    "frame": 710,
+    "sec": 23.673,
+    "bar": 11,
+    "beat": 4.4
    },
    {
-    "name": "arcade_blips",
-    "shot": "#11",
-    "frame": 723,
-    "sec": 24.1,
+    "name": "shutter",
+    "shot": "4b",
+    "frame": 736,
+    "sec": 24.545,
     "bar": 12,
-    "beat": 1.18
+    "beat": 2
    },
    {
-    "name": "dial_keys",
-    "shot": "#12",
+    "name": "cold_impact",
+    "shot": "4c",
     "frame": 753,
     "sec": 25.091,
     "bar": 12,
     "beat": 3
    },
    {
-    "name": "pin_tap",
-    "shot": "#13",
-    "frame": 787,
-    "sec": 26.232,
+    "name": "developer_liquid",
+    "shot": "4d",
+    "frame": 821,
+    "sec": 27.373,
     "bar": 13,
-    "beat": 1.09
-   },
-   {
-    "name": "deduce_stamp",
-    "shot": "#13",
-    "frame": 806,
-    "sec": 26.882,
-    "bar": 13,
-    "beat": 2.28
-   },
-   {
-    "name": "d20_roll",
-    "shot": "#14",
-    "frame": 818,
-    "sec": 27.273,
-    "bar": 13,
-    "beat": 3
-   },
-   {
-    "name": "d20_success",
-    "shot": "#14",
-    "frame": 841,
-    "sec": 28.023,
-    "bar": 13,
-    "beat": 4.38
-   },
-   {
-    "name": "slingshot",
-    "shot": "#15",
-    "frame": 863,
-    "sec": 28.764,
-    "bar": 14,
-    "beat": 1.73
-   },
-   {
-    "name": "glass_ping",
-    "shot": "#15",
-    "frame": 869,
-    "sec": 28.964,
-    "bar": 14,
-    "beat": 2.1
-   },
-   {
-    "name": "radio_static",
-    "shot": "#16",
-    "frame": 884,
-    "sec": 29.455,
-    "bar": 14,
-    "beat": 3
-   },
-   {
-    "name": "mark_ping",
-    "shot": "#17",
-    "frame": 925,
-    "sec": 30.845,
-    "bar": 15,
-    "beat": 1.55
-   },
-   {
-    "name": "focus_hiss",
-    "shot": "#18",
-    "frame": 955,
-    "sec": 31.836,
-    "bar": 15,
-    "beat": 3.37
-   },
-   {
-    "name": "locker_slam",
-    "shot": "#19",
-    "frame": 985,
-    "sec": 32.827,
-    "bar": 16,
-    "beat": 1.18
-   },
-   {
-    "name": "breath_held",
-    "shot": "#19",
-    "frame": 991,
-    "sec": 33.027,
-    "bar": 16,
-    "beat": 1.55
-   },
-   {
-    "name": "can_kick",
-    "shot": "#20",
-    "frame": 1018,
-    "sec": 33.918,
-    "bar": 16,
     "beat": 3.18
    },
    {
-    "name": "ring_low",
-    "shot": "#20",
-    "frame": 1033,
-    "sec": 34.418,
-    "bar": 16,
-    "beat": 4.1
-   },
-   {
-    "name": "red_gate_hum",
-    "shot": "#21",
-    "frame": 1059,
-    "sec": 35.309,
-    "bar": 17,
-    "beat": 1.73
-   },
-   {
-    "name": "afterimage_reel",
-    "shot": "#22",
-    "frame": 1080,
-    "sec": 36,
-    "bar": 17,
-    "beat": 3
-   },
-   {
-    "name": "impact_hit",
-    "shot": "#23",
-    "frame": 1114,
-    "sec": 37.141,
-    "bar": 18,
-    "beat": 1.09
-   },
-   {
-    "name": "footsteps_run",
-    "shot": "#24",
-    "frame": 1129,
-    "sec": 37.636,
-    "bar": 18,
-    "beat": 2
-   },
-   {
-    "name": "riser",
-    "shot": "#24",
-    "frame": 1177,
-    "sec": 39.236,
-    "bar": 18,
-    "beat": 4.93
-   },
-   {
-    "name": "climax_drums",
-    "shot": "#25",
-    "frame": 1211,
-    "sec": 40.364,
-    "bar": 19,
-    "beat": 3
-   },
-   {
-    "name": "afterimage_reel_loud",
-    "shot": "#25",
-    "frame": 1211,
-    "sec": 40.364,
-    "bar": 19,
-    "beat": 3
+    "name": "water_touch",
+    "shot": "5a",
+    "frame": 903,
+    "sec": 30.1,
+    "bar": 14,
+    "beat": 4.18
    },
    {
     "name": "cross_whoosh",
-    "shot": "#26",
-    "frame": 1325,
-    "sec": 44.182,
+    "shot": "5a",
+    "frame": 906,
+    "sec": 30.2,
+    "bar": 14,
+    "beat": 4.37
+   },
+   {
+    "name": "footsteps_soft",
+    "shot": "5b",
+    "frame": 965,
+    "sec": 32.182,
+    "bar": 15,
+    "beat": 4
+   },
+   {
+    "name": "riff_filtered",
+    "shot": "5b",
+    "frame": 965,
+    "sec": 32.182,
+    "bar": 15,
+    "beat": 4
+   },
+   {
+    "name": "afterimage_reel",
+    "shot": "5b",
+    "frame": 1001,
+    "sec": 33.382,
+    "bar": 16,
+    "beat": 2.2
+   },
+   {
+    "name": "locker_slam",
+    "shot": "5c",
+    "frame": 1067,
+    "sec": 35.555,
+    "bar": 17,
+    "beat": 2.18
+   },
+   {
+    "name": "breath_held",
+    "shot": "5c",
+    "frame": 1073,
+    "sec": 35.755,
+    "bar": 17,
+    "beat": 2.55
+   },
+   {
+    "name": "focus_hiss",
+    "shot": "5d",
+    "frame": 1101,
+    "sec": 36.695,
+    "bar": 17,
+    "beat": 4.27
+   },
+   {
+    "name": "film_reveal",
+    "shot": "5e",
+    "frame": 1141,
+    "sec": 38.036,
+    "bar": 18,
+    "beat": 2.73
+   },
+   {
+    "name": "chase_drums",
+    "shot": "5f",
+    "frame": 1195,
+    "sec": 39.818,
+    "bar": 19,
+    "beat": 2
+   },
+   {
+    "name": "silence",
+    "shot": "5g",
+    "frame": 1244,
+    "sec": 41.455,
+    "bar": 20,
+    "beat": 1
+   },
+   {
+    "name": "heartbeat",
+    "shot": "5g",
+    "frame": 1251,
+    "sec": 41.705,
+    "bar": 20,
+    "beat": 1.46
+   },
+   {
+    "name": "burst",
+    "shot": "6a",
+    "frame": 1260,
+    "sec": 42,
+    "bar": 20,
+    "beat": 2
+   },
+   {
+    "name": "pin_tap",
+    "shot": "6a",
+    "frame": 1262,
+    "sec": 42.05,
+    "bar": 20,
+    "beat": 2.09
+   },
+   {
+    "name": "deduce_stamp",
+    "shot": "6a",
+    "frame": 1287,
+    "sec": 42.9,
+    "bar": 20,
+    "beat": 3.65
+   },
+   {
+    "name": "red_gate_hum",
+    "shot": "6b",
+    "frame": 1324,
+    "sec": 44.136,
     "bar": 21,
+    "beat": 1.92
+   },
+   {
+    "name": "burn_rise",
+    "shot": "6c",
+    "frame": 1364,
+    "sec": 45.473,
+    "bar": 21,
+    "beat": 4.37
+   },
+   {
+    "name": "reply_chord",
+    "shot": "6c",
+    "frame": 1409,
+    "sec": 46.973,
+    "bar": 22,
+    "beat": 3.12
+   },
+   {
+    "name": "warning_cold",
+    "shot": "7a",
+    "frame": 1456,
+    "sec": 48.545,
+    "bar": 23,
     "beat": 2
    },
    {
     "name": "sub_swell",
-    "shot": "#27",
-    "frame": 1342,
-    "sec": 44.727,
-    "bar": 21,
-    "beat": 3
+    "shot": "7b",
+    "frame": 1522,
+    "sec": 50.727,
+    "bar": 24,
+    "beat": 2
    },
    {
     "name": "hard_cut",
-    "shot": "#27",
-    "frame": 1440,
-    "sec": 47.99,
-    "bar": 22,
-    "beat": 4.98
+    "shot": "7b",
+    "frame": 1587,
+    "sec": 52.899,
+    "bar": 25,
+    "beat": 1.98
    },
    {
     "name": "logo_impact",
-    "shot": "#28",
-    "frame": 1440,
-    "sec": 48,
-    "bar": 23,
-    "beat": 1
+    "shot": "8",
+    "frame": 1587,
+    "sec": 52.909,
+    "bar": 25,
+    "beat": 2
    },
    {
     "name": "shutter",
-    "shot": "#28",
-    "frame": 1442,
-    "sec": 48.05,
-    "bar": 23,
-    "beat": 1.09
-   },
-   {
-    "name": "clock_tick",
-    "shot": "#29",
-    "frame": 1604,
-    "sec": 53.455,
+    "shot": "8",
+    "frame": 1589,
+    "sec": 52.959,
     "bar": 25,
-    "beat": 3
+    "beat": 2.09
    },
    {
     "name": "knock",
-    "shot": "#30",
-    "frame": 1636,
-    "sec": 54.545,
-    "bar": 25,
-    "beat": 5
-   },
-   {
-    "name": "knock",
-    "shot": "#30",
+    "shot": "9a",
     "frame": 1653,
-    "sec": 55.09,
+    "sec": 55.091,
     "bar": 26,
     "beat": 2
    },
    {
     "name": "knock",
-    "shot": "#30",
+    "shot": "9a",
     "frame": 1669,
     "sec": 55.636,
     "bar": 26,
     "beat": 3
    },
    {
-    "name": "door_open_rain",
-    "shot": "#31",
+    "name": "knock",
+    "shot": "9a",
     "frame": 1685,
     "sec": 56.182,
     "bar": 26,
     "beat": 4
    },
    {
+    "name": "door_open_rain",
+    "shot": "9b",
+    "frame": 1694,
+    "sec": 56.455,
+    "bar": 26,
+    "beat": 4.5
+   },
+   {
     "name": "riff_last",
-    "shot": "#32",
+    "shot": "10",
     "frame": 1718,
     "sec": 57.273,
     "bar": 27,
@@ -576,7 +492,7 @@
    },
    {
     "name": "film_runout",
-    "shot": "#32",
+    "shot": "10",
     "frame": 1766,
     "sec": 58.873,
     "bar": 27,
@@ -585,7 +501,7 @@
   ]
  },
  "vertical": {
-  "timeline": "vertical",
+  "timeline": "vertical_story",
   "fps": 30,
   "frames": 750,
   "shots": [
@@ -595,72 +511,52 @@
    },
    {
     "id": "V1b",
-    "at": 2.182
+    "at": 3.818
    },
    {
     "id": "V2a",
-    "at": 3.273
+    "at": 6.545
    },
    {
     "id": "V2b",
-    "at": 5.455
+    "at": 8.182
    },
    {
     "id": "V3a",
-    "at": 7.636
+    "at": 9.818
    },
    {
     "id": "V3b",
-    "at": 9.273
+    "at": 11.455
    },
    {
-    "id": "V4",
-    "at": 10.364
-   },
-   {
-    "id": "V5a",
-    "at": 10.909
-   },
-   {
-    "id": "V5b",
-    "at": 12
-   },
-   {
-    "id": "V5c",
+    "id": "V3c",
     "at": 13.091
    },
    {
-    "id": "V5d",
-    "at": 14.182
-   },
-   {
-    "id": "V5e",
+    "id": "V4a",
     "at": 15.273
    },
    {
-    "id": "V5f",
-    "at": 16.364
+    "id": "V4b",
+    "at": 18
    },
    {
-    "id": "V5g",
-    "at": 17.455
+    "id": "V5",
+    "at": 19.636
    },
    {
     "id": "V6",
-    "at": 19.091
-   },
-   {
-    "id": "V7",
     "at": 21.273
    },
    {
-    "id": "V8",
+    "id": "V7",
     "at": 23.455
    }
   ],
   "cues": [
    {
-    "name": "wind",
+    "name": "drone_low",
     "shot": "V1a",
     "frame": 0,
     "sec": 0,
@@ -668,168 +564,144 @@
     "beat": 1
    },
    {
-    "name": "shutter",
-    "shot": "V1b",
-    "frame": 65,
-    "sec": 2.182,
-    "bar": 2,
-    "beat": 1
-   },
-   {
-    "name": "low_impact",
-    "shot": "V1b",
-    "frame": 67,
-    "sec": 2.232,
-    "bar": 2,
-    "beat": 1.09
-   },
-   {
-    "name": "drums_in",
-    "shot": "V2a",
-    "frame": 98,
-    "sec": 3.273,
-    "bar": 2,
-    "beat": 3
-   },
-   {
     "name": "developer_liquid",
-    "shot": "V2a",
-    "frame": 98,
-    "sec": 3.273,
-    "bar": 2,
-    "beat": 3
-   },
-   {
-    "name": "water_touch",
-    "shot": "V2b",
-    "frame": 170,
-    "sec": 5.655,
-    "bar": 3,
-    "beat": 3.37
-   },
-   {
-    "name": "cross_whoosh",
-    "shot": "V2b",
-    "frame": 171,
-    "sec": 5.705,
-    "bar": 3,
-    "beat": 3.46
-   },
-   {
-    "name": "bike_bell",
-    "shot": "V3a",
-    "frame": 253,
-    "sec": 8.436,
-    "bar": 4,
-    "beat": 4.47
-   },
-   {
-    "name": "paper_rustle",
-    "shot": "V3b",
-    "frame": 280,
-    "sec": 9.323,
-    "bar": 5,
-    "beat": 2.09
-   },
-   {
-    "name": "flashlight_off",
-    "shot": "V4",
-    "frame": 311,
-    "sec": 10.364,
-    "bar": 5,
-    "beat": 4
-   },
-   {
-    "name": "silence",
-    "shot": "V4",
-    "frame": 312,
-    "sec": 10.384,
-    "bar": 5,
-    "beat": 4.04
+    "shot": "V1a",
+    "frame": 6,
+    "sec": 0.2,
+    "bar": 1,
+    "beat": 1.37
    },
    {
     "name": "heartbeat",
-    "shot": "V4",
-    "frame": 321,
-    "sec": 10.714,
-    "bar": 5,
-    "beat": 4.64
+    "shot": "V1a",
+    "frame": 30,
+    "sec": 1,
+    "bar": 1,
+    "beat": 2.83
    },
    {
-    "name": "drop_impact",
-    "shot": "V5a",
-    "frame": 327,
-    "sec": 10.909,
-    "bar": 5,
-    "beat": 5
+    "name": "heartbeat",
+    "shot": "V1a",
+    "frame": 69,
+    "sec": 2.3,
+    "bar": 2,
+    "beat": 1.22
    },
    {
-    "name": "dial_keys",
-    "shot": "V5b",
-    "frame": 360,
-    "sec": 12,
-    "bar": 6,
+    "name": "turn_sting",
+    "shot": "V1b",
+    "frame": 116,
+    "sec": 3.868,
+    "bar": 2,
+    "beat": 4.09
+   },
+   {
+    "name": "door_handle",
+    "shot": "V1b",
+    "frame": 169,
+    "sec": 5.618,
+    "bar": 3,
+    "beat": 3.3
+   },
+   {
+    "name": "white_flash",
+    "shot": "V1b",
+    "frame": 175,
+    "sec": 5.818,
+    "bar": 3,
+    "beat": 3.67
+   },
+   {
+    "name": "paper_rustle",
+    "shot": "V2b",
+    "frame": 247,
+    "sec": 8.232,
+    "bar": 4,
+    "beat": 4.09
+   },
+   {
+    "name": "drums_in",
+    "shot": "V3a",
+    "frame": 295,
+    "sec": 9.818,
+    "bar": 5,
     "beat": 3
    },
    {
-    "name": "slingshot",
-    "shot": "V5c",
-    "frame": 402,
-    "sec": 13.391,
-    "bar": 7,
-    "beat": 1.55
+    "name": "shutter",
+    "shot": "V3b",
+    "frame": 344,
+    "sec": 11.455,
+    "bar": 6,
+    "beat": 2
    },
    {
-    "name": "mark_ping",
-    "shot": "V5d",
-    "frame": 433,
-    "sec": 14.432,
-    "bar": 7,
-    "beat": 3.46
+    "name": "cold_impact",
+    "shot": "V3b",
+    "frame": 345,
+    "sec": 11.505,
+    "bar": 6,
+    "beat": 2.09
    },
    {
-    "name": "locker_slam",
-    "shot": "V5e",
+    "name": "developer_liquid",
+    "shot": "V3c",
+    "frame": 393,
+    "sec": 13.091,
+    "bar": 7,
+    "beat": 1
+   },
+   {
+    "name": "burst",
+    "shot": "V4a",
+    "frame": 458,
+    "sec": 15.273,
+    "bar": 8,
+    "beat": 1
+   },
+   {
+    "name": "burn_rise",
+    "shot": "V4a",
     "frame": 461,
     "sec": 15.373,
     "bar": 8,
     "beat": 1.18
    },
    {
-    "name": "focus_hiss",
-    "shot": "V5f",
-    "frame": 495,
-    "sec": 16.514,
+    "name": "reply_chord",
+    "shot": "V4a",
+    "frame": 497,
+    "sec": 16.573,
     "bar": 8,
-    "beat": 3.28
+    "beat": 3.38
    },
    {
-    "name": "climax_drums",
-    "shot": "V5g",
-    "frame": 524,
-    "sec": 17.455,
+    "name": "sub_swell",
+    "shot": "V4b",
+    "frame": 540,
+    "sec": 18,
     "bar": 9,
-    "beat": 1
+    "beat": 2
    },
    {
     "name": "hard_cut",
-    "shot": "V5g",
-    "frame": 572,
-    "sec": 19.081,
+    "shot": "V4b",
+    "frame": 589,
+    "sec": 19.626,
     "bar": 9,
-    "beat": 3.98
+    "beat": 4.98
    },
    {
     "name": "logo_impact",
-    "shot": "V6",
-    "frame": 573,
-    "sec": 19.091,
+    "shot": "V5",
+    "frame": 589,
+    "sec": 19.636,
     "bar": 9,
-    "beat": 4
+    "beat": 5
    },
    {
     "name": "knock",
-    "shot": "V7",
+    "shot": "V6",
     "frame": 638,
     "sec": 21.273,
     "bar": 10,
@@ -837,7 +709,7 @@
    },
    {
     "name": "knock",
-    "shot": "V7",
+    "shot": "V6",
     "frame": 655,
     "sec": 21.818,
     "bar": 10,
@@ -845,7 +717,7 @@
    },
    {
     "name": "knock",
-    "shot": "V7",
+    "shot": "V6",
     "frame": 671,
     "sec": 22.364,
     "bar": 11,
@@ -853,7 +725,7 @@
    },
    {
     "name": "door_open_rain",
-    "shot": "V7",
+    "shot": "V6",
     "frame": 681,
     "sec": 22.691,
     "bar": 11,
@@ -861,7 +733,7 @@
    },
    {
     "name": "riff_last",
-    "shot": "V8",
+    "shot": "V7",
     "frame": 704,
     "sec": 23.455,
     "bar": 11,
