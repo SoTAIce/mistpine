@@ -58,8 +58,7 @@ export const vertical: Timeline = {
         { track: 'actor', op: 'spawn', t: 0, id: 'print', tex: 'hook_real', at: add(P.trays, 0, -0.1), scale: 0.06, alpha: 0, depth: 5 },
         { track: 'actor', op: 'fade', t: 0.1, id: 'print', to: 0.95, dur: 1.6 },
         { track: 'camera', op: 'cut', t: 0, at: P.trays, zoom: 3.0 },
-        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 3, red: true },
-        { track: 'fx', op: 'light', t: 0, darkness: 0.88, tint: '#1c0203' },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.72, tint: '#3a0505' },
       ],
     },
     {
@@ -67,13 +66,11 @@ export const vertical: Timeline = {
         theo(add(P.sink, 0, 1), 'up'),
         { track: 'actor', op: 'play', t: 0, id: 'theo', anim: 'interact', hold: true },
         { track: 'camera', op: 'cut', t: 0, at: add(P.sink, 0, 0), zoom: 2.8 },
-        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 3, red: true },
-        { track: 'fx', op: 'light', t: 0, darkness: 0.88, tint: '#1c0203' },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.72, tint: '#3a0505' },
         card(0, '走进去', 2.0),
         cue(0.2, 'water_touch'),
         { track: 'fx', op: 'cross', t: 0.25, to: 'dark', dur: 1.0 },
         cue(0.25, 'cross_whoosh'),
-        { track: 'fx', op: 'lamp', t: 0.75, id: 'safelight', on: false },
         { track: 'fx', op: 'light', t: 0.75, darkness: null, tint: null },
         { track: 'fx', op: 'light', t: 1.4, id: 'theo', on: true, dir: 270 },
         { track: 'fx', op: 'particles', t: 1.4, kind: 'ash', rate: 10 },
@@ -112,14 +109,14 @@ export const vertical: Timeline = {
       id: 'V5a', at: beat(6, 1), map: 'map_backroom', layer: 'real', events: [
         cue(0, 'drop_impact'),
         { track: 'ui', op: 'arcade', t: 0, dur: 2 * BT, input: ['D', 'A', 'D'] },
-        card(0, '解谜 · 潜行 · 逃跑', 2 * BT - 0.02),
+        { track: 'ui', op: 'card', t: 0, text: '解谜·潜行·逃跑', dur: 2 * BT - 0.02, pos: 'top', size: 84 },
       ],
     },
     {
       id: 'V5b', at: beat(6, 3), map: 'map_main_street', layer: 'real', events: [
         { track: 'camera', op: 'cut', t: 0, at: [18, 6], zoom: 2.0 },
         { track: 'ui', op: 'dial', t: 0, dur: 2 * BT, digits: '5550117' },
-        card(0, '解谜 · 潜行 · 逃跑', 2 * BT - 0.02),
+        { track: 'ui', op: 'card', t: 0, text: '解谜·潜行·逃跑', dur: 2 * BT - 0.02, pos: 'top', size: 84 },
         cue(0, 'dial_keys'),
       ],
     },
@@ -193,6 +190,7 @@ export const vertical: Timeline = {
     },
     {
       id: 'V7', at: beat(10, 4), map: 'map_backroom', layer: 'real', tod: 'night', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.55 },
         obj(0, 'lamp_backroom_ceiling', 'on'),
         { track: 'camera', op: 'cut', t: 0, at: add(P.backDoor, 0, -1), zoom: 2.2 },
         cue(0, 'knock'),

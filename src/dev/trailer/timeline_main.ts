@@ -85,8 +85,7 @@ export const timeline: Timeline = {
         { track: 'actor', op: 'fade', t: 0.2, id: 'print', to: 0.95, dur: 2.0 },
         { track: 'camera', op: 'cut', t: 0, at: add(P.trays, 0, 0.2), zoom: 2.4 },
         { track: 'camera', op: 'push', t: 0, zoom: 2.8, dur: 2.7, ease: 'out' },
-        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 3, red: true },
-        { track: 'fx', op: 'light', t: 0, darkness: 0.88, tint: '#1c0203' },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.72, tint: '#3a0505' },
         { track: 'ui', op: 'card', t: 0, text: '拍下它', dur: 1.05 },
         { track: 'ui', op: 'card', t: 1.65, text: '冲洗出来', dur: 1.05 },
       ],
@@ -100,7 +99,6 @@ export const timeline: Timeline = {
         { track: 'actor', op: 'play', t: 1.0, id: 'theo', anim: 'interact', hold: true },
         cue(1.05, 'water_touch'),
         { track: 'fx', op: 'cross', t: 1.1, to: 'dark', dur: 1.2 },
-        { track: 'fx', op: 'lamp', t: 1.7, id: 'safelight', on: false },
         { track: 'fx', op: 'light', t: 1.7, darkness: null, tint: null },
         { track: 'camera', op: 'push', t: 1.1, zoom: 3.2, dur: 1.2, ease: 'in' },
         cue(1.1, 'cross_whoosh'),
@@ -348,10 +346,11 @@ export const timeline: Timeline = {
     {
       id: '#27', at: beat(21, 3), map: 'map_northridge_outskirts', layer: 'dark', events: [
         { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
-        { track: 'actor', op: 'spawn', t: 0, id: 'guardian', tex: 'spr_guardian_silhouette', at: P.guardian, layer: 'dark', alpha: 1 },
+        { track: 'actor', op: 'spawn', t: 0, id: 'guardian', tex: 'spr_guardian_silhouette', at: add(P.guardian, 0, 6), // 锚点在脚底，往下挪进镜头
+          layer: 'dark', alpha: 1 },
         ghost('ghost', [16, 10], 'wander_right'), ghost('ghost2', [25, 11], 'wander_left'),
         { track: 'fx', op: 'fog', t: 0, density: 0.8, speed: 0.15 },
-        { track: 'camera', op: 'cut', t: 0, at: [20, 7], zoom: 1.2 },
+        { track: 'camera', op: 'cut', t: 0, at: [20, 5.5], zoom: 1.2 },
         { track: 'camera', op: 'pull', t: 0, zoom: 0.9, dur: 3.2, ease: 'out' },
         { track: 'actor', op: 'play', t: 0.6, id: 'guardian', anim: 'spr_guardian_silhouette_turn', hold: true },
         { track: 'actor', op: 'play', t: 1.4, id: 'ghost', anim: 'focus_up' },
