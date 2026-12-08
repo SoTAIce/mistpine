@@ -339,116 +339,77 @@ function shutter(m, t, g = 0.5) { click(m, t, g); const nz = m.noise(); voice(m,
 function padAm(m, t0, dur, g, o = {}) { pad(m, t0, dur, [['A2', 'E3', 'A3', 'C4'], ['F2', 'C3', 'F3', 'A3']][o.f ? 1 : 0], g, { a: o.a ?? 0.5, r: o.r ?? 1, lp: o.lp ?? 1400, send: 0.5 }); }
 function ticks(m, t0, t1, g, step = 0.14) { const nz = m.noise(); for (let t = t0; t < t1; t += step) voice(m, t, 0.03, () => nz(), { g, tau: 0.007, filt: [{ type: 'bp', f: 2200, q: 1.5 }] }); }
 
-// ───────── 60 秒主版（BPM 110，一拍 0.5455 s；关键点全部落在拍上） ─────────
-export const T = { shutter: B(4), cutBlack: B(10), drumIn: B(20), newSeg: B(30), quiet: B(43), burst: B(44), climax: B(74), cutOff: B(88), logoEnd: B(98), knock1: B(100), knock2: B(101), knock3: B(102), cta: B(105) };
+// ───────── 60 秒主版 v3：以第一章故事为骨架（BPM 110，拍号从 0 数） ─────────
+const T = { stab: B(13), flash: B(15), notCome: B(16), poster: B(23), noGM: B(27), dlg: B(28), bike: B(33), camera: B(39), shutter: B(45), negative: B(46), develop: B(50), enter: B(55), sneak: B(59), chase: B(73), quiet: B(76), burst: B(77), burn: B(84), answer: B(86), dontCome: B(89), logo: B(97), knock1: B(101), knock2: B(102), knock3: B(103), rain: B(103.5), cta: B(105) };
+function water(m, t0, dur, g) { const nz = m.noise(); voice(m, t0, dur, (t) => nz() * (0.5 + 0.5 * Math.sin(TAU * 2.3 * t + 1)), { g, a: Math.min(0.5, dur / 3), r: Math.min(0.6, dur / 3), send: 0.4, filt: [{ type: 'bp', f: 1000, q: 0.7 }] }); for (let t = t0 + 0.4, i = 0; t < t0 + dur - 0.2; t += 0.83, i++) voice(m, t, 0.15, sine(900 + 170 * (i % 4)), { g: g * 0.3, a: 0.005, tau: 0.04, send: 0.7 }); }
+function bikeBell(m, t, g = 0.14) { for (const d of [0, 0.2]) for (const [f, k] of [[2100, 1], [3300, 0.55]]) voice(m, t + d, 0.9, sine(f), { g: g * k, a: 0.001, tau: 0.25, send: 0.3, pan: 0.25 }); }
+/** 暗房：低频长音 + 显影水声 + 越来越近的心跳 */
+function darkroom(m, t1, beats) { drone(m, 0, t1, f_('A1'), 0.34, { a: 1.2, r: 0.1 }); drone(m, 0, t1, f_('E3'), 0.06, { a: 3, r: 0.1 }); water(m, 0.2, t1 - 0.2, 0.12); beats.forEach((n, i) => heart2(m, B(n), 0.18 + 0.5 * i / (beats.length - 1))); }
+/** "回头"的刺音：啸叫 + 小二度锐音簇 */
+function stab(m, t) { screech(m, t, 0.35, 0.2); for (const n of ['E5', 'F5', 'B5']) lead(m, t, 0.5, f_(n), 0.14, { cut: 5000, send: 0.5 }); impact(m, t, 0.35, 0.5); }
+function flash(m, t) { const nz = m.noise(); voice(m, t, 0.2, () => nz(), { g: 0.7, a: 0.001, tau: 0.09, filt: [{ type: 'hp', f: 1200 }] }); shutter(m, t, 0.4); }
+/** 温暖但空：长音和弦 + 很弱的 riff 主音（只有主音，没有鼓和低音） */
+function emptyWarm(m, t0, t1) { for (let t = t0, i = 0; t < t1 - 0.2; t += B(4), i++) padAm(m, t, Math.min(B(4) + 0.6, t1 - t), 0.3, { f: i % 2 === 0, a: 0.5, lp: 1800 }); riff(m, t0, t1, { lead: 0.07, bass: 0.0002, open: 900 }); }
+function ctaTail(m, t, long = true) { impact(m, t, 0.6, 2.2); riff(m, t, t + 16 * S16, { lead: 0.22, bass: 0.34, open: 2800, octave: true }); lead(m, t + 16 * S16, long ? 2.2 : 0.5, f_('A4'), 0.18, { cut: 2000, tau: 1.2 }); sbass(m, t + 16 * S16, long ? 2.2 : 0.5, f_('A1') * 2, 0.34, { tau: 1.4 }); filmFlap(m, t + 0.6, long ? 2.1 : 0.8, 6, 0.09); }
+const seg = (a, b, lufs) => ({ a: a + 0.05, b: b - 0.05, lufs });
+
 function mainTrailer(log) {
   const m = new Mix(60, 31);
-  // ① 钩子 0–5.45
-  m.until = T.cutBlack;
-  wind(m, 0, T.shutter, 0.16); projector(m, 0, T.cutBlack, 0.1);
-  click(m, 1.6, 0.18); // 过片"咔哒"
-  shutter(m, T.shutter, 0.55);
-  impact(m, T.shutter + 0.25, 0.8, 3.2); // 暗面显影：低音冲击
-  ticks(m, T.shutter + 0.4, T.cutBlack, 0.07); // 胶片转动
-  coldPad(m, T.shutter + 0.3, T.cutBlack - T.shutter - 0.3, 'A1', 0.3);
-  riser(m, B(7), T.cutBlack, 0.3);
-  // ② 玩法循环 5.45–16.36
-  m.until = T.newSeg;
-  kick(m, T.cutBlack, 0.9, 150, 48);
-  { const nz = m.noise(); voice(m, T.cutBlack + 0.5, 1.4, () => nz(), { g: 0.08, a: 0.3, r: 0.4, send: 0.5, filt: [{ type: 'bp', f: 1100, q: 0.8 }] }); } // 显影液水声
-  drums(m, T.cutBlack, T.drumIn, 0, { g: 0.8 });
-  padAm(m, T.cutBlack, T.drumIn - T.cutBlack + 0.5, 0.25);
-  riser(m, B(18), T.drumIn, 0.25);
-  impact(m, T.drumIn, 0.85, 1.4); crash(m, T.drumIn, 0.2); // 10.9 鼓进 + 穿越
-  drums(m, T.drumIn, T.newSeg, 1, { g: 1 });
-  riff(m, T.drumIn, T.newSeg, { lead: 0.18, bass: 0.3, open: (tt) => 500 + 900 * Math.min(1, (tt - T.drumIn) / (T.newSeg - T.drumIn)) }); // 闷着出现
-  ticks(m, T.drumIn + 1, T.newSeg, 0.05, 0.2);
-  riser(m, B(28), T.newSeg, 0.3);
-  // ③ 人物与世界 16.36–23.45
-  m.until = T.quiet;
-  impact(m, T.newSeg, 0.7, 1.2);
-  const dlgA = B(35), dlgB = B(40);
-  drums(m, T.newSeg, dlgA, 1, { g: 0.8 });
-  riff(m, T.newSeg, dlgA, { lead: 0.2, bass: 0.3, open: 1800 });
-  click(m, B(32), 0.22); click(m, B(33.5), 0.2);
-  padAm(m, dlgA - 0.3, dlgB - dlgA + 0.8, 0.3, { f: true, a: 0.3 }); // 对白：只剩长音
-  lead(m, dlgA, dlgB - dlgA, f_('A4'), 0.07, { cut: 1100 });
-  drums(m, dlgB, T.quiet, 1, { g: 0.7 });
-  snareRoll(m, B(41), T.quiet - 0.01, 0.28);
-  riser(m, dlgB, T.quiet, 0.25);
-  // ④ 静 23.45–24.0：只有最后一声心跳的第一下，随后绝对静音
-  m.until = T.burst;
-  heart2(m, T.quiet, 0.5);
-  // ⑤ 爆发蒙太奇 24.0–40.36
-  m.until = T.climax;
-  impact(m, T.burst, 1.0, 2.2); crash(m, T.burst, 0.3);
-  for (let n = 52; n < 74; n += 8) { impact(m, B(n), 0.5, 0.9); crash(m, B(n), 0.14); }
-  drums(m, T.burst, T.climax, 2, { g: 1 });
-  riff(m, T.burst, T.climax, { lead: 0.24, bass: 0.36, open: 3200, octave: true });
-  for (let n = 44; n < 74; n += 2) shutter(m, B(n) + 0.002, 0.12); // 每刀（2 拍）一个轻"咔"
-  riser(m, B(70), T.climax, 0.3);
-  // ⑥ 高潮 40.36–48.0
-  m.until = T.cutOff;
-  impact(m, T.climax, 1.0, 1.6); crash(m, T.climax, 0.3);
-  drums(m, T.climax, T.cutOff, 2, { g: 1.05 });
-  tomRoll(m, B(80), B(84), 0.5); snareRoll(m, B(84), T.cutOff - 0.01, 0.34);
-  riff(m, T.climax, T.cutOff, { lead: 0.26, bass: 0.4, open: (tt) => 3200 + 1800 * Math.min(1, (tt - T.climax) / 6), octave: true });
-  { let ph = 0; const d = T.cutOff - B(84); voice(m, B(84), d, (tt) => { ph += (55 * (1 + 0.5 * tt / d)) / SR; return sat(Math.sin(TAU * ph) + 0.5 * Math.sin(TAU * 3 * ph), 2); }, { g: 0.5, a: 1.5, r: 0.002 }); }
-  // ⑦ logo 48.0–53.45
-  m.until = T.logoEnd;
-  impact(m, T.cutOff, 1.0, 3.5); shutter(m, T.cutOff + 0.05, 0.45);
-  padAm(m, T.cutOff, 5.4, 0.28, { a: 0.8, r: 1.5, lp: 1300 });
-  ['C5', 'A4', 'G4', 'E4'].forEach((n, i) => bell(m, T.cutOff + 0.8 + i * 1.1, n, 0.14, 3));
-  // ⑧ 敲门结尾 53.45–57.3
-  m.until = T.cta;
-  wallClock(m, T.logoEnd, T.knock1, 0.2);
-  drone(m, T.logoEnd, 3.9, f_('A1') * 2, 0.04, { a: 1.5, r: 0.3 });
-  knock(m, T.knock1); knock(m, T.knock2); knock(m, T.knock3);
-  rain(m, T.knock3 + 0.1, T.cta - T.knock3 - 0.1, 0.22);
-  { const o = osc('saw', (t) => 160 + 90 * Math.sin(t * 2.2)); voice(m, T.knock3 + 0.35, 1.1, (t) => o(t), { g: 0.1, a: 0.1, r: 0.3, send: 0.2, filt: [{ type: 'bp', f: 800, q: 3 }] }); }
-  // ⑨ CTA 57.3–60：riff 最后一句 + 胶片空转
-  m.until = Infinity;
-  impact(m, T.cta, 0.6, 2.4);
-  riff(m, T.cta, T.cta + 16 * S16, { lead: 0.22, bass: 0.34, open: 2800, octave: true });
-  lead(m, T.cta + 16 * S16, 2.2, f_('A4'), 0.18, { cut: 2000, tau: 1.2 }); sbass(m, T.cta + 16 * S16, 2.2, f_('A1') * 2, 0.34, { tau: 1.4 });
-  filmFlap(m, T.cta + 0.6, 2.1, 6, 0.1);
+  // 0–16 暗房消失
+  m.until = T.flash; darkroom(m, T.flash, [1, 4, 6.5, 8.5, 10, 11.25, 12.25, 14]); stab(m, T.stab); riser(m, B(13.5), T.flash, 0.2);
+  m.until = T.flash + 0.2; flash(m, T.flash); // 白光，随后静到第 16 拍
+  // 16–27 他没有来：温暖但空；第 23 拍寻人启事转冷
+  m.until = T.poster; emptyWarm(m, T.notCome, T.poster);
+  m.until = T.noGM; coldPad(m, T.poster, T.noGM - T.poster, 'A1', 0.22); lead(m, T.poster, B(3), f_('E4'), 0.07, { cut: 900 }); click(m, T.poster, 0.14);
+  // 27–39 没有主持人了：28–33 对白压低；33 起骑车
+  m.until = T.bike; padAm(m, T.noGM, T.bike - T.noGM + 0.5, 0.22, { f: true, a: 0.4, lp: 900 }); wallClock(m, T.dlg, T.bike, 0.08); riser(m, B(31), T.bike, 0.18);
+  m.until = T.camera; impact(m, T.bike, 0.6, 1.0); drums(m, T.bike, T.camera, 0, { g: 0.85 }); padAm(m, T.bike, T.camera - T.bike, 0.22); riff(m, T.bike, T.camera, { lead: 0.1, bass: 0.26, open: 1400 }); bikeBell(m, T.bike); bikeBell(m, B(36), 0.1);
+  // 39–55 旧相机
+  m.until = T.shutter; padAm(m, T.camera, T.shutter - T.camera + 0.3, 0.26, { f: true }); ticks(m, T.camera + 0.5, T.shutter - 0.6, 0.05, BEAT); heart2(m, B(41), 0.25); riser(m, B(42), T.shutter - 0.05, 0.28);
+  m.until = T.develop; impact(m, T.shutter, 1.0, 2.4); shutter(m, T.shutter, 0.55); coldPad(m, T.negative, T.develop - T.negative, 'A1', 0.34); ticks(m, T.negative, T.develop, 0.07);
+  m.until = T.enter; water(m, T.develop, T.enter - T.develop, 0.13); drums(m, T.develop, T.enter, 0, { g: 0.6 }); riff(m, T.develop, T.enter, { lead: 0.16, bass: 0.26, open: (t) => 500 + 800 * (t - T.develop) / (T.enter - T.develop) }); riser(m, B(53), T.enter, 0.34);
+  // 55–77 走进去
+  m.until = T.sneak; impact(m, T.enter, 0.9, 2.0); crash(m, T.enter, 0.2); coldPad(m, T.enter, T.sneak - T.enter, 'A1', 0.34); ticks(m, T.enter + 0.3, T.sneak, 0.06);
+  m.until = T.chase; impact(m, T.sneak, 0.6, 1.0); drums(m, T.sneak, T.chase, 1, { g: 0.75 }); riff(m, T.sneak, T.chase, { lead: 0.15, bass: 0.32, open: 1600 }); coldPad(m, T.sneak, T.chase - T.sneak, 'A1', 0.12); ticks(m, T.sneak, T.chase, 0.05, 0.2);
+  m.until = T.quiet; impact(m, T.chase, 0.6, 0.8); drums(m, T.chase, T.quiet, 2, { g: 1 }); for (let k = 0; k < 12; k++) sbass(m, T.chase + k * S16, S16 * 0.9, f_(k < 8 ? 'A2' : 'C3'), 0.4, { cut: 600 + 90 * k }); snareRoll(m, B(74), T.quiet - 0.01, 0.34); riser(m, T.chase, T.quiet, 0.35);
+  // 76–77 一整拍绝对静音
+  // 77–89 对上话：爆发、最亮
+  m.until = T.answer; impact(m, T.burst, 1.0, 2.4); crash(m, T.burst, 0.34); drums(m, T.burst, T.answer, 2, { g: 1.05 }); riff(m, T.burst, T.answer, { lead: 0.27, bass: 0.38, open: 5200, octave: true }); padAm(m, T.burst, T.answer - T.burst, 0.2, { f: true, lp: 4000, a: 0.1 }); crash(m, B(81), 0.2); riser(m, T.burn, T.answer, 0.42); tomRoll(m, T.burn, T.answer, 0.42);
+  m.until = T.dontCome; impact(m, T.answer, 0.8, 2.0); crash(m, T.answer, 0.26); pad(m, T.answer, T.dontCome - T.answer, ['F2', 'C3', 'A3', 'C4', 'E4', 'G4'], 0.8, { a: 0.03, r: 0.4, lp: 4200, send: 0.7 }); ['E5', 'C5', 'A4'].forEach((n, i) => bell(m, T.answer + i * BEAT * 0.75, n, 0.22, 2));
+  // 89–97 别过来：转冷，低音越来越响，97 一刀切断
+  m.until = T.logo; const d = T.logo - T.dontCome; coldPad(m, T.dontCome, d, 'A1', 0.42); for (let n = 89; n < 97; n += n < 93 ? 2 : 1) heart2(m, B(n), 0.35 + (n - 89) * 0.05); ticks(m, T.dontCome, T.logo, 0.07);
+  { let ph = 0; voice(m, T.dontCome, d, (t) => { ph += (55 * (1 + 0.5 * t / d)) / SR; return sat(Math.sin(TAU * ph) + 0.6 * Math.sin(TAU * 3 * ph), 2.4); }, { g: 0.65, a: d * 0.95, r: 0.002 }); } riser(m, B(93), T.logo, 0.3);
+  // 97–101 logo；101/102/103 敲门；103.5 雨
+  m.until = T.knock1; impact(m, T.logo, 1.0, 2.6); shutter(m, T.logo + 0.05, 0.45); padAm(m, T.logo, T.knock1 - T.logo, 0.28, { a: 0.5, r: 0.5 }); bell(m, T.logo + 0.6, 'A4', 0.14, 1.6); bell(m, T.logo + 1.3, 'E4', 0.12, 1.2);
+  m.until = T.cta; knock(m, T.knock1); knock(m, T.knock2); knock(m, T.knock3); rain(m, T.rain, T.cta - T.rain, 0.24);
+  // 105–110 CTA
+  m.until = Infinity; ctaTail(m, T.cta);
   return master(m, 'mus_trailer_60s.wav', {
-    cuts: [T.cutBlack, T.quiet, T.burst, T.cutOff, T.logoEnd, T.cta], log,
-    segs: [{ a: 0.05, b: T.cutBlack - 0.05, lufs: -21 }, { a: T.cutBlack + 0.05, b: T.drumIn - 0.05, lufs: -20 }, { a: T.drumIn + 0.05, b: T.newSeg - 0.05, lufs: -19 }, { a: T.newSeg + 0.05, b: T.quiet - 0.2, lufs: -20 },
-      { a: T.burst + 0.05, b: T.climax - 0.05, lufs: -11.5 }, { a: T.climax + 0.05, b: T.cutOff - 0.05, lufs: -10.5 }, { a: T.cutOff + 0.05, b: T.logoEnd - 0.05, lufs: -15 }, { a: T.logoEnd + 0.05, b: T.knock1 - 0.05, lufs: -26 }, { a: T.cta + 0.05, b: 59.95, lufs: -15 }],
-    silent: [[T.quiet + 0.2, T.burst - 0.003]],
+    cuts: [T.flash, T.notCome, T.shutter, T.quiet, T.burst, T.logo, T.knock1, T.cta], log,
+    segs: [seg(0, T.flash, -21), seg(T.notCome, T.noGM, -21), seg(T.noGM, T.bike, -23), seg(T.bike, T.camera, -18), seg(T.camera, T.shutter, -21), seg(T.shutter, T.develop, -15), seg(T.develop, T.enter, -17), seg(T.enter, T.sneak, -15), seg(T.sneak, T.chase, -13.5), seg(T.chase, T.quiet, -11),
+      seg(T.burst, T.answer, -8.5), seg(T.answer, T.dontCome, -10), seg(T.dontCome, T.logo, -12), seg(T.logo, T.knock1, -12), { a: T.cta + 0.05, b: 59.95, lufs: -15 }],
+    silent: [[T.flash + 0.2, T.notCome - 0.003], [T.quiet, T.burst - 0.003]],
   });
 }
 
-// ───────── 25 秒竖版（11.3 的节拍点，取最近的拍；同一套积木重排） ─────────
+// ───────── 25 秒竖版 v3 ─────────
 function verticalTrailer(log) {
   const m = new Mix(25, 41);
-  const V = { shutter: B(3), v2: B(6), v3: B(14), v4: B(19), burst: B(20), v6: B(34), knock: B(39), cta: B(43) };
-  // V1 0–3.27 钩子
-  m.until = V.v2; wind(m, 0, V.shutter, 0.18); shutter(m, V.shutter, 0.55); impact(m, V.shutter + 0.2, 0.8, 1.6); coldPad(m, V.shutter + 0.25, V.v2 - V.shutter - 0.25, 'A1', 0.3); riser(m, B(4.5), V.v2, 0.25);
-  // V2 3.27–7.64 冲洗 → 穿越 → 走廊：鼓从这里进
-  m.until = V.v3; kick(m, V.v2, 0.9, 150, 48); drums(m, V.v2, V.v3, 0, { g: 0.85 }); padAm(m, V.v2, V.v3 - V.v2, 0.22);
-  riff(m, B(10), V.v3, { lead: 0.14, bass: 0.28, open: 800 }); impact(m, B(10), 0.6, 1.0); riser(m, B(12), V.v3, 0.25);
-  // V3 7.64–10.36 骑车 + 寻人启事
-  m.until = V.v4; impact(m, V.v3, 0.7, 1.0); drums(m, V.v3, V.v4, 1, { g: 0.85 }); riff(m, V.v3, V.v4, { lead: 0.18, bass: 0.3, open: 1800 }); snareRoll(m, B(17), V.v4 - 0.01, 0.26);
-  // V4 10.36–10.91 静：只有一声心跳
-  m.until = V.burst; heart2(m, V.v4, 0.5);
-  // V5 10.91–18.55 蒙太奇 + 追逐
-  m.until = V.v6; impact(m, V.burst, 1.0, 2.0); crash(m, V.burst, 0.3);
-  drums(m, V.burst, V.v6, 2, { g: 1 }); riff(m, V.burst, V.v6, { lead: 0.24, bass: 0.36, open: (tt) => 3000 + 1800 * Math.min(1, (tt - V.burst) / 7), octave: true });
-  impact(m, B(28), 0.5, 0.9); for (let n = 20; n < 34; n += 2) shutter(m, B(n) + 0.002, 0.12);
-  tomRoll(m, B(30), B(32), 0.5); snareRoll(m, B(32), V.v6 - 0.01, 0.34);
-  // V6 18.55–21.27 logo
-  m.until = V.knock; impact(m, V.v6, 1.0, 3.0); shutter(m, V.v6 + 0.05, 0.45); padAm(m, V.v6, V.knock - V.v6, 0.26, { a: 0.6 }); bell(m, V.v6 + 0.7, 'A4', 0.14, 2); bell(m, V.v6 + 1.5, 'E4', 0.12, 2);
-  // V7 21.27–23.45 敲门 ×3 → 门开
-  m.until = V.cta; [B(39), B(40), B(41)].forEach((t) => knock(m, t)); rain(m, B(41) + 0.1, V.cta - B(41) - 0.1, 0.2);
-  // V8 23.45–25 CTA
-  m.until = Infinity; impact(m, V.cta, 0.6, 1.8); riff(m, V.cta, V.cta + 16 * S16, { lead: 0.22, bass: 0.34, open: 2800, octave: true });
-  lead(m, V.cta + 16 * S16, 1.2, f_('A4'), 0.18, { cut: 2000, tau: 0.9 }); filmFlap(m, V.cta + 0.7, 0.8, 6, 0.08);
+  const V = { flash: B(11), notCome: B(12), camera: B(18), shutter: B(21), develop: B(23), alive: B(28), logo: B(36), knock: B(39), cta: B(43) };
+  m.until = V.flash; darkroom(m, V.flash, [0.25, 3, 5, 6.5, 8, 10]); stab(m, B(9)); riser(m, B(9.5), V.flash, 0.2);
+  m.until = V.flash + 0.2; flash(m, V.flash);
+  m.until = V.camera; emptyWarm(m, V.notCome, V.camera);
+  m.until = V.shutter; padAm(m, V.camera, V.shutter - V.camera + 0.2, 0.26, { f: true }); riser(m, V.camera, V.shutter - 0.05, 0.28);
+  m.until = V.develop; impact(m, V.shutter, 1.0, 1.6); shutter(m, V.shutter, 0.55); coldPad(m, B(22), V.develop - B(22), 'A1', 0.34);
+  m.until = V.alive; water(m, V.develop, V.alive - V.develop, 0.12); drums(m, V.develop, V.alive, 1, { g: 0.7 }); riff(m, V.develop, V.alive, { lead: 0.16, bass: 0.3, open: 1000 }); snareRoll(m, B(26), V.alive - 0.01, 0.28); riser(m, B(25), V.alive, 0.34);
+  m.until = V.logo; impact(m, V.alive, 1.0, 2.0); crash(m, V.alive, 0.34); drums(m, V.alive, V.logo, 2, { g: 1.05 }); riff(m, V.alive, V.logo, { lead: 0.27, bass: 0.38, open: 5200, octave: true }); padAm(m, V.alive, V.logo - V.alive, 0.2, { f: true, lp: 4000, a: 0.1 }); tomRoll(m, B(34), V.logo, 0.45); riser(m, B(33), V.logo, 0.36);
+  m.until = V.knock; impact(m, V.logo, 1.0, 2.0); shutter(m, V.logo + 0.05, 0.45); padAm(m, V.logo, V.knock - V.logo, 0.26, { a: 0.3, r: 0.4 }); bell(m, V.logo + 0.5, 'A4', 0.14, 1.2);
+  m.until = V.cta; [B(39), B(40), B(41)].forEach((t) => knock(m, t)); rain(m, B(41.5), V.cta - B(41.5), 0.22);
+  m.until = Infinity; ctaTail(m, V.cta, false);
   return master(m, 'mus_trailer_25s_vertical.wav', {
-    cuts: [V.v2, V.v3, V.burst, V.v6, V.knock, V.cta], log,
-    segs: [{ a: 0.05, b: V.v2 - 0.05, lufs: -21 }, { a: V.v2 + 0.05, b: V.v4 - 0.05, lufs: -19.5 }, { a: V.burst + 0.05, b: V.v6 - 0.05, lufs: -11 }, { a: V.v6 + 0.05, b: V.knock - 0.05, lufs: -16 }, { a: V.cta + 0.05, b: 24.95, lufs: -15 }],
-    silent: [[V.v4 + 0.2, V.burst - 0.003]],
+    cuts: [V.flash, V.notCome, V.shutter, V.alive, V.logo, V.knock, V.cta], log,
+    segs: [seg(0, V.flash, -20), seg(V.notCome, V.camera, -20), seg(V.camera, V.shutter, -20), seg(V.shutter, V.develop, -15), seg(V.develop, V.alive, -16), seg(V.alive, V.logo, -9.2), seg(V.logo, V.knock, -13.5), { a: V.cta + 0.05, b: 24.95, lufs: -15 }],
+    silent: [[V.flash + 0.2, V.notCome - 0.003]],
   });
 }
 

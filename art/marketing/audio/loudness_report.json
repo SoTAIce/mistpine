@@ -3,56 +3,92 @@
   "music": [
     {
       "file": "mus_trailer_60s.wav",
-      "integratedLUFS": -13.9,
-      "peakDBFS": -3.3,
+      "integratedLUFS": -14.1,
+      "peakDBFS": -3,
       "segments": [
         {
           "from": 0.05,
-          "to": 5.4,
+          "to": 8.13,
           "target": -21,
           "lufs": -21.1
         },
         {
-          "from": 5.5,
-          "to": 10.86,
-          "target": -20,
-          "lufs": -20.1
+          "from": 8.78,
+          "to": 14.68,
+          "target": -21,
+          "lufs": -21.1
         },
         {
-          "from": 10.96,
-          "to": 16.31,
-          "target": -19,
-          "lufs": -19.2
+          "from": 14.78,
+          "to": 17.95,
+          "target": -23,
+          "lufs": -23
         },
         {
-          "from": 16.41,
-          "to": 23.25,
-          "target": -20,
-          "lufs": -20.1
+          "from": 18.05,
+          "to": 21.22,
+          "target": -18,
+          "lufs": -18.2
         },
         {
-          "from": 24.05,
-          "to": 40.31,
-          "target": -11.5,
-          "lufs": -12
+          "from": 21.32,
+          "to": 24.5,
+          "target": -21,
+          "lufs": -21
         },
         {
-          "from": 40.41,
-          "to": 47.95,
-          "target": -10.5,
-          "lufs": -11
-        },
-        {
-          "from": 48.05,
-          "to": 53.4,
+          "from": 24.6,
+          "to": 27.22,
           "target": -15,
-          "lufs": -15.3
+          "lufs": -15.4
         },
         {
-          "from": 53.5,
-          "to": 54.5,
-          "target": -26,
-          "lufs": -26
+          "from": 27.32,
+          "to": 29.95,
+          "target": -17,
+          "lufs": -17.2
+        },
+        {
+          "from": 30.05,
+          "to": 32.13,
+          "target": -15,
+          "lufs": -15.4
+        },
+        {
+          "from": 32.23,
+          "to": 39.77,
+          "target": -13.5,
+          "lufs": -13.9
+        },
+        {
+          "from": 39.87,
+          "to": 41.4,
+          "target": -11,
+          "lufs": -11.5
+        },
+        {
+          "from": 42.05,
+          "to": 46.86,
+          "target": -8.5,
+          "lufs": -9.2
+        },
+        {
+          "from": 46.96,
+          "to": 48.5,
+          "target": -10,
+          "lufs": -10.5
+        },
+        {
+          "from": 48.6,
+          "to": 52.86,
+          "target": -12,
+          "lufs": -12.3
+        },
+        {
+          "from": 52.96,
+          "to": 55.04,
+          "target": -12,
+          "lufs": -12.6
         },
         {
           "from": 57.32,
@@ -64,38 +100,56 @@
     },
     {
       "file": "mus_trailer_25s_vertical.wav",
-      "integratedLUFS": -14.3,
-      "peakDBFS": -3.3,
+      "integratedLUFS": -14.1,
+      "peakDBFS": -3.1,
       "segments": [
         {
           "from": 0.05,
-          "to": 3.22,
-          "target": -21,
-          "lufs": -21.1
+          "to": 5.95,
+          "target": -20,
+          "lufs": -20.1
         },
         {
-          "from": 3.32,
-          "to": 10.31,
-          "target": -19.5,
-          "lufs": -19.6
+          "from": 6.6,
+          "to": 9.77,
+          "target": -20,
+          "lufs": -20.1
         },
         {
-          "from": 10.96,
-          "to": 18.5,
-          "target": -11,
-          "lufs": -11.5
+          "from": 9.87,
+          "to": 11.4,
+          "target": -20,
+          "lufs": -20
         },
         {
-          "from": 18.6,
-          "to": 21.22,
+          "from": 11.5,
+          "to": 12.5,
+          "target": -15,
+          "lufs": -15.4
+        },
+        {
+          "from": 12.6,
+          "to": 15.22,
           "target": -16,
-          "lufs": -16.3
+          "lufs": -16.2
+        },
+        {
+          "from": 15.32,
+          "to": 19.59,
+          "target": -9.2,
+          "lufs": -9.9
+        },
+        {
+          "from": 19.69,
+          "to": 21.22,
+          "target": -13.5,
+          "lufs": -14
         },
         {
           "from": 23.5,
           "to": 24.95,
           "target": -15,
-          "lufs": -15.2
+          "lufs": -15.3
         }
       ]
     }
