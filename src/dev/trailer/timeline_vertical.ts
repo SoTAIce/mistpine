@@ -21,7 +21,7 @@ const obj = (t: number, id: string, state: string): Ev => ({ track: 'fx', op: 'o
 const card = (t: number, text: string, dur: number): Ev => ({ track: 'ui', op: 'card', t, text, dur, pos: 'top' });
 
 export const vertical: Timeline = {
-  id: 'vertical', canvas: 'vertical', fps: 30, bpm: 110, duration: 25, grain: 0.35, vignette: 0.3,
+  id: 'vertical', canvas: 'vertical', fps: 30, bpm: 110, duration: 25, grain: 0.18, vignette: 0.3,
   shots: [
     {
       id: 'V1a', at: 0, map: 'map_main_street', layer: 'real', events: [

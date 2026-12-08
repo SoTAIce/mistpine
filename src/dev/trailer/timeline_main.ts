@@ -26,7 +26,7 @@ const cue = (t: number, name: string): Ev => ({ track: 'cue', t, name });
 const lamp = (t: number, id: string, state: string): Ev => ({ track: 'fx', op: 'object', t, id, state });
 
 export const timeline: Timeline = {
-  id: 'main', canvas: 'landscape', fps: 30, bpm: 110, duration: 60, grain: 0.35, vignette: 0.3,
+  id: 'main', canvas: 'landscape', fps: 30, bpm: 110, duration: 60, grain: 0.18, vignette: 0.3,
   shots: [
     // ═══ 钩子 ═══
     {
@@ -55,12 +55,13 @@ export const timeline: Timeline = {
         lamp(0, 'gate_main_street_soda', 'closed'),
         theo(P.sodaSpot, 'down', 'photo', 'dark'),
         { track: 'actor', op: 'play', t: 0, id: 'theo', anim: 'photo', hold: true },
-        ghost('ghost', [29.2, 10.2], 'wander_left', 0),
+        ghost('ghost', [29.4, 8.7], 'wander_left', 0), // 拉近到西奥右下，和西奥一起入画
         { track: 'actor', op: 'fade', t: 0.2, id: 'ghost', to: 0.9, dur: 0.9 },
         { track: 'actor', op: 'play', t: 1.1, id: 'ghost', anim: 'focus_down' },
         { track: 'actor', op: 'play', t: 2.1, id: 'ghost', anim: 'listen_down' },
-        { track: 'camera', op: 'cut', t: 0, at: [28.1, 7.5], zoom: 3.3 },
-        { track: 'camera', op: 'push', t: 0, zoom: 3.6, dur: 2.7, ease: 'out' },
+        // 取景：西奥头顶约 y=5.1、叠影脚底约 y=9.2；中心 y=7.0，2.6→2.85 倍时视野高约 4.2→3.9 格，头脚都在画里
+        { track: 'camera', op: 'cut', t: 0, at: [28.2, 7.0], zoom: 2.6 },
+        { track: 'camera', op: 'push', t: 0, zoom: 2.85, dur: 2.7, ease: 'out' },
         { track: 'camera', op: 'shake', t: 2.2, dur: 0.5, amp: 0.8 },
         { track: 'ui', op: 'viewfinder', t: 0, on: true },
         { track: 'fx', op: 'light', t: 0, darkness: 0.62 },
