@@ -130,11 +130,19 @@ export class TrailerDirector {
     const f = this.frame, dt = 1 / this.fps;
     let si = -1;
     for (let i = 0; i < this.shotFrames.length; i++) if (this.shotFrames[i] <= f) si = i;
-    if (si !== this.shotIdx && si >= 0) { this.shotIdx = si; this.cutTo(this.tl.shots[si]); }
-    while (this.cursor < this.flat.length && this.flat[this.cursor].frame <= f) {
-      const it = this.flat[this.cursor++];
-      try { this.fire(it.ev, it.frame); } catch (e) { console.error('[trailer] 事件出错', this.tl.shots[it.shot].id, it.ev, e); }
+    const fireUntil = (stop: (shot: number) => boolean) => {
+      while (this.cursor < this.flat.length && this.flat[this.cursor].frame <= f && !stop(this.flat[this.cursor].shot)) {
+        const it = this.flat[this.cursor++];
+        try { this.fire(it.ev, it.frame); } catch (e) { console.error('[trailer] 事件出错', this.tl.shots[it.shot].id, it.ev, e); }
+      }
+    };
+    if (si !== this.shotIdx && si >= 0) {
+      // 上一镜头末尾的事件（如切黑）和新镜头开头取整到同一帧时，先执行它们再切镜头，免得漏进新镜头
+      fireUntil((shot) => shot >= si);
+      this.shotIdx = si;
+      this.cutTo(this.tl.shots[si]);
     }
+    fireUntil(() => false);
     this.updateActors(f);
     this.wfx.draw(f, (id) => this.headOf(id));
     this.gameUi.tick(f);

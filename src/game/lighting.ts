@@ -62,7 +62,13 @@ export class Lighting {
   private refit(z: number, w: number, h: number): void {
     const f = this.fit;
     if (f.z === z && f.w === w && f.h === h) return;
-    if (f.w !== w || f.h !== h) this.rt.resize(w, h);
+    // 尺寸变了就重建（RenderTexture.resize 不会更新内部投影，竖屏 1080 宽时只画满左边一截）
+    if (f.w !== w || f.h !== h) {
+      const depth = this.rt.depth;
+      this.rt.destroy();
+      const side = Math.max(w, h); // 竖屏画布：做成正方形，只用左上 w×h 那块（非正方形竖向 RenderTexture 的投影不对）
+      this.rt = this.scene.add.renderTexture(0, 0, side, side).setOrigin(0, 0).setScrollFactor(0).setDepth(depth);
+    }
     this.fit = { z, w, h };
     this.rt.setPosition((w / 2) * (1 - 1 / z), (h / 2) * (1 - 1 / z)).setScale(1 / z);
   }

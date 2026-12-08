@@ -122,10 +122,12 @@ export class TitleScene {
     const size = ev.size ?? Math.round(Math.min(W, H) * (H > W ? 0.16 : 0.17));
     const cy = H > W ? H * 0.42 : H * 0.46;
     const title = s.add.text(W / 2, cy, ev.text, { fontFamily: font, fontSize: `${size}px`, color: '#f2ead8', align: 'center' }).setOrigin(0.5).setLetterSpacing(size * 0.18).setShadow(0, 0, 'rgba(255,90,60,0.55)', size * 0.18, false, true);
+    const fit = (t: Phaser.GameObjects.Text) => { if (t.width > W * 0.9) t.setScale((W * 0.9) / t.width); };
+    fit(title);
     c.add(title);
     let y = cy + size * 0.75;
-    if (ev.sub) { const t = s.add.text(W / 2, y, ev.sub, { fontFamily: font, fontSize: `${Math.round(size * 0.24)}px`, color: '#d8cfb8', align: 'center' }).setOrigin(0.5, 0).setLetterSpacing(size * 0.05); c.add(t); y += size * 0.42; }
-    if (ev.small) { const t = s.add.text(W / 2, y, ev.small, { fontFamily: font, fontSize: `${Math.round(size * 0.2)}px`, color: '#a8a08c', align: 'center' }).setOrigin(0.5, 0); c.add(t); }
+    if (ev.sub) { const t = s.add.text(W / 2, y, ev.sub, { fontFamily: font, fontSize: `${Math.round(size * 0.24)}px`, color: '#d8cfb8', align: 'center' }).setOrigin(0.5, 0).setLetterSpacing(size * 0.05); fit(t); c.add(t); y += size * 0.42; }
+    if (ev.small) { const t = s.add.text(W / 2, y, ev.small, { fontFamily: font, fontSize: `${Math.round(Math.max(size * 0.28, Math.min(W, H) * 0.03))}px`, color: '#c8bfa8', align: 'center' }).setOrigin(0.5, 0); fit(t); c.add(t); }
     this.parent.add(c);
     this.c = c; this.f0 = f; this.n = n;
   }
