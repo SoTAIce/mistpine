@@ -345,11 +345,10 @@ export const timeline: Timeline = {
     },
     {
       id: '#27', at: beat(21, 3), map: 'map_northridge_outskirts', layer: 'dark', events: [
-        { track: 'fx', op: 'light', t: 0, darkness: 0.6 }, // 暗面蒙太奇提亮，人物和叠影要看得清
-        { track: 'actor', op: 'spawn', t: 0, id: 'guardian', tex: 'spr_guardian_silhouette', at: add(P.guardian, 0, 6), // 锚点在脚底，往下挪进镜头
-          layer: 'dark', alpha: 1 },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.3 },
+        { track: 'actor', op: 'spawn', t: 0, id: 'guardian', tex: 'spr_guardian_silhouette', at: [20, 9.5], layer: 'dark', alpha: 1, scale: 2, depth: 9000 },
         ghost('ghost', [16, 10], 'wander_right'), ghost('ghost2', [25, 11], 'wander_left'),
-        { track: 'fx', op: 'fog', t: 0, density: 0.8, speed: 0.15 },
+        { track: 'fx', op: 'fog', t: 0, density: 0.55, speed: 0.15, color: '#9aa8b4' }, // 浅灰雾托底，深色剪影才显得出来
         { track: 'camera', op: 'cut', t: 0, at: [20, 5.5], zoom: 1.2 },
         { track: 'camera', op: 'pull', t: 0, zoom: 0.9, dur: 3.2, ease: 'out' },
         { track: 'actor', op: 'play', t: 0.6, id: 'guardian', anim: 'spr_guardian_silhouette_turn', hold: true },
