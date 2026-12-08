@@ -99,6 +99,8 @@ const LEAF_COLS = [0xb5651d, 0xd08a2c, 0x8a4b1a, 0xc9a24a, 0x9c3b1b];
  */
 export class Overlay {
   readonly root: Phaser.GameObjects.Container;
+  /** 雾单独一个容器：深度可调（默认 15000 盖在最上面；调到演员后面，剪影才能衬在雾里） */
+  private fogRoot: Phaser.GameObjects.Container;
   private g: Phaser.GameObjects.Graphics;
   private fogA: Phaser.GameObjects.TileSprite;
   private fogB: Phaser.GameObjects.TileSprite;
@@ -117,7 +119,8 @@ export class Overlay {
     this.fogB = scene.add.tileSprite(0, 0, 16, 16, 'trailer_fog').setOrigin(0, 0).setAlpha(0).setBlendMode(Phaser.BlendModes.SCREEN);
     this.g = scene.add.graphics();
     this.vf = scene.add.graphics();
-    this.root = scene.add.container(0, 0, [this.fogA, this.fogB, this.g, this.vf]).setScrollFactor(0).setDepth(15000);
+    this.fogRoot = scene.add.container(0, 0, [this.fogA, this.fogB]).setScrollFactor(0).setDepth(15000);
+    this.root = scene.add.container(0, 0, [this.g, this.vf]).setScrollFactor(0).setDepth(15000);
   }
 
   /** 清掉粒子和雾（切镜头） */
@@ -125,10 +128,12 @@ export class Overlay {
     this.ps = [];
     (Object.keys(this.rates) as Kind[]).forEach((k) => { this.rates[k] = 0; this.acc[k] = 0; });
     Object.assign(this.fog, { density: 0, target: 0, from: 0, t: 0, dur: 0 });
+    this.fogRoot.setDepth(15000);
     this.viewfinder = { on: false, t: 0 };
   }
 
-  setFog(density: number, dur: number, speed?: number, color?: number): void {
+  setFog(density: number, dur: number, speed?: number, color?: number, depth?: number): void {
+    this.fogRoot.setDepth(depth ?? 15000);
     const f = this.fog;
     f.from = f.density; f.target = density; f.t = 0; f.dur = dur;
     if (speed !== undefined) f.speed = speed;
@@ -146,6 +151,7 @@ export class Overlay {
   update(dt: number, cam: Phaser.Cameras.Scene2D.Camera): void {
     const Z = cam.zoom, W = cam.width, H = cam.height;
     this.root.setPosition((W / 2) * (1 - 1 / Z), (H / 2) * (1 - 1 / Z)).setScale(1 / Z);
+    this.fogRoot.setPosition(this.root.x, this.root.y).setScale(1 / Z);
     const v = cam.worldView;
     // 生成
     for (const k of Object.keys(this.rates) as Kind[]) {

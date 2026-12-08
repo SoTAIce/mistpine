@@ -82,6 +82,7 @@ export class TrailerDirector {
   private light = { blackout: false, darkness: null as number | null, ambient: true, tint: null as number | null };
   private lamps = new Map<string, { x: number; y: number; r: number; red?: boolean }>();
   private wfx: WorldFx;
+  private glows = new Map<string, { im: Phaser.GameObjects.Image; tw: Tween | null; kill: boolean }>();
   private gameUi: GameUi;
   private title: TitleScene;
   private view: Layer = 'real';
@@ -145,6 +146,12 @@ export class TrailerDirector {
     fireUntil(() => false);
     this.updateActors(f);
     this.wfx.draw(f, (id) => this.headOf(id));
+    for (const [id, g] of this.glows) {
+      if (!g.tw) continue;
+      const p = Math.min(1, (f - g.tw.f0 + 1) / g.tw.n);
+      g.im.setAlpha(g.tw.from + (g.tw.to - g.tw.from) * p);
+      if (p >= 1) { g.tw = null; if (g.kill) { g.im.destroy(); this.glows.delete(id); } }
+    }
     this.gameUi.tick(f);
     this.updateCamera(f);
     this.updateFx(f, deltaMs);
@@ -186,6 +193,7 @@ export class TrailerDirector {
       this.title.clear();
       this.s.modals.closeAll();
       this.lamps.clear();
+      this.glows.forEach((g) => g.im.destroy()); this.glows.clear();
       this.overlay.reset();
       this.cam.zt = null; this.cam.pan = null; this.cam.follow = null; this.cam.shake = null;
       this.neg = null; this.flash = null; this.fade = { level: 0, color: [0, 0, 0], tw: null };
@@ -315,7 +323,7 @@ export class TrailerDirector {
             }
             return;
           }
-          case 'fog': this.overlay.setFog(ev.density, ev.dur ?? 0, ev.speed, ev.color ? parseInt(ev.color.replace('#', ''), 16) : undefined); return;
+          case 'fog': this.overlay.setFog(ev.density, ev.dur ?? 0, ev.speed, ev.color ? parseInt(ev.color.replace('#', ''), 16) : undefined, ev.depth); return;
           case 'rain': this.overlay.rates.rain = Math.round(ev.intensity * 240); this.overlay.prewarm('rain', s.cameras.main); return;
           case 'particles': { const was = this.overlay.rates[ev.kind]; this.overlay.rates[ev.kind] = ev.rate; if (!was && ev.rate) this.overlay.prewarm(ev.kind, s.cameras.main); return; }
           case 'snapshot': this.snapshot(ev.key); return;
@@ -330,6 +338,20 @@ export class TrailerDirector {
             if (ev.on === false) this.lamps.delete(ev.id);
             else if (ev.at) { const p = tileToWorld(ev.at); this.lamps.set(ev.id, { x: p.x, y: p.y, r: (ev.r ?? 3) * TILE, red: ev.red }); }
             s.extraLights = [...this.lamps.values()];
+            return;
+          }
+          case 'glow': {
+            const old = this.glows.get(ev.id);
+            if (ev.on === false) { if (old) { old.tw = { f0: f, n: n(ev.dur ?? 0.3), from: old.im.alpha, to: 0 }; old.kill = true; } return; }
+            old?.im.destroy();
+            makeGlowTexture(s);
+            const p = ev.at ? tileToWorld(ev.at) : { x: 0, y: 0 };
+            const r = (ev.r ?? 6) * TILE;
+            const im = s.add.image(p.x, p.y, 'trailer_glow').setDisplaySize(r * 2, r * 2).setBlendMode(Phaser.BlendModes.ADD)
+              .setTint(ev.color ? parseInt(ev.color.replace('#', ''), 16) : 0xc8d4e0).setDepth(ev.depth ?? 10600);
+            const a = ev.alpha ?? 0.8;
+            im.setAlpha(ev.dur ? 0 : a);
+            this.glows.set(ev.id, { im, tw: ev.dur ? { f0: f, n: n(ev.dur), from: 0, to: a } : null, kill: false });
             return;
           }
           case 'projectile': this.wfx.projectile(f, n(ev.dur), tileWorld(ev.from), tileWorld(ev.to), (ev.arc ?? 0.6) * TILE); return;
@@ -409,6 +431,8 @@ export class TrailerDirector {
       const sp = s.add.sprite(p.x, p.y, s.textures.exists(ev.tex) ? ev.tex : '__MISSING', ev.frame).setOrigin(org[0], org[1]);
       sp.setScale((ev.scale ?? 1) * texScale(ev.tex)).setAlpha(ev.alpha ?? 1).setDepth(ev.depth ?? p.y);
       if (ev.anim && s.anims.exists(ev.anim)) sp.play(ev.anim);
+      if (ev.tint) sp.setTintFill(parseInt(ev.tint.replace('#', ''), 16));
+      if (ev.blur && sp.preFX) { sp.preFX.setPadding(Math.ceil(ev.blur * 8)); sp.preFX.addBlur(2, ev.blur, ev.blur, 1, 0xffffff, 8); }
       this.actors.set(ev.id, { kind: 'sprite', id: ev.id, sp, hold: false });
     }
   }
@@ -583,4 +607,16 @@ function texFrameUrl(s: Phaser.Scene, key: string): string | null {
   }
   frameUrls.set(key, url);
   return url;
+}
+
+/** 背光贴图：白色径向渐变（中心不透明，边缘透明） */
+function makeGlowTexture(s: Phaser.Scene): void {
+  if (s.textures.exists('trailer_glow')) return;
+  const N = 256, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const ctx = cv.getContext('2d')!;
+  const g = ctx.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.55)'); g.addColorStop(0.7, 'rgba(255,255,255,0.15)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, N, N);
+  s.textures.addCanvas('trailer_glow', cv);
 }

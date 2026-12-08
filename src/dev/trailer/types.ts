@@ -54,7 +54,7 @@ export interface Shot {
 // ─────────────── actor ───────────────
 /** 演员三类：char = 游戏里的队员（有走跑动画、手电和光照）；monster = 叠影；tex = 任意贴图（剪影、道具、截图贴图） */
 /** tex 演员的锚点默认取素材清单里的 origin（储物柜 [0.5, 0.75]），没有就是底边中点 [0.5, 1]；origin 可以手动覆盖 */
-export interface ActorSpawn { track: 'actor'; op: 'spawn'; t: Sec; id: string; char?: string; monster?: string; tex?: string; at: TilePt; layer?: Layer; face?: Facing; anim?: string; alpha?: number; scale?: number; frame?: number | string; depth?: number; origin?: [number, number] }
+export interface ActorSpawn { track: 'actor'; op: 'spawn'; t: Sec; id: string; char?: string; monster?: string; tex?: string; at: TilePt; layer?: Layer; face?: Facing; anim?: string; alpha?: number; scale?: number; frame?: number | string; depth?: number; origin?: [number, number]; /** tex 演员：模糊强度（如 2），把抖动半透明的旧像素剪影抹柔；只在 WebGL 下生效 */ blur?: number; /** tex 演员：整张填成这个颜色（剪影用，如 '#06080c'） */ tint?: string }
 /** 沿路径走：dur 或 speed（格/秒）给一个；anim = walk | run | sneak | ride | 其他动画名 */
 export interface ActorMove { track: 'actor'; op: 'moveTo'; t: Sec; id: string; path: TilePt[]; dur?: Sec; speed?: number; anim?: string; ease?: Ease; /** 走完后的朝向（默认保持最后一段的方向） */ face?: Facing }
 export interface ActorFace { track: 'actor'; op: 'face'; t: Sec; id: string; dir: Facing }
@@ -97,7 +97,11 @@ export interface FxRing { track: 'fx'; op: 'ring'; t: Sec; at: TilePt; radius: n
 /** 标记：target 演员头顶的黄色标记框；path 给了就画虚线巡逻路线（从演员脚下依次连）；dur 秒后消失 */
 export interface FxMark { track: 'fx'; op: 'mark'; t: Sec; target: string; dur: Sec; path?: TilePt[] }
 /** 雾：density 0–1，speed 格/秒（水平飘），dur 是渐变时间 */
-export interface FxFog { track: 'fx'; op: 'fog'; t: Sec; density: number; speed?: number; dur?: Sec; color?: string }
+/**
+ * depth：雾画在哪一层（默认 15000，盖住一切）。黑暗遮罩是 10000、叠影约等于脚的 y。
+ * 想让黑色剪影（spr_guardian_silhouette）衬在雾里：雾 depth 10500（在遮罩上面，不被压暗），剪影演员 depth 11000（在雾前面）。
+ */
+export interface FxFog { track: 'fx'; op: 'fog'; t: Sec; density: number; speed?: number; dur?: Sec; color?: string; depth?: number }
 export interface FxRain { track: 'fx'; op: 'rain'; t: Sec; intensity: number }
 /** 粒子：leaves 落叶、ash 灰絮、dust 灰尘、embers 火星。rate 每秒个数（0 = 停） */
 export interface FxParticles { track: 'fx'; op: 'particles'; t: Sec; kind: 'leaves' | 'ash' | 'dust' | 'embers'; rate: number }
@@ -107,7 +111,12 @@ export interface FxGrain { track: 'fx'; op: 'grain'; t: Sec; amount: number }
 export interface FxVignette { track: 'fx'; op: 'vignette'; t: Sec; amount: number }
 /** 改地图物件的状态（如红光点 gate 设 'closed' 不发红光，灯 'on' / 'off'） */
 export interface FxObject { track: 'fx'; op: 'object'; t: Sec; id: string; state: string }
-export type FxEv = FxLamp | FxProjectile | FxRing | FxMark | FxObject | FxFlash | FxFade | FxNegative | FxCross | FxLight | FxFog | FxRain | FxParticles | FxSnapshot | FxGrain | FxVignette;
+/**
+ * 背光：在 at 放一团柔和的径向光晕（加色混合），半径 r 格。黑色剪影放在它前面才显形（#27 巨大轮廓）。
+ * depth 默认 10600（在黑暗遮罩 10000 上面，不被压暗）；剪影演员 depth 要比它大（如 11000）。dur 是淡入时间；on=false 淡出并移除。
+ */
+export interface FxGlow { track: 'fx'; op: 'glow'; t: Sec; id: string; at?: TilePt; r?: number; color?: string; alpha?: number; depth?: number; dur?: Sec; on?: boolean }
+export type FxEv = FxGlow | FxLamp | FxProjectile | FxRing | FxMark | FxObject | FxFlash | FxFade | FxNegative | FxCross | FxLight | FxFog | FxRain | FxParticles | FxSnapshot | FxGrain | FxVignette;
 
 // ─────────────── ui ───────────────
 /** 字卡：居中大字（约 110 px），pos=top 时在上三分之一（竖版） */
