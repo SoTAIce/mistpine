@@ -12,7 +12,7 @@ import { HALF_TILE, TILE, ZOOM, texScale } from '../../core/units';
 import type { LayerId } from '../../types/data';
 import { Overlay, TrailerFX, parseColor } from './fx';
 import { TrailerUi } from './ui';
-import { GameUi, TitleScene, WorldFx, tileWorld } from './extras';
+import { GameUi, SymbolMarks, TitleScene, WorldFx, tileWorld } from './extras';
 import type { CueSheet, Ease, Ev, Facing, Layer, Shot, Timeline, TilePt } from './types';
 
 const LAYER: Record<Layer, LayerId> = { real: 'layer_real', dark: 'layer_dark' };
@@ -82,6 +82,7 @@ export class TrailerDirector {
   private light = { blackout: false, darkness: null as number | null, ambient: true, tint: null as number | null };
   private lamps = new Map<string, { x: number; y: number; r: number; red?: boolean }>();
   private wfx: WorldFx;
+  private syms: SymbolMarks;
   private glows = new Map<string, { im: Phaser.GameObjects.Image; tw: Tween | null; kill: boolean }>();
   private gameUi: GameUi;
   private title: TitleScene;
@@ -105,6 +106,7 @@ export class TrailerDirector {
     this.flat.sort((a, b) => a.frame - b.frame); // 稳定排序：同一帧按书写顺序
     this.overlay = new Overlay(s, seed);
     this.wfx = new WorldFx(s);
+    this.syms = new SymbolMarks(s);
     this.gameUi = new GameUi(s, this.fps);
     this.title = new TitleScene(s, this.overlay.root);
     this.ui = new TrailerUi(this.vertical);
@@ -146,6 +148,7 @@ export class TrailerDirector {
     fireUntil(() => false);
     this.updateActors(f);
     this.wfx.draw(f, (id) => this.headOf(id));
+    this.syms.update(f, this.fps);
     for (const [id, g] of this.glows) {
       if (!g.tw) continue;
       const p = Math.min(1, (f - g.tw.f0 + 1) / g.tw.n);
@@ -189,6 +192,7 @@ export class TrailerDirector {
       this.clearActors();
       this.ui.clear();
       this.wfx.reset();
+      this.syms.reset();
       this.gameUi.stop();
       this.title.clear();
       this.s.modals.closeAll();
@@ -354,6 +358,7 @@ export class TrailerDirector {
             this.glows.set(ev.id, { im, tw: ev.dur ? { f0: f, n: n(ev.dur), from: 0, to: a } : null, kill: false });
             return;
           }
+          case 'burn': this.syms.add(f, n(ev.dur), tileWorld(ev.at), ev.symbol, ev.style ?? 'burn', ev.hold !== false, ev.size ?? 1.2, ev.depth); return;
           case 'projectile': this.wfx.projectile(f, n(ev.dur), tileWorld(ev.from), tileWorld(ev.to), (ev.arc ?? 0.6) * TILE); return;
           case 'ring': this.wfx.ring(f, n(ev.dur), tileWorld(ev.at), ev.radius * TILE, !!ev.lure); return;
           case 'mark': this.wfx.mark(f, n(ev.dur), ev.target, (ev.path ?? []).map(tileWorld)); return;
