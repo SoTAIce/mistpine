@@ -215,7 +215,7 @@ export const timeline: Timeline = {
       id: '#16', at: beat(14, 3), map: 'map_forest_edge', layer: 'real', tod: 'night', events: [
         june(P.juneGuard, 'down'),
         { track: 'camera', op: 'cut', t: 0, at: P.juneGuard, zoom: 2.6 },
-        { track: 'ui', op: 'dialogue', t: 0, speaker: '对讲机', text: '……西奥……你说过……会来的……', dur: 2 * BT, cps: 14 },
+        { track: 'ui', op: 'dialogue', t: 0, speaker: '对讲机', portrait: 'portrait_ezra', text: '……西奥……你说过……会来的……', dur: 2 * BT, cps: 14 },
         cue(0, 'radio_static'),
       ],
     },
