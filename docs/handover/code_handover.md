@@ -753,3 +753,4 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 本轮修的引擎问题：① 上一镜头末尾的切黑和下一镜头开头取整到同一帧时会漏进新镜头（标题被盖黑）——同帧先执行旧镜头事件再切；② 竖屏下光照遮罩只盖住左边约 607 px（RenderTexture.resize 后投影不对）——尺寸变化时重建为边长取长边的正方形，横版游戏路径不变；③ 标题文字超过画面 90% 宽自动缩小。
 - 合入时间轴 f372c0a。对白框头像：speaker 可写角色 ID 或显示名，默认取角色 portrait_<名> 第 0 帧；`portrait` 字段可指定贴图或写 null；找不到头像时不画灰块。d20：新增 `roll`（默认 0.35 秒停在点数上，原游戏 0.7 秒在 1 秒一刀的蒙太奇里来不及停），去掉"E 关闭"。
 - #27 巨大轮廓"不显示"：精灵其实一直在画，但 `spr_guardian_silhouette` 是 64×96、近乎纯黑、用棋盘格抖动做半透明（alpha 最高 210）的旧像素剪影，在暗面加雾里和背景同色。新增 `fx glow`（加色背光，默认 depth 10600，在黑暗遮罩上面）、`fx fog depth`、tex 演员 `tint`（纯色填充）和 `blur`（preFX 模糊）。推荐写法：雾 depth 10500、背光 glow、剪影 depth 11000 + tint '#06080c' + blur 0.6。想要更干净的轮廓需要美术出高分辨率、实心 alpha 的剪影。
+- 主线版需求：新增 `fx burn`（符号烧印 / `style:'chalk'` 粉笔画出，复用 tiles_dark_burn_mark 的 `sym_*_glow` 帧和 tiles_dark_chalk_symbols，没有帧画字）；tex 可以直接写特写大图名（cu_/cg_/card_/photo_，开场前用 loadCloseup 加载成贴图）。`char_ezra` 可以出场（自检时间轴 `timeline_check` 已含烧印、粉笔、以斯拉、特写大图）。

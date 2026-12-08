@@ -2,7 +2,7 @@
 import type { Timeline } from './types';
 
 export const timeline: Timeline = {
-  id: 'engine_check', canvas: 'landscape', fps: 30, duration: 16,
+  id: 'engine_check', canvas: 'landscape', fps: 30, duration: 24,
   shots: [
     { // 暗房红灯：fx lamp（红）+ fx light tint
       id: 'red_room', at: 0, map: 'map_school', layer: 'real', tod: 'night', events: [
@@ -40,5 +40,28 @@ export const timeline: Timeline = {
       { track: 'ui', op: 'title', t: 0, dur: 3.5, text: '雾松镇', sub: '第一章：没有主持人的周六', develop: 1.4 },
       { track: 'fx', op: 'particles', t: 0, kind: 'dust', rate: 20 },
     ] },
+    { // 以斯拉（序章，现实层，红灯下）
+      id: 'ezra', at: 16, map: 'map_school', layer: 'real', tod: 'night', events: [
+        { track: 'actor', op: 'spawn', t: 0, id: 'ezra', char: 'char_ezra', at: [21, 19], face: 'up' },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.8, tint: '#2a0304' },
+        { track: 'camera', op: 'cut', t: 0, at: [21, 18.2], zoom: 2.4 },
+      ],
+    },
+    { // 烧印 + 以斯拉的粉笔回应
+      id: 'burn', at: 17.5, map: 'map_forest_edge', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.7 },
+        { track: 'camera', op: 'cut', t: 0, at: [33.5, 5.5], zoom: 3.0 },
+        { track: 'fx', op: 'burn', t: 0.2, at: [33, 5], symbol: 'key', dur: 1.4 },
+        { track: 'fx', op: 'burn', t: 2.0, at: [34.3, 4.6], symbol: 'eye', dur: 1.0, style: 'chalk' },
+        { track: 'fx', op: 'burn', t: 2.6, at: [34.3, 5.9], symbol: 'bridge', dur: 1.0, style: 'chalk' },
+      ],
+    },
+    { // 特写大图当 tex
+      id: 'cu_tex', at: 21.5, map: 'map_school', layer: 'dark', events: [
+        { track: 'fx', op: 'light', t: 0, darkness: 0.2 },
+        { track: 'actor', op: 'spawn', t: 0, id: 'board', tex: 'cu_dark_blackboard_tower', at: [20, 9], scale: 0.05, depth: 9000 },
+        { track: 'camera', op: 'cut', t: 0, at: [20, 7], zoom: 1.6 },
+      ],
+    },
   ],
 };

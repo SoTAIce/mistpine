@@ -283,3 +283,99 @@ export class GameUi {
     }
   }
 }
+
+// ═════════════════════════ 烧印 / 粉笔符号 ═════════════════════════
+const SYM_ID: Record<string, string> = { key: 'sym_key', eye: 'sym_eye', bridge: 'sym_broken_bridge', broken_bridge: 'sym_broken_bridge', tower: 'sym_tower', drop: 'sym_drop', arrow_down: 'sym_arrow_down', lamp: 'sym_lamp', hand: 'sym_hand' };
+type SymMark = { obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text; halo: Phaser.GameObjects.Image | null; f0: number; n: number; style: 'burn' | 'chalk'; hold: boolean; fh: number; sc: number; seed: number };
+
+/** fx burn：符号从无到有烧出来（白热 → 橙色光晕 → 留下发光的烙印），或像粉笔一笔笔画出来（style chalk） */
+export class SymbolMarks {
+  private marks: SymMark[] = [];
+  constructor(private s: Phaser.Scene) {}
+
+  reset(): void { this.marks.forEach((m) => { m.obj.destroy(); m.halo?.destroy(); }); this.marks = []; }
+
+  add(f: number, n: number, at: Pt, symbol: string, style: 'burn' | 'chalk', hold: boolean, sizeTiles: number, depth: number | undefined): void {
+    const s = this.s;
+    const sym = SYM_ID[symbol] ?? (symbol.startsWith('sym_') ? symbol : `sym_${symbol}`);
+    const man = s.registry.get('manifest') as { byKey: Map<string, { frame_names?: Record<string, number> }> } | null;
+    const sheet = style === 'burn' ? 'tiles_dark_burn_mark' : 'tiles_dark_chalk_symbols';
+    const fi = man?.byKey.get(sheet)?.frame_names?.[style === 'burn' ? `${sym}_glow` : sym];
+    const size = sizeTiles * TILE;
+    const d = depth ?? (style === 'burn' ? 10550 : 10540); // 默认在黑暗遮罩上面，暗处也看得见
+    let obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text;
+    let fh = 0;
+    if (fi !== undefined && s.textures.exists(sheet)) {
+      const im = s.add.image(at.x, at.y, sheet, fi);
+      fh = im.height;
+      obj = im.setScale(size / im.width);
+    } else {
+      // 没有帧就画字（同游戏里烧印点的退路）
+      obj = s.add.text(at.x, at.y, symbolName(sym), { fontFamily: 'monospace', fontSize: '12px', color: style === 'burn' ? '#fff3c0' : '#e8e8e0', resolution: 8 }).setOrigin(0.5);
+      obj.setScale(size / Math.max(obj.width, obj.height));
+    }
+    obj.setDepth(d).setAlpha(0);
+    let halo: Phaser.GameObjects.Image | null = null;
+    if (style === 'burn') {
+      makeHaloTexture(s);
+      halo = s.add.image(at.x, at.y, 'trailer_halo').setDisplaySize(size * 3, size * 3).setBlendMode(Phaser.BlendModes.ADD).setTint(0xff7a30).setDepth(d - 1).setAlpha(0);
+    }
+    this.marks.push({ obj, halo, f0: f, n, style, hold, fh, sc: obj.scaleX, seed: this.marks.length * 7.3 + at.x * 0.13 });
+  }
+
+  update(f: number, fps: number): void {
+    for (const m of this.marks) {
+      const k = (f - m.f0) / m.n; // 0..1 是"烧 / 画"的过程，>1 是之后
+      if (k < 0) continue;
+      const after = Math.max(0, f - m.f0 - m.n) / fps;
+      const fadeOut = m.hold ? 1 : Math.max(0, 1 - after / 0.4);
+      if (m.style === 'burn') {
+        const flick = 0.85 + 0.15 * Math.sin((f + m.seed) * 1.7) * Math.sin((f + m.seed) * 0.63);
+        const p = Math.min(1, k);
+        // 先白热（tint 发白）再降到正常颜色
+        const heat = Math.max(0, 1 - Math.abs(p - 0.55) / 0.45);
+        m.obj.setAlpha(Math.min(1, p * 1.6) * fadeOut);
+        if (m.obj instanceof Phaser.GameObjects.Image) m.obj.setTint(Phaser.Display.Color.GetColor(255, Math.round(255 - 40 * (1 - heat)), Math.round(255 - 120 * (1 - heat) - 60 * heat)));
+        m.obj.setScale(m.sc * (0.82 + 0.18 * (1 - (1 - p) ** 3)));
+        const glow = k <= 1 ? (0.25 + 0.75 * heat) * flick : 0.35 * flick; // 烧完后留一点余光
+        m.halo?.setAlpha(glow * fadeOut);
+      } else {
+        // 粉笔：从上往下一笔一笔显出来（裁切高度按步进增长），带一点抖
+        const steps = 6, p = Math.min(1, k);
+        const shown = Math.min(1, Math.floor(p * steps + 0.999) / steps);
+        if (m.obj instanceof Phaser.GameObjects.Image && m.fh) m.obj.setCrop(0, 0, m.obj.width, m.fh * shown);
+        m.obj.setAlpha(Math.min(0.92, 0.35 + p) * fadeOut);
+      }
+    }
+  }
+}
+
+function symbolName(sym: string): string {
+  return ({ sym_key: '钥匙', sym_eye: '眼睛', sym_broken_bridge: '断桥', sym_tower: '塔', sym_drop: '水滴', sym_arrow_down: '向下', sym_lamp: '灯', sym_hand: '手' } as Record<string, string>)[sym] ?? sym;
+}
+
+function makeHaloTexture(s: Phaser.Scene): void {
+  if (s.textures.exists('trailer_halo')) return;
+  const N = 128, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const ctx = cv.getContext('2d')!;
+  const g = ctx.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.4, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, N, N);
+  s.textures.addCanvas('trailer_halo', cv);
+}
+
+/** 时间轴里用到的特写大图（tex 以 cu_ / cg_ / card_ / photo_ 开头、又不是已加载的贴图）：开场前按需加载成贴图 */
+export async function preloadCloseupTextures(s: Phaser.Scene, keys: string[]): Promise<void> {
+  const { loadCloseup } = await import('../../ui/closeup');
+  const want = [...new Set(keys)].filter((k) => /^(cu|cg|card|photo)_/.test(k) && !s.textures.exists(k));
+  const urls = await Promise.all(want.map(async (k) => [k, await loadCloseup(k)] as const));
+  const ok = urls.filter(([, u]) => !!u);
+  urls.filter(([, u]) => !u).forEach(([k]) => console.warn('[trailer] 找不到特写图', k));
+  if (!ok.length) return;
+  await new Promise<void>((resolve) => {
+    ok.forEach(([k, u]) => s.load.image(k, u!));
+    s.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+    s.load.start();
+  });
+}

@@ -53,7 +53,8 @@ export interface Shot {
 
 // ─────────────── actor ───────────────
 /** 演员三类：char = 游戏里的队员（有走跑动画、手电和光照）；monster = 叠影；tex = 任意贴图（剪影、道具、截图贴图） */
-/** tex 演员的锚点默认取素材清单里的 origin（储物柜 [0.5, 0.75]），没有就是底边中点 [0.5, 1]；origin 可以手动覆盖 */
+/** tex 可以是任何已加载的贴图 key，也可以是特写大图名（cu_ / cg_ / card_ / photo_ 开头，开场前自动加载；原图很大，scale 要配小，如 0.03）。
+ *  tex 演员的锚点默认取素材清单里的 origin（储物柜 [0.5, 0.75]），没有就是底边中点 [0.5, 1]；origin 可以手动覆盖 */
 export interface ActorSpawn { track: 'actor'; op: 'spawn'; t: Sec; id: string; char?: string; monster?: string; tex?: string; at: TilePt; layer?: Layer; face?: Facing; anim?: string; alpha?: number; scale?: number; frame?: number | string; depth?: number; origin?: [number, number]; /** tex 演员：模糊强度（如 2），把抖动半透明的旧像素剪影抹柔；只在 WebGL 下生效 */ blur?: number; /** tex 演员：整张填成这个颜色（剪影用，如 '#06080c'） */ tint?: string }
 /** 沿路径走：dur 或 speed（格/秒）给一个；anim = walk | run | sneak | ride | 其他动画名 */
 export interface ActorMove { track: 'actor'; op: 'moveTo'; t: Sec; id: string; path: TilePt[]; dur?: Sec; speed?: number; anim?: string; ease?: Ease; /** 走完后的朝向（默认保持最后一段的方向） */ face?: Facing }
@@ -116,7 +117,14 @@ export interface FxObject { track: 'fx'; op: 'object'; t: Sec; id: string; state
  * depth 默认 10600（在黑暗遮罩 10000 上面，不被压暗）；剪影演员 depth 要比它大（如 11000）。dur 是淡入时间；on=false 淡出并移除。
  */
 export interface FxGlow { track: 'fx'; op: 'glow'; t: Sec; id: string; at?: TilePt; r?: number; color?: string; alpha?: number; depth?: number; dur?: Sec; on?: boolean }
-export type FxEv = FxGlow | FxLamp | FxProjectile | FxRing | FxMark | FxObject | FxFlash | FxFade | FxNegative | FxCross | FxLight | FxFog | FxRain | FxParticles | FxSnapshot | FxGrain | FxVignette;
+/**
+ * 烧印 / 粉笔符号：在 at 把图例符号从无到有显出来，dur 秒，之后保留（hold:false 则 0.4 秒淡出）。
+ * symbol：key 钥匙、eye 眼睛、bridge 断桥、tower 塔、drop 水滴、arrow_down 向下（也认 lamp、hand、sym_xxx 全名）。
+ * style：'burn'（默认，游戏里烧印点的发光烙印：白热 → 橙色光晕 → 留余光）/ 'chalk'（粉笔一笔笔从上往下画出来，不发光）。
+ * size 是符号边长（格，默认 1.2）；depth 默认在黑暗遮罩上面（暗处也看得见）。
+ */
+export interface FxBurn { track: 'fx'; op: 'burn'; t: Sec; at: TilePt; symbol: string; dur: Sec; hold?: boolean; style?: 'burn' | 'chalk'; size?: number; depth?: number }
+export type FxEv = FxBurn | FxGlow | FxLamp | FxProjectile | FxRing | FxMark | FxObject | FxFlash | FxFade | FxNegative | FxCross | FxLight | FxFog | FxRain | FxParticles | FxSnapshot | FxGrain | FxVignette;
 
 // ─────────────── ui ───────────────
 /** 字卡：居中大字（约 110 px），pos=top 时在上三分之一（竖版） */
