@@ -58,7 +58,8 @@ export const vertical: Timeline = {
         { track: 'actor', op: 'spawn', t: 0, id: 'print', tex: 'hook_real', at: add(P.trays, 0, -0.1), scale: 0.06, alpha: 0, depth: 5 },
         { track: 'actor', op: 'fade', t: 0.1, id: 'print', to: 0.95, dur: 1.6 },
         { track: 'camera', op: 'cut', t: 0, at: P.trays, zoom: 3.0 },
-        { track: 'fx', op: 'light', t: 0, darkness: 0.55 },
+        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 5, red: true },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.8, tint: '#2a0304' },
       ],
     },
     {
@@ -66,10 +67,14 @@ export const vertical: Timeline = {
         theo(add(P.sink, 0, 1), 'up'),
         { track: 'actor', op: 'play', t: 0, id: 'theo', anim: 'interact', hold: true },
         { track: 'camera', op: 'cut', t: 0, at: add(P.sink, 0, 0), zoom: 2.8 },
+        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 5, red: true },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.8, tint: '#2a0304' },
         card(0, '走进去', 2.0),
         cue(0.2, 'water_touch'),
         { track: 'fx', op: 'cross', t: 0.25, to: 'dark', dur: 1.0 },
         cue(0.25, 'cross_whoosh'),
+        { track: 'fx', op: 'lamp', t: 0.75, id: 'safelight', on: false },
+        { track: 'fx', op: 'light', t: 0.75, darkness: null, tint: null },
         { track: 'fx', op: 'light', t: 1.4, id: 'theo', on: true, dir: 270 },
         { track: 'fx', op: 'particles', t: 1.4, kind: 'ash', rate: 10 },
       ],
@@ -123,6 +128,7 @@ export const vertical: Timeline = {
         { track: 'actor', op: 'play', t: 0, id: 'felix', anim: 'aim', hold: true },
         { track: 'camera', op: 'cut', t: 0, at: add(P.bush, 0.5, 0), zoom: 2.8 },
         cue(0.3, 'slingshot'),
+        { track: 'fx', op: 'projectile', t: 0.3, from: add(P.bush, 0.4, 0.3), to: add(P.faultyLamp, 0, -1.5), dur: 0.2, arc: 0.4 },
         obj(0.5, 'lamp_outskirts_faulty', 'off'), obj(0.65, 'lamp_outskirts_faulty', 'on'), obj(0.8, 'lamp_outskirts_faulty', 'off'),
       ],
     },
@@ -133,16 +139,17 @@ export const vertical: Timeline = {
         { track: 'camera', op: 'cut', t: 0, at: [20, 6.5], zoom: 2.6 },
         { track: 'actor', op: 'play', t: 0.1, id: 'theo', anim: 'mark', hold: true },
         cue(0.25, 'mark_ping'),
+        { track: 'fx', op: 'mark', t: 0.25, target: 'ghost', dur: 2 * BT - 0.25, path: [[15, 6], [11, 6]] },
       ],
     },
     {
       id: 'V5e', at: beat(8, 1), map: 'map_school', layer: 'dark', events: [
         // 柜子没有状态贴图映射：用 tex 演员换图（锚点底边中点，柜子图锚点 0.5,0.75，所以 y 往下挪 0.5 格）
-        { track: 'actor', op: 'spawn', t: 0, id: 'locker_open', tex: 'st_hide_school_locker_open_dark', at: [3, 11.5], layer: 'dark' },
+        { track: 'actor', op: 'spawn', t: 0, id: 'locker_open', tex: 'st_hide_school_locker_open_dark', at: [3, 11], layer: 'dark' },
         ghost('ghost', [5, 12], 'focus_left'),
         { track: 'camera', op: 'cut', t: 0, at: add(P.locker2, 0, -1), zoom: 3.0 },
         { track: 'actor', op: 'hide', t: 0.1, id: 'locker_open' },
-        { track: 'actor', op: 'spawn', t: 0.1, id: 'locker_closed', tex: 'st_hide_school_locker_closed_dark', at: [3, 11.5], layer: 'dark' },
+        { track: 'actor', op: 'spawn', t: 0.1, id: 'locker_closed', tex: 'st_hide_school_locker_closed_dark', at: [3, 11], layer: 'dark' },
         cue(0.1, 'locker_slam'),
         { track: 'actor', op: 'moveTo', t: 0.2, id: 'ghost', path: [[3.6, 13]], speed: 1.5, anim: 'focus' },
       ],
@@ -173,11 +180,10 @@ export const vertical: Timeline = {
       ],
     },
     {
-      // TODO(引擎)：标题场景（M1-V 竖版片基 + 显影标题），先用黑底大字卡
+      // 标题场景：M1-V 竖版片基，从负片显影
       id: 'V6', at: beat(9, 4), map: 'map_backroom', layer: 'real', events: [
-        { track: 'fx', op: 'fade', t: 0, to: 1 },
         cue(0, 'logo_impact'),
-        { track: 'ui', op: 'card', t: 0, text: '雾松镇', sub: '第一章：没有主持人的周六', size: 170, dur: beat(10, 4) - beat(9, 4) },
+        { track: 'ui', op: 'title', t: 0, text: '雾松镇', sub: '第一章：没有主持人的周六', dur: beat(10, 4) - beat(9, 4), develop: 1.0 },
       ],
     },
     {
@@ -195,11 +201,10 @@ export const vertical: Timeline = {
       ],
     },
     {
-      // TODO(引擎)：标题场景。网址未定，占位
+      // 结尾卡。网址未定，占位
       id: 'V8', at: beat(11, 4), map: 'map_backroom', layer: 'real', events: [
-        { track: 'fx', op: 'fade', t: 0, to: 1 },
         cue(0, 'riff_last'),
-        { track: 'ui', op: 'card', t: 0, text: '第一章 · 网页免费玩', sub: '（试玩网址）', size: 80, dur: 25 - beat(11, 4) },
+        { track: 'ui', op: 'title', t: 0, text: '第一章 · 网页免费玩', small: '（试玩网址）', dur: 25 - beat(11, 4), develop: 0.3, dim: 0.5, size: 88 },
       ],
     },
   ],

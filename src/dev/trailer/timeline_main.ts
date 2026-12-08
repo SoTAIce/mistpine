@@ -1,7 +1,7 @@
 // A 版主预告（60 秒，1920×1080）剧本时间轴。对应 docs/marketing/trailer_design.md §11.2 / §11.8。
 // 格式见 types.ts（引擎归程序会话）；本文件归宣传会话。
 // 主街取景限制：镜头中心 x ≥ 18 格（视野左边界不越过 x≈14，避开街机厅橱窗的图案），或用暗面层。
-// 标 TODO(引擎) 的地方是现在的 op 做不到、先用近似写法的效果，清单见 trailer_design §11.9。
+// 效果写法见 timeline_check.ts（引擎 a205840）。
 import { beat, type Ev, type Timeline, type TilePt } from './types';
 
 const BT = 60 / 110; // 一拍（秒）
@@ -75,7 +75,7 @@ export const timeline: Timeline = {
     },
     // ═══ 玩法循环 ═══
     {
-      // TODO(引擎)：暗房红色安全灯（学校地图里没有灯物件），先用 tod night + 暗度近似
+      // 暗房红色安全灯：临时红灯 + 深红黑暗遮罩（学校地图里没有灯物件）
       id: '#4', at: beat(3, 3), map: 'map_school', layer: 'real', tod: 'night', events: [
         cue(0, 'drums_in'), cue(0.2, 'developer_liquid'),
         theo(add(P.trays, 0, 1), 'up'),
@@ -85,7 +85,8 @@ export const timeline: Timeline = {
         { track: 'actor', op: 'fade', t: 0.2, id: 'print', to: 0.95, dur: 2.0 },
         { track: 'camera', op: 'cut', t: 0, at: add(P.trays, 0, 0.2), zoom: 2.4 },
         { track: 'camera', op: 'push', t: 0, zoom: 2.8, dur: 2.7, ease: 'out' },
-        { track: 'fx', op: 'light', t: 0, darkness: 0.55 },
+        { track: 'fx', op: 'lamp', t: 0, id: 'safelight', at: [22.5, 15.5], r: 5, red: true },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.8, tint: '#2a0304' },
         { track: 'ui', op: 'card', t: 0, text: '拍下它', dur: 1.05 },
         { track: 'ui', op: 'card', t: 1.65, text: '冲洗出来', dur: 1.05 },
       ],
@@ -99,6 +100,8 @@ export const timeline: Timeline = {
         { track: 'actor', op: 'play', t: 1.0, id: 'theo', anim: 'interact', hold: true },
         cue(1.05, 'water_touch'),
         { track: 'fx', op: 'cross', t: 1.1, to: 'dark', dur: 1.2 },
+        { track: 'fx', op: 'lamp', t: 1.7, id: 'safelight', on: false },
+        { track: 'fx', op: 'light', t: 1.7, darkness: null, tint: null },
         { track: 'camera', op: 'push', t: 1.1, zoom: 3.2, dur: 1.2, ease: 'in' },
         cue(1.1, 'cross_whoosh'),
         { track: 'ui', op: 'card', t: 1.6, text: '走进去', dur: 1.1 },
@@ -191,17 +194,18 @@ export const timeline: Timeline = {
     {
       id: '#14', at: beat(13, 3), map: 'map_main_street', layer: 'real', events: [
         { track: 'camera', op: 'cut', t: 0, at: add(P.sheriff, -1, 1), zoom: 1.8 },
-        { track: 'ui', op: 'd20', t: 0, dur: 2 * BT, value: 17 },
+        { track: 'ui', op: 'd20', t: 0, dur: 2 * BT, value: 17, label: '成功' },
         cue(0, 'd20_roll'), cue(0.75, 'd20_success'),
       ],
     },
     {
-      // 需美术：菲利克斯新画风 aim。TODO(引擎)：弹弓石子轨迹，先只有音效 + 灯闪
+      // 菲利克斯拉弹弓（aim），石子划弧打中坏路灯
       id: '#15', at: beat(14, 1), map: 'map_northridge_outskirts', layer: 'dark', events: [
         felix(add(P.bush, 0, 1), 'right', undefined, 'dark'),
         { track: 'actor', op: 'play', t: 0, id: 'felix', anim: 'aim', hold: true },
         { track: 'camera', op: 'cut', t: 0, at: add(P.bush, 1, 0.5), zoom: 2.4 },
         cue(0.4, 'slingshot'), cue(0.6, 'glass_ping'),
+        { track: 'fx', op: 'projectile', t: 0.4, from: add(P.bush, 0.4, 0.3), to: add(P.faultyLamp, 0, -1.5), dur: 0.2, arc: 0.4 },
         lamp(0.6, 'lamp_outskirts_faulty', 'off'), lamp(0.75, 'lamp_outskirts_faulty', 'on'),
         lamp(0.85, 'lamp_outskirts_faulty', 'off'), lamp(1.0, 'lamp_outskirts_faulty', 'on'),
       ],
@@ -215,13 +219,14 @@ export const timeline: Timeline = {
       ],
     },
     {
-      // TODO(引擎)：西奥标记 → 叠影头顶标记框 + 虚线巡逻路线
+      // 西奥标记 → 叠影头顶标记框 + 虚线巡逻路线
       id: '#17', at: beat(15, 1), map: 'map_school', layer: 'dark', events: [
         theo([22, 8], 'down', undefined, 'dark'),
         ghost('ghost', [18, 7], 'wander_left'),
         { track: 'camera', op: 'cut', t: 0, at: [20, 7.6], zoom: 2.2 },
         { track: 'actor', op: 'play', t: 0.15, id: 'theo', anim: 'mark', hold: true },
         cue(0.3, 'mark_ping'),
+        { track: 'fx', op: 'mark', t: 0.3, target: 'ghost', dur: 2 * BT - 0.3, path: [[14, 7], [10, 7]] },
       ],
     },
     {
@@ -240,18 +245,18 @@ export const timeline: Timeline = {
       // 储物柜状态图已由美术合进 claude/trailer-engine bc9e99d
       id: '#19', at: beat(16, 1), map: 'map_school', layer: 'dark', events: [
         // 柜子没有状态贴图映射：用 tex 演员换图（锚点底边中点，柜子图锚点 0.5,0.75，所以 y 往下挪 0.5 格）
-        { track: 'actor', op: 'spawn', t: 0, id: 'locker_open', tex: 'st_hide_school_locker_open_dark', at: [3, 11.5], layer: 'dark' },
+        { track: 'actor', op: 'spawn', t: 0, id: 'locker_open', tex: 'st_hide_school_locker_open_dark', at: [3, 11], layer: 'dark' },
         ghost('ghost', [6, 12], 'focus_left'),
         { track: 'camera', op: 'cut', t: 0, at: P.locker2, zoom: 2.6 },
         { track: 'actor', op: 'hide', t: 0.1, id: 'locker_open' },
-        { track: 'actor', op: 'spawn', t: 0.1, id: 'locker_closed', tex: 'st_hide_school_locker_closed_dark', at: [3, 11.5], layer: 'dark' },
+        { track: 'actor', op: 'spawn', t: 0.1, id: 'locker_closed', tex: 'st_hide_school_locker_closed_dark', at: [3, 11], layer: 'dark' },
         cue(0.1, 'locker_slam'),
         { track: 'actor', op: 'moveTo', t: 0.2, id: 'ghost', path: [[3.6, 13]], speed: 1.5, anim: 'focus' },
         cue(0.3, 'breath_held'),
       ],
     },
     {
-      // TODO(引擎)：声波环，先只有音效
+      // 踢到罐子：声波环荡开
       id: '#20', at: beat(16, 3), map: 'map_school', layer: 'dark', events: [
         felix(P.pebbles, 'left', undefined, 'dark'),
         ghost('ghost', add(P.pebbles, -6, -1), 'wander_left'),
@@ -259,6 +264,7 @@ export const timeline: Timeline = {
         cue(0.1, 'can_kick'),
         { track: 'actor', op: 'play', t: 0.5, id: 'ghost', anim: 'listen_right' },
         cue(0.6, 'ring_low'),
+        { track: 'fx', op: 'ring', t: 0.1, at: P.pebbles, radius: 6, dur: 1.0, lure: true },
       ],
     },
     {
@@ -349,11 +355,10 @@ export const timeline: Timeline = {
     },
     // ═══ logo ═══
     {
-      // TODO(引擎)：标题场景（M1 片基 + 显影标题）。先用黑底 + 大字卡近似
+      // 标题场景：M1 片基，从负片显影
       id: '#28', at: beat(23, 1), map: 'map_backroom', layer: 'real', events: [
-        { track: 'fx', op: 'fade', t: 0, to: 1 },
         cue(0, 'logo_impact'), cue(0.05, 'shutter'),
-        { track: 'ui', op: 'card', t: 0, text: '雾松镇', sub: '第一章：没有主持人的周六', size: 180, dur: beat(25, 3) - beat(23, 1) },
+        { track: 'ui', op: 'title', t: 0, text: '雾松镇', sub: '第一章：没有主持人的周六', dur: beat(25, 3) - beat(23, 1), develop: 1.2 },
       ],
     },
     // ═══ 敲门结尾 ═══
@@ -391,11 +396,10 @@ export const timeline: Timeline = {
     },
     // ═══ CTA ═══
     {
-      // TODO(引擎)：标题场景（M1 片基压暗）。网址未定，占位
+      // 结尾卡：M1 片基压暗。网址未定，占位
       id: '#32', at: beat(27, 2), map: 'map_backroom', layer: 'real', events: [
-        { track: 'fx', op: 'fade', t: 0, to: 1 },
         cue(0, 'riff_last'), cue(1.6, 'film_runout'),
-        { track: 'ui', op: 'card', t: 0, text: '第一章 · 网页免费试玩', sub: '（试玩网址）', size: 90, dur: 60 - beat(27, 2) },
+        { track: 'ui', op: 'title', t: 0, text: '第一章 · 网页免费试玩', small: '（试玩网址）', dur: 60 - beat(27, 2), develop: 0.4, dim: 0.5, size: 96 },
       ],
     },
   ],
