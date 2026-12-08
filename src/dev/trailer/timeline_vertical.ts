@@ -15,8 +15,6 @@ const add = (p: TilePt, dx: number, dy: number): TilePt => [p[0] + dx, p[1] + dy
 const kid = (id: string, char: string) => (at: TilePt, face: Face = 'down', anim?: string, layer?: 'real' | 'dark'): Ev =>
   ({ track: 'actor', op: 'spawn', t: 0, id, char, at, face, anim, layer });
 const theo = kid('theo', 'char_theo'), june = kid('june', 'char_june'), felix = kid('felix', 'char_felix'), ezra = kid('ezra', 'char_ezra');
-const ghost = (id: string, at: TilePt, anim: string, alpha?: number, layer: 'real' | 'dark' = 'dark'): Ev =>
-  ({ track: 'actor', op: 'spawn', t: 0, id, monster: 'monster_afterimage', at, face: 'left', anim, alpha, layer });
 const cue = (t: number, name: string): Ev => ({ track: 'cue', t, name });
 const obj = (t: number, id: string, state: string): Ev => ({ track: 'fx', op: 'object', t, id, state });
 const card = (t: number, text: string, dur: number): Ev => ({ track: 'ui', op: 'card', t, text, dur, pos: 'top', size: 84 });
@@ -33,11 +31,11 @@ export const vertical: Timeline = {
         { track: 'actor', op: 'play', t: 0, id: 'ezra', anim: 'interact', hold: true },
         { track: 'camera', op: 'cut', t: 0, at: add(P.trays, 0, 2.2), zoom: 2.6 },
         { track: 'camera', op: 'push', t: 0, zoom: 2.9, dur: D(0, 7), ease: 'inOut' },
-        ghost('ghost', add(P.trays, 0.6, 4.2), 'wander_left', 0, 'real'),
-        { track: 'actor', op: 'fade', t: 0.6, id: 'ghost', to: 0.35, dur: 0.8 },
+        { track: 'actor', op: 'spawn', t: 0, id: 'ghost', tex: 'spr_afterimage_c', frame: 0, at: add(P.trays, 0.6, 4.2), alpha: 0, depth: 10700, blur: 0.7, tint: '#140606' }, // 现实层里叠影不画，用贴图
+        { track: 'actor', op: 'fade', t: 0.6, id: 'ghost', to: 0.45, dur: 0.8 },
         { track: 'actor', op: 'hide', t: 1.9, id: 'ghost' },
-        ghost('ghost2', add(P.trays, 0.4, 2.4), 'focus_up', 0, 'real'),
-        { track: 'actor', op: 'fade', t: 2.1, id: 'ghost2', to: 0.6, dur: 0.6 },
+        { track: 'actor', op: 'spawn', t: 0, id: 'ghost2', tex: 'spr_afterimage_c', frame: 0, at: add(P.trays, 1.2, 2.2), alpha: 0, depth: 10700, blur: 0.5, tint: '#140606' }, // 现实层里叠影不画，用贴图
+        { track: 'actor', op: 'fade', t: 2.1, id: 'ghost2', to: 0.7, dur: 0.6 },
         cue(1.0, 'heartbeat'), cue(2.3, 'heartbeat'),
       ],
     },
@@ -89,7 +87,6 @@ export const vertical: Timeline = {
     },
     {
       id: 'V3b', at: B(21), map: 'map_gray_house', layer: 'dark', events: [
-        { track: 'fx', op: 'snapshot', t: 0, key: 'ezra_room_dark' },
         cue(0, 'shutter'), cue(0.05, 'cold_impact'),
         theo(add(P.ezraPhoto, 0, 1.6), 'up', undefined, 'dark'),
         { track: 'actor', op: 'play', t: 0, id: 'theo', anim: 'photo', hold: true },
@@ -101,12 +98,13 @@ export const vertical: Timeline = {
         { track: 'fx', op: 'negative', t: 0, from: 1, to: 0, dur: 1.0, ease: 'out' },
         { track: 'fx', op: 'particles', t: 0, kind: 'ash', rate: 10 },
         card(0, '相机拍到那一边', D(21, 24) - 0.05),
+        { track: 'fx', op: 'snapshot', t: D(21, 24) - 0.03, key: 'ezra_room_dark' },
       ],
     },
     {
       id: 'V3c', at: B(24), map: 'map_school', layer: 'real', tod: 'night', events: [
         SAFELIGHT,
-        { track: 'actor', op: 'spawn', t: 0, id: 'print', tex: 'ezra_room_dark', at: add(P.trays, 0, 0.2), scale: 0.13, alpha: 0, depth: 9000 },
+        { track: 'actor', op: 'spawn', t: 0, id: 'print', tex: 'ezra_room_dark', at: add(P.trays, 0, 0.2), scale: 0.014, alpha: 0, depth: 10700 },
         { track: 'actor', op: 'fade', t: 0.1, id: 'print', to: 0.95, dur: 1.4 },
         { track: 'camera', op: 'cut', t: 0, at: add(P.trays, 0, 0.2), zoom: 3.8 },
         cue(0, 'developer_liquid'),

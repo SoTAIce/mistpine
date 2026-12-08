@@ -23,8 +23,8 @@ const add = (p: TilePt, dx: number, dy: number): TilePt => [p[0] + dx, p[1] + dy
 const kid = (id: string, char: string) => (at: TilePt, face: Face = 'down', anim?: string, layer?: 'real' | 'dark'): Ev =>
   ({ track: 'actor', op: 'spawn', t: 0, id, char, at, face, anim, layer });
 const theo = kid('theo', 'char_theo'), june = kid('june', 'char_june'), felix = kid('felix', 'char_felix'), ezra = kid('ezra', 'char_ezra');
-const ghost = (id: string, at: TilePt, anim: string, alpha?: number, layer: 'real' | 'dark' = 'dark'): Ev =>
-  ({ track: 'actor', op: 'spawn', t: 0, id, monster: 'monster_afterimage', at, face: 'left', anim, alpha, layer });
+const ghost = (id: string, at: TilePt, anim: string, alpha?: number, layer: 'real' | 'dark' = 'dark', depth?: number): Ev =>
+  ({ track: 'actor', op: 'spawn', t: 0, id, monster: 'monster_afterimage', at, face: 'left', anim, alpha, layer, depth });
 const cue = (t: number, name: string): Ev => ({ track: 'cue', t, name });
 const obj = (t: number, id: string, state: string): Ev => ({ track: 'fx', op: 'object', t, id, state });
 const card = (t: number, text: string, dur: number): Ev => ({ track: 'ui', op: 'card', t, text, dur });
@@ -44,8 +44,8 @@ export const timeline: Timeline = {
         { track: 'camera', op: 'cut', t: 0, at: add(P.trays, 0, 1.2), zoom: 3.0 },
         { track: 'camera', op: 'push', t: 0, zoom: 3.3, dur: D(0, 6), ease: 'inOut' },
         // 身后（镜头这一侧）远处，一个淡淡的重影
-        ghost('ghost', add(P.trays, 0.8, 3.6), 'wander_left', 0, 'real'),
-        { track: 'actor', op: 'fade', t: 1.0, id: 'ghost', to: 0.3, dur: 1.0 },
+        { track: 'actor', op: 'spawn', t: 0, id: 'ghost', tex: 'spr_afterimage_c', frame: 0, at: add(P.trays, 0.8, 3.6), alpha: 0, depth: 10700, blur: 0.7, tint: '#140606' }, // 现实层里叠影不画，用贴图
+        { track: 'actor', op: 'fade', t: 1.0, id: 'ghost', to: 0.45, dur: 1.0 },
         { track: 'actor', op: 'fade', t: 2.5, id: 'ghost', to: 0, dur: 0.5 },
         cue(1.2, 'heartbeat'),
       ],
@@ -54,8 +54,8 @@ export const timeline: Timeline = {
       id: '1b', at: B(6), keep: true, events: [
         // 再出现时近了一大截
         { track: 'actor', op: 'hide', t: 0, id: 'ghost' },
-        ghost('ghost2', add(P.trays, 0.5, 2.3), 'focus_up', 0, 'real'),
-        { track: 'actor', op: 'fade', t: 0.2, id: 'ghost2', to: 0.6, dur: 0.8 },
+        { track: 'actor', op: 'spawn', t: 0, id: 'ghost2', tex: 'spr_afterimage_c', frame: 0, at: add(P.trays, 1.2, 2.0), alpha: 0, depth: 10700, blur: 0.5, tint: '#140606' }, // 现实层里叠影不画，用贴图
+        { track: 'actor', op: 'fade', t: 0.2, id: 'ghost2', to: 0.7, dur: 0.8 },
         { track: 'camera', op: 'push', t: 0, zoom: 3.6, dur: D(6, 10), ease: 'in' },
         cue(0.4, 'heartbeat'), cue(1.4, 'heartbeat'),
       ],
@@ -146,7 +146,6 @@ export const timeline: Timeline = {
     },
     {
       id: '4b', at: B(45), keep: true, events: [
-        { track: 'fx', op: 'snapshot', t: 0, key: 'ezra_room_dark' },
         cue(0, 'shutter'),
         { track: 'fx', op: 'flash', t: 0, dur: 0.1, hold: 0.1 },
       ],
@@ -165,16 +164,18 @@ export const timeline: Timeline = {
         // 暗面房间墙上，以斯拉留下的粉笔"水滴"
         { track: 'fx', op: 'burn', t: 0.5, at: [12.5, 3.2], symbol: 'drop', dur: 1.0, style: 'chalk', size: 1.4 },
         card(0.3, '相机拍到那一边', 1.8),
+        // 暗面画面显影完再截图，给下一镜显影盘里的相纸用
+        { track: 'fx', op: 'snapshot', t: D(46, 50) - 0.05, key: 'ezra_room_dark' },
         cue(0, 'cold_impact'),
       ],
     },
     {
       id: '4d', at: B(50), map: 'map_school', layer: 'real', tod: 'night', events: [
         SAFELIGHT,
-        theo(add(P.trays, 0, 1), 'up'),
+        theo(add(P.trays, -1.4, 0.9), 'right'), // 站在盘子左边，别挡住照片
         { track: 'actor', op: 'play', t: 0, id: 'theo', anim: 'interact', hold: true },
         // 显影盘里浮出刚才那张照片
-        { track: 'actor', op: 'spawn', t: 0, id: 'print', tex: 'ezra_room_dark', at: add(P.trays, 0, 0.2), scale: 0.13, alpha: 0, depth: 9000 },
+        { track: 'actor', op: 'spawn', t: 0, id: 'print', tex: 'ezra_room_dark', at: add(P.trays, 0.2, -0.1), scale: 0.012, alpha: 0, depth: 10700 },
         { track: 'actor', op: 'fade', t: 0.2, id: 'print', to: 0.95, dur: 1.8 },
         { track: 'camera', op: 'cut', t: 0, at: add(P.trays, 0, 0.3), zoom: 3.4 },
         { track: 'camera', op: 'push', t: 0, zoom: 3.8, dur: D(50, 55), ease: 'out' },
@@ -254,6 +255,7 @@ export const timeline: Timeline = {
         theo([25, 3], 'down', 'run', 'dark'),
         ghost('ghost', [25, 0], 'chase_down'),
         { track: 'fx', op: 'light', t: 0, id: 'theo', on: true, dir: 90 },
+        { track: 'fx', op: 'light', t: 0, darkness: 0.6 },
         { track: 'fx', op: 'fog', t: 0, density: 0.5, color: '#5a1010' },
         { track: 'camera', op: 'cut', t: 0, at: [25, 5.5], zoom: 2.2 },
         { track: 'camera', op: 'follow', t: 0, target: 'theo', lead: [0, 2.5], lerp: 0.15 },
