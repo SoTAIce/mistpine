@@ -117,9 +117,11 @@ export const vertical: Timeline = {
         { track: 'fx', op: 'light', t: 0, darkness: 0.6 },
         theo(add(P.burnWall, 0, 1.8), 'up', undefined, 'dark'),
         { track: 'fx', op: 'light', t: 0, id: 'theo', on: true, focus: true, dir: 270 },
-        { track: 'camera', op: 'cut', t: 0, at: add(P.burnWall, 0, 1.4), zoom: 2.8 },
+        { track: 'camera', op: 'cut', t: 0, at: add(P.burnWall, 0.6, 1.4), zoom: 2.6 },
         { track: 'camera', op: 'push', t: 0, zoom: 3.2, dur: D(28, 33), ease: 'out' },
-        // TODO(引擎 burn)：0.1 秒起烧出"钥匙"；1.3 秒起浮出回应"眼睛""断桥"
+        { track: 'fx', op: 'burn', t: 0.1, at: P.burnWall, symbol: 'key', dur: 1.1 },
+        { track: 'fx', op: 'burn', t: 1.3, at: [34.3, 4.6], symbol: 'eye', dur: 0.5, style: 'chalk' },
+        { track: 'fx', op: 'burn', t: 1.8, at: [34.3, 5.9], symbol: 'bridge', dur: 0.5, style: 'chalk' },
         cue(0, 'burst'), cue(0.1, 'burn_rise'), cue(1.3, 'reply_chord'),
         card(1.4, '他还在', D(28, 33) - 1.45),
       ],

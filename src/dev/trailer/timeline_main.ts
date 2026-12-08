@@ -164,7 +164,8 @@ export const timeline: Timeline = {
         { track: 'fx', op: 'flash', t: 0, dur: 0.4, hold: 0.05 },
         { track: 'fx', op: 'negative', t: 0, from: 1, to: 0, dur: 1.2, ease: 'out' },
         { track: 'fx', op: 'particles', t: 0, kind: 'ash', rate: 10 },
-        // TODO(引擎 burn)：墙上的粉笔"水滴"符号，等 fx burn style chalk
+        // 暗面房间墙上，以斯拉留下的粉笔"水滴"
+        { track: 'fx', op: 'burn', t: 0.5, at: [12.5, 3.2], symbol: 'drop', dur: 1.0, style: 'chalk', size: 1.4 },
         card(0.3, '相机拍到那一边', 1.8),
         cue(0, 'cold_impact'),
       ],
@@ -296,7 +297,10 @@ export const timeline: Timeline = {
         { track: 'camera', op: 'cut', t: 0, at: add(P.burnWall, 0.3, 1.2), zoom: 2.8 },
         { track: 'camera', op: 'push', t: 0, zoom: 3.2, dur: D(83, 89), ease: 'out' },
         { track: 'fx', op: 'fog', t: 0, density: 0.25, speed: 0.2 },
-        // TODO(引擎 burn)：0.2 秒起烧出"钥匙"；1.7 秒起墙上浮出回应"眼睛""断桥"
+        // 西奥用法术卡 + 手电烧出"钥匙"（我们来救你）；墙上随后浮出他的回应"眼睛""断桥"（守卫在桥上，别过来）
+        { track: 'fx', op: 'burn', t: 0.2, at: P.burnWall, symbol: 'key', dur: 1.3 },
+        { track: 'fx', op: 'burn', t: 1.7, at: [34.3, 4.6], symbol: 'eye', dur: 0.7, style: 'chalk' },
+        { track: 'fx', op: 'burn', t: 2.4, at: [34.3, 5.9], symbol: 'bridge', dur: 0.7, style: 'chalk' },
         cue(0.2, 'burn_rise'), cue(1.7, 'reply_chord'),
         card(1.9, '他还在', 1.3),
       ],
