@@ -123,7 +123,7 @@
 
 | ID | 类型 | 级别 | 位置 | 说明 |
 |---|---|---|---|---|
-| `npc_sheriff_caldwell` | npc | — | (21,3) | 对话 `dlg_ch2_sheriff_station`（暂名，剧情定）。对话里 `give` 线索 `clue_1982_accident`，设 `flag_ch2_sheriff_met`、`flag_ch2_bridge_lead` |
+| `npc_sheriff_caldwell` | npc | — | (21,3) | 对话 `dlg_ch2_station_sheriff`（暂名，剧情定）。对话里 `give` 线索 `clue_1982_accident`，设 `flag_ch2_sheriff_met`、`flag_ch2_bridge_lead` |
 | `npc_ruth_gray` | npc | — | (18,7) | 警长对话进行到一半由剧本走入；把 `item_daniel_badge` 给西奥（对白 `give`） |
 | `inspect_police_desk_folder` | inspect | O | (20,4) | 办公桌上的卷宗，对话前是"警长说你们先坐"，对话后变"副本已交给你们"。**线索来自对白，不是它** |
 | `door_police_evidence` | door_locked | — | (15,12) | 警长对话"我在这里抓到她"后由剧本打开；`flag_police_evidence_open` ✎ |

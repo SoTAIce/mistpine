@@ -59,9 +59,10 @@ import type { StrainTuning } from '../game/ch2/strain';
 import * as E from '../game/ch2/emp';
 import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../game/ch2/marlene';
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
-import { darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
+import { ch2Text, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { enlargerEmpReady, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
+import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
 import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
@@ -254,7 +255,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       this.debug.dirty(); this.director.onFlag(e.id, e.value);
       // 第二章：玛琳入队（§2）；requires_flag / skip_if_flag 门控的物件刷新显示
       if (e.id === 'flag_marlene_joined' && e.value) { this.state.giveItem('item_crowbar_marlene'); this.state.applyEffect({ type: 'join_roster', char: 'char_marlene' }); }
-      if (this.world) for (const o of this.world.objects.values()) if (o.def.props.requires_flag || o.def.props.skip_if_flag) this.world.refreshSprite(o, this.viewLayer);
+      // open_when_flag（汽水招牌）跟着 flag 变 open；状态图（路障、招牌、椅子）跟着 flag 换，所以全部刷新
+      if (this.world) { this.world.applyFlagStates(this.viewLayer); for (const o of this.world.objects.values()) this.world.refreshSprite(o, this.viewLayer); }
     });
     ev.on('clue', ({ id }) => this.director.onClue(id));
 
@@ -1105,6 +1107,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const w = this.world!;
     if (this.cutscene > 0) return;
     for (const t of w.parsed.triggers) {
+      // 第二章：blocker / env / call_zone 不是进入触发；普通触发区按 requires_flag / skip_if_flag 存在（不满足时静默）
+      if (t.type === 'blocker' || t.type === 'env' || t.type === 'call_zone') continue;
+      if (t.type !== 'exit' && t.type !== 'checkpoint' && !w.triggerPresent(t)) { this.insideTriggers.delete(t.id); continue; }
       const inside = this.inRect(this.active, t) && this.triggerActive(t);
       const was = this.insideTriggers.has(t.id);
       if (inside && !was) {
@@ -1471,7 +1476,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     switch (o.def.type) {
       case 'npc': {
         this.setBike(false);
-        const id = String(p.dialogue ?? '');
+        // 第二章：按 flag 换对白（ch2/npc_dialogue.ts）
+        const id = ch2NpcDialogue(String(p.npc ?? o.def.id), {
+          hasFlag: (f) => this.state.hasFlag(f), getVar: (k) => Number(this.state.getVar(k) ?? 0), seen: (d) => !!this.state.getVar(`seen_${d}`),
+          canStart: (d) => !!DATA.dialogues[d] && DialogueRunner.canStart(DATA.dialogues[d], this.state),
+        }) ?? String(p.dialogue ?? '');
         if (!this.startDialogue(id)) this.say(String(p.locked_text ?? '……'));
         break;
       }
@@ -1485,8 +1494,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         if (p.game === 'arcade') { if (!o.s.done) w.setObj(o.def.id, { done: true }); this.openArcade(); break; }
         // D2 / D8 电话亭：在响就接来电，否则弹拨号盘
         if (p.game === 'phone') { if (!o.s.done) w.setObj(o.def.id, { done: true }); if (String(o.s.state ?? '').startsWith('ring')) this.answerIncoming(o); else this.openDial(); break; }
-        const variant = DATA.inspect_variants[o.def.id];
-        const text = pickInspectText(p.text ? String(p.text) : undefined, variant, prev, a.id);
+            const variant = DATA.inspect_variants[o.def.id];
+        const base = ch2Text(p, (f) => this.state.hasFlag(f));
+        const text = pickInspectText(base, variant, prev, a.id);
         // D5 翻页 / 开合：物件换状态（有 st_<id>_<状态> 图就显示）
         const act = inspectAction(p);
         if (act === 'flip') { const n = Math.max(1, Number(p.pages ?? 3)); w.setObj(o.def.id, { state: `p${(prev % n) + 1}` }, v); }
@@ -3290,13 +3300,17 @@ export class GameScene extends Phaser.Scene implements EffectHost {
    */
   private askConsent(asker: string, cfg: E.EmpConfig, warn: boolean, cast: () => void, cancel: () => void): void {
     const raw = cfg.consent ? (DATA.dialogues as Record<string, unknown>)[cfg.consent] as { nodes?: unknown } | undefined : undefined;
-    const nodes = raw?.nodes;
-    const first = (Array.isArray(nodes) ? nodes[0] : nodes && typeof nodes === 'object' ? Object.values(nodes as Record<string, unknown>)[0] : undefined) as { by_speaker?: Record<string, string>; text?: string; warn_line?: Record<string, string>; choices?: { text: string; action?: string }[] } | undefined;
+    type CNode = { speaker?: string; by_speaker?: Record<string, string>; text?: string; warn_line?: Record<string, string>; choices?: { text: string; action?: string; next?: string | null }[] };
+    const nodes = raw?.nodes as Record<string, CNode> | CNode[] | undefined;
+    const start = (raw as { start?: string } | undefined)?.start;
+    const first = (Array.isArray(nodes) ? nodes[0] : nodes ? (start && nodes[start]) || Object.values(nodes)[0] : undefined) as CNode | undefined;
+    // 选完后播雷恩的回答（选项 next 指向的节点，剧情 ch2_handover §4-3）
+    const reply = (act: string) => { const nx = first?.choices?.find((c) => (c.action ?? 'cast') === act)?.next; const n = nx && nodes && !Array.isArray(nodes) ? nodes[nx] : undefined; if (n?.text) this.say(n.text, n.speaker ?? 'char_wren'); };
     const name = DATA.characters[asker]?.name ?? asker;
     const q = first?.by_speaker?.[asker] ?? first?.text ?? '……可以吗？';
     const wl = warn ? first?.warn_line?.[asker] ?? '你的指针……已经快顶到头了。' : null;
     const choices = E.consentChoices(cfg).map((act) => ({ act, text: first?.choices?.find((c) => (c.action ?? 'cast') === act)?.text ?? (act === 'cast' ? '……可以。' : '等一下。') }));
-    const menu: ListMenu = new ListMenu(this.modals, () => choices.map((c) => ({ label: c.text, action: () => { menu.close(); if (c.act === 'cast') cast(); else cancel(); } })), {
+    const menu: ListMenu = new ListMenu(this.modals, () => choices.map((c) => ({ label: c.text, action: () => { menu.close(); reply(c.act); if (c.act === 'cast') cast(); else cancel(); } })), {
       title: `${name}：${wl ? `${wl}　` : ''}${q}`, foot: '↑↓ 选择　E 确定', cancelable: cfg.consent_decline === true, onCancel: cancel,
     });
     this.dlog.radio(asker, name, `${wl ? `${wl} ` : ''}${q}`);
