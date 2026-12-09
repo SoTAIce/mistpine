@@ -84,7 +84,7 @@
 5. **选择**【对话】：小队怎么对待她（玩家选，影响 `flag_ch2_wren_terms`，只改台词）：
    - 全员同意"你不是设备，你是玩家"；
    - 或琼提条件："每次用能力先问你，你说行才用。"（推荐作为默认路线，下面两条都带这条规矩）
-6. **事件**：古斯说后屋不安全（费恩的车），雷恩说她睡不着，只有"红色的灯底下"才睡得着。哈维的照相馆暗房有红色安全灯。（决定她的落脚处，不用地下室。）
+6. **事件**：古斯说后屋不安全（费恩的车），雷恩说她睡不着，只有"红色的灯底下"才睡得着。哈维的照相馆暗房有红色安全灯。（决定她的落脚处，不用地下室。）第 1 段的休息与第 8 段的放大机共用新地图 `map_photo_darkroom`。
 7. **事件**：【切换角色】第一次切到雷恩，教学：她的【窥视】【干扰】，让后屋那盏灯亮起，头痛加一点，再教"休息"（按住互动）。
 
 - **获得**：道具 `item_wren_camera_roll`（学校相机里剩下的最后三格，需要冲洗）；`item_soda`
@@ -93,7 +93,7 @@
 ---
 
 ### 第 2 段：大人的底线（周日上午，约 5 分钟）【分支点】
-**场景**：`map_main_street` → 新 `map_police_station`（A 线）。**可操作角色**：西奥、琼、菲利克斯、雷恩（留在照相馆暗房，不跟队）。
+**场景**：`map_main_street` → 新 `map_police_station`（A 线）。**可操作角色**：西奥、琼、菲利克斯、雷恩（留在照相馆暗房休息，**本段不能切换到她**，不跟队）。
 **前情**：线索板上的三张显影照片和以斯拉的警告（`clue_ezra_warning`：眼睛 + 断桥），小队按昨晚的决定处理。**选择由第一章的 `flag_ch1_trust_adults` / `flag_ch1_keep_secret` 决定**，进入本段时不再让玩家选。
 
 **A 线（`flag_ch1_trust_adults`）：警局里**
@@ -111,7 +111,7 @@
 2. 她不给卷宗，只留下一句话："周一之前，我不知道你们在哪。"
 3. **琼和西奥的摩擦**：琼说她要告诉她爸（第一章承诺过）。西奥让步，琼的父亲（只有声音，电话里）借给他们汽水招牌需要的变压器（见第 3 段）。
 4. 西奥在电话亭打给铁路调度室找父亲，从他嘴里听到 1982 年那次"桥上的事故"，推出"桥可能就是那座桥"。
-5. 丹尼尔的工作证要小队自己去拿：夜里（露丝夜班）菲利克斯潜进格雷家车库，拿走 `item_daniel_badge`（小潜行，复用 `map_gray_house`）。
+5. 丹尼尔的工作证要小队自己去拿：夜里（露丝夜班）菲利克斯潜进格雷家车库，拿走 `item_daniel_badge`（小潜行，复用 `map_gray_house`）。门外黑色轿车里坐着一名**人类看守**（`npc_gray_sedan_watcher`）；被发现的后果只是被送回院门，不扣分，可以再来。
 
 **共同结尾**：不论 A、B，小队都得到：**河湾铁路桥 = 可能的"桥"**。
 - **获得**：线索 `clue_1982_accident`（A 线来自卷宗，B 线来自西奥的父亲）、`item_daniel_badge`
@@ -144,16 +144,20 @@
 ### 第 4 段：暗面主街（周日下午，约 5 分钟）【潜行】【手电】
 **场景**：`map_main_street`（暗面）→ 河湾路（暗面，主街的延伸）。**队伍**：西奥、雷恩、玛琳、琼（暗面队伍上限 4 人，菲利克斯留在现实层守招牌，用对讲机支援）。
 
-1. **事件**：从汽水招牌的红光进入暗面。这是玩家第一次走暗面主街：橱窗是黑镜，路面长满感光苔，霓虹是唯一的红光。（第一章只拍过一张照片。）
-2. **事件**：现实层的河湾路被两辆白色货车封了（北岭的人从早上就守着）。暗面是绕开他们的路：借"显影不完全"的门框穿过去（`door_frame_dark`）。
-3. **教学【窥视·雷恩】**：雷恩可以在任何位置窥视另一层，不用靠近红光点。她站在街角窥视，看清下一条街上的叠影路线，但头痛在涨。琼的验电器的指针往上走。
-4. **教学【撬棍·玛琳】**：木板封死的路，玛琳撬开；一只叠影逼近时她用 R 推开它（叠影僵直 2 秒后退）。她第一次在暗面里出声："……这他妈是什么。"
-5. **事件【暗面电话】**：暗面里的公用电话亭自己响了，只有这一部（现实层的电话亭不响）。接起来，是以斯拉的回声，很短，很远：
+> 小节顺序按关卡建议（`docs/levels/ch2_levels.md`）：入口 → 窥视教学 → 暗面电话 → 门框 → 撬棍 → 出口。
+
+1. **入口**：从汽水招牌的红光进入暗面。这是玩家第一次走暗面主街：橱窗是黑镜，路面长满感光苔，霓虹是唯一的红光。（第一章只拍过一张照片。）
+2. **窥视教学【窥视·雷恩】**：雷恩站在路口窥视（不用靠近红光点），看清公园方向的叠影路线，头痛在涨，琼的验电器指针往上走。
+3. **暗面电话【暗面电话】**：暗面里的公用电话亭自己响了，只有这一部（现实层的电话亭不响）。接起来，是以斯拉的回声，很短，很远：
    - "……桥上的……别回答。他们会叫你们的名字。……别回答。"
    - 线路里背景有很多人的呼吸声。
-6. **事件**：雷恩听完，说"我认识这个背景声。……请给我一点时间，我现在说不出来。"
+   - 雷恩听完，说"我认识这个背景声。……请给我一点时间，我现在说不出来。"
+4. **门框**：现实层的河湾路被两辆白色货车封了（北岭的人从早上就守着）。暗面是绕开他们的路：借"显影不完全"的门框穿过去（`door_frame_dark`）。
+5. **撬棍教学【撬棍·玛琳】**：木板封死的路，玛琳撬开；一只叠影逼近时她用 R 推开它（叠影僵直 2 秒后退）。她第一次在暗面里出声："……这他妈是什么。"
+6. **出口**：河湾路的入口在**主街西南角**，从这里通向 `map_river_bridge`。
 - **获得**：线索 `clue_dark_booth_call`
 - **设置 flag**：`flag_dark_main_street_done`、`flag_ch2_booth_call`
+- **现实层的货车**：在 `flag_dark_main_street_done` 之后撤走（理由："傍晚换班"）。
 
 ---
 
@@ -177,9 +181,9 @@
 3. 头痛满 100，雷恩抱头蹲下（透支，systems §2.4）：4 秒不能操作，原地一圈声波。"桥"转过头，所有叠影对焦。
 
 **5.4 逃生**
-1. 强制追逐（短）：玛琳在窄桥面上推开一只叠影，菲利克斯用弹弓从对岸引开另一只（对讲机指挥）。
-2. 真正的出口：桥头的铁路信号灯（现实层是红灯，暗面是一团暗红的雾）`gate_river_signal`，初始 `broken`。**只有雷恩能点亮**（大型干扰，头痛 +35）。她已经透支，西奥问她："你可以吗？"她回答："……可以。"（本章最重要的一次"可以"。）
-3. 回到现实层的桥头。雷恩跪在地上，嘴唇发白，说话终于不被头痛打断。
+1. 强制追逐（短）：玛琳在窄桥面上推开一只叠影；菲利克斯在**现实层桥头**用弹弓打响一只**共用的铁路铃**，暗面同时发出同一声，把另一只引开（对讲机指挥）。不再是"从对岸打"。
+2. 真正的出口：桥头的铁路信号灯（现实层是红灯，暗面是一团暗红的雾）`gate_river_signal`，状态顺序 **`broken` → `open` → `spent`**：初始 `broken`，**只有雷恩能点亮**（大型干扰，头痛 +35）。她已经透支，西奥问她："你可以吗？"她回答："……可以。"（本章最重要的一次"可以"。）
+3. 全队过完之后，信号灯"啪"地烧毁（`spent`，不可再用）。回到现实层的桥头。雷恩跪在地上，嘴唇发白，说话终于不被头痛打断。
 
 **5.5 揭晓**
 - 雷恩："它们不是桥。它们是人。他们叫它'桥'，是因为人要踩着他们才能过去。"
@@ -194,12 +198,13 @@
 1. **事件**：琼的母亲奥卡福太太是图书馆管理员，帮他们调出 1982 年的《雾松镇日报》缩微胶片。【互动】（缩微胶片阅读器是 G 级小互动：转旋钮翻胶片，呼应底片意象。）
 2. **事件**：10 月的报道：北岭观测站"发生设备事故"，七名职员"调往外州"，一名摄影师"车祸身亡"。
 3. **事件**：琼的母亲看了琼一眼，没问为什么她要查这个，只说："你爸说你昨晚没回家。"（亲情小戏，两句。）
-4. **线索板推理**【线索板】：
+4. **日历**：阅读器旁墙上的日历 `inspect_library_calendar`（K 级），10 月 31 日被人圈了一圈，得 `clue_halloween_calendar`。
+5. **线索板推理**【线索板】（输入集合与下表完全一致）：
 
 | 连线 | 推论 |
 |---|---|
-| `clue_1982_accident` + `clue_1982_bridge_film` + 缩微胶片上的"七名职员" | `deduce_bridge_is_people`：**桥 = 1982 年失踪的七个人** |
-| `clue_red_bulbs` + 缩微胶片（周三试验记录的惯例）+ `clue_lydia_warning` + 日历（万圣夜） | `deduce_wednesday_full_develop`：**周三万圣夜，北岭要满开池子** |
+| `clue_1982_accident` + `clue_1982_bridge_film` + `clue_microfilm_seven_staff`（缩微胶片：七名职员） | `deduce_bridge_is_people`：**桥 = 1982 年失踪的七个人** |
+| `clue_red_bulbs` + `clue_microfilm_wednesday_tests`（缩微胶片：周三试验记录）+ `clue_lydia_warning` + `clue_halloween_calendar`（墙上的万圣夜日历） | `deduce_wednesday_full_develop`：**周三万圣夜，北岭要满开池子** |
 | `deduce_bridge_is_people` + `clue_ezra_warning` | `deduce_ezra_warning_literal`（可选）：**守卫在桥上 = 别走桥，别应答** |
 
 - **设置 flag**：`flag_deduced_bridge_people`、`flag_deduced_wednesday`
@@ -219,7 +224,7 @@
 
 **B 线（现实潜行）**【现实潜行】【d20】
 1. 费恩带两名随行人员，客客气气搜后屋。小队躲进柜子、台球桌下、通风井。
-2. **雷恩的头痛还没恢复**：她憋着不用能力（用了，北岭的仪器会跳）。
+2. **雷恩的头痛还没恢复**（脚本基线 82）：她憋着不用能力（用了，北岭的仪器会跳）。开场她自己解释："抱歉，一夜耳鸣没停。不要紧，我只是……耳朵里一直有人在说话。"琼用验电器看了一眼，指针停在 82，没说话，把一瓶汽水推到她手边。
 3. **条件反射**：费恩说出一句暗语（"雷恩，请回到座位"），她的身体自己站起来。菲利克斯抓住她的手，没说话。（她第一次靠"手"而不是"命令"站住。）
 4. **d20 检定**：`stat_wits`，难度 14，检定 ID `check_fenn`，出面的人替躲着的人打掩护。雷恩头痛 ≥80 时 −2（systems §2.4）。失败不 game over：费恩多看了一眼西奥的手（`flag_fenn_saw_fingers`）。
 5. 费恩离开，留下名片：**555-0188**。警长事后从后门塞进来一份卷宗（**B 线的卷宗在这里才拿到**）和一句话："我替你们挡了他一天。别让我白挡。"
@@ -379,14 +384,15 @@
 |---|---|---|---|
 | 北岭外围（暗面，序章走一条线） | `map_northridge_outskirts` | 复用第一章 | S：只加一条出逃路线 |
 | 街机厅后屋 | `map_backroom` | 复用 | S：加一个"空椅子"状态、费恩搜查时的躲藏点 |
-| 主街 | `map_main_street` | 复用，**现实层加状态，暗面层需要可走的版本** | M：确认暗面层是否已有可走版本 |
+| 主街 | `map_main_street` | 复用（河湾路入口在西南角，图书馆在北侧），**现实层加状态，暗面层需要可走的版本** | M：确认暗面层是否已有可走版本 |
 | 汽水招牌 | `gate_main_street_soda` | 复用，状态 `unstable → open` | S |
-| 五金店、照相馆 | `map_hardware_store`、`map_photo_shop` | 复用 | S：照相馆加雷恩的"休息点"（暗房红灯）、放大机谜题 |
+| 五金店、照相馆前店 | `map_hardware_store`、`map_photo_shop` | 复用 | S：照相馆前店通向新的 `map_photo_darkroom` |
 | 格雷家 | `map_gray_house` | 复用（B 线潜入车库） | S |
 | 松林边缘 | `map_forest_edge` | 复用 | S |
 | **警局内部** | `map_police_station` | **新** | M：前台、警长办公室、证物室门（A 线用，B 线只提到） |
 | **河湾铁路桥** | `map_river_bridge` | **新，现实 + 暗面** | L：本章最大的新地图，含断口、信号灯红光点、晾挂底片 |
-| **镇图书馆** | `map_library` | **新，只有现实层** | S：一个房间，缩微胶片阅读器 |
+| **镇图书馆** | `map_library` | **新，只有现实层** | S：一个房间，缩微胶片阅读器；位于主街北侧 |
+| **照相馆暗房** | `map_photo_darkroom` | **新，现实层，12×8 小图**（关卡建议） | S：第 1 段雷恩落脚休息、第 8 段放大机和丹尼尔的铁盒；红色安全灯 `lamp_photo_safe_red` |
 | 学校 | `map_school` | 本章不使用 | — |
 
 > 新增红光点：`gate_river_signal`（河湾桥头信号灯，初始 `broken`，由雷恩点亮）。第三个红光点是汽水招牌（用户已定），这是第四个，仅用于逃生，不在主街。若关卡想控制数量，可以砍掉，改成"从暗面原路走回主街汽水招牌"，代价是第 5 段逃生没那么紧。见 §10 第 12 条。
@@ -433,9 +439,14 @@
 
 ### 9.1 flag
 `flag_ch2_start` `flag_ch2_prologue_done` `flag_wren_joined` `flag_ch2_wren_terms` `flag_ch2_sheriff_met` `flag_ch2_sheriff_cold` `flag_ch2_bridge_lead` `flag_marlene_joined` `flag_soda_sign_fixed` `flag_ch2_gate_soda_open` `flag_dark_main_street_done` `flag_ch2_booth_call` `flag_ch2_bridge_revealed` `flag_ch2_wren_overload` `flag_gate_river_signal_open` `flag_deduced_bridge_people` `flag_deduced_wednesday` `flag_ch2_fenn_visited` `flag_theo_shows_fingers` `flag_fenn_saw_fingers` `flag_afterimage_follower_gone` `flag_has_daniel_plates` `flag_ch2_lydia_ally` `flag_wren_refused_trade` `flag_ch2_complete` `flag_wren_character_card`
+**机制侧新增**：`flag_ch2_electroscope_built` `flag_ch2_dark_shove_done` `flag_ch2_bridge_chase` `flag_ch2_follower_seen` `flag_negative_burned` `flag_check_marlene_pass` `flag_marlene_reluctant` `flag_check_fenn_pass` `flag_check_fenn_fail` `flag_ch2_gus_blocks_door` `flag_ch2_bridge_responded` `flag_soda_box_open` `flag_soda_transformer_fixed` `flag_ch2_tuesday_clock` `flag_ch2_wren_held_by_<char_id>`（每人一个）；变量 `var_ch2_wren_collapses` `var_ch2_consent_declined` `var_bridge_responses` `var_ch2_fenn_exposed` `var_ch2_cover_minutes`
+**关卡侧新增（✎）**：`flag_ch2_prologue_active` `flag_police_evidence_open` `flag_soda_box_open` `flag_soda_transformer_fitted` `flag_river_film_seen` `flag_river_chorus_started` `flag_river_chorus_done` `flag_library_microfilm_read` `flag_ch2_enlarger_fixed` `flag_ch2_backroom_chair_wren`
+> `flag_soda_transformer_fixed`（机制）与 `flag_soda_transformer_fitted`（关卡）含义相近，请程序合并成一个；`flag_soda_box_open` 两边同名。
 
 ### 9.2 道具
-`item_daniel_badge`（A：露丝给；B：车库取）、`item_daniel_badge_active`（第 9 段激活后）、`item_wren_camera_roll`、`item_soda`（已有）、`item_transformer`、`item_crowbar_marlene`（能力用）
+`item_daniel_badge`（A：露丝给；B：车库取）、`item_daniel_badge_active`（第 9 段激活后）、`item_wren_camera_roll`、`item_soda`（已有）、`item_transformer`、`item_crowbar_marlene`（能力用）、`item_final_roll`（第一章尾声冲洗的那一卷，第 8 段曝光它）、`item_negative_registered`（机制侧 key 道具，同一卷底片装机前的状态；程序若只想留一个 ID，以程序为准）、`item_daniel_plates`（key，线索卡 `clue_daniel_plates_sketch` 可选）
+**目标**（机制）：`obj_ch2_fix_sign` `obj_ch2_read_microfilm` `obj_ch2_see_follower` `obj_ch2_burn_negative` `obj_ch2_call_dad`（B 线）
+**检查点**：`cp_bridge_gap` `cp_bridge_chase` `cp_main_street_dark`（✎）
 
 ### 9.3 线索与推论
 | ID | 内容 | 段落 |
@@ -443,11 +454,21 @@
 | `clue_1982_accident` | 丹尼尔的"车祸"：车冲下桥，没有尸体 | 2 |
 | `clue_dark_booth_call` | 暗面电话：以斯拉的回声，"别回答" | 4 |
 | `clue_1982_bridge_film` | 晾挂底片：七人上桥，丹尼尔下桥 | 5 |
+| `clue_microfilm_seven_staff` | 缩微胶片 f04：七名职员"调往外州" | 6 |
+| `clue_microfilm_wednesday_tests` | 缩微胶片 f09：周三试验记录 | 6 |
+| `clue_halloween_calendar` | 图书馆墙上的万圣夜日历，来源 `inspect_library_calendar`（K 级） | 6 |
+| `clue_daniel_plates_sketch`（可选） | 丹尼尔底板的结构草图 | 8 |
 | `clue_fenn_card` | 费恩名片 0188 | 7 |
 | `clue_wednesday_window` | 周三 21:00–21:10 货车交接窗口 | 9 |
 | `deduce_bridge_is_people` | 桥 = 七个失踪的人 | 6 |
 | `deduce_wednesday_full_develop` | 周三满开池子 | 6 |
 | `deduce_ezra_warning_literal` | 守卫在桥上 = 别走桥别应答（可选） | 6 |
+
+### 9.3b 保底线索文本（`ensure_clue`，可选线索被跳过时补发，同 ID 变体）
+| ID | 触发 | 保底文本 |
+|---|---|---|
+| `clue_red_bulbs` | 第 3 段玛琳入队时若缺 | 玛琳："周三，一整箱。上周是两箱。你们还问我红灯泡干什么？……我也想知道。"（不依赖出示） |
+| `clue_lydia_warning` | 第 6 段读完 f09 或进入 `obj_ch2_read_microfilm` 时若缺 | 琼回忆："莉迪亚在松林说过，别靠近水塔。……她当时在发抖。" |
 
 ### 9.4 目录与前缀
 对白 `src/data/dialogue/ch2/`，对白 ID 前缀 `dlg_ch2_`；新地图 `src/data/maps/ch2/`。归属问题见 §10 第 13 条。
@@ -473,6 +494,20 @@
 | 13 | **第二章的目录和归属，GDD 要不要更新** | 建议：对白放 `src/data/dialogue/ch2/`、新地图放 `src/data/maps/ch2/`，复用的旧地图在原目录里加暗面层，不另存一份。GDD 需要更新三处：§6 和 §7（雷恩、玛琳可操作）、§10（第二章的数据归属，同第一章）、§11（记录以上裁决） | **已裁决（2026-12-09，用户）**：采纳；GDD §6/§7、§10、§11 已更新（主会话授权）。 |
 | 14 | **没有第一章存档就进第二章的默认 flag** | 默认 `flag_ch1_trust_adults`，其余未设 | **已裁决（2026-12-09，用户）**：采纳，默认 `flag_ch1_trust_adults`。 |
 | 15 | **第三章前置条件（本章必须交出的东西）** | 见 §11 末表，请确认这就是第三章要的铺路 | **已裁决（2026-12-09，用户）**：采纳，§11.1 即第三章前置条件。 |
+
+---
+
+### 10.1 2026-12-09 细化裁决（用户：全部照推荐）
+
+用户对机制会话（21 条，`claude/mech-ch2-bfe3ab`）、关卡会话（19 条，`claude/level-ch2-9c0b8d`）、美术会话（9 条）的待裁决**全部按各自推荐采纳**。对本大纲的影响：
+1. 5.4：菲利克斯在**现实层桥头**打响共用铁路铃，暗面同时发声；不再从对岸打弹弓。
+2. 新增第 4 张小图 `map_photo_darkroom`（照相馆暗房，12×8），用于第 1 段雷恩落脚和第 8 段放大机；§7.2 已更新。
+3. 第 4 段小节顺序：入口 → 窥视教学 → 暗面电话 → 门框 → 撬棍 → 出口；河湾路入口在主街西南角；现实层货车在 `flag_dark_main_street_done` 后撤走（傍晚换班）；图书馆在主街北侧。
+4. `gate_river_signal` 状态：`broken → open → spent`，全队过完后烧毁。
+5. 第 2 段雷恩留在暗房休息，不能切换到她。
+6. B 线格雷家：黑色轿车里有一名人类看守，被发现只是被送回院门。
+7. 缩微胶片线索统一为 `clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar`（`inspect_library_calendar`，K 级），两条推论输入已对齐（§3 第 6 段）。
+8. 新 ID 已登记进 §9 和 `flags_needed.md`；`ensure_clue` 保底文本见 §9.3b；第 7 段 B 线雷恩头痛 82 的理由台词已写入。
 
 ---
 

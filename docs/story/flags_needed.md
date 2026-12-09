@@ -24,3 +24,7 @@
 `flag_prologue_done` `flag_backroom_open_done` `flag_clueboard_unlocked` `flag_ezra_missing_known` `flag_theo_resolve` `flag_theo_guilt_hint` `flag_theo_mentions_school` `flag_first_dest_main_street` `flag_first_dest_gray_house` `flag_sheriff_check_pass` `flag_sheriff_check_fail` `flag_gray_house_unlocked` `flag_met_pike` `flag_film_handed` `flag_met_marlene` `flag_met_ruth` `flag_ruth_camera_offered` `flag_otis_let_in` `flag_first_cross` `flag_saw_afterimage` `flag_school_dark_done` `flag_ch1_trust_adults` `flag_ch1_keep_secret` `flag_lydia_badge_shown` `flag_made_red_gate` `flag_reply_key_sent` `flag_found_ezra` `flag_saw_guardian` `flag_met_wren` `flag_ch1_complete`
 
 以后调剧情时机时，请以对白里设置的位置为准。
+
+## 5. 第二章新增（2026-12-09，剧情大纲）
+
+第二章的 flag、变量、道具、线索、目标、检查点的完整清单见 `docs/story/chapter2.md` §9（含机制侧和关卡侧 ✎ 的新增项）。正式对白写出来时，再把第二章实际用到的 flag 逐条补进本表。目前都是**待程序注册**。
