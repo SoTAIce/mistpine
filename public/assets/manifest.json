@@ -13829,6 +13829,593 @@
    },
    "note": "玛琳推开（R）：0–3 朝右（站稳/推/推到顶/后坐），4 朝下单帧；朝左由程序 flipX。 暗面版：整体×0.78。",
    "dark_of": "spr_marlene_c_shove"
+  },
+  {
+   "key": "st_gate_river_signal_broken",
+   "type": "image",
+   "file": "states/st_gate_river_signal_broken.png",
+   "width": 64,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_gate_river_signal_lit",
+   "type": "image",
+   "file": "states/st_gate_river_signal_lit.png",
+   "width": 64,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_gate_river_signal_broken_dark",
+   "type": "image",
+   "file": "states/st_gate_river_signal_broken_dark.png",
+   "width": 64,
+   "height": 192,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "dark_of": "st_gate_river_signal_broken"
+  },
+  {
+   "key": "st_gate_river_signal_lit_dark",
+   "type": "image",
+   "file": "states/st_gate_river_signal_lit_dark.png",
+   "width": 64,
+   "height": 192,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "dark_of": "st_gate_river_signal_lit"
+  },
+  {
+   "key": "st_gate_river_signal_flicker_dark",
+   "type": "spritesheet",
+   "file": "states/st_gate_river_signal_flicker_dark.png",
+   "frame_width": 64,
+   "frame_height": 192,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "st_gate_river_signal_flicker_dark_flicker",
+     "name": "flicker",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "信号灯闪烁（雷恩干扰进行中），只有暗面版，2 帧循环。河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。"
+  },
+  {
+   "key": "spr_afterimage_follower",
+   "type": "spritesheet",
+   "file": "sprites/spr_afterimage_follower.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_afterimage_follower_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_wander_down",
+     "name": "wander_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_chase_down",
+     "name": "chase_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_listen_down",
+     "name": "listen_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_wander_left",
+     "name": "wander_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_chase_left",
+     "name": "chase_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_listen_left",
+     "name": "listen_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_wander_right",
+     "name": "wander_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_chase_right",
+     "name": "chase_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_listen_right",
+     "name": "listen_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_wander_up",
+     "name": "wander_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_chase_up",
+     "name": "chase_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_listen_up",
+     "name": "listen_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "追踪叠影（第 1/7/8 段，仅暗面/窥视，不出 _dark）：矮、瘦、无脸灰影。96×144×20（5×4，行 down/left/right/up，第 0 列站立、1–4 列走路），display 24×36。动画含 idle/walk 以及与 spr_afterimage_c 同名的 wander/chase/listen。",
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_afterimage_small",
+   "type": "spritesheet",
+   "file": "sprites/spr_afterimage_small.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_afterimage_small_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_wander_down",
+     "name": "wander_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_chase_down",
+     "name": "chase_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_listen_down",
+     "name": "listen_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_wander_left",
+     "name": "wander_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_chase_left",
+     "name": "chase_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_listen_left",
+     "name": "listen_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_wander_right",
+     "name": "wander_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_chase_right",
+     "name": "chase_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_listen_right",
+     "name": "listen_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_wander_up",
+     "name": "wander_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_chase_up",
+     "name": "chase_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_listen_up",
+     "name": "listen_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "过桥的小叠影（第 5 段，'桥'背上走的人）：比 spr_afterimage_c 和追踪叠影更矮、更模糊、无脸。96×144×20（5×4），display 24×36（人影约 24 px 高），仅暗面。",
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   }
   }
  ],
  "named_frames": {
