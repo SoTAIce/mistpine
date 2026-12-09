@@ -863,3 +863,52 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 4. **确认对白用选项菜单**（标题是问话、选项"……可以。/ 等一下。"），不走对白框；对白记录里记一行。要做成完整对白框需要剧情给的格式落进 DialogueRunner。
 5. **推开教学的 flag**：任何时候在暗面第一次推开都设 `flag_ch2_dark_shove_done`（不要求在教学段）。
 6. **跟随者被分队面板留下**时设为"待命"，可用对讲机"回来"/技能指令。
+
+---
+
+## 2026-12-09 PST 第二章整合（分支 `claude/ch2-integrate`，从 `claude/ch2-build` 9f60a6d 切出）
+
+主会话已裁决：我的 6 条全按推荐；关卡 #27 木板只在暗面、叠影 ID `afterimage_bridge_1/2/3`、`inspect_tier.test.ts` 那一行保留；剧情保底读 `ch2_ensure.json`、`ch2_pending.json` 本次并入、只留 `item_negative_registered`、`flag_soda_transformer_fixed` 并入 `_fitted`、`obj_ch2_*` 保留。
+
+### 做了什么
+- **清理**：删 `art/ch2/work/*.png` 中间大图（94 张，约 150 MB，只留提示词和脚本）；头像覆盖测试把第二章非角色说话人（`radio_chorus`、两位父亲的电话声、琼的母亲）和确认对白占位 `asker` 明确列为无头像。
+- **字段对齐**（`world.ts`、`ch2/decor.ts`、`ch2/objects.ts`、`ch2/npc_dialogue.ts`）：
+  - `blocker` 矩形（triggers 层）存在时矩形内不可走；普通触发区的 `requires_flag` / `skip_if_flag` 改为存在门控（不满足静默跳过，不再弹"现在还不能去那里"；出口、检查点保留第一章语义）；`blocker` / `env` / `call_zone` 不当进入触发。
+  - 状态图按对象 ID 映射（`ch2Decor`）：信号灯 broken/flicker/lit（spent 复用 broken）、汽水招牌 open、路障 present/gone（左上角锚 (1.5,16)）、椅子、暗房休息点、桥上大团（暗面，中心 (31.6,12.5)，idle/turn 动画）；`env_hanging_film` 三张晾挂底片。
+  - `text_ch2` / `text_ch2_fixed`、`time_of_day_ch2` / `_seg4` / `_prologue`、`open_when_flag`（汽水招牌）、`tier_if`（目标进行中按 K：电话亭、阅读器；运行时 + 校验 + 测试）。
+  - NPC 按 flag 换第二章对白：哈维（照片 → 底片 → 透支变体一次 → 柜子）、玛琳（入队前：回店两版 → 初见）、莉迪亚（软 → 硬）。表在 `ch2/npc_dialogue.ts`。
+  - 剧情 `ch2_inspect_text.json`（专属句 / 翻页 / 看过之后 / 占用）、`microfilm.json`、`ch2_ensure.json` 进 `DATA`；`ensure_clue` 补发的卡显示保底文字，`when` flag 设上时自动补发。
+  - 确认对白读 `start` 节点，选完播雷恩的回答（选项 `next`）。
+  - 地图里的对白暂名改正式 ID（`dlg_ch2_fenn_arrive`、`dlg_ch2_station_sheriff`、`dlg_ch2_station_ruth`，改在 `src/tools/levels/maps/*.mjs` 后重新生成）；注册 7 个关卡 flag + `flag_river_chorus_done`。
+  - 信号灯按机制 §4.6.2 补默认（地图没写）：`auto_cross`、`emp.collapse_mode: kneel_after_cross`、`on_cross` 设 `flag_ch2_bridge_revealed` / `flag_gate_river_signal_open`（`ch2PropDefaults`，地图写了以地图为准）。
+- **并入 `ch2_pending.json`**：10 个目标进 `objectives.json`、6 条自言自语进 `barks.json`（按文本追加，原格式不动），删除该文件。顺带：暗房地图脚本加 `peek_ghost_follower`（目标 `obj_ch2_see_follower` 的落点），`obj_ch2_burn_negative` 指向 `device_enlarger`（原写 `inspect_photo_enlarger`，地图里没有），电话亭加 `tier_if: obj_ch2_bridge_lead,obj_ch2_call_dad`。
+- **`check_guides.mjs` 接第二章**：13 例，可达性按状态算 `blocker` / `requires_flag` / `skip_if_flag`；结果无 ✗，△ 两例（暗面主街→电话亭 51°、图书馆门口→阅读器 49°）。
+- **场景运行时 `src/scenes/ch2_live.ts`**（GameScene 通过 `Ch2Host` 接入）：
+  - `call_zone` 合唱：暗面进区且 `enabled_flag` 满足即开始；叫名 5/11/17/23 s（对讲机 `radio_ch2_chorus_*`），23 s 播 `dlg_ch2_bridge_wren_near_answer`，30 s 结束 → `on_finish`（头痛 100）+ 显式透支 + `dlg_ch2_bridge_collapse` → `_chase_start`；期间雷恩头痛 +2.5/s、对讲机菜单锁定；区内对话 / 互动 / 对讲机指令 = 应答 → 96 px 声波 + `on_response` + `dlg_ch2_bridge_responded`。
+  - 暗面电话亭来电：`flag_ch2_dark_shove_done` 后暗面 8 格内响，每 2 s 一圈 64 px，20 s 超时、3 次后算没接（仍设 flag、给线索，记 `ch2_booth_missed`）；接听播 `dlg_ch2_booth_call`。
+  - 费恩搜查（B 线）：`startFenn()` 起算；18 s 后随行依次到 `search_node_1..4` 查对应躲藏点，扫完判暴露（`var_ch2_fenn_exposed`）；30 s 暗语（字幕，不弹对白框，以免暂停 QTE），雷恩 3 s 走向椅子，菲利克斯在她身边按 E = 握住；40 s 结束 → `_held` / `_unheld` → `dlg_ch2_fenn_b_check`。
+  - 缩微胶片 `MicrofilmModal`（`src/ui/microfilm.ts`）：←/→ 转格（按住连转）、E 阅读、目标帧亮点、20 s 空转琼耳语；两帧读完设 `flag_library_microfilm_read`，关闭后播 `dlg_ch2_microfilm_f04/f09`。
+  - 追踪叠影改用 `spr_afterimage_follower`（idle/walk 按西奥朝向），没有图时才画旧的灰椭圆。
+  - 头痛表现：边缘雪花 10% / 25%、透支闪满、重度镜头 1 px / 8 Hz 抖动、升级时一声耳鸣（轻度低频、重度高频）。
+- **调试面板"第二章"**：`ch2_init` + 各段 flag / 队伍 / 头痛，跳到 1、3、4、5、5（断口）、6、7B（自动开始费恩搜查）、8 段；另有"开始费恩搜查"按钮。
+
+### 实机走图（`?debug`，第二章跳段）
+- **河湾桥暗面**：合唱 5/11/17/23 准时，30 s 结束 → 头痛 100、三只叠影剧本追逐；应答路线 7 s 时互动 → 应答成立、头痛 +40、追逐；信号灯：读条期间暗面 flicker 图 → open（lit）→ 自动穿越到现实层 → 跪 4 s → 头痛 70 → 3 s 后 spent（broken 图）。雪花和抖动可见。
+- **主街暗面**：暗面电话亭响铃、K 级"!"、接听给线索；现实层路障图 + 碰撞正确（暗面不挡）；第一章状态下河湾路口和汽水后巷被 blocker 封住；汽水招牌 open 图（暗面版）；时段第 4 段为 afternoon。
+- **后屋**：费恩搜查全流程（扫 4 点、2 人暴露、暗语、没人握住 → 雷恩坐下、椅子 occupied、后续对白）。
+- **暗房 / 图书馆**：追踪叠影 sprite、休息点图；阅读器 K 级、两条线索、读帧反应对白。
+- 控制台无报错。
+
+### 实机发现的问题（没修，列给主会话）
+1. **导演不认识第二章**：进主街会播第一章的 `dlg_ch1_main_street_van` 等过场；第二章各段的剧情串联（开场、段落推进、哪里调 `startFenn`、序章）还没有，现在只能靠调试跳段。这是下一块大活。
+2. **跳段直接进暗面时 5 人都在暗面**（调试跳段绕过了分队面板）；`support_spawn`（菲利克斯留在现实桥头）只在穿红光点时生效。正式流程从主街暗面走出口过来时要再确认。
+3. **河湾桥入口出生点 (5,2) 在地图左上角**，队伍列表 HUD 正好盖住角色。建议关卡把 `spawn_from_main_street` 往下 / 往右挪，或 HUD 在角色被盖住时自动变淡。
+4. 后台标签页（预览面板隐藏）时 `requestAnimationFrame` 几乎不跑，资源加载卡在 90%；不影响玩家，只影响自动化测试。另外无用户手势时 `GameAudio` 的 `HumLoop` 会因 AudioContext 为 null 报错（第一章就有，测试时绕过了）。
+5. 合唱的 `window` / `grace`（叫名后几秒内才算应答）没用：现在合唱期间区内任何算数的动作都算应答，和机制"整个合唱期间都不能应答"一致；如果要只在叫名窗口内算，需要机制确认。
+6. 读完两帧后连续关对白时，第二段反应对白（f09）可能被一起关掉（测试里用 `closeAll` 关的，正常按键应该没问题，待复验）。
+
+### 没做
+- 第二章导演串联（见上 1）。
+- 雷恩 `spr_wren_c_headache` / `_overload` / `_peek` / `_rest`、玛琳 `_pry` / `_shove` 动作帧还没在对应状态播放（现在仍是站立帧）。
+- 暗面电话亭没有专属响铃图（美术说可复用现实亭的 `_ring_*_dark`，但那是现实对象的暗面布景；现在暗面亭只靠"!"和铃声）。
+- 音效会话的 `ui_microfilm_step/read`、合唱声音：现在只有对讲机字幕和合成音。

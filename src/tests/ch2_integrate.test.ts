@@ -4,7 +4,7 @@ import { DATA } from '../data';
 import { GameState } from '../core/state';
 import { ch2Decor, envDecor } from '../game/ch2/decor';
 import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
-import { ch2InspectText, ch2Text, ch2TimeOfDay, objectPresent } from '../game/ch2/objects';
+import { ch2InspectText, ch2PropDefaults, ch2Text, ch2TimeOfDay, objectPresent } from '../game/ch2/objects';
 import { ensureClue } from '../game/ch2/init';
 import { tierOf } from '../game/inspect_hint';
 
@@ -84,6 +84,16 @@ describe('第二章字段', () => {
     st2.giveClue('clue_red_bulbs');
     expect(ensureClue(st2, 'clue_red_bulbs')).toBe(false);
     expect(st2.clueDetail('clue_red_bulbs').detail).not.toBe(DATA.ch2_ensure.clue_red_bulbs.detail);
+  });
+  it('信号灯补机制默认：自动穿越、kneel_after_cross、穿越设两个 flag；地图写了以地图为准', () => {
+    const p: Record<string, unknown> = { emp: { class: 'large' } };
+    ch2PropDefaults('gate_river_signal', p);
+    expect(p.auto_cross).toBe(true);
+    expect((p.emp as Record<string, unknown>).collapse_mode).toBe('kneel_after_cross');
+    expect((p.on_cross as { flag: string }[]).map((e) => e.flag)).toEqual(['flag_ch2_bridge_revealed', 'flag_gate_river_signal_open']);
+    const q: Record<string, unknown> = { auto_cross: false };
+    ch2PropDefaults('gate_river_signal', q);
+    expect(q.auto_cross).toBe(false);
   });
   it('缩微胶片：12 帧，f04、f09 带线索', () => {
     const fr = DATA.microfilm.reel_1982.frames;

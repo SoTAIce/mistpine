@@ -11,7 +11,7 @@ import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
 import { npcPose, propFacing } from './facing';
 import { darkScenery, inspectMarks, inspectStateName } from './inspect_hint';
 import type { Facing } from '../types/data';
-import { ch2TimeOfDay, objectPresent } from './ch2/objects';
+import { ch2PropDefaults, ch2TimeOfDay, objectPresent } from './ch2/objects';
 import { ch2Decor, envDecor } from './ch2/decor';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
@@ -210,6 +210,7 @@ export class WorldMap {
   // ───────── 对象 ─────────
   private addObject(def: MapObject): void {
     const p = def.props;
+    ch2PropDefaults(def.id, p);
     const defaults: Record<string, unknown> = {};
     if ('open' in p) defaults.open = !!p.open;
     if ('state' in p) defaults.state = p.state;

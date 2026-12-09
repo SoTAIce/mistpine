@@ -81,3 +81,15 @@ export function ch2InspectText(e: Ch2InspectText, prev: number, charId: string, 
   if (prev > 0 && e.text_after) return e.text_after;
   return e.text;
 }
+
+/**
+ * 机制文档写死、地图里没写的属性，按对象 ID 补默认（地图写了就以地图为准）：
+ * gate_river_signal 点亮后自动穿越、kneel_after_cross、穿越时设 flag_ch2_bridge_revealed / flag_gate_river_signal_open（ch2_mechanics §4.6.2）。
+ */
+export function ch2PropDefaults(id: string, props: Record<string, unknown>): void {
+  if (id === 'gate_river_signal') {
+    props.auto_cross ??= true;
+    props.on_cross ??= [{ type: 'set_flag', flag: 'flag_ch2_bridge_revealed' }, { type: 'set_flag', flag: 'flag_gate_river_signal_open' }];
+    if (props.emp && typeof props.emp === 'object') (props.emp as Record<string, unknown>).collapse_mode ??= 'kneel_after_cross';
+  }
+}

@@ -274,7 +274,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       get viewLayer() { return gs.viewLayer; }, get cutscene() { return gs.cutscene + (gs.modals.open ? 1 : 0); }, get modals() { return gs.modals; }, get peeking() { return !!gs.peek; },
       memberById: (id) => gs.memberById(id), inRect: (m, t) => gs.inRect(m, t), radio: (id) => gs.radio(id),
       startDialogue: (id, onEnd) => gs.startDialogue(id, onEnd), playDialogue: (id) => gs.playDialogue(id), say: (t, sp) => gs.say(t, sp),
-      toast: (t) => gs.hud.toast(t), emitNoise: (x, y, l, r, src) => gs.noise.emit(x, y, l, r, src), leaveHide: (m) => gs.leaveHide(m),
+      toast: (t) => gs.hud.toast(t), emitNoise: (x, y, l, r, src) => gs.noise.emit(x, y, l, r, src), leaveHide: (m) => gs.leaveHide(m), collapse: (m) => { S.startCollapse(m, gs.strainT); gs.onCollapse(m, 'loud'); },
       interactPressed: () => gs.inp.justDown('interact'), scene: gs,
     }, this.ch2T, this.strainT);
     this.showTitle();

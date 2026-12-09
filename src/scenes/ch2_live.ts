@@ -14,7 +14,7 @@ import { CallZoneRun, callZoneAllowed, parseCallZone } from '../game/ch2/call_zo
 import { DarkBoothCall, FennSearch, type IncomingDef, type ScanPoint } from '../game/ch2/scenes';
 import { strainLevel, type StrainTuning } from '../game/ch2/strain';
 import { MicrofilmModal } from '../ui/microfilm';
-import { ringBell } from '../ui/dial';
+import { ringBell, tone } from '../ui/dial';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 
 export interface Ch2Host {
@@ -35,6 +35,8 @@ export interface Ch2Host {
   toast(text: string): void;
   emitNoise(x: number, y: number, layer: LayerId, r: number, src: string): void;
   leaveHide(m: Member): void;
+  /** 剧本透支（合唱唱完：头痛设 100 后显式蹲下） */
+  collapse(m: Member): void;
   interactPressed(): boolean;
   scene: Phaser.Scene;
 }
@@ -67,6 +69,7 @@ export class Ch2Live {
   private follower: Phaser.GameObjects.Sprite | null = null;
   private fx: Phaser.GameObjects.Graphics | null = null;
   private snowFlash = 0;
+  private lastRank = 0;
 
   constructor(private h: Ch2Host, private T: Ch2Tuning, private ST: StrainTuning) {}
 
@@ -114,7 +117,10 @@ export class Ch2Live {
       } else if (ev.kind === 'finish') {
         st.setFlag('flag_river_chorus_done');
         st.applyEffects(effectsProp(t.props.on_finish) as Effect[]);
-        this.h.startDialogue('dlg_ch2_bridge_chase_start');
+        const wr = this.h.memberById('char_wren');
+        const collapsed = !!wr && wr.strain >= this.ST.max && wr.collapse <= 0;
+        if (collapsed) this.h.collapse(wr!);
+        void (async () => { if (collapsed) await this.h.playDialogue('dlg_ch2_bridge_collapse'); await this.h.playDialogue('dlg_ch2_bridge_chase_start'); })();
       }
     }
   }
@@ -207,7 +213,8 @@ export class Ch2Live {
         this.h.state.incVar('var_ch2_fenn_exposed');
         this.h.toast(`！${this.h.memberById(ev.who)?.name ?? ev.who}被看见了`);
       } else if (ev.kind === 'codeword') {
-        this.h.say('雷恩，请回到座位。', 'npc_dr_fenn');
+        // 用字幕不用对白框：对白框会暂停，握手 QTE 的 3 s 要实时走
+        this.h.toast('费恩：“雷恩，请回到座位。”');
         if (wren) {
           if (wren.hidden) this.h.leaveHide(wren);
           const seat = w.obj('chair_backroom_seat');
@@ -287,11 +294,15 @@ export class Ch2Live {
   renderStrainFx(dt: number): void {
     const h = this.h, w = h.memberById('char_wren');
     const cam = h.scene.cameras.main;
-    if (!this.fx) this.fx = h.scene.add.graphics().setScrollFactor(0).setDepth(9500);
+    if (!this.fx) this.fx = h.scene.add.graphics().setScrollFactor(0).setDepth(29000); // 在暗面遮罩（10000）之上、屏幕 HUD（30000）之下
     const g = this.fx;
     g.clear();
     if (!w || !h.world || (h.active !== w && !h.peeking)) { cam.setFollowOffset(0, 0); return; }
     const lvl = strainLevel(w.strain, this.ST);
+    // 耳鸣：头痛升一级时响一声（轻度低频、重度高频），只在操作雷恩时
+    const rank = lvl === 'severe' ? 2 : lvl === 'mild' ? 1 : 0;
+    if (rank > this.lastRank && h.active === w) tone(rank === 2 ? [3800] : [520], rank === 2 ? 1.6 : 1.2, 0.012);
+    this.lastRank = rank;
     if (w.collapse > 0 && this.snowFlash <= 0) this.snowFlash = 0.35;
     this.snowFlash = Math.max(0, this.snowFlash - dt);
     const density = this.snowFlash > 0 ? 0.6 : lvl === 'severe' ? 0.25 : lvl === 'mild' ? 0.1 : 0;
@@ -300,12 +311,14 @@ export class Ch2Live {
     cam.setFollowOffset(lvl === 'severe' && h.active === w ? (Math.floor(t * 8) % 2 ? 1 : -1) : 0, 0);
     if (density <= 0) return;
     // 边缘雪花：屏幕四周一圈白点（中间留空，不挡视线）
+    // scrollFactor 0 的图形仍按镜头中心缩放：屏幕左上角 = 画布中心 × (1 − 1/zoom)（同 units.canvasSpec 的 screenOx/Oy）
     const W = cam.width / cam.zoom, H = cam.height / cam.zoom, edge = Math.min(W, H) * 0.22;
+    const ox = (cam.width / 2) * (1 - 1 / cam.zoom), oy = (cam.height / 2) * (1 - 1 / cam.zoom);
     const n = Math.floor(260 * density);
     for (let i = 0; i < n; i++) {
       let x = Math.random() * W, y = Math.random() * H;
       if (this.snowFlash <= 0 && x > edge && x < W - edge && y > edge && y < H - edge) { if (Math.random() < 0.5) x = Math.random() < 0.5 ? Math.random() * edge : W - Math.random() * edge; else y = Math.random() < 0.5 ? Math.random() * edge : H - Math.random() * edge; }
-      g.fillStyle(0xffffff, 0.25 + Math.random() * 0.45).fillRect(x, y, 1, 1);
+      g.fillStyle(0xffffff, 0.25 + Math.random() * 0.45).fillRect(ox + x, oy + y, 1, 1);
     }
   }
 
