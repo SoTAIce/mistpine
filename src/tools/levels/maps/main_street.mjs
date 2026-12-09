@@ -89,7 +89,7 @@ const objects = [
   { type: 'echo_spot', id: 'echo_main_street_soda', skip_if_flag: 'flag_ch1_complete', layer: 'real', sync: 'layer_only', requires_tune: true, radio: 'radio_ezra_echo_soda', once: true, set_flags: ['flag_knows_soda_spot'], x: 27, y: 8,
     note: 'P3 路线 B：琼调频标亮后走近触发。马路上，不挡路' },
   { type: 'inspect', id: 'inspect_main_street_soda_sign', tier: 'optional', skip_if_flag: 'flag_ch2_start', text: '红色霓虹的"汽水"招牌，一半的灯管坏了，一闪一闪。', text_ch2_fixed: '现在亮得很稳。', x: 28, y: 5 },
-  { type: 'inspect', id: 'inspect_main_street_phone_booth', tier: 'play', game: 'phone', text: '公用电话亭。听筒里只有沙沙声。……沙沙声底下，好像有人在很远的地方慢慢数数。', x: 13, y: 5 },
+  { type: 'inspect', id: 'inspect_main_street_phone_booth', tier: 'play', tier_if: 'obj_ch2_bridge_lead,obj_ch2_call_dad', game: 'phone', text: '公用电话亭。听筒里只有沙沙声。……沙沙声底下，好像有人在很远的地方慢慢数数。', x: 13, y: 5 },
   { type: 'inspect', id: 'inspect_main_street_police', tier: 'optional', text: '雾松镇警局。门口的告示板上，寻狗启事比通缉令还多。', x: 46, y: 5 },
 ];
 

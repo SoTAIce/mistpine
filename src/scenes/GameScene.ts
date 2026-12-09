@@ -1165,7 +1165,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (String(o.s.state ?? '').startsWith('ring')) return this.hintMode !== 'minimal'; // D8 来电：唯一一次电话亭上有"!"
     const t = currentTarget(this.state.d.objectives.active, this.objDone);
     const isTarget = !!t && t.object === o.def.id;
-    return showBang(this.hintMode, tierOf(p), {
+    return showBang(this.hintMode, tierOf(p, this.state.d.objectives.active), {
       // 看过 = 调查过，或（标记类目标步骤）被西奥标记过
       done: !!o.s.done || Number(this.state.getVar(inspectCountVar(o.def.id)) ?? 0) >= 1 || this.objDone(`ev_marked_${o.def.id}`),
       isTarget,
@@ -1184,9 +1184,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (o.def.type !== 'inspect') continue;
       const want = w.existsIn(o, v) && w.isRevealed(o) && this.inspectBang(o);
       if (o.sprite && w.bangShown(o, v) !== want) w.refreshSprite(o, v);
-      if (want && tierOf(o.def.props) === 'key' && cam.contains(o.def.x, o.def.y)) bangOnScreen = true;
+      if (want && tierOf(o.def.props, this.state.d.objectives.active) === 'key' && cam.contains(o.def.x, o.def.y)) bangOnScreen = true;
       const d = Math.hypot(o.def.x - a.x, o.def.y - a.y);
-      if (showGlow(this.hintMode, tierOf(o.def.props)) && w.existsIn(o, a.layer) && w.isRevealed(o) && d < GLOW_RADIUS) near.add(o.def.id);
+      if (showGlow(this.hintMode, tierOf(o.def.props, this.state.d.objectives.active)) && w.existsIn(o, a.layer) && w.isRevealed(o) && d < GLOW_RADIUS) near.add(o.def.id);
       // 自言自语：第一次走到 2 格内说一句（每个角色 20 s 冷却），存 vars.bark_<id>
       const bk = DATA.barks[o.def.id];
       if (bk && d < BARK_RADIUS && w.existsIn(o, a.layer) && !this.state.getVar(barkVar(o.def.id)) && (!bk.char || bk.char === a.id) && !(this.barkCd.get(a.id)! > 0) && this.cutscene <= 0) {
@@ -1229,7 +1229,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const act = inspectAction(o.def.props);
         if (act === 'hold' && s.state !== 'wiped') return '擦一擦（按住）';
         if (act === 'flip') return '翻翻看';
-        return inspectVerb(tierOf(o.def.props)) || '查看';
+        return inspectVerb(tierOf(o.def.props, this.state.d.objectives.active)) || '查看';
       }
       case 'pickup': return s.taken ? null : '拾取';
       case 'pebble_pile': return '捡石子';
