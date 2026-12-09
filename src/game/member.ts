@@ -6,6 +6,7 @@ import { footBox, type FootBox, type Manifest } from '../assets/manifest';
 import { darkTex, pickTex, sheetInfo } from '../assets/v3';
 import { bikeFrame } from './facing';
 import { px, snap, texScale } from '../core/units';
+import { poseAnim, type Ch2Pose } from './ch2/strain';
 
 export class Member {
   layer: LayerId = 'layer_real';
@@ -33,6 +34,8 @@ export class Member {
   /** 换图时要放到的支援出生点（运行时） */
   supportAt: { x: number; y: number } | null = null;
   hidden = false;
+  /** 第二章动作帧（每帧由场景设，null = 普通站走帧） */
+  pose: Ch2Pose | null = null;
   hide_spot_id: string | null = null;
   /** 跟随者自动躲进去的（当前角色出来时一起出来） */
   autoHidden = false;
@@ -102,6 +105,19 @@ export class Member {
     const riding = this.onBike && scene.textures.exists(rideKey) && scene.anims.exists(rideAnim);
     const sc = texScale(riding ? rideKey : key);
     if (sp.scaleX !== sc) sp.setScale(sc);
+    // 第二章动作帧（雷恩头痛 / 透支 / 窥视 / 休息，玛琳撬 / 推）：贴图 <base>_<pose>（暗面 _dark），没有就照常
+    if (this.pose && !riding) {
+      const pk = `${base}_${this.pose}`, pkd = dark && scene.textures.exists(`${pk}_dark`) ? `${pk}_dark` : pk;
+      const pa = poseAnim(this.pose, this.facing), panim = `${pkd}_${pa.suffix}`;
+      if (scene.anims.exists(panim)) {
+        if (sp.anims.currentAnim?.key !== panim) { sp.setScale(texScale(pkd)); sp.play(panim, true); }
+        if (sp.anims.isPaused) sp.anims.resume();
+        sp.setFlipX(pa.flip);
+        this.bike.setVisible(false);
+        this.label.setPosition(snap(this.x), snap(y - this.height - px(2))).setDepth(y + 0.1).setVisible(visible && active && !this.hidden);
+        return;
+      }
+    }
     const anim = riding ? rideAnim : `${key}_${this.moving && !this.onBike ? (this.running ? 'run' : 'walk') : 'idle'}_${this.facing}`;
     if (scene.anims.exists(anim)) {
       if (sp.anims.currentAnim?.key !== anim) sp.play(anim, true);

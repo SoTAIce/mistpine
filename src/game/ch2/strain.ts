@@ -129,3 +129,26 @@ export function electroscopeMode(built: boolean, inRoster: boolean, isActive: bo
   if (isActive) return 'full';
   return strain >= threshold ? 'mini' : 'none';
 }
+
+/** 第二章动作帧（美术 art_handover 2026-12-09）：雷恩 overload / headache / static_hair / peek / rest，玛琳 pry / shove */
+export type Ch2Pose = 'overload' | 'headache' | 'static_hair' | 'peek' | 'rest' | 'pry' | 'shove';
+
+/** 动作 → 动画名后缀（贴图 <base>_<pose>，动画 <贴图>_<后缀>）；只有朝右一列的用 flipX 朝左 */
+export function poseAnim(pose: Ch2Pose, facing: 'up' | 'down' | 'left' | 'right'): { suffix: string; flip: boolean } {
+  switch (pose) {
+    case 'overload': return { suffix: 'overload_loop', flip: false };
+    case 'pry': return { suffix: 'pry_right', flip: facing === 'left' };
+    case 'shove': return facing === 'left' || facing === 'right' ? { suffix: 'shove_right', flip: facing === 'left' } : { suffix: 'shove_down', flip: false };
+    default: return { suffix: pose, flip: false };
+  }
+}
+
+/** 雷恩当前该用哪个动作帧（没有返回 null，用普通站走帧） */
+export function wrenPose(w: { strain: number; collapse: number; moving: boolean }, T: StrainTuning, o: { peeking: boolean; resting: boolean }): Ch2Pose | null {
+  if (w.collapse > 0) return 'overload';
+  if (o.resting) return 'rest';
+  if (o.peeking) return 'peek';
+  if (w.moving) return null;
+  const lvl = strainLevel(w.strain, T);
+  return lvl === 'severe' ? 'headache' : lvl === 'mild' ? 'static_hair' : null;
+}

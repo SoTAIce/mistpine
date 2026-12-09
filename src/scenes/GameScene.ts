@@ -161,6 +161,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** >0 时锁住玩家操作（过场） */
   cutscene = 0;
   ch2live!: Ch2Live;
+  /** 玛琳推开动作帧剩余秒数 */
+  private shoveAnimT = 0;
   /** 线索板：看过的卡（新卡标"·新"）、已经提醒过的推论（GDD #61） */
   private seenCards = new Set<string>();
   private announcedReady = new Set<string>();
@@ -2602,6 +2604,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const view = this.viewLayer;
     const key = `${view}|${!!this.peek}`;
     if (key !== this.viewKey) { this.viewKey = key; w.setView(view, this.peek ? this.active.layer : null, TU.peek.overlay_alpha); }
+    // 第二章动作帧：雷恩（透支 / 休息 / 窥视 / 头痛），玛琳（撬 / 推）
+    for (const m of this.members) {
+      if (m.id === 'char_wren') m.pose = S.wrenPose(m, this.strainT, { peeking: !!this.peek && m === this.active, resting: !!this.rest?.on && m === this.active });
+      else if (m.id === 'char_marlene') m.pose = this.hold?.kind === 'pry' && m === this.active ? 'pry' : this.shoveAnimT > 0 && m === this.active ? 'shove' : null;
+    }
     this.members.forEach((m) => m.syncSprite(m.layer === view && onMap(m, w.id), m === this.active, view === 'layer_dark'));
     const dark = view === 'layer_dark';
     this.monsters.forEach((m) => m.sync(this.now, dark, this.active.layer === 'layer_real'));
@@ -3254,6 +3261,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (this.drinking > 0) { this.drinking -= dt; if (this.drinking <= 0) this.finishDrink(); }
     this.updateEnlargers(dt);
     this.ch2live.update(dt);
+    this.shoveAnimT = Math.max(0, this.shoveAnimT - dt);
     if (ctl && !this.aim && !this.empAim && this.inp.justDown('zoom') && this.active.id === 'char_wren' /* quick_item：键盘 Z 与"特写放大"共用（放大只在特写弹窗里生效） */) this.drinkSoda();
     if (this.rest?.on) {
       const a = this.active;
@@ -3521,6 +3529,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (a.ability_cooldown > 0) { this.hud.toast(`推开冷却中（${Math.ceil(a.ability_cooldown)}s）`); return; }
     const t = shoveTarget(a, this.monsters.filter((m) => m.brain && this.monsterLayer(m) === a.layer).map((m) => ({ id: m.id, x: m.x, y: m.y, state: m.state, shovable: this.monsterShovable(m) })), X.shove_range_px);
     if (!t) return; // 没有目标：不触发、不进冷却
+    this.shoveAnimT = 0.45;
     this.shoveMonster(t.id, false);
     a.ability_cooldown = A.shove_cooldown;
   }
