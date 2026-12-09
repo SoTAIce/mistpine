@@ -12,7 +12,10 @@
 >   - 关卡 `claude/level-ch2-prod-b5beac`（6cd1ccb）：4 张新图和 7 张复用图的第二章内容，字段约定和待裁决在 `src/data/maps/ch2/README.md`。
 >   - 剧情 `claude/story-ch2-dialogue`（5101833）：对白 94 段，文本数据，`ch2_pending.json`，说明在 `docs/story/ch2_handover.md`。
 >   - 美术 `claude/art-ch2-prod-89552c`（9729cef）：P0 全部、P1 大部分，manifest +56。**提交 b5cee5c 误带约 100 MB 中间图**：合并时用 `git merge --squash`，别把那段历史带进 main。
-> - **更新（额度 89%，停工）**：关卡已合入第二批互动并重新生成地图（0453ead）。`claude/ch2-build`（e4d833d）已依次合入程序、关卡、剧情、美术（squash，不带 100 MB 历史）；数据 JSON 冲突按"键并集、程序值优先、道具名称和描述取剧情"解决；manifest 取并集，头像保留 128 版。构建通过；vitest 239/240，失败那一项是第二章新说话人缺头像（"头像覆盖"测试），留给程序整合时处理。`art/ch2/work/` 里还有几张约 8 MB 的中间图，合 main 前考虑删除。
+> - **再更新（2026-12-09 06:40 PST，额度约 80%）**：`claude/ch2-build`（0be9ad9）已合入程序整合 `ch2-integrate`、实机走查 `ch2-playtest`（89fe47f，8 段全部能走通，修了 10 处）、关卡 `level-ch2-fix`/`fix2`（断口对齐、出生点 (8,6)、信号灯字段、门框触发、B 线拦截起点）、美术 `art-ch2-fix`（室内门洞、暗面门框和木板）。255 项测试和构建通过。走查报告和截图在 `docs/handover/ch2_playtest/`。
+>   - **已知未修**：调试强制显示叠影时会出现一条黄线；调试跳段后右上角的地图名和目标不刷新；toast 盖在缩微胶片窗口上，主街暗面 toast 叠得太多；过桥小叠影还没换成美术的新图；`npc_fenn_aide` 缺 sprite；剧情校验 24 个 ERROR，不是新增的。
+>   - **待用户**：头像要不要补新表情；第二章整体效果确认后，按顺序合 main：先 `claude/code-interactions-2`，再 `claude/ch2-build`。
+> - **之前的更新（额度 89%，停工）**：关卡已合入第二批互动并重新生成地图（0453ead）。`claude/ch2-build`（e4d833d）已依次合入程序、关卡、剧情、美术（squash，不带 100 MB 历史）；数据 JSON 冲突按"键并集、程序值优先、道具名称和描述取剧情"解决；manifest 取并集，头像保留 128 版。构建通过；vitest 239/240，失败那一项是第二章新说话人缺头像（"头像覆盖"测试），留给程序整合时处理。`art/ch2/work/` 里还有几张约 8 MB 的中间图，合 main 前考虑删除。
 > - **下一步改为**：程序会话在 `claude/ch2-build` 上开新分支做整合（对齐字段、接机关、并 `ch2_pending.json`、补头像缺口），再逐图实机走一遍；各会话的待裁决清单统一处理。
 > - **原集成卡点（已解决）**：关卡分支基于 ch2-design，程序分支已合第二批互动 `claude/code-interactions-2`，两者在第一章复用地图（`src/data/maps/ch1/*.json`、`src/tools/levels/lib.mjs`、`maps/main_street.mjs`）冲突。地图 JSON 是生成产物，应由关卡会话先把 `claude/code-interactions-2` 合进自己分支、解 `.mjs` 冲突后重新生成。
 > - **下一步**：① 关卡解冲突；② 在 `claude/ch2-build` 依次合程序、关卡、剧情、美术（squash）；③ 程序会话对齐各方字段（关卡 README §3、剧情 `ch2_handover.md`、程序接口说明），把 call_zone 等接进场景，并入 `ch2_pending.json`；④ 逐图实机走一遍。各会话的待裁决清单在各自交接文档里，尚未裁决。
