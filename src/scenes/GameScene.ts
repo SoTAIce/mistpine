@@ -59,7 +59,7 @@ import type { StrainTuning } from '../game/ch2/strain';
 import * as E from '../game/ch2/emp';
 import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../game/ch2/marlene';
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
-import { SPAWN_SPREAD, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
+import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { enlargerEmpReady, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
@@ -270,6 +270,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     ev.on('clue', ({ id }) => this.director.onClue(id));
 
     this.input.keyboard!.on('keydown-TAB', (e: KeyboardEvent) => e.preventDefault());
+    // 弹窗（对白、特写、缩微胶片、菜单）打开时 toast 排队，关掉后再出，不盖在窗口上
+    this.hud.holdToasts = () => this.modals.open;
     // 第二章一次性机关的运行时（合唱、暗面来电、费恩搜查、缩微胶片、追踪叠影、头痛表现）
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const gs = this;
@@ -471,7 +473,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (exist) return exist;
     const path = w.parsed.paths[String(o.props.patrol_path)]?.pts ?? [];
     const def = DATA.monsters[String(o.props.monster ?? 'monster_afterimage')];
-    const mo = new Monster(this, o.id, def, { x: o.x, y: o.y }, path, String(o.props.start_state ?? 'PATROL') as never);
+    const spr = monsterSprite(o.id, o.props);
+    const mo = new Monster(this, o.id, spr ? { ...def, sprite: spr } : def, { x: o.x, y: o.y }, path, String(o.props.start_state ?? 'PATROL') as never);
     this.monsters.push(mo);
     return mo;
   }
@@ -507,7 +510,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.updateMinimap(dt);
     this.updateTouch();
     this.debug.update(dt);
-    if (this.modals.open) { this.modals.update(this.inp, dt); this.render(); return; }
+    // 进图就弹对白时也要刷新右上角地名 / 目标（以前要等对白关掉才更新，显示的是上一张图）
+    if (this.modals.open) { this.modals.update(this.inp, dt); if (this.world) this.refreshTop(); this.render(); return; }
     if (!this.world) return;
     if (!this.crossing && !this.catching && !this.transitioning) this.step(dt);
     if (!this.modals.open) this.director.update(dt);
@@ -2592,6 +2596,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   // ═════════════════════════════ HUD / 渲染 ═════════════════════════════
+  /** 右上角：地名、层、当前目标、附属目标（setTop 内部按内容去重，可每帧调） */
+  private refreshTop(): void {
+    const cur = activeObjective(this.state.d.objectives.active, this.objDone);
+    const objective = cur ? `${DATA.objectives[cur.obj]?.optional ? '（可选）' : ''}${cur.text}` : '';
+    // 拍照/烧印的取景提示由 render 覆盖
+    this.hud.setTop(this.viewLayer === 'layer_dark', this.world!.displayName, objective, this.peek ? '窥视中' : '', sideObjectives(this.state.d.objectives.active, this.objDone));
+  }
+
   private updateHud(): void {
     const a = this.active;
     this.hud.setParty(this.members.map((m, i) => ({
@@ -2601,10 +2613,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       cooldown: m.ability_cooldown,
       extra: m === a && m.swapping > 0 ? '换电池…' : undefined,
     })));
-    const cur = activeObjective(this.state.d.objectives.active, this.objDone);
-    const objective = cur ? `${DATA.objectives[cur.obj]?.optional ? '（可选）' : ''}${cur.text}` : '';
-    // 拍照/烧印的取景提示由 render 覆盖
-    this.hud.setTop(this.viewLayer === 'layer_dark', this.world!.displayName, objective, this.peek ? '窥视中' : '', sideObjectives(this.state.d.objectives.active, this.objDone));
+    this.refreshTop();
     let prompt: string | null = null;
     if (this.aim) prompt = `<b>方向键</b> 移动准星　<b>R/E</b> ${this.aim.ability === 'ability_mark' ? '标记' : '发射'}　<b>Esc</b> 取消${this.aim.snap ? '　→ 已锁定目标' : ''}`;
     else if (this.hold) prompt = `修理中…… ${Math.floor((this.hold.t / this.hold.need) * 100)}%`;
@@ -2684,7 +2693,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       g.fillStyle(0xffd84a, 1).fillRect(x - 0.5, y - px(6), 1, px(3));
     }
     for (const mo of this.monsters) {
-      if (this.now < mo.revealUntil && dark && mo.brain.patrol.length) {
+      // 只有被西奥标记的叠影才画路线；其他显形（被动听声、调试"全部显形"）不画，免得满屏横线
+      if (this.now < mo.revealUntil && dark && mo.brain.patrol.length && this.marks.some((mk) => mk.kind === 'monster' && mk.id === mo.id)) {
         // 标记叠影：显示接下来 3 个巡逻节点的虚线路线
         const b = mo.brain;
         let px = b.x, py = b.y;

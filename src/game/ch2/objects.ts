@@ -107,3 +107,14 @@ export function darkAlpha(mapId: string, mapProps: Record<string, unknown>): num
 
 /** 进图时队员相对出生点的站位（格）：第 0 个是当前角色以外的第一个 */
 export const SPAWN_SPREAD: [number, number][] = [[0, 0], [-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1]];
+
+/** 叠影精灵：地图属性 sprite 优先；河湾桥的三只"过桥小叠影"默认用美术的 spr_afterimage_small（art_handover 第二章正式出图） */
+export function monsterSprite(id: string, props: Record<string, unknown>): string | null {
+  if (props.sprite) return String(props.sprite);
+  return id.startsWith('afterimage_bridge_') ? 'spr_afterimage_small' : null;
+}
+
+/** NPC 贴图候选（按顺序取第一个存在的）：spr_<npc>、characters.json 的 sprite、去掉 npc_/char_ 前缀的 spr_<名>。npc_fenn_aide → spr_fenn_aide */
+export function npcTexCandidates(npcId: string, charSprite?: string): string[] {
+  return [`spr_${npcId}`, charSprite, `spr_${npcId.replace(/^(npc|char)_/, '')}`].filter(Boolean) as string[];
+}

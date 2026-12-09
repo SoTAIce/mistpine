@@ -67,16 +67,35 @@ export class Hud {
     if (text) this.gate.textContent = text;
   }
 
+  /** 同时最多显示几条 toast；多的排队 */
+  static readonly TOAST_MAX = 3;
+  private toastQueue: string[] = [];
+  /** 返回 true 时 toast 先排队不显示（弹窗打开时，GameScene 设） */
+  holdToasts: () => boolean = () => false;
+
   toast(text: string): void {
     if (this.touchKeys) text = touchKeyText(text);
-    const t = h('div', { class: 'toast' }, text);
-    this.toasts.append(t);
-    setTimeout(() => t.remove(), 2300);
+    // 合并重复：屏幕上或队列里已经有同一句就不再加
+    if (this.toastQueue.includes(text) || [...this.toasts.children].some((c) => c.textContent === text)) return;
+    this.toastQueue.push(text);
+    this.pumpToasts();
   }
+
+  private pumpToasts(): void {
+    while (this.toastQueue.length && !this.holdToasts() && this.toasts.children.length < Hud.TOAST_MAX) {
+      const t = h('div', { class: 'toast' }, this.toastQueue.shift()!);
+      this.toasts.append(t);
+      setTimeout(() => { t.remove(); this.pumpToasts(); }, 2300);
+    }
+  }
+
+  /** 排队中的 toast 数（单测用） */
+  get toastPending(): number { return this.toastQueue.length; }
 
   /** 清掉还没消失的 toast 和字幕（新游戏 / 跳段时用，免得上一段的提示残留） */
   clearTransient(): void {
     this.toasts.innerHTML = '';
+    this.toastQueue = [];
     this.subTimer = 0;
     this.sub.classList.add('hidden');
   }
@@ -103,6 +122,7 @@ export class Hud {
   }
 
   update(dt: number): void {
+    this.pumpToasts();
     if (this.subTimer > 0) { this.subTimer -= dt; if (this.subTimer <= 0) this.sub.classList.add('hidden'); }
   }
 

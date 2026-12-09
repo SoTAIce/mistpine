@@ -11,7 +11,7 @@ import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
 import { npcPose, propFacing } from './facing';
 import { darkScenery, inspectMarks, inspectStateName } from './inspect_hint';
 import type { Facing } from '../types/data';
-import { ch2PropDefaults, ch2TimeOfDay, objectPresent } from './ch2/objects';
+import { ch2PropDefaults, ch2TimeOfDay, npcTexCandidates, objectPresent } from './ch2/objects';
 import { ch2Decor, envDecor } from './ch2/decor';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
@@ -227,7 +227,7 @@ export class WorldMap {
     }
     if (def.type === 'npc') {
       const npcId = String(p.npc ?? def.id);
-      const cand = [`spr_${npcId}`, DATA.characters[npcId]?.sprite, `spr_${npcId.replace(/^(npc|char)_/, '')}`].filter(Boolean) as string[];
+      const cand = npcTexCandidates(npcId, DATA.characters[npcId]?.sprite); // npc_fenn_aide → spr_fenn_aide（美术出图后直接生效，没图时灰块）
       const tex = pickTex(this.scene, cand.find((k) => this.scene.textures.exists(k)) ?? 'spr_npc_generic');
       o.sprite = this.scene.add.sprite(def.x, def.y + px(8), tex).setOrigin(0.5, 1).setScale(texScale(tex));
       o.facing = propFacing(p);

@@ -4,7 +4,7 @@ import { DATA } from '../data';
 import { GameState } from '../core/state';
 import { ch2Decor, envDecor } from '../game/ch2/decor';
 import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
-import { ch2InspectText, ch2PropDefaults, ch2Text, ch2TimeOfDay, objectPresent } from '../game/ch2/objects';
+import { ch2InspectText, ch2PropDefaults, ch2Text, ch2TimeOfDay, monsterSprite, npcTexCandidates, objectPresent } from '../game/ch2/objects';
 import { ensureClue } from '../game/ch2/init';
 import { tierOf } from '../game/inspect_hint';
 import { poseAnim, wrenPose } from '../game/ch2/strain';
@@ -94,6 +94,12 @@ describe('第二章字段', () => {
     expect(wrenPose({ strain: 90, collapse: 0, moving: true }, T, { peeking: false, resting: false })).toBeNull();
     expect(poseAnim('pry', 'left')).toEqual({ suffix: 'pry_right', flip: true });
     expect(poseAnim('shove', 'up')).toEqual({ suffix: 'shove_down', flip: false });
+  });
+  it('过桥小叠影用 spr_afterimage_small（地图写 sprite 优先）；费恩随行贴图候选含 spr_fenn_aide', () => {
+    expect(monsterSprite('afterimage_bridge_2', {})).toBe('spr_afterimage_small');
+    expect(monsterSprite('afterimage_main_dark_park', {})).toBeNull();
+    expect(monsterSprite('afterimage_bridge_1', { sprite: 'spr_x' })).toBe('spr_x');
+    expect(npcTexCandidates('npc_fenn_aide')).toContain('spr_fenn_aide');
   });
   it('NPC 表里的对白都存在', () => {
     for (const id of ['dlg_ch2_pike_photo', 'dlg_ch2_pike_negative', 'dlg_ch2_pike_cabinet', 'dlg_ch2_pike_collapse_variant', 'dlg_ch2_hardware_marlene', 'dlg_ch2_hardware_return_pass', 'dlg_ch2_hardware_return_fail', 'dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard', 'dlg_ch2_gus_chair']) expect(DATA.dialogues[id], id).toBeTruthy();
