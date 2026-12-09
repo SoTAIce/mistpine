@@ -7,6 +7,7 @@ import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
 import { ch2InspectText, ch2PropDefaults, ch2Text, ch2TimeOfDay, objectPresent } from '../game/ch2/objects';
 import { ensureClue } from '../game/ch2/init';
 import { tierOf } from '../game/inspect_hint';
+import { ch2Active, pickDialogue } from '../story/ch2_director';
 
 const has = (...fs: string[]) => (f: string) => fs.includes(f);
 const tex = () => true;
@@ -73,8 +74,19 @@ describe('第二章字段', () => {
     expect(ch2NpcDialogue('npc_harvey_pike', ctx(['flag_negative_burned'], 2, ['dlg_ch2_pike_collapse_variant']))).toBe('dlg_ch2_pike_cabinet');
     expect(ch2NpcDialogue('npc_marlene', ctx(['flag_ch2_start', 'flag_marlene_joined']))).toBeNull();
   });
+  it('玛琳：检定过了、还没拿照片时冒旁白，不落回第一章对白；拿到照片回店', () => {
+    const ctx = (flags: string[]) => ({ hasFlag: has(...flags), getVar: () => 0, seen: () => false, canStart: (d: string) => d !== 'dlg_ch2_hardware_return_fail' });
+    expect(ch2NpcDialogue('npc_marlene', ctx(['flag_ch2_start']))).toBe('dlg_ch2_hardware_marlene');
+    expect(ch2NpcDialogue('npc_marlene', ctx(['flag_ch2_start', 'flag_check_marlene_pass']))?.startsWith('say:')).toBe(true);
+    expect(ch2NpcDialogue('npc_marlene', ctx(['flag_ch2_start', 'flag_check_marlene_pass', 'flag_has_marlene_photo']))).toBe('dlg_ch2_hardware_return_pass');
+  });
+  it('第二章导演：第二章状态判定、pick 取第一个能播的', () => {
+    expect(ch2Active(has())).toBe(false);
+    expect(ch2Active(has('flag_ch2_prologue_active'))).toBe(true);
+    expect(pickDialogue(['dlg_nope', 'dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard'], (d) => d !== 'dlg_ch2_lydia_soft')).toBe('dlg_ch2_lydia_hard');
+  });
   it('NPC 表里的对白都存在', () => {
-    for (const id of ['dlg_ch2_pike_photo', 'dlg_ch2_pike_negative', 'dlg_ch2_pike_cabinet', 'dlg_ch2_pike_collapse_variant', 'dlg_ch2_hardware_marlene', 'dlg_ch2_hardware_return_pass', 'dlg_ch2_hardware_return_fail', 'dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard']) expect(DATA.dialogues[id], id).toBeTruthy();
+    for (const id of ['dlg_ch2_pike_photo', 'dlg_ch2_pike_negative', 'dlg_ch2_pike_cabinet', 'dlg_ch2_pike_collapse_variant', 'dlg_ch2_hardware_marlene', 'dlg_ch2_hardware_return_pass', 'dlg_ch2_hardware_return_fail', 'dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard', 'dlg_ch2_gus_chair']) expect(DATA.dialogues[id], id).toBeTruthy();
   });
   it('保底补发的线索卡显示 ch2_ensure.json 的文字；本来就有的不改', () => {
     const st = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives, ensure: DATA.ch2_ensure });

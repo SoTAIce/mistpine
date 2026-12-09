@@ -1501,6 +1501,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
           hasFlag: (f) => this.state.hasFlag(f), getVar: (k) => Number(this.state.getVar(k) ?? 0), seen: (d) => !!this.state.getVar(`seen_${d}`),
           canStart: (d) => !!DATA.dialogues[d] && DialogueRunner.canStart(DATA.dialogues[d], this.state),
         }) ?? String(p.dialogue ?? '');
+        if (id.startsWith('say:')) { this.say(id.slice(4)); break; }
         if (!this.startDialogue(id)) this.say(String(p.locked_text ?? '……'));
         break;
       }
@@ -1955,6 +1956,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   // ═════════════════════════════ 对白 / d20 ═════════════════════════════
+  /** 对白存在且 require_flags 满足 */
+  canStartDialogue(id: string): boolean { const d = DATA.dialogues[id]; return !!d && DialogueRunner.canStart(d, this.state); }
+
   startDialogue(id: string, onEnd?: () => void): boolean {
     const def = DATA.dialogues[id];
     if (!def) { console.warn(`[dialogue] 没有对白 ${id}`); return false; }
