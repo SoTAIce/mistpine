@@ -15310,6 +15310,117 @@
     0.5,
     0.5
    ]
+  },
+  {
+   "key": "spr_fenn_aide",
+   "type": "spritesheet",
+   "file": "sprites/spr_fenn_aide.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_fenn_aide_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 150,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "费恩的随行人员 npc_fenn_aide（a/b 两个实例共用）。炭灰西装、白衬衫黑领带、胸前挂白色工作证、右手黑色公文包，表情克制。96×176 帧（display 24×44），脚底在帧内 (48,174)，帧号 = 方向行×5+列，行顺序 down/left/right/up，第 0 列站立，1–4 列行走。NPC 只有现实层，不出暗面版（同其他成年 NPC）。"
   }
  ],
  "named_frames": {
