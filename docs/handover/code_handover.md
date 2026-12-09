@@ -723,3 +723,75 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 ## 云端程序会话 · 暗面电话亭静音不晃（2026-12-04 01:10 PST，用户裁决）
 - 来电响铃期间进暗面：暗面电话亭（布景）一律显示静止的 `_dark` idle 图（`inspectStateName`），铃声只在现实层、200 px 内响（`boothRingAudible`）。现实层照旧 ring_a / ring_b 交替 + 铃声 + "!"。物件状态本身仍是 ring，回到现实层继续响，接听规则不变。
 - 实测（生产构建 + Playwright，按 1000 Hz 铃声振荡器计数）：现实层有铃声、两帧交替；暗面 6 s 内铃声 0 次、贴图始终 `st_inspect_main_street_phone_booth_idle_dark`。测试 180 项、tsc、build 通过。
+
+## 程序会话 · 小遗留三项 + 按键换绑（2026-12-04 PST，分支 `claude/code-polish-2`）
+基于 main 76211c2。测试 180 → **189** 项、tsc、`npm run build` 通过；生产构建 `vite preview` + `?debug&testkit` 实测（手柄用 `inp.pollGamepad` 注入动作模拟，按键映射本身是数据驱动、没改）。
+
+| 项 | 做法 | 单测 / 实测 |
+|---|---|---|
+| 拨号盘手柄 | 方向键（含左摇杆、WASD）在 4×3 键盘上移光标（`dialMove`，回绕，第一下落在 5，选中键黄框），A（互动）按、**X（能力）退格**、B 挂断（手柄时有号码也挂断；键盘 Backspace 规则不变）。底部提示加手柄说明 | `dialMove`；实测 5→6→9 拨出"569"，X 退成"56"，B 关 |
+| 特写放大手柄 | 新动作 `zoom`：键盘 Z（可换绑）、手柄 **X**（`input_bindings.json` 加 `"zoom"`），放大层 B / A / X 收回。原来 closeup 自己监听 Z 的 keydown 删掉，统一走动作 | 实测键盘 Z、手柄 X 都能开 / 收 |
+| 街机榜单对齐 | 榜单改 CSS 网格四列（名次右对齐 / 缩写左对齐 / 分数右对齐 / 留言记号），"睡着了"也落在分数列 | `boardCells`；实测分数列右边缘同一 x |
+| 按键换绑 | 暂停菜单"按键"页（`src/ui/keybind_menu.ts`，逻辑在 `src/core/keybinds.ts`）：25 个动作、每个两个键槽；↑↓ 选动作、←→ 选槽、E 改键（再按一个键，Esc 取消）、Delete 清掉（至少留一个键）、最后一行"恢复默认"。**冲突 = 对调**：新键原来属于别的动作，就把本槽原来的键给它，提示"K 原来是「互动」的键，已和它对调"；本槽原来是空的则对方少一个键，没键的动作标红"（没有键）"。保留键 Esc / Ctrl / F1 / ` 不能用；取消的 Esc 槽固定。存 `localStorage` 的 `mistpine_keybinds`（只存和默认不同的动作；读回时丢掉未知动作 / 键名 / 保留键）。改完立刻生效（`InputMap.rebind`），左下按键提示条和"操作说明"跟着当前绑定显示 | 9 项单测；实测改键、冲突对调提示、立刻生效（K 开手电、F 互动）、刷新后保留、恢复默认清掉存档 |
+
+### 遗留 / 注意
+- 换绑只改了按键提示条、操作说明、特写底部提示的键名；**其他界面里写死的键名**（对白里的"按 E"、街机"E 开始"、拨号盘"Esc 挂断"、各菜单底部"↑↓ 选择 E 确定"等）仍显示默认键。要全改得把这些文字改成 `k1(action, 默认)`，量不小，等总控定。
+- 手柄不能换绑（按任务）。手柄 X 同时是"能力"和"放大"，世界里只有能力生效、特写里只有放大生效，没有冲突。
+- 换绑页叠在暂停菜单上，背后半透明能看到暂停菜单的字（和"操作说明"页一样，原有样式）。
+- 测试脚本：`testkit` 的 `tap` 把事件发在 `window` 上，Phaser 的监听先于界面的捕获监听执行；测换绑等键要用 `document.body.dispatchEvent`（真实按键也是发给 body）。另外改了互动键后 `advance()` 仍按 E，会死循环，测完要清 `mistpine_keybinds`。
+
+## 程序会话 · 第二批互动挂接（2026-12-04 PST，分支 `claude/code-interactions-2`）
+从 main 76211c2 开分支，合入 `claude/code-polish-2`（60c0aa7）、`origin/claude/story-interactions-2`（e285466）、`origin/claude/art-interactions-2`（ed96668）、`origin/claude/level-interactions-2`（39d6875），都没有冲突。测试 189 → **202** 项、tsc、`npm run build` 通过；生产构建 + `?debug&testkit` 实测（见下表）。新逻辑在 `src/game/extras2.ts`（纯函数）、`src/ui/radio_modal.ts`，场景挂接在 GameScene「第二批互动」一节。
+
+| 项 | 做法 | 实测 |
+|---|---|---|
+| D3 收音机 | 后屋 / 照相馆两台 `device`（`device_type: radio`），按 E「调台」→ `RadioModal`：←→ 转（按住加速）、点 / 拖刻度条；±0.3 MHz 内显示台名和信号条，停 0.6 s 播这个台（文字出在面板里、进对话记录），数组按次数轮流（`vars.dial_<收音机>_<频率>_i`），暗面用 `dark` 变体，没有变体的台叠一句 `dark_overlay`；其他频率显示静电提示；白噪音音量随信号变小；关掉时记住频率 | 91.7 播雾松调频新闻、记探索日志；按住 → 快转到 102.4 显示静电；频率保存 |
+| D4 隐藏拍摄点 | `photo_secret` 物件：举相机时取景框里有一圈很淡的亮边（没拍过的才有），对准按 E 拍它（主线拍照点优先）。**不占胶卷**，记 `vars.ps_shot_<photo_id>`，换一次地图后「冲洗好」（`ps_dev_<id>`）、提示、记探索日志；6 张齐了记「拼起来」并给 2 枚代币 | 格雷家水渍点：亮边可见、拍到 shoot_text、胶卷数不变、到主街提示冲好、相册显示标题 / 说明 / 照片 |
+| 收集册 | 暂停菜单新项「收集册」→ 探索日志（49 条，没发现的显示 ？？？，制作者彩蛋关掉时不列 C 层 5 条）/ 相册 / 贴纸（图标或小雾团表情帧） | 三页都打开过 |
+| 探索日志触发 | 按内容 ID 记（`CONTENT_EXPLORE`：对白开始、电话录音、自言自语），加上街机榜单（E2/E4）、开机画面（E17）、调试画面（E9）、收音机台、拍摄点、贴纸、片尾预告、加载提示；只记第一次，存 `vars.explore_<key>` | 单测：除电视 4 条外每个 key 都有触发点，内容 ID 都存在 |
+| E9 调试画面 | 秘籍 EZR 用过或三枚纪念章齐、制作者彩蛋开着、没进过 → 开机画面 / 榜单上按 E 进出戏方框；方向键选右下角「？」格子，E 显示格中文字（给 1 枚代币）；不选格子按 E 回开机画面 | 进入、选格子、文字、代币 +1 |
+| E10 | 第一批已有，没动 | — |
+| E14 贴纸机 | `device_type: sticker_machine`，「投币」：先用古斯的代币道具（E13），再用代币存量 `vars.token_bank`；固定顺序吐 8 张（`vars.sticker_n`），机器换 dispense 图 1.2 s；没代币 / 吐完有对应文字 | 无币提示、道具币和存量币各吐一张、dispense 图 |
+| E15 片尾预告 | 「第一章 完」之后保持黑屏，10 秒或按任意键 / 点一下后出一行字 3.5 秒（制作者彩蛋关掉时跳过） | 直接调用 `endTeaser`：按键提前出字、记日志 |
+| E16 加载提示 | JS 包到了以后把 11 条制作者提示和 index.html 原来的 11 条隔条混排（`addCreatorTips`）；开关读 `mistpine_meta_eggs`；看到过记 `localStorage mistpine_tip_seen`，进图后补进探索日志 | 刷新后记上了 |
+| E17 小雾团 | 街机开机画面右下角角标 `ui_arcade_mascot_badge` + 一句；第一次看过后关街机，古斯在后屋说 `gus_remark`（气泡在古斯头上） | 截图看过角标；古斯气泡出现 |
+| 遗留特写叠字 | `inspect_photo_shop_counter` 改用 `cu_photo_shop_pickup_slip`，叠字落在 text_area（「派克照相馆 / 电话 555-0142」，不再垫纸条）；`inspect_backroom_arcade` 正面去掉纸条，关掉后接着弹第二张 `cu_backroom_arcade_back`（特写新字段 `then`），维修贴纸上叠「故障请拨 / 555-0117」 | 两张都截图核对，字在空白框里 |
+| 设置 | 「制作者彩蛋」开关沿用第一批的 `mistpine_meta_eggs`（剧情文档写的 `mistpine_creator_eggs` 没用，以代码为准） | — |
+
+### 待主会话裁决（新格式、ID 对不上、数量）
+1. **三方 ID 对照表在程序里**（`src/game/extras2.ts`），以后谁改 ID 都要同步：
+   - 收音机：关卡 `device_backroom_radio` / `device_photo_shop_radio` ↔ 剧情 `radio_backroom` / `radio_photo_shop`（`RADIO_DEVICE_LINK`）。
+   - 拍摄点：关卡 photo_id、剧情 `ps_*`、美术照片是三套，按地图 / 题材配（`PHOTO_SECRET_LINK`）：后屋荧光 → 箭头 + glow_scrawl；主街橱窗 → 倒影 + window_reflection；格雷家水渍 → 指印 + fog_handprint；学校前院 → 水渍 + stain_figure；**松林人影 → 划痕 + puddle_sky、五金店防盗镜 → 纸飞机 + empty_swing，这两组图文对不上**，要剧情改文字或美术重画，或关卡挪位置。剧情写的地图（主街后巷纸飞机、学校走廊水渍、格雷家二楼窗、照相馆通风口）和关卡放的位置也不完全一致。
+   - 贴纸：剧情 8 张、美术 6 张图；2「打哈欠」、6「红灯」暂用小雾团 sleepy / wink 表情帧（`STICKER_ART`），等美术补两张。
+2. **代币来源**（剧情建议，机制没定）：E13 道具 1 + 三枚纪念章各 1 + 榜首 E10 1 + 拍摄点集齐 2 + E9 格子 1 = 8，正好吐完 8 张（`TOKEN_SOURCES`）。剧情原建议是 7 枚 + 「第 8 枚来自 E9」，我把榜首加了 1 枚凑齐。冲突文字：E9 格子说"它不给你任何东西"，但这里给了代币；古斯代币道具说明"街机厅里没有哪台机器收它"，现在贴纸机收。请剧情改字或总控改来源。
+3. **数据格式**：`photo_secret` 物件类型（属性 `photo_id`、`requires_flag`）、`device_type: radio | sticker_machine`、特写 `then` 字段、`vars` 新键（`explore_*`、`ps_shot_*`、`ps_dev_*`、`dial_<收音机>_<频率>_i`、`radio_freq_*`、`sticker_n`、`token_bank`、`token_from_*`、`arcade_debug_seen` / `_cell`、`gus_mascot_remark`）都没写进 `data_schema.md`（不是我负责的目录）。
+4. **C 层数量**：E9、E10、E15、E16 共 4 处，超过 systems §14.7 的每章 3 处；现在 4 处都受「制作者彩蛋」开关控制，删哪处由总控定（剧情建议 E9 降为 A 层）。
+5. **D9 老电视没做**：关卡没放电视物件、美术没画静帧，`radio_stations.json` 的 `tv` 和探索日志 `tv_*` 4 条暂时触发不到（日志里显示 ？？？）。
+6. 收音机 100.3 的 `cue`（合成器曲子）现在只播一声界面音，没接 `src/audio` 的曲子；暗面"大动静"没区分，暗面里一律算有杂音。
+7. 机箱背面那张特写的标题、正文（「机箱背面」「转到背面，胶合板上贴着一张维修贴纸。」）是程序占位，请剧情替换。
+
+### 测试脚本注意
+- 收音机 / 街机 / 贴纸机可以直接 `S().openRadio(S().world.obj('device_backroom_radio'))`、`S().useStickerMachine(...)`、`S().openArcade()`；`goto` 在格雷家从门口找不到路时直接设 `S().active.x / y`。
+- 从街机特写走 `interact` 时，关掉特写会接着开街机，`advance()` 会按 E 开一局并一直循环，测完要 `closeAll()`。
+
+## 程序会话 · 第二批收尾（2026-12-04 PST，分支 `claude/code-interactions-2`）
+用户批准上一节的待裁决项。合入 `origin/claude/story-interactions-2` b1f60f1（拍摄点文字按 `PHOTO_SECRET_LINK` 和关卡位置重写、代币定 8 枚、矛盾文字改好、E9 改 A 层、机箱背面特写文字、`data_schema.md` 补齐）和 `origin/claude/art-interactions-2` 70c8db1（贴纸图标 `icon_sticker_yawn`、`icon_sticker_redlight`），没有冲突。202 项测试、`npm run build` 通过。
+
+- `STICKER_ART`：2 号 → `icon_sticker_yawn`，6 号 → `icon_sticker_redlight`，8 张都用图标（单测改成"每张都有图标"）。
+- **E9 改 A 层**：`debugRoomReady` 去掉制作者彩蛋开关参数；探索日志的 `creator_keys` 由剧情改成 E10 / E15 / E16 三条，E9 两条开关关掉也列出（单测）。C 层现为 E10、E15、E16。
+- **ID 核对**：剧情没改 `ps_*`、收音机、贴纸、E9 / E14–E17 的键名，代码引用全对得上（单测"每个条目都有触发点""内容 ID 都存在"仍通过）。代币 8 枚和 `TOKEN_SOURCES` 一致；只有 E13 由对白 `give` 道具，其余 7 枚由程序发，不会重复。
+- 实测（生产构建 + testkit）：贴纸机连吐 6 张，贴纸页 2 号「打哈欠」、6 号「红灯」显示新图标；相册里松林那张显示「水洼」+ 新说明 + `puddle_sky` 照片，图文一致。
+- 裁决记录：D9 老电视不做；收音机 100.3 曲子先不接；"界面里写死的键名跟着换绑变"进待办。
+- 小遗留（剧情记的）：`fog_handprint` 画的是车后窗，文字按格雷家客厅墙上水汽写，美术有空可重画。
+
+## 程序会话 · 对白框补头像（2026-12-05 PST，分支 `claude/code-interactions-2`，用户试玩反馈）
+- **原因**：对白框（`DialogueModal`）一直只画色块，从没用过头像图（对话记录 L 里才有图），所以所有对白都"只有色块"，不止以斯拉那句（那句在序章 `dlg_ch1_prologue_enlarger`）。
+- **改法**：头像查找统一成 `portraitKey`（`src/ui/portrait.ts`）：对白节点写的 `portrait`（贴图存在才用）→ `characters.json` → 对白文件 `speakers`；都没有才是色块。对白框、单句 `say`（调查变体 by_char、贴纸机等）、对话记录共用 `applyPortrait`，取第 0 帧。顺手修了 `say` 的名字只查 `characters`、NPC 说话时名字为空的问题。
+- **其他路径**：自言自语是头顶气泡、电话录音和收音机是字幕条 / 面板，本来就不显示头像；它们进对话记录时按说话人查头像（电话里的哈维、古斯有图，`phone_voice`、`radio_host` 等没有图，用色块）。
+- 测试 206 项（新增 `portrait.test.ts`：以斯拉、古斯 / 露丝 / 莉迪亚、节点优先、所有对白和调查变体里的说话人除了本来没图的都有头像）、构建通过；生产构建截图核对以斯拉那句有头像，古斯单句、对话记录里也有。
+
+## 程序会话 · 合入新画风头像（2026-12-05 PST，分支 `claude/code-interactions-2`）
+- 合入 `origin/claude/art-interactions-2` 2075160：13 张头像改成每帧 128×128（manifest 帧宽高已改），无冲突。
+- **没有写死 48 的地方**：头像按 manifest 的 `frame_width` 加载成 spritesheet，对话记录 / 对白框转 data URL 用的是贴图第 0 帧的实际裁切尺寸；队伍栏 `ui_party_portraits` 是另一张 20×20 的图，和对话头像无关，没受影响。
+- **缩放**：新头像是平滑绘画风（不是硬像素），按 GDD §11 #55「新素材平滑缩放、旧素材最近邻」处理：帧宽 ≥ 96 的头像加 `smooth` 类（`image-rendering: auto`），旧的小像素头像仍是最近邻（`portraitSmooth`）。方图铺满方格（对白框 32、记录 16 逻辑像素），不裁头。如果美术 / 总控希望硬像素观感，把 `portraitSmooth` 改成恒 false 即可。
+- 测试 207 项（单测：13 张头像都是 128×128、平滑规则）、构建通过；生产构建截图核对以斯拉序章那句、露丝单句、对话记录两行，头像清楚完整。

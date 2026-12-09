@@ -62,6 +62,7 @@ const objects = [
   { type: 'inspect', id: 'inspect_forest_no_entry_sign', tier: 'key', layer: 'real', text: '铁丝网上挂着牌子："联邦设施 禁止入内"。', x: 25, y: 12 },
   { type: 'inspect', id: 'inspect_forest_fence', tier: 'optional', layer: 'real', text: '铁丝网很高，顶上还有一圈刺。刺上挂着一只小孩的毛线手套，颜色褪得发灰。', x: 23, y: 12 },
   { type: 'inspect', id: 'inspect_forest_black_sedan', tier: 'optional', layer: 'real', text: '远处停着一辆黑色轿车。车里的人影一动不动。后视镜上挂着一片崭新的松树味空气清新剂——在松林里。', x: 38, y: 28 },
+  { type: 'photo_secret', id: 'photo_secret_forest_figure', photo_id: 'photo_secret_forest_figure', requires_flag: 'flag_has_camera', x: 38, y: 22, note: 'D4 林间树干间的人影轮廓；离土路 x22–24 很远' },
   { type: 'switch', id: 'switch_forest_cabin_breaker', layer: 'real', sync: 'layer_only', state: 'broken', repaired_state: 'off', circuit: 'circuit_forest_floodlight',
     auto_off_s: 20, on_auto_off_radio: 'radio_june_breaker_tripped', x: 16, y: 16, note: 'P5：小屋西墙边的旧电闸。到琼守门位 spawn_forest_june_guard ≤ 40 px（自检）。背景没画电闸' },
   { type: 'lamp', id: 'lamp_forest_floodlight', layer: 'real', sync: 'real_to_dark', state: 'off', radius: 48, circuit: 'circuit_forest_floodlight', x: 33, y: 7, unreachable_ok: true,

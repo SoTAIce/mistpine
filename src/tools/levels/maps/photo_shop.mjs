@@ -23,6 +23,7 @@ const objects = [
   { type: 'inspect', id: 'inspect_photo_shop_counter', tier: 'optional', text: '柜台上放着一沓待取的照片袋。最上面那袋写着"赫斯"，日期是上个月。', x: 5, y: 4, note: '第 5.1 段交胶卷也可以对柜台交互' },
   { type: 'inspect', id: 'inspect_photo_shop_frames', tier: 'optional', text: '橱窗里摆着旧相框。最旧的一张是镇子 1950 年的大雾。', x: 1, y: 3 },
   { type: 'inspect', id: 'inspect_photo_shop_samples', tier: 'optional', action: 'flip', pages: 3, text: '样品墙。其中一张照片右下角有块莫名的灰斑。', x: 18, y: 6 },
+  { type: 'device', id: 'device_photo_shop_radio', device_type: 'radio', state: 'on', x: 16, y: 3, note: 'D3 收音机：后墙东侧地面，从 (16,2) 交互；不挡柜台后的路' },
   { type: 'lamp', id: 'lamp_photo_shop', state: 'on', radius: 64, x: 9, y: 6 },
 ];
 const triggers = [

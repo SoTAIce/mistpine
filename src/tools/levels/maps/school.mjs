@@ -123,6 +123,7 @@ const objects = [
   { type: 'inspect', id: 'inspect_darkroom_trays', tier: 'key', text: '三只显影盘排成一排。', x: 21, y: 18, note: '序章目标 2' },
   { type: 'inspect', id: 'inspect_darkroom_floor_tile', tier: 'secret', hidden: true, text: '这块地砖颜色不对……像是有台相机在这儿摔过。', x: 22, y: 16, note: '4.2 西奥标记后显形' },
   { type: 'photo_spot', id: 'photo_spot_darkroom', photo_id: 'photo_darkroom', x: 22, y: 13 },
+  { type: 'photo_secret', id: 'photo_secret_school_yard', photo_id: 'photo_secret_yard_glow', requires_flag: 'flag_has_camera', x: 50, y: 29, note: 'D4 前院东侧荧光涂鸦；远离正门 (26,27) 和南侧土路主线' },
   { type: 'echo_spot', id: 'echo_school_darkroom', radio: 'radio_ezra_echo_darkroom', once: true, x: 23, y: 16 },
 
   // 4.3 暗面学校

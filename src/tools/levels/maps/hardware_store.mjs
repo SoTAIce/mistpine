@@ -17,6 +17,7 @@ const objects = [
   { type: 'inspect', id: 'inspect_hardware_counter', tier: 'optional', text: '柜台上摆着一盒电池。收银机上贴着一张便签："玛琳，别在柜台上写作业。"便签背面是一道写了一半的几何题。', x: 14, y: 3, note: '对话后自动给 item_battery ×2（slice 第 2 段）' },
   { type: 'inspect', id: 'inspect_hardware_bulbs', tier: 'optional', text: '货架上一排红灯泡全空了，只剩价签。', x: 9, y: 5, note: '呼应 clue_red_bulbs' },
   { type: 'inspect', id: 'inspect_hardware_shelf', tier: 'optional', text: '螺丝、铁丝、胶带。胶带那格被翻得最乱。看来镇上的东西都是靠它撑着的。', x: 4, y: 5 },
+  { type: 'photo_secret', id: 'photo_secret_hardware_mirror', photo_id: 'photo_secret_hardware_mirror', requires_flag: 'flag_has_camera', x: 18, y: 8, note: 'D4 圆形防盗镜里的倒影；柜台区东侧' },
   { type: 'lamp', id: 'lamp_hardware', state: 'on', radius: 64, x: 11, y: 6 },
 ];
 const triggers = [

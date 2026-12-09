@@ -64,7 +64,8 @@
     "image": "cu_backroom_arcade",
     "title": "《火箭回收》",
     "text": "小火箭在星星之间捡零件。最高分榜第一名的缩写，是以斯拉的。",
-    "once": true, "overlay": {"box": [0.7, 0.82, 0.24], "lines": ["故障请拨 555-0117"], "font": "print", "paper": true, "size": 3.4, "rotate": 2}
+    "once": true,
+    "then": {"image": "cu_backroom_arcade_back", "title": "维修贴纸", "text": "机箱背后的胶合板上，贴着一张发黄的维修贴纸。字是古斯写的，笔画很重：出了毛病，打这个号码。", "overlay": {"box": [0.447, 0.515, 0.18], "lines": ["故障请拨", "555-0117"], "font": "print", "size": 3.6}}
   },
 
   "inspect_main_street_soda_sign": {
@@ -164,7 +165,7 @@
   "inspect_hardware_shelf": {"image": "cu_hardware_tape", "title": "胶带那一格", "text": "价签被涂改过四次，一次比一次便宜。最底下压着一卷单独的，贴着条子：“玛琳的，别拿。”", "once": true},
   "inspect_main_street_phone_booth": {"image": "cu_main_street_phone_booth", "title": "公用电话亭", "text": "退币口里躺着一枚两毛五，摸上去是温的。刚才有人在这儿打过电话吗？", "once": true, "overlay": {"box": [0.66, 0.72, 0.28], "lines": ["报时　555-0100", "…0188"], "strike": [1], "paper": true, "size": 3.6, "rotate": 3}},
   "inspect_main_street_police": {"image": "cu_main_street_police_board", "title": "警局告示板", "text": "寻狗启事一共十一张，全是同一条狗，叫“大块头”。通缉令只有一张，已经发黄了。", "once": true, "overlay": {"box": [0.06, 0.8, 0.26], "lines": ["失物招领　555-0133"], "font": "print", "paper": true, "size": 3.6, "rotate": -2}},
-  "inspect_photo_shop_counter": {"image": "cu_photo_shop_pickup", "title": "待取的照片", "text": "“赫斯”那袋没封口，露出一角：一个穿皮夹克的女孩站在五金店门口，不看镜头。", "once": true, "overlay": {"box": [0.06, 0.78, 0.3], "lines": ["派克照相馆　电话 555-0142"], "font": "print", "paper": true, "size": 3.6, "rotate": -1}},
+  "inspect_photo_shop_counter": {"image": "cu_photo_shop_pickup_slip", "title": "待取的照片", "text": "“赫斯”那袋没封口，露出一角：一个穿皮夹克的女孩站在五金店门口，不看镜头。", "once": true, "overlay": {"box": [0.562, 0.638, 0.29], "lines": ["派克照相馆", "电话 555-0142"], "font": "print", "size": 3.6}},
   "inspect_school_blackboard_real": {"image": "cu_school_blackboard_real", "title": "星期一小测", "text": "哭脸旁边，另一个人补了一个更大的哭脸。", "once": true},
   "inspect_gray_garage_cellophane": {"image": "cu_gray_garage_cellophane", "title": "红玻璃纸", "text": "卷边已经翘起来了。透过它看窗外，整个车库像泡进了一杯落日里。以斯拉大概也这么玩过。", "once": true},
   "inspect_gray_garage_tray": {"image": "cu_gray_garage_tray", "title": "三只显影盘", "text": "盘沿上用铅笔点着小记号：一点、两点、三点。他连标签都懒得贴，全靠这几个点分辨哪只是哪只。", "once": true},
