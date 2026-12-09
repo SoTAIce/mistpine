@@ -82,7 +82,20 @@ export interface TuneAbility {
 export interface SlingshotAbility {
   type: 'aimed'; range: number; projectile_speed: number; cooldown: number; ammo_item: string; faulty_lamp_flicker: number;
 }
+export interface EmpAbility {
+  type: 'aimed'; range: number; needs_los: boolean; cooldown: number;
+  strain_cost: { small: number; large: number }; marked_discount: number;
+  radio_blast_time: number; radio_blast_interval: number; radio_blast_noise: number;
+  walkie_mute_time: number; faulty_lamp_flicker: number;
+  aim_cycle?: boolean; consent_memory_s?: number; ignore_lock?: boolean;
+}
+export interface CrowbarAbility {
+  pry_time: number; pry_noise: number; shove_range_tiles: number; shove_stun: number; shove_cooldown: number;
+  shove_knockback_px?: number; shove_noise?: number; shove_range_px?: number; pry_mark_mul?: number;
+}
 export interface Abilities {
+  ability_emp: EmpAbility;
+  ability_crowbar: CrowbarAbility;
   ability_mark: MarkAbility;
   ability_tune: TuneAbility;
   ability_slingshot: SlingshotAbility;

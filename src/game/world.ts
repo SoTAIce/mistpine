@@ -11,9 +11,10 @@ import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
 import { npcPose, propFacing } from './facing';
 import { darkScenery, inspectMarks, inspectStateName } from './inspect_hint';
 import type { Facing } from '../types/data';
+import { objectPresent } from './ch2/objects';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
-const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned', 'off_at'];
+const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned', 'off_at', 'loaded'];
 
 export interface WObj {
   def: MapObject;
@@ -239,6 +240,8 @@ export class WorldMap {
   }
 
   existsIn(o: WObj, layer: LayerId): boolean {
+    // 第二章：requires_flag / skip_if_flag 门控（ch2 §9.3，关卡 #11）
+    if ((o.def.props.requires_flag || o.def.props.skip_if_flag) && !objectPresent(o.def.type, o.def.props, (f) => this.state.hasFlag(f))) return false;
     const l = o.def.layer;
     return l === 'both' || l === layerKey(layer);
   }

@@ -10,7 +10,7 @@ export const REBINDABLE: [string, string][] = [
   ['move_up', '向上'], ['move_down', '向下'], ['move_left', '向左'], ['move_right', '向右'],
   ['interact', '互动 / 确定'], ['cancel', '取消 / 退格'], ['run', '跑'],
   ['flashlight', '手电'], ['camera', '相机'], ['ability', '能力'], ['peek', '窥视'], ['zoom', '特写放大'],
-  ['switch_next', '换下一个人'], ['switch_1', '切到 1 号'], ['switch_2', '切到 2 号'], ['switch_3', '切到 3 号'],
+  ['switch_next', '换下一个人'], ['switch_1', '切到 1 号'], ['switch_2', '切到 2 号'], ['switch_3', '切到 3 号'], ['switch_4', '切到 4 号'], ['switch_5', '切到 5 号'],
   ['party_wait', '等待 / 跟上'], ['bike', '骑车'], ['radio', '对讲机'], ['clue_board', '线索板'],
   ['inventory', '背包'], ['map', '地图'], ['minimap', '小地图'], ['dialogue_log', '对话记录'], ['pause', '暂停'],
 ];

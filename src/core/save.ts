@@ -18,6 +18,11 @@ export interface MemberSave {
   strain: number;
   hidden: boolean;
   hide_spot_id: string | null;
+  /** 第二章（ch2 §1.2、§3.3）：全部可选，旧存档缺省 0 / null / true */
+  ability_lock?: number;
+  map?: string | null;
+  switchable?: boolean;
+  grey_text?: string | null;
 }
 
 export interface SaveData {

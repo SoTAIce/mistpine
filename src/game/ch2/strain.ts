@@ -6,7 +6,7 @@ export interface StrainTuning {
   collapse_time: number; collapse_reset_to: number; ability_lock_after_collapse: number;
   regen_delay: number; regen_real: number; regen_dark: number;
   rest_rate: number; soda_amount: number;
-  rest_red_light_mul?: number; chorus_per_sec?: number; quick_drink_time?: number; rest_start_hold?: number;
+  rest_red_light_mul?: number; chorus_per_sec?: number; quick_drink_time?: number; rest_start_hold?: number; hud_show_threshold_when_follow?: number;
 }
 
 export type StrainLevel = 'normal' | 'mild' | 'severe';

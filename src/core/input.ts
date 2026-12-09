@@ -5,7 +5,8 @@ import type { InputBindings } from '../types/data';
 export type Action =
   | 'move_up' | 'move_down' | 'move_left' | 'move_right' | 'interact' | 'cancel' | 'run' | 'camera'
   | 'flashlight' | 'ability' | 'peek' | 'switch_next' | 'switch_prev' | 'switch_1' | 'switch_2' | 'switch_3'
-  | 'party_wait' | 'bike' | 'radio' | 'clue_board' | 'inventory' | 'pause' | 'debug' | 'map' | 'minimap' | 'dialogue_log' | 'zoom';
+  | 'party_wait' | 'bike' | 'radio' | 'clue_board' | 'inventory' | 'pause' | 'debug' | 'map' | 'minimap' | 'dialogue_log' | 'zoom'
+  | 'switch_4' | 'switch_5' | 'quick_item';
 
 export interface TouchSource { consume(): { down: Set<Action>; stick: { x: number; y: number } } }
 
