@@ -99,7 +99,7 @@ objects.push(
   { type: 'spawn', spawn_id: 'spawn_from_police', x: 48, y: 7 },
   { type: 'spawn', spawn_id: 'spawn_from_library', x: 62, y: 7 },
   { type: 'spawn', spawn_id: 'spawn_from_river', x: 4, y: 18, note: '河湾路出来；现实层要在货车撤走后才站得到（暗面里是 door_frame_dark 的位置）' },
-  { type: 'spawn', spawn_id: 'spawn_main_street_sheriff_b', layer: 'real', x: 12, y: 7, note: 'B 线：警长从这里走到 (9,7) 拦人' },
+  { type: 'spawn', spawn_id: 'spawn_main_street_sheriff_b', layer: 'real', x: 19, y: 7, note: 'B 线：警长从警局方向（东）进画面，走到 (11,7) 停下拦人，路线 path_main_sheriff_b' },
   { type: 'spawn', spawn_id: 'spawn_main_dark_pushdemo', layer: 'dark', x: 10, y: 18, note: '推开教学：afterimage_main_dark_pushdemo 的出生位置' },
   // 汽水招牌三步（顺序固定：箱 → 变压器 → 干扰）
   { type: 'door_pry', id: 'door_pry_soda_box', layer: 'real', sync: 'layer_only', variant: 'bars', pry_s: 2, noise_radius: 64, open: false, tier: 'key', ...C2, x: 32, y: 2,
@@ -128,6 +128,7 @@ objects.push(
 );
 const paths = [
   { id: 'path_main_dark_park', pts: [[9, 15], [21, 15]], note: '第 4 段暗面公园巡逻线（和 afterimage_main_dark_park 对应）' },
+  { id: 'path_main_sheriff_b', loop: false, pts: [[19, 7], [11, 7]], note: 'B 线警长走位：从东边进画面走到拦人点（剧本，3 秒内走完）' },
   { id: 'path_main_ref_pushdemo', loop: false, pts: [[10, 18], [6, 16], [5, 16]], note: '参考：推开教学叠影的冲刺路线（剧本）' },
 ];
 const triggers = [
@@ -139,7 +140,8 @@ const triggers = [
   { type: 'blocker', id: 'col_main_barrier', layer: 'real', requires_flag: 'flag_ch2_start', skip_if_flag: 'flag_dark_main_street_done', x: 4, y: 17, w: 2, h: 2, note: '两辆货车中间的路障栏（现实）' },
   { type: 'blocker', id: 'col_main_river_closed', layer: 'real', skip_if_flag: 'flag_ch2_start', x: 4, y: 19, w: 2, h: 1, note: '第一章里河湾路出口缝隙是封死的（第二章开始后才开）' },
   { type: 'blocker', id: 'col_main_alley_closed', layer: 'both', skip_if_flag: 'flag_ch2_start', x: 32, y: 2, w: 1, h: 4, note: '第一章里汽水后巷是封死的（原来是一棵树）' },
-  { type: 'trigger', id: 'trg_street_sheriff_stop', layer: 'real', requires_flag: 'flag_ch1_keep_secret', x: 5, y: 6, w: 4, h: 2, note: 'B 线：队伍从后屋出来就触发；警长从 spawn_main_street_sheriff_b (12,7) 走到 (9,7) 拦人（机制 §6.2）' },
+  { type: 'trigger', id: 'trg_street_sheriff_stop', layer: 'real', requires_flag: 'flag_ch1_keep_secret', skip_if_flag: 'flag_ch2_sheriff_cold', x: 8, y: 6, w: 2, h: 2, note: 'B 线第 2 段：玩家第一次从街机厅门口 (6,5) 上主街、往警局方向（东）走约 3 格 (x8–9,y6–7) 触发；警长从 spawn_main_street_sheriff_b (19,7) 沿 path_main_sheriff_b 走到 (11,7) 拦人。条件：flag_ch1_keep_secret（requires）+ 没设过 flag_ch2_sheriff_cold（skip，拦截结局设它）；导演还需判断 flag_ch2_start（第一章没有 ch2 flag 时不要响应）' },
+  { type: 'trigger', id: 'trg_main_dark_frame', layer: 'dark', ...C2, x: 3, y: 16, w: 3, h: 3, note: '暗面门框 door_frame_dark_a/b (4,17)(4,18) 附近，播 dlg_ch2_dark_frame（一次）' },
   { type: 'checkpoint', cp_id: 'cp_main_street_dark', id: 'cp_main_street_dark', layer: 'dark', ...C2, x: 24, y: 6, w: 7, h: 2 },
   { type: 'trigger', id: 'trg_main_dark_peek_teach', layer: 'dark', ...C2, x: 26, y: 10, w: 3, h: 3, note: '雷恩窥视教学站点：从这里窥视能看到公园方向 (9–21,15) 的叠影巡逻线（V，无需红光点）' },
   { type: 'trigger', id: 'trg_main_dark_booth', layer: 'dark', ...C2, x: 10, y: 5, w: 7, h: 4, note: '暗面电话亭来电触发区（响铃判定按机制 §4.2：≤ 8 格）' },

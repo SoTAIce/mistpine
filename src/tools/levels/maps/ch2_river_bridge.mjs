@@ -35,14 +35,15 @@ dark.rect(19, 15, 26, 16, '_');
 
 const BR = { sync: 'shared' };
 const objects = [
-  { type: 'spawn', spawn_id: 'spawn_from_main_street', x: 5, y: 2, note: '暗面进图点；进图检查点 cp_river_bridge 设在 x2–8,y2–6。support_spawn 的现实层出生点见 spawn_river_felix_real' },
+  { type: 'spawn', spawn_id: 'spawn_from_main_street', x: 8, y: 6, note: '暗面进图点（原 (5,2) 被左上队伍栏挡住，挪到 (8,6)：画面像素约 (136,104)，在 HUD 之外）；进图检查点 cp_river_bridge 设在 x2–8,y2–6。support_spawn 的现实层出生点见 spawn_river_felix_real' },
   { type: 'spawn', spawn_id: 'spawn_river_felix_real', layer: 'real', x: 8, y: 9, note: 'support_spawn：菲利克斯待命位置（现实西岸），离铁路铃 80 px、在对讲机 128 px 内；mode: wait' },
   { type: 'spawn', spawn_id: 'spawn_cp_bridge_chase', layer: 'dark', x: 24, y: 16, note: '追逐开始的检查点位置 cp_bridge_chase（由事件设置，追逐期间不换检查点）' },
   { type: 'spawn', spawn_id: 'spawn_bridge_wren_overload', layer: 'dark', x: 24, y: 16, note: '雷恩透支蹲下的站位（天桥东端，剧本）' },
   { type: 'spawn', spawn_id: 'spawn_bridge_mass', layer: 'dark', x: 31.1, y: 12, note: '"桥"（monster_bridge_mass）的位置，剧本道具（跨度 x29–34,y9–15）' },
   // 信号灯：broken → open → spent（机制 §4.6.2）。现实/暗面同一个对象
   { type: 'gate', id: 'gate_river_signal', state: 'broken', states: 'broken,open,spent', spent_after_s: 3, x: 12, y: 9,
-    emp: { class: 'large', effect: 'power_on', to_state: 'open', requires_flag: 'flag_ch2_bridge_chase', consent: 'dlg_ch2_wren_consent_signal', consent_decline: false, ignore_lock: true, channel_s: 2.0, invalid_bark: '灯是坏的，现在点不亮' },
+    auto_cross: true, on_cross: [{ type: 'set_flag', flag: 'flag_ch2_bridge_revealed' }, { type: 'set_flag', flag: 'flag_gate_river_signal_open' }],
+    emp: { class: 'large', effect: 'power_on', collapse_mode: 'kneel_after_cross', to_state: 'open', requires_flag: 'flag_ch2_bridge_chase', consent: 'dlg_ch2_wren_consent_signal', consent_decline: false, ignore_lock: true, channel_s: 2.0, invalid_bark: '灯是坏的，现在点不亮' },
     note: 'broken：初始，不能穿、不算红光点；open：点亮后稳定红光，24 px 安全区；spent：全队过完红光点 3 s 后烧毁，等同 closed，不再作为窥视起点。设 flag_ch2_bridge_revealed、flag_gate_river_signal_open' },
   { type: 'inspect', id: 'inspect_river_signal_box', tier: 'optional', layer: 'dark', text: '信号灯控制箱。箱门敞着，里面没有线路。', x: 13, y: 9 },
   { type: 'noise_target', id: 'noise_river_rail_bell', ...BR, radio_ok: true, radio_label: '桥头的铃', noise_radius: 80, x: 11, y: 5,
