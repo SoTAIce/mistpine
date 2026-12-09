@@ -14662,6 +14662,114 @@
     0.5,
     1.0
    ]
+  },
+  {
+   "key": "cu_ezra_photo_marlene",
+   "type": "image",
+   "file": "closeups/cu_ezra_photo_marlene.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cu_library_microfilm",
+   "type": "image",
+   "file": "closeups/cu_library_microfilm.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cu_hanging_negatives_bridge",
+   "type": "image",
+   "file": "closeups/cu_hanging_negatives_bridge.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。暗面色调。"
+  },
+  {
+   "key": "cu_wren_character_card",
+   "type": "image",
+   "file": "closeups/cu_wren_character_card.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cg_prologue_wren_ezra_film",
+   "type": "image",
+   "file": "closeups/cg_prologue_wren_ezra_film.webp",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。暗面色调。"
+  },
+  {
+   "key": "cg_monster_bridge_mass_faces",
+   "type": "image",
+   "file": "closeups/cg_monster_bridge_mass_faces.webp",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。暗面色调。"
+  },
+  {
+   "key": "cu_fenn_business_card",
+   "type": "image",
+   "file": "closeups/cu_fenn_business_card.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cu_darkroom_hanging_negatives",
+   "type": "image",
+   "file": "closeups/cu_darkroom_hanging_negatives.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cu_police_evidence_door",
+   "type": "image",
+   "file": "closeups/cu_police_evidence_door.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "photo_marlene_ezra",
+   "type": "image",
+   "file": "closeups/photo_marlene_ezra.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "photo_bridge_1982_seven",
+   "type": "image",
+   "file": "closeups/photo_bridge_1982_seven.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "photo_bridge_1982_daniel",
+   "type": "image",
+   "file": "closeups/photo_bridge_1982_daniel.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
   }
  ],
  "named_frames": {
