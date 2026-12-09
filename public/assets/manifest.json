@@ -14524,6 +14524,144 @@
     0,
     0
    ]
+  },
+  {
+   "key": "st_noise_river_rail_bell_idle",
+   "type": "image",
+   "file": "states/st_noise_river_rail_bell_idle.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "河湾桥头铁路铃 noise_river_rail_bell，64×64（display 16×16），origin 底边中点，放在格 (11,5)（关卡：铁路信号杆旁），sync: shared，现实/暗面各一套。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_noise_river_rail_bell_ring",
+   "type": "image",
+   "file": "states/st_noise_river_rail_bell_ring.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "河湾桥头铁路铃 noise_river_rail_bell，64×64（display 16×16），origin 底边中点，放在格 (11,5)（关卡：铁路信号杆旁），sync: shared，现实/暗面各一套。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_noise_river_rail_bell_idle_dark",
+   "type": "image",
+   "file": "states/st_noise_river_rail_bell_idle_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "河湾桥头铁路铃 noise_river_rail_bell，64×64（display 16×16），origin 底边中点，放在格 (11,5)（关卡：铁路信号杆旁），sync: shared，现实/暗面各一套。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "dark_of": "st_noise_river_rail_bell_idle"
+  },
+  {
+   "key": "st_noise_river_rail_bell_ring_dark",
+   "type": "image",
+   "file": "states/st_noise_river_rail_bell_ring_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "河湾桥头铁路铃 noise_river_rail_bell，64×64（display 16×16），origin 底边中点，放在格 (11,5)（关卡：铁路信号杆旁），sync: shared，现实/暗面各一套。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "dark_of": "st_noise_river_rail_bell_ring"
+  },
+  {
+   "key": "st_sign_library",
+   "type": "image",
+   "file": "states/st_sign_library.png",
+   "width": 192,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 16
+   },
+   "note": "主街北侧图书馆入口招牌 192×64（display 48×16），挂在图书馆入口 (62,4)(62,5) 上方，无字（牌面留空，程序/背景不叠字）。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_env_hanging_film_a",
+   "type": "image",
+   "file": "states/st_env_hanging_film_a.png",
+   "width": 64,
+   "height": 128,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "note": "桥墩晾挂底片（暗面）款 a 四条底片（clue_1982_bridge_film 主串）。64×128（display 16×32），对应 inspect_river_film_main/b/c (20,17)(22,17)(24,17)；晾绳在上沿，origin 中心偏下，位置按关卡格中心放。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_env_hanging_film_b",
+   "type": "image",
+   "file": "states/st_env_hanging_film_b.png",
+   "width": 64,
+   "height": 128,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "note": "桥墩晾挂底片（暗面）款 b 只有灯串和雾。64×128（display 16×32），对应 inspect_river_film_main/b/c (20,17)(22,17)(24,17)；晾绳在上沿，origin 中心偏下，位置按关卡格中心放。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_env_hanging_film_c",
+   "type": "image",
+   "file": "states/st_env_hanging_film_c.png",
+   "width": 64,
+   "height": 128,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "note": "桥墩晾挂底片（暗面）款 c 全是朝同一方向的脚。64×128（display 16×32），对应 inspect_river_film_main/b/c (20,17)(22,17)(24,17)；晾绳在上沿，origin 中心偏下，位置按关卡格中心放。",
+   "origin": [
+    0.5,
+    1.0
+   ]
   }
  ],
  "named_frames": {
