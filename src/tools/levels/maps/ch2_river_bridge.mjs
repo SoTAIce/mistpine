@@ -1,7 +1,7 @@
 // map_river_bridge · 河湾铁路桥（第二章第 5 段，本章最大新图）。64×26，现实 + 暗面两层都要玩。
 // 西岸 x0–13 = 镇这一侧（出生点、桥头广场、信号灯、铁路铃）；河 x14–49；东岸 x50–63（暗面到不了）。
 // 桥面 y11–13 三格宽，x10–53；护栏/桁架 y10、y14。
-// 暗面：桥面在 x28–33 断开，"桥"（monster_bridge_mass）躺在 x28–33,y9–15（整体碰撞）；桥面北侧两个检修龛 (17,9)(22,9)；
+// 暗面：桥面在 x29–34 断开，"桥"（monster_bridge_mass）躺在 x29–34,y9–15（整体碰撞）；桥面北侧两个检修龛 (17,9)(22,9)；
 //   南侧天桥（检修步道）x19–26,y15–16，梯口 (19,14)，天桥东端是"看断口"触发区。
 // 现实：桥完整，没有龛、天桥、叠影；信号灯红色，状态机和暗面同一个对象。
 // 设计：docs/levels/ch2_levels.md §2。
@@ -25,8 +25,8 @@ real.rect(50, 10, 53, 10, '.'); real.rect(50, 14, 53, 14, '.'); // 东岸端头�
 for (let y = 11; y <= 13; y++) real.set(58, y, 'F');
 
 const dark = real.clone();
-// 暗面断口：x28–33 的桥面、护栏、龛位全部是"桥"（实心）y9–15
-for (let y = 9; y <= 15; y++) for (let x = 28; x <= 33; x++) dark.set(x, y, 'F');
+// 暗面断口：x29–34 的桥面、护栏、龛位全部是"桥"（实心）y9–15
+for (let y = 9; y <= 15; y++) for (let x = 29; x <= 34; x++) dark.set(x, y, 'F');
 // 两个检修龛：护栏缺口 (17,10)(22,10) + 龛位 (17,9)(22,9)
 for (const x of [17, 22]) { dark.set(x, 10, '='); dark.set(x, 9, '='); }
 // 天桥：梯口 (19,14)，天桥 x19–26,y15–16
@@ -39,7 +39,7 @@ const objects = [
   { type: 'spawn', spawn_id: 'spawn_river_felix_real', layer: 'real', x: 8, y: 9, note: 'support_spawn：菲利克斯待命位置（现实西岸），离铁路铃 80 px、在对讲机 128 px 内；mode: wait' },
   { type: 'spawn', spawn_id: 'spawn_cp_bridge_chase', layer: 'dark', x: 24, y: 16, note: '追逐开始的检查点位置 cp_bridge_chase（由事件设置，追逐期间不换检查点）' },
   { type: 'spawn', spawn_id: 'spawn_bridge_wren_overload', layer: 'dark', x: 24, y: 16, note: '雷恩透支蹲下的站位（天桥东端，剧本）' },
-  { type: 'spawn', spawn_id: 'spawn_bridge_mass', layer: 'dark', x: 30, y: 12, note: '"桥"（monster_bridge_mass）的位置，剧本道具（跨度 x28–33,y9–15）' },
+  { type: 'spawn', spawn_id: 'spawn_bridge_mass', layer: 'dark', x: 31.1, y: 12, note: '"桥"（monster_bridge_mass）的位置，剧本道具（跨度 x29–34,y9–15）' },
   // 信号灯：broken → open → spent（机制 §4.6.2）。现实/暗面同一个对象
   { type: 'gate', id: 'gate_river_signal', state: 'broken', states: 'broken,open,spent', spent_after_s: 3, x: 12, y: 9,
     emp: { class: 'large', effect: 'power_on', to_state: 'open', requires_flag: 'flag_ch2_bridge_chase', consent: 'dlg_ch2_wren_consent_signal', consent_decline: false, ignore_lock: true, channel_s: 2.0, invalid_bark: '灯是坏的，现在点不亮' },
@@ -61,11 +61,11 @@ const objects = [
   { type: 'hide_spot', id: 'hide_river_niche_n1', layer: 'dark', sync: 'layer_only', capacity: 2, x: 17, y: 9, note: '桥面北侧检修龛，离巡逻线 48 px' },
   { type: 'hide_spot', id: 'hide_river_niche_n2', layer: 'dark', sync: 'layer_only', capacity: 2, x: 22, y: 9 },
   // 剧本道具与叠影
-  { type: 'prop', id: 'monster_bridge_mass', layer: 'dark', sync: 'layer_only', scripted: true, defeatable: false, shovable: false, states: 'rest,turning,rest_dim', span: '28,9,33,15', x: 30, y: 12,
-    note: '"桥"。躺在断口 x28–33,y9–15，不可击败、不可推开、没有 AI，是碰撞体（碰撞已在 dark_collision 里）' },
+  { type: 'prop', id: 'monster_bridge_mass', layer: 'dark', sync: 'layer_only', scripted: true, defeatable: false, shovable: false, states: 'rest,turning,rest_dim', span: '29,9,34,15', x: 31.1, y: 12,
+    note: '"桥"（美术实际断口 x≈28.8–34.4，贴图 448×384 中心像素 (505.6,200)，x、y 字段是格坐标，点物件 +8 px 后落在此处）。躺在断口 x29–34,y9–15，不可击败、不可推开、没有 AI，是碰撞体（碰撞已在 dark_collision 里）' },
   { type: 'monster', id: 'afterimage_bridge_1', monster: 'monster_afterimage', patrol_path: 'path_bridge_deck', start_state: 'PATROL', x: 26, y: 12 },
   { type: 'monster', id: 'afterimage_bridge_2', monster: 'monster_afterimage', patrol_path: 'path_bridge_bank', start_state: 'PATROL', x: 9, y: 18 },
-  { type: 'monster', id: 'afterimage_bridge_3', monster: 'monster_afterimage', patrol_path: 'path_bridge_mass_back', start_state: 'PATROL', requires_flag: 'flag_ch2_bridge_gap_view', x: 27, y: 12,
+  { type: 'monster', id: 'afterimage_bridge_3', monster: 'monster_afterimage', patrol_path: 'path_bridge_mass_back', start_state: 'PATROL', requires_flag: 'flag_ch2_bridge_gap_view', x: 28, y: 12,
     note: '看断口 5 s 演出后从"桥"背上下来；合唱后三只一起 SCRIPTED_CHASE' },
   // 现实层
   { type: 'inspect', id: 'inspect_river_pier_marks', tier: 'secret', layer: 'real', text: '桥栏上刻着一串缩写。最新的两个是 E.G. 和 M.H.。', x: 16, y: 10, note: '站 (16,11)；文案归剧情' },
@@ -77,7 +77,7 @@ const objects = [
 const paths = [
   { id: 'path_bridge_deck', pts: [[11, 12], [26, 12]], note: '桥面中线往来，单程 15 格 7.5 s，两端各停 2 s，一个来回约 19 s。桥面 3 格宽，擦肩必进呼吸距离，只能躲龛/天桥/岸上等' },
   { id: 'path_bridge_bank', pts: [[9, 4], [9, 18]], note: '西岸南北向，单程 14 格 7 s，两端各停 2 s；在桥头广场入口 x9 横穿' },
-  { id: 'path_bridge_mass_back', pts: [[27, 12], [14, 12]], note: '从"桥"背上下来后沿桥面走，和 1 号共线、错相位；看断口时才出现' },
+  { id: 'path_bridge_mass_back', pts: [[28, 12], [14, 12]], note: '从"桥"背上下来后沿桥面走，和 1 号共线、错相位；看断口时才出现' },
   { id: 'path_bridge_ref_chase', loop: false, pts: [[24, 16], [19, 15], [19, 14], [19, 12], [13, 12], [12, 10]], note: '参考：5.4 追逐路线（天桥 → 梯口 → 桥面 → 桥头 → 信号灯），约 16 格' },
 ];
 
@@ -100,7 +100,7 @@ const triggers = [
     note: '【不要应答】。只允许 map_river_bridge。叫名时间采用机制 §9.3 的 5/11/17/23 s（关卡文档写 5/14/23/32，待裁决）',
   },
   { type: 'env', id: 'env_hanging_film', layer: 'dark', x: 19, y: 17, w: 8, h: 1, note: '天桥栏杆外一排晾着的底片，无碰撞' },
-  { type: 'env', id: 'env_ghost_stream', layer: 'dark', x: 34, y: 12, w: 15, h: 1, note: '断口东侧远景：叠影一只只走向断口，不是威胁（无碰撞、无听觉）。路径 (48,12)→(34,12)' },
+  { type: 'env', id: 'env_ghost_stream', layer: 'dark', x: 35, y: 12, w: 14, h: 1, note: '断口东侧远景：叠影一只只走向断口，不是威胁（无碰撞、无听觉）。路径 (48,12)→(35,12)' },
 ];
 
 export default {

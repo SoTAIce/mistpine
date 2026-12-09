@@ -60,7 +60,7 @@ objects.push(
   { type: 'hide_spot', id: 'hide_spot_fenn_pool', layer: 'real', sync: 'layer_only', capacity: 1, label: '台球桌下', ...C2, x: 10, y: 7, note: 'aide_b 第一个检查；第 1 段雷恩躲台球桌下也用它' },
   { type: 'hide_spot', id: 'hide_spot_fenn_vent', layer: 'real', sync: 'layer_only', capacity: 1, label: '通风口', ...C2, x: 14, y: 2, note: '通风口栅格；aide_a 第二个检查' },
   { type: 'hide_spot', id: 'hide_spot_fenn_bar', layer: 'real', sync: 'layer_only', capacity: 1, label: '纸箱后', ...C2, x: 17, y: 10, note: '后屋没有吧台，ID 沿用机制，放在纸箱后；aide_b 第二个检查' },
-  { type: 'npc', id: 'npc_dr_fenn', npc: 'npc_dr_fenn', dialogue: 'dlg_ch2_fenn_backroom', body: 'adult', ...C2, x: 17, y: 5, note: '和古斯 (18,5) 在前门口说话，不动（第 7 段）；requires_flag 对程序是"第 7 段才出现"的占位，实际条件由导演设' },
+  { type: 'npc', id: 'npc_dr_fenn', npc: 'npc_dr_fenn', dialogue: 'dlg_ch2_fenn_arrive', body: 'adult', ...C2, x: 17, y: 5, note: '和古斯 (18,5) 在前门口说话，不动（第 7 段）；requires_flag 对程序是"第 7 段才出现"的占位，实际条件由导演设' },
   { type: 'npc', id: 'npc_fenn_aide_a', npc: 'npc_fenn_aide', body: 'adult', watcher: true, fov_deg: 60, ...C2, x: 18, y: 3, note: '随行 A：搜查点 1（柜子）→ 3（通风口）' },
   { type: 'npc', id: 'npc_fenn_aide_b', npc: 'npc_fenn_aide', body: 'adult', watcher: true, fov_deg: 60, ...C2, x: 18, y: 7, note: '随行 B：搜查点 2（台球桌下）→ 4（纸箱后）' },
 );
