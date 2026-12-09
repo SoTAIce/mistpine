@@ -59,9 +59,12 @@ import type { StrainTuning } from '../game/ch2/strain';
 import * as E from '../game/ch2/emp';
 import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../game/ch2/marlene';
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
-import { darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
+import { ch2InspectText, ch2Text, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { enlargerEmpReady, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
+import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
+import { ensureClue } from '../game/ch2/init';
+import { Ch2Live } from './ch2_live';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
 import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
@@ -157,6 +160,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   get crossingNow(): boolean { return this.crossing; }
   /** >0 时锁住玩家操作（过场） */
   cutscene = 0;
+  ch2live!: Ch2Live;
   /** 线索板：看过的卡（新卡标"·新"）、已经提醒过的推论（GDD #61） */
   private seenCards = new Set<string>();
   private announcedReady = new Set<string>();
@@ -212,7 +216,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   // ═════════════════════════════ 启动 ═════════════════════════════
   create(): void {
     LayerTransition.register(this.game);
-    this.state = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
+    this.state = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives, ensure: DATA.ch2_ensure });
     this.state.host = this;
     // 按键换绑：存档里的改动合到默认绑定上（未知键名丢掉）
     const binds = mergeBinds(DATA.bindings.keyboard, readSavedBinds(), (n) => n in Phaser.Input.Keyboard.KeyCodes);
@@ -253,12 +257,26 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     ev.on('flag', (e) => {
       this.debug.dirty(); this.director.onFlag(e.id, e.value);
       // 第二章：玛琳入队（§2）；requires_flag / skip_if_flag 门控的物件刷新显示
+      // ch2_ensure.json 的 when：这个 flag 设上时补发线索（第一章跳过可选内容的玩家）
+      if (e.value) for (const [cid, en] of Object.entries(DATA.ch2_ensure)) if (en.when === e.id && ensureClue(this.state, cid)) this.hud.toast('线索板上多了一张卡');
       if (e.id === 'flag_marlene_joined' && e.value) { this.state.giveItem('item_crowbar_marlene'); this.state.applyEffect({ type: 'join_roster', char: 'char_marlene' }); }
-      if (this.world) for (const o of this.world.objects.values()) if (o.def.props.requires_flag || o.def.props.skip_if_flag) this.world.refreshSprite(o, this.viewLayer);
+      // open_when_flag（汽水招牌）跟着 flag 变 open；状态图（路障、招牌、椅子）跟着 flag 换，所以全部刷新
+      if (this.world) { this.world.applyFlagStates(this.viewLayer); for (const o of this.world.objects.values()) this.world.refreshSprite(o, this.viewLayer); }
     });
     ev.on('clue', ({ id }) => this.director.onClue(id));
 
     this.input.keyboard!.on('keydown-TAB', (e: KeyboardEvent) => e.preventDefault());
+    // 第二章一次性机关的运行时（合唱、暗面来电、费恩搜查、缩微胶片、追踪叠影、头痛表现）
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const gs = this;
+    this.ch2live = new Ch2Live({
+      get state() { return gs.state; }, get world() { return gs.world; }, get active() { return gs.active; }, get members() { return gs.members; },
+      get viewLayer() { return gs.viewLayer; }, get cutscene() { return gs.cutscene + (gs.modals.open ? 1 : 0); }, get modals() { return gs.modals; }, get peeking() { return !!gs.peek; },
+      memberById: (id) => gs.memberById(id), inRect: (m, t) => gs.inRect(m, t), radio: (id) => gs.radio(id),
+      startDialogue: (id, onEnd) => gs.startDialogue(id, onEnd), playDialogue: (id) => gs.playDialogue(id), say: (t, sp) => gs.say(t, sp),
+      toast: (t) => gs.hud.toast(t), emitNoise: (x, y, l, r, src) => gs.noise.emit(x, y, l, r, src), leaveHide: (m) => gs.leaveHide(m), collapse: (m) => { S.startCollapse(m, gs.strainT); gs.onCollapse(m, 'loud'); },
+      interactPressed: () => gs.inp.justDown('interact'), scene: gs,
+    }, this.ch2T, this.strainT);
     this.showTitle();
   }
 
@@ -430,6 +448,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (isTransition) { this.state.incVar('var_map_transitions'); this.developSecrets(); }
     this.syncTipSeen();
     this.debug.dirty();
+    this.ch2live.onMapLoad();
     this.director.onMapLoaded(mapId, isTransition);
     const cp = party ? null : mapCheckpointId(mapId, this.active.layer);
     // 不设新检查点的地图：如果还一个都没有（直接读档/跳段进来），仍设一个保底，免得被抓无处可回
@@ -1105,6 +1124,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const w = this.world!;
     if (this.cutscene > 0) return;
     for (const t of w.parsed.triggers) {
+      // 第二章：blocker / env / call_zone 不是进入触发；普通触发区按 requires_flag / skip_if_flag 存在（不满足时静默）
+      if (t.type === 'blocker' || t.type === 'env' || t.type === 'call_zone') continue;
+      if (t.type !== 'exit' && t.type !== 'checkpoint' && !w.triggerPresent(t)) { this.insideTriggers.delete(t.id); continue; }
       const inside = this.inRect(this.active, t) && this.triggerActive(t);
       const was = this.insideTriggers.has(t.id);
       if (inside && !was) {
@@ -1160,7 +1182,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (String(o.s.state ?? '').startsWith('ring')) return this.hintMode !== 'minimal'; // D8 来电：唯一一次电话亭上有"!"
     const t = currentTarget(this.state.d.objectives.active, this.objDone);
     const isTarget = !!t && t.object === o.def.id;
-    return showBang(this.hintMode, tierOf(p), {
+    return showBang(this.hintMode, tierOf(p, this.state.d.objectives.active), {
       // 看过 = 调查过，或（标记类目标步骤）被西奥标记过
       done: !!o.s.done || Number(this.state.getVar(inspectCountVar(o.def.id)) ?? 0) >= 1 || this.objDone(`ev_marked_${o.def.id}`),
       isTarget,
@@ -1179,9 +1201,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (o.def.type !== 'inspect') continue;
       const want = w.existsIn(o, v) && w.isRevealed(o) && this.inspectBang(o);
       if (o.sprite && w.bangShown(o, v) !== want) w.refreshSprite(o, v);
-      if (want && tierOf(o.def.props) === 'key' && cam.contains(o.def.x, o.def.y)) bangOnScreen = true;
+      if (want && tierOf(o.def.props, this.state.d.objectives.active) === 'key' && cam.contains(o.def.x, o.def.y)) bangOnScreen = true;
       const d = Math.hypot(o.def.x - a.x, o.def.y - a.y);
-      if (showGlow(this.hintMode, tierOf(o.def.props)) && w.existsIn(o, a.layer) && w.isRevealed(o) && d < GLOW_RADIUS) near.add(o.def.id);
+      if (showGlow(this.hintMode, tierOf(o.def.props, this.state.d.objectives.active)) && w.existsIn(o, a.layer) && w.isRevealed(o) && d < GLOW_RADIUS) near.add(o.def.id);
       // 自言自语：第一次走到 2 格内说一句（每个角色 20 s 冷却），存 vars.bark_<id>
       const bk = DATA.barks[o.def.id];
       if (bk && d < BARK_RADIUS && w.existsIn(o, a.layer) && !this.state.getVar(barkVar(o.def.id)) && (!bk.char || bk.char === a.id) && !(this.barkCd.get(a.id)! > 0) && this.cutscene <= 0) {
@@ -1224,7 +1246,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const act = inspectAction(o.def.props);
         if (act === 'hold' && s.state !== 'wiped') return '擦一擦（按住）';
         if (act === 'flip') return '翻翻看';
-        return inspectVerb(tierOf(o.def.props)) || '查看';
+        return inspectVerb(tierOf(o.def.props, this.state.d.objectives.active)) || '查看';
       }
       case 'pickup': return s.taken ? null : '拾取';
       case 'pebble_pile': return '捡石子';
@@ -1467,11 +1489,18 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       this.state.setVar(cv, inspPrev + 1);
       this.world!.refreshSprite(o, this.viewLayer);
     }
+    // 【不要应答】合唱期间在区内互动 = 应答（动作照常执行）
+    this.ch2live.respond('interact');
     if (this.director.onInteract(o)) return;
     switch (o.def.type) {
       case 'npc': {
+        this.ch2live.respond('dialogue');
         this.setBike(false);
-        const id = String(p.dialogue ?? '');
+        // 第二章：按 flag 换对白（ch2/npc_dialogue.ts）
+        const id = ch2NpcDialogue(String(p.npc ?? o.def.id), {
+          hasFlag: (f) => this.state.hasFlag(f), getVar: (k) => Number(this.state.getVar(k) ?? 0), seen: (d) => !!this.state.getVar(`seen_${d}`),
+          canStart: (d) => !!DATA.dialogues[d] && DialogueRunner.canStart(DATA.dialogues[d], this.state),
+        }) ?? String(p.dialogue ?? '');
         if (!this.startDialogue(id)) this.say(String(p.locked_text ?? '……'));
         break;
       }
@@ -1484,9 +1513,15 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         // D1 街机：直接进小游戏（第一次先弹过特写卡"开机画面"）
         if (p.game === 'arcade') { if (!o.s.done) w.setObj(o.def.id, { done: true }); this.openArcade(); break; }
         // D2 / D8 电话亭：在响就接来电，否则弹拨号盘
+        // 暗面电话亭来电（ch2 §4.2）、缩微胶片阅读器（§4.5）
+        if (this.ch2live.tryAnswerBooth(o)) break;
+        if (p.present === 'play:microfilm') { if (!o.s.done) w.setObj(o.def.id, { done: true }); this.ch2live.openMicrofilm(); break; }
         if (p.game === 'phone') { if (!o.s.done) w.setObj(o.def.id, { done: true }); if (String(o.s.state ?? '').startsWith('ring')) this.answerIncoming(o); else this.openDial(); break; }
-        const variant = DATA.inspect_variants[o.def.id];
-        const text = pickInspectText(p.text ? String(p.text) : undefined, variant, prev, a.id);
+            const variant = DATA.inspect_variants[o.def.id];
+        // 第二章调查点：剧情 ch2_inspect_text.json 优先（专属句 / 翻页 / 看过之后），否则地图 text_ch2 / text
+        const ct = DATA.ch2_inspect_text[o.def.id];
+        const base = (ct && ch2InspectText(ct, prev, a.id, o.s.state === 'occupied')) || ch2Text(p, (f) => this.state.hasFlag(f));
+        const text = pickInspectText(base, variant, prev, a.id);
         // D5 翻页 / 开合：物件换状态（有 st_<id>_<状态> 图就显示）
         const act = inspectAction(p);
         if (act === 'flip') { const n = Math.max(1, Number(p.pages ?? 3)); w.setObj(o.def.id, { state: `p${(prev % n) + 1}` }, v); }
@@ -2642,6 +2677,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     for (const p of this.projectiles) if (p.layer === view) g.fillStyle(0xeeeeee, 1).fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
     this.renderCh2World(g);
+    this.ch2live.renderFollower();
+    this.ch2live.renderStrainFx(this.game.loop.delta / 1000);
     const prog = this.hold ? this.hold.t / this.hold.need : this.channel ? this.channel.t / this.channel.total : this.empChannel ? this.empChannel.t / this.empChannel.total
       : this.rest && !this.rest.on ? this.rest.t / (this.strainT.rest_start_hold ?? 0.5) : this.drinking > 0 ? 1 - this.drinking / (this.strainT.quick_drink_time ?? 1) : a.swapping > 0 ? 1 - a.swapping / TU.flashlight.swap_time : 0;
     if (prog > 0) {
@@ -2964,6 +3001,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   /** 轻按 V 且有待命队员：求提示 / 叫 XX：开灯 / 关灯 / 回来 */
   openRadioMenu(): void {
+    if (this.ch2live.radioLocked) { this.hud.toast('📻 对讲机里只有叫名字的声音。……别回答。'); return; }
     const muted = '静音时不能下指令（长按 V 打开对讲机）';
     const menu: ListMenu = new ListMenu(this.modals, () => {
       const items: MenuItem[] = [{ label: '求提示', action: () => { menu.close(); this.requestHint(false); } }];
@@ -2985,6 +3023,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 下指令：在当前角色位置产生 64 px 声波 */
   private radioCommand(m: Member, fn: () => void): void {
     const a = this.active;
+    if (this.ch2live.respond('radio_command')) return;
     this.noise.emit(a.x, a.y, a.layer, TU.noise.radio_command, 'radio_cmd');
     this.hud.subtitle(`📻 ${a.name}：${m.name}，听到吗？`, 2);
     fn();
@@ -3210,6 +3249,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     if (this.drinking > 0) { this.drinking -= dt; if (this.drinking <= 0) this.finishDrink(); }
     this.updateEnlargers(dt);
+    this.ch2live.update(dt);
     if (ctl && !this.aim && !this.empAim && this.inp.justDown('zoom') && this.active.id === 'char_wren' /* quick_item：键盘 Z 与"特写放大"共用（放大只在特写弹窗里生效） */) this.drinkSoda();
     if (this.rest?.on) {
       const a = this.active;
@@ -3290,13 +3330,17 @@ export class GameScene extends Phaser.Scene implements EffectHost {
    */
   private askConsent(asker: string, cfg: E.EmpConfig, warn: boolean, cast: () => void, cancel: () => void): void {
     const raw = cfg.consent ? (DATA.dialogues as Record<string, unknown>)[cfg.consent] as { nodes?: unknown } | undefined : undefined;
-    const nodes = raw?.nodes;
-    const first = (Array.isArray(nodes) ? nodes[0] : nodes && typeof nodes === 'object' ? Object.values(nodes as Record<string, unknown>)[0] : undefined) as { by_speaker?: Record<string, string>; text?: string; warn_line?: Record<string, string>; choices?: { text: string; action?: string }[] } | undefined;
+    type CNode = { speaker?: string; by_speaker?: Record<string, string>; text?: string; warn_line?: Record<string, string>; choices?: { text: string; action?: string; next?: string | null }[] };
+    const nodes = raw?.nodes as Record<string, CNode> | CNode[] | undefined;
+    const start = (raw as { start?: string } | undefined)?.start;
+    const first = (Array.isArray(nodes) ? nodes[0] : nodes ? (start && nodes[start]) || Object.values(nodes)[0] : undefined) as CNode | undefined;
+    // 选完后播雷恩的回答（选项 next 指向的节点，剧情 ch2_handover §4-3）
+    const reply = (act: string) => { const nx = first?.choices?.find((c) => (c.action ?? 'cast') === act)?.next; const n = nx && nodes && !Array.isArray(nodes) ? nodes[nx] : undefined; if (n?.text) this.say(n.text, n.speaker ?? 'char_wren'); };
     const name = DATA.characters[asker]?.name ?? asker;
     const q = first?.by_speaker?.[asker] ?? first?.text ?? '……可以吗？';
     const wl = warn ? first?.warn_line?.[asker] ?? '你的指针……已经快顶到头了。' : null;
     const choices = E.consentChoices(cfg).map((act) => ({ act, text: first?.choices?.find((c) => (c.action ?? 'cast') === act)?.text ?? (act === 'cast' ? '……可以。' : '等一下。') }));
-    const menu: ListMenu = new ListMenu(this.modals, () => choices.map((c) => ({ label: c.text, action: () => { menu.close(); if (c.act === 'cast') cast(); else cancel(); } })), {
+    const menu: ListMenu = new ListMenu(this.modals, () => choices.map((c) => ({ label: c.text, action: () => { menu.close(); reply(c.act); if (c.act === 'cast') cast(); else cancel(); } })), {
       title: `${name}：${wl ? `${wl}　` : ''}${q}`, foot: '↑↓ 选择　E 确定', cancelable: cfg.consent_decline === true, onCancel: cancel,
     });
     this.dlog.radio(asker, name, `${wl ? `${wl} ` : ''}${q}`);
@@ -3310,7 +3354,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const o = this.world!.obj(id);
     if (o && a.layer === 'layer_dark') this.noise.emit(o.def.x, o.def.y, 'layer_dark', TU.noise.emp, 'emp_warm');
     this.empChannel = { target: id, cfg, t: 0, total };
-    if (o?.def.type === 'gate') o.s.transition = 'powering';
+    if (o?.def.type === 'gate') { o.s.transition = 'powering'; this.world!.refreshSprite(o, this.viewLayer); }
     this.hud.toast('雷恩闭上眼睛……');
   }
 
@@ -3318,7 +3362,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   interruptEmp(_why: E.ChannelInterrupt): void {
     if (!this.empChannel) return;
     const o = this.world?.obj(this.empChannel.target);
-    if (o) delete o.s.transition;
+    if (o) { delete o.s.transition; this.world!.refreshSprite(o, this.viewLayer); }
     this.empChannel = null;
   }
 
@@ -3326,6 +3370,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private resolveEmp(id: string, cfg: E.EmpConfig): void {
     const a = this.active, wm = this.world!, A = DATA.abilities.ability_emp;
     const cost = this.empPredicted(id, cfg) - a.strain;
+    const tgt = wm.obj(id);
+    if (tgt && 'transition' in tgt.s) { delete tgt.s.transition; wm.refreshSprite(tgt, this.viewLayer); }
     if (id === E.WALKIE_TARGET) {
       this.walkieMuteUntil = this.now + A.walkie_mute_time;
       this.hud.toast('📻 对讲机全是雪花声（20 秒）');
@@ -3640,7 +3686,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (o) g.lineStyle(1, 0xff8a3a, 0.4 + 0.4 * Math.sin(this.now * 20)).strokeCircle(o.def.x, o.def.y, px(10));
     }
     // 追踪叠影：只有雷恩窥视时画出来（§1.3）
-    if (this.peek && a.id === 'char_wren' && this.world) {
+    // 有 spr_afterimage_follower 时由 ch2live.renderFollower 画 sprite，这里只是没图时的占位
+    if (this.peek && a.id === 'char_wren' && this.world && !this.textures.exists('spr_afterimage_follower')) {
       for (const o of this.world.objects.values()) {
         if (o.def.type !== 'peek_ghost' || (o.def.props.gone_flag && this.state.hasFlag(String(o.def.props.gone_flag))) || this.state.hasFlag('flag_afterimage_follower_gone')) continue;
         const f = this.memberById(String(o.def.props.follow ?? 'char_theo'));

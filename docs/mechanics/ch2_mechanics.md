@@ -368,8 +368,8 @@
 | 步 | 对象（建议 ID） | 能力 | 规则 |
 |---|---|---|---|
 | A | `door_pry_soda_box`（`door_pry`，`variant: bars`，后巷配电箱，焊了铁条） | 玛琳撬 2 s | 撬开设 `flag_soda_box_open` |
-| B | `device_soda_transformer`（`device`，`burnt`，**与 A 互不依赖**，不设 `requires_flag`） | 琼修理 3 s（西奥标记 1.5 s） | **消耗 1 个 `item_transformer`**（`repair_requires_item`，修好才扣）；没有道具：琼说"缺变压器"，不计时。修好设 `flag_soda_transformer_fixed` |
-| C | `device_soda_neon`（`device`，`neon_sign`，`half_dead`，`mark_bonus: true`） | 雷恩干扰，大型 +35，标记 −10 → 25；确认对白（带"等一下"）→ 读条 2 s | **`emp.requires_flag` 需要 A 和 B 都完成**（`flag_soda_box_open` 且 `flag_soda_transformer_fixed`，数据写成 `requires_flags_all`）；不满足时目标不画圈，气泡"没有电，点不亮" |
+| B | `device_soda_transformer`（`device`，`burnt`，**与 A 互不依赖**，不设 `requires_flag`） | 琼修理 3 s（西奥标记 1.5 s） | **消耗 1 个 `item_transformer`**（`repair_requires_item`，修好才扣）；没有道具：琼说"缺变压器"，不计时。修好设 `flag_soda_transformer_fitted` |
+| C | `device_soda_neon`（`device`，`neon_sign`，`half_dead`，`mark_bonus: true`） | 雷恩干扰，大型 +35，标记 −10 → 25；确认对白（带"等一下"）→ 读条 2 s | **`emp.requires_flag` 需要 A 和 B 都完成**（`flag_soda_box_open` 且 `flag_soda_transformer_fitted`，数据写成 `requires_flags_all`）；不满足时目标不画圈，气泡"没有电，点不亮" |
 
 - 成功：`state: lit`，**同时把 `gate_main_street_soda` 设为 `open`**，设 `flag_soda_sign_fixed`、`flag_ch2_gate_soda_open`。标记 30 s 内有效，过期要重标。
 - `item_transformer` 来源（数据一致，来源不同）：A 线 = 五金店玛琳的存货（`flag_marlene_joined` 时 `give_item`，成败检定都给）；B 线 = 琼父亲的修理铺（`flag_ch2_bridge_lead` 那段对白 `give_item`）。**保底**：进入 `obj_ch2_fix_sign` 时 `ensure_item item_transformer ≥ 1`。任何一步卡住，琼的提示按目标 3 级走。
@@ -518,7 +518,7 @@
 
 ## 8. 新增 ID 汇总（给程序注册 `flags.json` / `items.json` 等）
 
-**新增 flag**（在大纲 §9.1 之外）：`flag_ch2_electroscope_built`、`flag_ch2_dark_shove_done`、`flag_ch2_bridge_chase`、`flag_ch2_follower_seen`、`flag_negative_burned`、`flag_check_marlene_pass`、`flag_marlene_reluctant`、`flag_check_fenn_pass`、`flag_check_fenn_fail`、`flag_ch2_gus_blocks_door`、`flag_ch2_bridge_responded`、`flag_soda_box_open`、`flag_soda_transformer_fixed`、`flag_ch2_tuesday_clock`、`flag_ch2_wren_held_by_<char_id>`（每人一个）
+**新增 flag**（在大纲 §9.1 之外）：`flag_ch2_electroscope_built`、`flag_ch2_dark_shove_done`、`flag_ch2_bridge_chase`、`flag_ch2_follower_seen`、`flag_negative_burned`、`flag_check_marlene_pass`、`flag_marlene_reluctant`、`flag_check_fenn_pass`、`flag_check_fenn_fail`、`flag_ch2_gus_blocks_door`、`flag_ch2_bridge_responded`、`flag_soda_box_open`、`flag_soda_transformer_fitted`、`flag_ch2_tuesday_clock`、`flag_ch2_wren_held_by_<char_id>`（每人一个）
 **新增变量**：`var_ch2_wren_collapses`、`var_ch2_consent_declined`、`var_bridge_responses`、`var_ch2_fenn_exposed`、`var_ch2_cover_minutes`
 **新增道具**：`item_negative_registered`（key）、`item_daniel_plates`（key，线索卡 `clue_daniel_plates_sketch` 可选）
 **新增线索（建议 ID，待剧情确认，见 §10 #8）**：`clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar`
@@ -563,7 +563,7 @@
 
 ```json
 { "class": "large", "effect": "power_on", "to_state": "lit",
-  "requires_flag": "flag_soda_transformer_fixed", "requires_state": null,
+  "requires_flag": "flag_soda_transformer_fitted", "requires_state": null,
   "consent": "dlg_ch2_wren_consent_soda", "consent_decline": true,
   "ignore_lock": false, "strain_override": null, "collapse_mode": null,
   "invalid_bark": "没有电，点不亮" }

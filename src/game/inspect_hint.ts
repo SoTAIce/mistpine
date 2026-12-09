@@ -17,9 +17,17 @@ export const HINT_DESC: Record<HintMode, string> = {
 };
 
 /** 地图没写 tier 的调查点按 K 处理（保持旧行为；第一章地图的 tier 由 validateData 检查） */
-export function tierOf(props: Record<string, unknown>): Tier {
+export function tierOf(props: Record<string, unknown>, activeObjectives: readonly string[] = []): Tier {
+  // 第二章 tier_if：所列目标（逗号分隔）进行中时按 K（电话亭、缩微胶片阅读器平时是 P 级）
+  if (props.tier_if && tierIfIds(props).some((id) => activeObjectives.includes(id))) return 'key';
   const t = props.tier;
   return typeof t === 'string' && (TIERS as readonly string[]).includes(t) ? (t as Tier) : 'key';
+}
+
+/** tier_if 列出的目标 ID */
+export function tierIfIds(props: Record<string, unknown>): string[] {
+  const v = props.tier_if;
+  return Array.isArray(v) ? v.map(String) : v ? String(v).split(',').map((s) => s.trim()).filter(Boolean) : [];
 }
 
 export interface BangCtx {

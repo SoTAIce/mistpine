@@ -123,7 +123,7 @@
 
 | ID | 类型 | 级别 | 位置 | 说明 |
 |---|---|---|---|---|
-| `npc_sheriff_caldwell` | npc | — | (21,3) | 对话 `dlg_ch2_sheriff_station`（暂名，剧情定）。对话里 `give` 线索 `clue_1982_accident`，设 `flag_ch2_sheriff_met`、`flag_ch2_bridge_lead` |
+| `npc_sheriff_caldwell` | npc | — | (21,3) | 对话 `dlg_ch2_station_sheriff`（暂名，剧情定）。对话里 `give` 线索 `clue_1982_accident`，设 `flag_ch2_sheriff_met`、`flag_ch2_bridge_lead` |
 | `npc_ruth_gray` | npc | — | (18,7) | 警长对话进行到一半由剧本走入；把 `item_daniel_badge` 给西奥（对白 `give`） |
 | `inspect_police_desk_folder` | inspect | O | (20,4) | 办公桌上的卷宗，对话前是"警长说你们先坐"，对话后变"副本已交给你们"。**线索来自对白，不是它** |
 | `door_police_evidence` | door_locked | — | (15,12) | 警长对话"我在这里抓到她"后由剧本打开；`flag_police_evidence_open` ✎ |
@@ -411,7 +411,7 @@
 |---|---|---|---|---|
 | 1 | `door_pry_soda_box` 配电箱，焊了铁条（`variant: bars`） | (32,2)，站 (32,3) | K（目标 `obj_ch2_fix_sign`） | 玛琳 `door_pry` 2 s，64 px 声波；撬开设 `flag_soda_box_open` |
 | 2 | `device_soda_transformer`（`burnt`，`requires_flag: flag_soda_box_open`） | (32,2)（箱子里，箱开后才显示），站 (32,3) | K | 琼修理 3 s（标记 1.5 s），**消耗 1 个 `item_transformer`**；道具由对白给（A 线玛琳入队时、B 线琼父亲那段），保底 `ensure_item`。**五金店地图不放变压器对象** |
-| 3 | `device_soda_neon`（氖管，`half_dead`，`requires_flag: flag_soda_transformer_fixed`，`mark_bonus: true`）；成功后把 `gate_main_street_soda` (27,6) 设为 `open` | (28,5)（取代原 `inspect_main_street_soda_sign` 的位置，该点变成 device），雷恩站 (27,8)（离 gate 32 px，在 80 px 射程内） | K | 雷恩大型干扰 +35，西奥标记氖管 −10；`consent: dlg_ch2_wren_consent_soda`（带"等一下"） |
+| 3 | `device_soda_neon`（氖管，`half_dead`，`requires_flag: flag_soda_transformer_fitted`，`mark_bonus: true`）；成功后把 `gate_main_street_soda` (27,6) 设为 `open` | (28,5)（取代原 `inspect_main_street_soda_sign` 的位置，该点变成 device），雷恩站 (27,8)（离 gate 32 px，在 80 px 射程内） | K | 雷恩大型干扰 +35，西奥标记氖管 −10；`consent: dlg_ch2_wren_consent_soda`（带"等一下"） |
 
 站位注意：配电箱在后巷尽头，距 gate 5 格，雷恩不用进巷子。后巷是死胡同，**没有叠影**（这是现实层）。
 
@@ -601,7 +601,7 @@
 | 1 | `map_backroom`（R）→ `map_photo_darkroom`（R） | 后门 `spawn_backroom_wren_arrive` (3,10)；出门 → 主街 → 照相馆 → 暗房 | `hide_spot_fenn_pool`（雷恩躲台球桌下）、`lamp_backroom_ceiling`（雷恩干扰）、`pickup_backroom_soda_cooler`、`rest_spot_backroom`；暗房 `rest_spot_darkroom`、`pickup_photo_soda_fridge`；末尾古斯拉出 `chair_backroom_seat`（`empty`） | `flag_ch2_start`、`flag_wren_joined`、`flag_ch2_wren_terms`、`flag_ch2_electroscope_built` | 4 min |
 | 2 A | `map_main_street`（R）→ `map_police_station`（R） | 主街 (48,5) → 警局 (13,15)（雷恩留在暗房，**不可切换**） | `npc_sheriff_caldwell`、`door_police_evidence`、`npc_ruth_gray` | `flag_ch2_sheriff_met`、`flag_ch2_tuesday_clock`、`flag_ch2_bridge_lead`、`flag_police_evidence_open`✎ | 警局 2.5 min（含主街约 5 min） |
 | 2 B | `map_main_street`（R）→ 电话亭 → `map_gray_house`（R，夜） | 后屋 → 主街 (6,7) 被拦 → 电话亭 (13,5) → 格雷家 | `trg_street_sheriff_stop`、`inspect_main_street_phone_booth`（`obj_ch2_call_dad` 激活时升 K）、`npc_neighbor_watcher`、`pickup_daniel_badge_garage` | `flag_ch2_sheriff_cold`、`flag_ch2_bridge_lead`；得 `item_daniel_badge` | 约 6 min |
-| 3 | `map_hardware_store`（R）→ `map_photo_shop`/`map_photo_darkroom`（R）→ 回五金店 → 主街后巷、招牌（R） | 主街 (37,5) → (18,5) → (37,5) → 后巷 (32,2) → 招牌 (27,6) | `trg_hardware_marlene_check`（`check_marlene`）、`npc_harvey_pike`（照片）、`door_pry_soda_box`、`device_soda_transformer`、`device_soda_neon`、`gate_main_street_soda` | `flag_marlene_joined`、`flag_soda_box_open`、`flag_soda_transformer_fixed`、`flag_soda_sign_fixed`、`flag_ch2_gate_soda_open`；`item_transformer` 由对白给 | 5 min |
+| 3 | `map_hardware_store`（R）→ `map_photo_shop`/`map_photo_darkroom`（R）→ 回五金店 → 主街后巷、招牌（R） | 主街 (37,5) → (18,5) → (37,5) → 后巷 (32,2) → 招牌 (27,6) | `trg_hardware_marlene_check`（`check_marlene`）、`npc_harvey_pike`（照片）、`door_pry_soda_box`、`device_soda_transformer`、`device_soda_neon`、`gate_main_street_soda` | `flag_marlene_joined`、`flag_soda_box_open`、`flag_soda_transformer_fitted`、`flag_soda_sign_fixed`、`flag_ch2_gate_soda_open`；`item_transformer` 由对白给 | 5 min |
 | 4 | `map_main_street`（D） | 入口 (27,6) → 西南 (4,17) 门框 → 撬木板 + 推开 → 折返北上到电话亭 (13,5) → 回出口 (4,19) | 窥视教学 `trg_main_dark_peek_teach`、`door_frame_dark`、`door_pry_main_dark_boards`、`afterimage_main_dark_park`、`afterimage_main_dark_pushdemo`、暗面电话亭、`pickup_main_dark_soda`；分队面板：菲利克斯 `force_roster` 留守 | `flag_ch2_dark_shove_done`、`flag_ch2_booth_call`、`flag_dark_main_street_done`；`clue_dark_booth_call`；货车撤走 | 5 min |
 | 5 | `map_river_bridge`（D → R） | 主街 (4,19) → 河湾桥 (5,2) → 信号灯 (12,9) → 现实同位置；菲利克斯 `support_spawn` (8,9) | `gate_river_signal`（`broken → open → spent`）、`inspect_river_film_main`、龛 n1/n2、天桥、`trg_bridge_gap_view`、`call_bridge`、`monster_bridge_mass`、`afterimage_bridge_1/2/3`、`noise_river_rail_bell`、`pickup_bridge_soda` | `flag_river_film_seen`✎、`flag_ch2_bridge_gap_view`、`flag_ch2_bridge_chase`、`flag_ch2_bridge_responded`（可选）、`flag_ch2_wren_overload`、`flag_gate_river_signal_open`、`flag_ch2_bridge_revealed`；`clue_1982_bridge_film` | 7 min |
 | 6 | `map_library`（R） | 主街 (62,5) → 图书馆 (9,11) | `npc_june_mother`、`inspect_library_microfilm`（12 帧 Modal）、`inspect_library_calendar`（K） | `flag_deduced_bridge_people`、`flag_deduced_wednesday`；`clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar` | 3 min |

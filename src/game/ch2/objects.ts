@@ -4,7 +4,7 @@
  * 对象是否出现（采纳关卡 #11）：满足 skip_if_flag 就隐藏；requires_flag 不满足也隐藏。
  * 第一章里这几种类型的 requires_flag 有自己的语义（出口锁、拍照点有效性、叠影生成），这里不管它们的 requires_flag。
  */
-export const REQUIRES_FLAG_OWN_SEMANTICS = new Set(['exit', 'photo_spot', 'photo_secret', 'monster', 'trigger', 'checkpoint']);
+export const REQUIRES_FLAG_OWN_SEMANTICS = new Set(['exit', 'photo_spot', 'photo_secret', 'monster', 'checkpoint']);
 
 export function objectPresent(type: string, props: Record<string, unknown>, hasFlag: (f: string) => boolean): boolean {
   const skip = props.skip_if_flag;
@@ -44,4 +44,52 @@ export function darkUnplayable(mapProps: Record<string, unknown>): boolean { ret
 export function sharedEcho(props: Record<string, unknown>, sync: string, hitLayer: 'layer_real' | 'layer_dark', echo = 80): number {
   if (hitLayer !== 'layer_real') return 0;
   return sync === 'shared' || props.sync === 'shared' ? Number(props.dark_radius ?? echo) : 0;
+}
+
+/** 调查文字：第二章（flag_ch2_start）用 text_ch2；汽水招牌修好后（flag_ch2_gate_soda_open）用 text_ch2_fixed（关卡 README §3） */
+export function ch2Text(props: Record<string, unknown>, hasFlag: (f: string) => boolean): string | undefined {
+  if (hasFlag('flag_ch2_start')) {
+    if (props.text_ch2_fixed && hasFlag('flag_ch2_gate_soda_open')) return String(props.text_ch2_fixed);
+    if (props.text_ch2) return String(props.text_ch2);
+  }
+  return props.text ? String(props.text) : undefined;
+}
+
+/**
+ * 时段：第二章状态下读 time_of_day_ch2；第 4 段（招牌已亮、暗面主街还没走完）读 time_of_day_ch2_seg4；
+ * 序章读 time_of_day_prologue。都没写就用 time_of_day。
+ */
+export function ch2TimeOfDay(mapProps: Record<string, unknown>, hasFlag: (f: string) => boolean): string {
+  const base = String(mapProps.time_of_day ?? 'noon');
+  if (hasFlag('flag_ch2_prologue_active') && mapProps.time_of_day_prologue) return String(mapProps.time_of_day_prologue);
+  if (!hasFlag('flag_ch2_start')) return base;
+  if (mapProps.time_of_day_ch2_seg4 && hasFlag('flag_ch2_gate_soda_open') && !hasFlag('flag_dark_main_street_done')) return String(mapProps.time_of_day_ch2_seg4);
+  return mapProps.time_of_day_ch2 ? String(mapProps.time_of_day_ch2) : base;
+}
+
+/** 剧情 ch2_inspect_text.json 的一条（剧情 ch2_handover §1） */
+export interface Ch2InspectText { text?: string; text_after?: string; pages?: string[]; char_lines?: Record<string, string>; text_occupied?: string }
+
+/**
+ * 第二章调查文字：第一次看且有本角色专属句 → char_lines；翻页类 → 第 prev 页；看过之后有 text_after → text_after；否则 text。
+ * occupied：物件处于"被占用"状态（椅子上坐着人）时用 text_occupied。
+ */
+export function ch2InspectText(e: Ch2InspectText, prev: number, charId: string, occupied = false): string | undefined {
+  if (occupied && e.text_occupied) return e.text_occupied;
+  if (prev === 0 && e.char_lines?.[charId]) return e.char_lines[charId];
+  if (e.pages?.length) return e.pages[prev % e.pages.length];
+  if (prev > 0 && e.text_after) return e.text_after;
+  return e.text;
+}
+
+/**
+ * 机制文档写死、地图里没写的属性，按对象 ID 补默认（地图写了就以地图为准）：
+ * gate_river_signal 点亮后自动穿越、kneel_after_cross、穿越时设 flag_ch2_bridge_revealed / flag_gate_river_signal_open（ch2_mechanics §4.6.2）。
+ */
+export function ch2PropDefaults(id: string, props: Record<string, unknown>): void {
+  if (id === 'gate_river_signal') {
+    props.auto_cross ??= true;
+    props.on_cross ??= [{ type: 'set_flag', flag: 'flag_ch2_bridge_revealed' }, { type: 'set_flag', flag: 'flag_gate_river_signal_open' }];
+    if (props.emp && typeof props.emp === 'object') (props.emp as Record<string, unknown>).collapse_mode ??= 'kneel_after_cross';
+  }
 }

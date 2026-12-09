@@ -45,6 +45,8 @@ export function ensureItem(st: GameState, id: string, count = 1): number {
 export function ensureClue(st: GameState, id: string, variant?: string): boolean {
   if (st.hasClue(id)) return false;
   if (variant) st.setFlag(variant);
+  // 记下"这是保底补发的"：线索卡改显示 ch2_ensure.json 的文字（主会话裁决）
+  st.setVar(`ensured_${id}`, 1);
   st.giveClue(id);
   return true;
 }

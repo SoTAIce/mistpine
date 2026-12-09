@@ -7,7 +7,11 @@ import { readFileSync } from 'node:fs';
 const root = new URL('../../data/', import.meta.url);
 const objectives = JSON.parse(readFileSync(new URL('objectives.json', root), 'utf8'));
 const maps = {};
-const load = (id) => (maps[id] ??= parse(JSON.parse(readFileSync(new URL(`maps/ch1/${id}.json`, root), 'utf8'))));
+const readMap = (id) => { try { return readFileSync(new URL(`maps/ch1/${id}.json`, root), 'utf8'); } catch { return readFileSync(new URL(`maps/ch2/${id}.json`, root), 'utf8'); } };
+const load = (id) => (maps[id] ??= parse(JSON.parse(readMap(id))));
+/** 当前核对状态的 flag（第二章：blocker / requires_flag / skip_if_flag 参与可达性） */
+let FLAGS = new Set();
+const present = (o) => (!o.p.requires_flag || FLAGS.has(o.p.requires_flag)) && !(o.p.skip_if_flag && FLAGS.has(o.p.skip_if_flag));
 
 function props(list) { const o = {}; for (const p of list ?? []) o[p.name] = p.value; return o; }
 function parse(m) {
@@ -24,7 +28,8 @@ const find = (m, id) => m.objs.find((o) => o.id === id && o.group !== 'paths');
 function solid(m, lk, x, y) {
   if (x < 0 || y < 0 || x >= m.w || y >= m.h) return true;
   if (m.L[`${lk}_collision`].data[y * m.w + x]) return true;
-  return m.objs.some((o) => (o.layer === 'both' || o.layer === lk) && Math.floor(o.x) === x && Math.floor(o.y) === y
+  if (m.objs.some((o) => o.type === 'blocker' && (o.layer === 'both' || o.layer === lk) && present(o) && x >= o.x - o.w / 2 && x < o.x + o.w / 2 && y >= o.y - o.h / 2 && y < o.y + o.h / 2)) return true;
+  return m.objs.some((o) => (o.layer === 'both' || o.layer === lk) && present(o) && Math.floor(o.x) === x && Math.floor(o.y) === y
     && (o.type === 'hide_spot' || o.type === 'noise_target' || (o.type === 'npc' && lk === 'real') || (o.type === 'door_locked' && !o.p.event_open && !o.p.open)));
 }
 
@@ -121,7 +126,25 @@ const cases = [
   ['6.3 追逐→出口', 'map_northridge_outskirts', 'dark', [20, 10], 'obj_escape', null],
   ['6.3 松林北口→小屋', 'map_forest_edge', 'dark', [23, 1], 'obj_escape', null],
 ];
-for (const [label, map, lk, start, obj, step] of cases) {
+// 第二章（flag_ch2_start 起；[说明, 地图, 层, 出发格, 目标, 第几步, 额外 flag]）
+const CH2 = ['flag_ch2_start', 'flag_ch1_complete'];
+const ch2cases = [
+  ['ch2-1 后屋→古斯', 'map_backroom', 'real', [6, 3], 'obj_ch2_wren', null],
+  ['ch2-2A 后屋→警局', 'map_main_street', 'real', [6, 7], 'obj_ch2_sheriff', null],
+  ['ch2-2B 主街→电话亭(桥)', 'map_main_street', 'real', [18, 7], 'obj_ch2_bridge_lead', null],
+  ['ch2-2B 主街→电话亭(爸爸)', 'map_main_street', 'real', [37, 7], 'obj_ch2_call_dad', null],
+  ['ch2-3① 五金店出来→配电箱', 'map_main_street', 'real', [37, 7], 'obj_ch2_fix_sign', 0],
+  ['ch2-3② 变压器', 'map_main_street', 'real', [30, 7], 'obj_ch2_fix_sign', 1, ['flag_soda_box_open']],
+  ['ch2-3③ 氖管', 'map_main_street', 'real', [32, 6], 'obj_ch2_fix_sign', 2, ['flag_soda_box_open', 'flag_soda_transformer_fitted']],
+  ['ch2-4 暗面主街→电话亭', 'map_main_street', 'dark', [4, 16], 'obj_ch2_answer_booth', null, ['flag_ch2_dark_shove_done', 'flag_ch2_dark_boards_pried']],
+  ['ch2-5 主街→河湾路', 'map_main_street', 'real', [6, 7], 'obj_ch2_bridge', null, ['flag_dark_main_street_done']],
+  ['ch2-6 图书馆门口→阅读器', 'map_library', 'real', [9, 10], 'obj_ch2_read_microfilm', null],
+  ['ch2-8 暗房→叠影', 'map_photo_darkroom', 'real', [6, 6], 'obj_ch2_see_follower', null],
+  ['ch2-8① 暗房→放大机', 'map_photo_darkroom', 'real', [6, 6], 'obj_ch2_burn_negative', 0, ['flag_ch2_follower_seen']],
+  ['ch2-9 松林南口→莉迪亚', 'map_forest_edge', 'real', [23, 33], 'obj_ch2_lydia', null],
+];
+for (const [label, map, lk, start, obj, step, extra] of [...cases, ...ch2cases.map((c) => [...c.slice(0, 6), [...CH2, ...(c[6] ?? [])]])]) {
+  FLAGS = new Set(extra ?? []);
   if (!objectives[obj]) { console.log(`✗ ${label}：没有目标 ${obj}`); continue; }
   if (step != null && !objectives[obj].steps?.[step]) { console.log(`· ${label}：${obj} 没有第 ${step + 1} 步，跳过`); continue; }
   check(label, map, lk, start, obj, step);

@@ -33,6 +33,8 @@ const objects = [
   { type: 'inspect', id: 'inspect_photo_print_line', tier: 'optional', text: '晾着的相纸：全是雾，只有最左边一张有一个人形。', x: 5, y: 2, note: '站 (5,3)' },
   { type: 'inspect', id: 'inspect_photo_cabinet', tier: 'key', requires_flag: 'flag_negative_burned', text: '一只旧铁盒，哈维说他没打开过。',
     on_interact: [{ type: 'give_item', item: 'item_daniel_plates' }, { type: 'set_flag', flag: 'flag_has_daniel_plates' }], x: 10, y: 2, note: '站 (10,3)。第 8 段曝光成功后才可用' },
+  { type: 'peek_ghost', id: 'peek_ghost_follower', layer: 'real', sync: 'layer_only', follow: 'char_theo', seen_flag: 'flag_ch2_follower_seen', gone_flag: 'flag_afterimage_follower_gone', x: 6, y: 5,
+    note: '程序整合加（目标 obj_ch2_see_follower 的 target）。运行时画在西奥身后，只在雷恩窥视时可见；坐标只是目标箭头的落点' },
 ];
 
 const triggers = [

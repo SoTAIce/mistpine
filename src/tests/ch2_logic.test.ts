@@ -15,7 +15,7 @@ import { ch2Init, ensureClue, ensureItem } from '../game/ch2/init';
 
 const TS = DATA.tuning.strain as unknown as S.StrainTuning;
 const EMP = DATA.abilities.ability_emp as unknown as { strain_cost: { small: number; large: number }; marked_discount: number };
-const newState = () => new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
+const newState = () => new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives, ensure: DATA.ch2_ensure });
 
 describe('ch2 §9.7-1 头痛增量', () => {
   it('小型 20 / 大型 35，标记 10 / 25，override 覆盖', () => {
@@ -127,7 +127,7 @@ describe('ch2 §9.7-9 干扰目标', () => {
     expect(g.to_state).toBe('open');
     expect(E.empValid(g, 'broken', () => false)).toBe(false);
     expect(E.empValid(g, 'broken', () => true)).toBe(true);
-    const neon: E.EmpConfig = { class: 'large', effect: 'power_on', requires_flags_all: ['flag_soda_box_open', 'flag_soda_transformer_fixed'] };
+    const neon: E.EmpConfig = { class: 'large', effect: 'power_on', requires_flags_all: ['flag_soda_box_open', 'flag_soda_transformer_fitted'] };
     expect(E.empValid(neon, 'half_dead', (f) => f === 'flag_soda_box_open')).toBe(false);
     expect(E.empValid(neon, 'half_dead', () => true)).toBe(true);
     const cands: E.EmpCandidate[] = [

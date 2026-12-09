@@ -12,7 +12,7 @@ export const DIAL_KEYS: [number, number, number, number][] = [[111, 309, 143, 13
 import { DTMF, dialComplete, fmtNumber } from '../game/phone';
 
 let actx: AudioContext | null = null;
-function tone(f: [number, number] | number[], dur: number, gain = 0.06): void {
+export function tone(f: [number, number] | number[], dur: number, gain = 0.06): void {
   try {
     actx ??= new AudioContext();
     const t0 = actx.currentTime, g = actx.createGain();

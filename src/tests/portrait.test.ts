@@ -8,7 +8,11 @@ const m = manifestJson as unknown as { key: string }[] | { assets?: { key: strin
 const keys = new Set((Array.isArray(m) ? m : m.assets ?? m.entries ?? []).map((e) => e.key));
 const has = (k: string) => keys.has(k);
 /** 本来就没有头像图的说话人（旁白、电台、电话里的声音、测试 NPC） */
-const DIALOGUE_SPEAKERS_WITHOUT_ART = ['narrator', 'system', 'radio_police', 'arcade_screen', 'phone_voice', 'phone_sheriff', 'npc_test_guide'];
+const DIALOGUE_SPEAKERS_WITHOUT_ART = ['narrator', 'system', 'radio_police', 'arcade_screen', 'phone_voice', 'phone_sheriff', 'npc_test_guide',
+  // 第二章：对讲机里的合唱、电话里的两位父亲、只露面一次的琼的母亲（speakers 里 portrait: null，对白框不画头像）
+  'radio_chorus', 'voice_theo_father', 'voice_okafor_father', 'npc_june_mother',
+  // 确认对白的占位说话人，运行时换成最近的队员（ch2/emp.ts consentAsker），头像跟着换
+  'asker'];
 
 describe('对白头像', () => {
   it('以斯拉的调查变体台词（没写 portrait）用 portrait_ezra', () => {

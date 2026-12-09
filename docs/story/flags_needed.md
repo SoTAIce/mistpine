@@ -88,7 +88,7 @@
 | `flag_river_film_seen` | 第二章（见 chapter2.md §9.1） | 剧情对白 |
 | `flag_soda_box_open` | 第二章（见 chapter2.md §9.1） | 程序 |
 | `flag_soda_sign_fixed` | 第二章（见 chapter2.md §9.1） | 剧情对白 |
-| `flag_soda_transformer_fixed` | 第二章（见 chapter2.md §9.1） | 程序 |
+| `flag_soda_transformer_fitted` | 第二章（见 chapter2.md §9.1） | 程序 |
 | `flag_theo_shows_fingers` | 第二章（见 chapter2.md §9.1） | 剧情对白 |
 | `flag_wren_character_card` | 第二章（见 chapter2.md §9.1） | 剧情对白 |
 | `flag_wren_in_party` | 第二章（见 chapter2.md §9.1） | 剧情对白 |

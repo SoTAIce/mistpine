@@ -68,5 +68,26 @@
   "event_ch2_felix_bridge": {
     "text": "我不说话。我真的不说话。我要把嘴缝上。",
     "char": "char_felix"
+  },
+  "inspect_police_bulletin": {
+    "text": "以斯拉的寻人启事。……他的照片，是去年校庆拍的，笑得很勉强。"
+  },
+  "inspect_police_evidence_hook": {
+    "text": "这一圈水渍……还没干。",
+    "char": "char_june"
+  },
+  "inspect_library_catalog": {
+    "text": "有一张卡片，借阅人那一栏，被划成了一道线。"
+  },
+  "inspect_library_kids_corner": {
+    "text": "一排小人，手拉着手。……画得挺认真的。"
+  },
+  "inspect_river_real_tracks": {
+    "text": "货车轮印。北岭的人刚过去。",
+    "char": "char_theo"
+  },
+  "inspect_river_signal_box": {
+    "text": "箱门敞着，里面没有线。……灯，是靠什么亮的？",
+    "char": "char_june"
   }
 }
