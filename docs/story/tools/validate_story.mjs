@@ -32,6 +32,12 @@ const deductions = load('deductions');
 const objectives = load('objectives');
 const radio = load('radio');
 const photos = load('photos');
+// 隐藏拍摄点（photo_secret_*）的 photo_id 由 src/game/extras2.ts 的映射表接到 photo_secrets.json，不在 photos.json 里
+const secretPhotoIds = new Set();
+try {
+  const src = fs.readFileSync(path.join(ROOT, 'src/game/extras2.ts'), 'utf8');
+  for (const m of src.matchAll(/^\s*(photo_secret_[a-z0-9_]+)\s*:/gm)) secretPhotoIds.add(m[1]);
+} catch { /* 没有该文件就当没有隐藏拍摄点 */ }
 const symbols = load('symbols');
 const characters = load('characters');
 
@@ -208,7 +214,7 @@ for (const [mid, objs] of Object.entries(maps)) {
     const w = `${mid}/${oid}`;
     if (o.dialogue && !dialogues[o.dialogue]) err(`${w}：地图引用的对白不存在：${o.dialogue}`);
     if (o.radio && !radio[o.radio]) err(`${w}：地图引用的对讲机消息不存在：${o.radio}`);
-    if (o.photo_id && !photos[o.photo_id]) err(`${w}：地图引用的照片不存在：${o.photo_id}`);
+    if (o.photo_id && !photos[o.photo_id] && !secretPhotoIds.has(o.photo_id)) err(`${w}：地图引用的照片不存在：${o.photo_id}`);
     if (o.requires_flag) read(o.requires_flag, w);
     for (const k of ['on_interact', 'on_enter', 'on_correct', 'on_wrong']) {
       if (!o[k]) continue;
