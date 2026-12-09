@@ -22,14 +22,20 @@ JOBS=[ # name, n, FW,FH, test, ref_h, ref_cell_index_for_scale(None=median), ani
  ('spr_wren_c_static_hair',4,96,144,yellow,HW,None,[('static_hair',[0,1,2,3],6,-1)],'雷恩静电竖发循环（头痛≥80%）。兜帽后掀，头发竖起，发梢蓝白火花。'),
  ('spr_marlene_c_pry',6,96,176,green,HM,5,[('pry_right',[0,1,2,3,4,5],8,0)],'玛琳撬棍，朝右一行；朝左由程序 flipX。帧：起势/卡入/后仰/更用力/撬开/收势；整根撬棍在帧内。'),
  ('spr_marlene_c_shove',5,96,176,green,HM,4,[('shove_right',[0,1,2,3],8,0),('shove_down',[4],8,0)],'玛琳推开（R）：0–3 朝右（站稳/推/推到顶/后坐），4 朝下单帧；朝左由程序 flipX。'),
+
+ ('spr_wren_c_peek',4,96,144,yellow,HW,None,[('peek',[0,1,2,3],6,-1)],'雷恩窥视循环：站定、睁大眼，头周围一圈灰色静电晕闪动。'),
+ ('spr_wren_c_rest',3,96,144,None,None,None,[('rest',[0,1,2],3,0)],'雷恩休息（按住互动）：靠墙坐在红色安全灯下，静电点逐帧消退（3 帧播一次，末帧停住）。画面含一小段墙和灯。'),
 ]
 entries=[]
 for key,n,FW,FH,test,refh,si,anims,note in JOBS:
     short=key.replace('spr_','').replace('_c','',1) if False else key
     sheetp=f"art/ch2/work/{key.replace('spr_','').replace('_c_','_')}_sheet.png"
     cs=C.cells(sheetp,n)
-    hs=[(hem_w if key.startswith('spr_wren') else band_h)(c,test) for c in cs]
-    s=refh/(hs[si] if si is not None else float(np.median(hs)))
+    if refh is None:
+        s=min(138/max(c.height for c in cs),94/max(c.width for c in cs)); hs=[0]
+    else:
+        hs=[(hem_w if key.startswith('spr_wren') else band_h)(c,test) for c in cs]
+        s=refh/(hs[si] if si is not None else float(np.median(hs)))
     frames=[]
     for c in cs:
         r=c.resize((max(1,round(c.width*s)),max(1,round(c.height*s))),Image.LANCZOS)

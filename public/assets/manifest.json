@@ -14770,6 +14770,223 @@
    "height": 1024,
    "layer": "ui",
    "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "spr_wren_c_peek",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_peek.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_peek_peek",
+     "name": "peek",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩窥视循环：站定、睁大眼，头周围一圈灰色静电晕闪动。"
+  },
+  {
+   "key": "spr_wren_c_peek_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_peek_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_peek_dark_peek",
+     "name": "peek",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩窥视循环：站定、睁大眼，头周围一圈灰色静电晕闪动。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_peek"
+  },
+  {
+   "key": "spr_wren_c_rest",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_rest.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 3,
+   "columns": 3,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_rest_rest",
+     "name": "rest",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 3,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩休息（按住互动）：靠墙坐在红色安全灯下，静电点逐帧消退（3 帧播一次，末帧停住）。画面含一小段墙和灯。"
+  },
+  {
+   "key": "spr_wren_c_rest_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_rest_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 3,
+   "columns": 3,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_rest_dark_rest",
+     "name": "rest",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 3,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩休息（按住互动）：靠墙坐在红色安全灯下，静电点逐帧消退（3 帧播一次，末帧停住）。画面含一小段墙和灯。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_rest"
+  },
+  {
+   "key": "st_darkroom_rest_point",
+   "type": "image",
+   "file": "states/st_darkroom_rest_point.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "雷恩休息点（照相馆暗房）：行军床+灰毯+红安全灯+白胶靴。64×64（display 16×16）。暗房休息点格 (3,5)。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_backroom_empty_chair_a",
+   "type": "image",
+   "file": "states/st_backroom_empty_chair_a.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "尾声空椅子 A：木折叠椅在台球室牌桌前，桌上角色卡（无字）和 d20。64×64。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_backroom_empty_chair_b",
+   "type": "image",
+   "file": "states/st_backroom_empty_chair_b.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "尾声空椅子 B：椅子拉开，角色卡空白。64×64。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_police_door_evidence_closed",
+   "type": "image",
+   "file": "states/st_police_door_evidence_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "警局证物室门（A 线）关闭：灰色重钢门，小栏窗，大插销，无字标签。64×64。位置 (15,12)。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "st_police_door_evidence_open",
+   "type": "image",
+   "file": "states/st_police_door_evidence_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "证物室门敞开。64×64。",
+   "origin": [
+    0.5,
+    1.0
+   ]
   }
  ],
  "named_frames": {
