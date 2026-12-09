@@ -34,6 +34,9 @@ const objects = [
   { type: 'inspect', id: 'inspect_backroom_clue_board', tier: 'key', text: '软木线索板，钉着图钉和红线。', x: 9, y: 1, note: '线索板入口（C 键之外的场景交互）' },
   { type: 'inspect', id: 'inspect_backroom_arcade', tier: 'play', game: 'arcade', text: '一台旧街机，屏幕上是像素宇航员。', x: 2, y: 2 },
   { type: 'inspect', id: 'inspect_backroom_boxes', tier: 'secret', text: '纸箱里全是坏掉的摇杆。最底下压着一张手写的最高分榜，第一名的缩写被人用修正液涂掉了三次。', x: 17, y: 9 },
+  { type: 'device', id: 'device_backroom_radio', device_type: 'radio', state: 'on', x: 12, y: 2, note: 'D3 收音机：北墙边，从 (12,3) 交互' },
+  { type: 'device', id: 'device_backroom_sticker_machine', device_type: 'sticker_machine', state: 'on', x: 17, y: 2, note: 'E14 贴纸机（原扭蛋机，固定顺序出贴纸）；device_type 值 sticker_machine 待主会话裁决；从 (17,3) 交互，不挡前门→古斯的路' },
+  { type: 'photo_secret', id: 'photo_secret_backroom_glow', photo_id: 'photo_secret_backroom_glow', requires_flag: 'flag_has_camera', x: 1, y: 10, note: 'D4 西南角荧光涂鸦，取景框里才可见；离后门 (3,11) 两格，不在主线必经格' },
   { type: 'lamp', id: 'lamp_backroom_ceiling', state: 'on', radius: 64, circuit: 'circuit_backroom', x: 10, y: 4 },
 ];
 

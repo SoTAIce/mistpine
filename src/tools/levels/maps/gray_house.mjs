@@ -96,6 +96,7 @@ const objects = [
   { type: 'inspect', id: 'inspect_ezra_wall_photo', tier: 'key', text: '墙上是以斯拉父亲的照片：他戴着北岭观测站的工作证，背后是一座水塔。', on_interact: [{ type: 'give_clue', clue: 'clue_father_badge' }], x: 14, y: 3 },
   { type: 'inspect', id: 'inspect_ezra_bed', tier: 'optional', text: '床铺得很整齐，枕头底下压着一张跑团角色卡。', x: 16, y: 6 },
   { type: 'photo_spot', id: 'photo_spot_ezra_room', photo_id: 'photo_ezra_room', requires_flag: 'flag_has_camera', x: 11, y: 4, note: '拍照教学：对准书桌那面墙' },
+  { type: 'photo_secret', id: 'photo_secret_gray_stain', photo_id: 'photo_secret_water_stain', requires_flag: 'flag_has_camera', x: 9, y: 16, note: 'D4 客厅西南墙上的水渍轮廓' },
   // 客厅、厨房
   { type: 'inspect', id: 'inspect_gray_flyers', tier: 'optional', text: '茶几上一沓寻人启事，照片上是以斯拉。', x: 14, y: 14 },
   { type: 'inspect', id: 'inspect_gray_phone', tier: 'optional', text: '电话旁边记满了号码，都被划掉了。最下面一行没划："学校暗房——问谁？"', x: 9, y: 10 },

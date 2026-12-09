@@ -131,7 +131,7 @@ export class Grid {
 
 // ───────────────────────── 对象默认值 ─────────────────────────
 const SHARED_TYPES = new Set(['door', 'door_locked', 'door_pry', 'hide_spot', 'gate', 'switch', 'switch_target', 'device', 'pushable', 'noise_target']);
-const DEFAULT_LAYER = { npc: 'real', pickup: 'real', inspect: 'real', photo_spot: 'real', echo_spot: 'real', monster: 'dark', burn_spot: 'dark', spawn: 'both', pebble_pile: 'both' };
+const DEFAULT_LAYER = { npc: 'real', pickup: 'real', inspect: 'real', photo_spot: 'real', photo_secret: 'real', echo_spot: 'real', monster: 'dark', burn_spot: 'dark', spawn: 'both', pebble_pile: 'both' };
 
 function prop(name, value) {
   const type = typeof value === 'boolean' ? 'bool' : typeof value === 'number' ? (Number.isInteger(value) ? 'int' : 'float') : 'string';

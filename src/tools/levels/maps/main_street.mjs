@@ -85,6 +85,7 @@ const objects = [
   // 汽水招牌：不稳定红光点（只能窥视 / 拍照）
   { type: 'gate', id: 'gate_main_street_soda', state: 'unstable', open_when_flag: 'flag_ch2_gate_soda_open', x: 27, y: 6, note: '第二章：unstable → open，由 flag_ch2_gate_soda_open 驱动（三步修复见 device_soda_*）' },
   { type: 'photo_spot', id: 'photo_spot_soda_sign', photo_id: 'photo_soda_sign', skip_if_flag: 'flag_ch1_complete', requires_flag: 'flag_has_camera', highlight_flag: 'flag_knows_soda_spot', x: 27, y: 7 },
+  { type: 'photo_secret', id: 'photo_secret_main_window', photo_id: 'photo_secret_window_reflection', requires_flag: 'flag_has_camera', x: 46, y: 6, note: 'D4 橱窗倒影里的人影；人行道上，离主线出口都远' },
   { type: 'echo_spot', id: 'echo_main_street_soda', skip_if_flag: 'flag_ch1_complete', layer: 'real', sync: 'layer_only', requires_tune: true, radio: 'radio_ezra_echo_soda', once: true, set_flags: ['flag_knows_soda_spot'], x: 27, y: 8,
     note: 'P3 路线 B：琼调频标亮后走近触发。马路上，不挡路' },
   { type: 'inspect', id: 'inspect_main_street_soda_sign', tier: 'optional', skip_if_flag: 'flag_ch2_start', text: '红色霓虹的"汽水"招牌，一半的灯管坏了，一闪一闪。', text_ch2_fixed: '现在亮得很稳。', x: 28, y: 5 },

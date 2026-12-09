@@ -48,6 +48,7 @@
         var tips = ['西奥在找他的相机', '菲利克斯说他马上到（他没有）', '琼在给对讲机换电池', '以斯拉的暗房红灯亮了',
           '雷恩把自行车停歪了', '正在倒带……请勿按 EJECT', '镇上的路灯又在闪了', '正在把胶卷装进相机',
           '有人在电台里咳嗽了一声', '自行车链条掉了，稍等', '电玩店老板说：投币请排队'];
+        window.__bootTipList = tips;
         var el = document.querySelector('#boot-loader .bl-tip'), i = Math.floor(Math.random() * tips.length);
         el.textContent = tips[i];
         window.__bootTips = setInterval(function () { i = (i + 1) % tips.length; el.textContent = tips[i]; }, 2200);

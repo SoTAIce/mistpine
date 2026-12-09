@@ -6164,8 +6164,8 @@
    "key": "portrait_theo",
    "type": "spritesheet",
    "file": "portraits/portrait_theo.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 4,
    "columns": 4,
    "layer": "ui",
@@ -6176,14 +6176,16 @@
     "scared": 2,
     "happy": 3
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 512,
+   "height": 128
   },
   {
    "key": "portrait_june",
    "type": "spritesheet",
    "file": "portraits/portrait_june.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 4,
    "columns": 4,
    "layer": "ui",
@@ -6194,14 +6196,16 @@
     "scared": 2,
     "happy": 3
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 512,
+   "height": 128
   },
   {
    "key": "portrait_felix",
    "type": "spritesheet",
    "file": "portraits/portrait_felix.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 4,
    "columns": 4,
    "layer": "ui",
@@ -6212,14 +6216,16 @@
     "worried": 2,
     "scared": 3
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 512,
+   "height": 128
   },
   {
    "key": "portrait_ezra",
    "type": "spritesheet",
    "file": "portraits/portrait_ezra.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 2,
    "columns": 2,
    "layer": "ui",
@@ -6228,14 +6234,16 @@
     "neutral": 0,
     "scared": 1
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 256,
+   "height": 128
   },
   {
    "key": "portrait_wren",
    "type": "spritesheet",
    "file": "portraits/portrait_wren.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6243,14 +6251,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_ruth",
    "type": "spritesheet",
    "file": "portraits/portrait_ruth.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6258,14 +6268,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_sheriff_caldwell",
    "type": "spritesheet",
    "file": "portraits/portrait_sheriff_caldwell.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6273,14 +6285,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_dr_fenn",
    "type": "spritesheet",
    "file": "portraits/portrait_dr_fenn.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6288,14 +6302,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_harvey_pike",
    "type": "spritesheet",
    "file": "portraits/portrait_harvey_pike.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6303,14 +6319,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_gus",
    "type": "spritesheet",
    "file": "portraits/portrait_gus.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6318,14 +6336,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_otis",
    "type": "spritesheet",
    "file": "portraits/portrait_otis.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6333,14 +6353,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_lydia",
    "type": "spritesheet",
    "file": "portraits/portrait_lydia.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6348,14 +6370,16 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "portrait_marlene",
    "type": "spritesheet",
    "file": "portraits/portrait_marlene.png",
-   "frame_width": 48,
-   "frame_height": 48,
+   "frame_width": 128,
+   "frame_height": 128,
    "frame_count": 1,
    "columns": 1,
    "layer": "ui",
@@ -6363,7 +6387,9 @@
    "frame_names": {
     "neutral": 0
    },
-   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧"
+   "note": "对话头像 48×48，帧名 = 表情；放在对话框左侧",
+   "width": 128,
+   "height": 128
   },
   {
    "key": "photo_ezra_room",
@@ -13385,6 +13411,252 @@
     "w": 233,
     "h": 294
    }
+  },
+  {
+   "key": "cu_photo_shop_pickup_slip",
+   "type": "image",
+   "file": "closeups/cu_photo_shop_pickup_slip.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #64 第二批特写 / 照片（img-gen）。在 DOM 里显示，没有 display。照相馆取件单：奶黄色三联单放在柜台上，右下角有一个空白方框，程序往里叠 555-0142（D2）。text_area = 空白方框在 1536×1024 图里的像素矩形",
+   "text_area": {
+    "x": 850,
+    "y": 648,
+    "w": 474,
+    "h": 119
+   }
+  },
+  {
+   "key": "cu_backroom_arcade_back",
+   "type": "image",
+   "file": "closeups/cu_backroom_arcade_back.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "GDD #64 第二批特写 / 照片（img-gen）。在 DOM 里显示，没有 display。街机机箱背面维修贴纸：胶合板背板、通风格栅、电源线，中间白色维修贴纸（条码条 + 空白框），程序往空白框里叠 555-0117（D2）。text_area = 空白框的像素矩形",
+   "text_area": {
+    "x": 672,
+    "y": 504,
+    "w": 296,
+    "h": 114
+   }
+  },
+  {
+   "key": "photo_secret_glow_scrawl",
+   "type": "image",
+   "file": "closeups/photo_secret_glow_scrawl.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "D4 隐藏拍摄点照片：杂货铺后巷砖墙上的荧光涂鸦（只有取景框里才看得见）。1024×1024，图里没有可读文字"
+  },
+  {
+   "key": "photo_secret_stain_figure",
+   "type": "image",
+   "file": "closeups/photo_secret_stain_figure.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "D4 隐藏拍摄点照片：走廊墙上人形的水渍。1024×1024，图里没有可读文字"
+  },
+  {
+   "key": "photo_secret_window_reflection",
+   "type": "image",
+   "file": "closeups/photo_secret_window_reflection.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "D4 隐藏拍摄点照片：橱窗倒影里站在街心的人影。1024×1024，图里没有可读文字"
+  },
+  {
+   "key": "photo_secret_puddle_sky",
+   "type": "image",
+   "file": "closeups/photo_secret_puddle_sky.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "D4 隐藏拍摄点照片：水洼倒影里不存在的水塔和天空。1024×1024，图里没有可读文字"
+  },
+  {
+   "key": "photo_secret_fog_handprint",
+   "type": "image",
+   "file": "closeups/photo_secret_fog_handprint.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "D4 隐藏拍摄点照片：雾蒙蒙的车后窗上的手印。1024×1024，图里没有可读文字"
+  },
+  {
+   "key": "photo_secret_empty_swing",
+   "type": "image",
+   "file": "closeups/photo_secret_empty_swing.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "D4 隐藏拍摄点照片：空操场上自己晃的秋千。1024×1024，图里没有可读文字"
+  },
+  {
+   "key": "spr_mascot_mist",
+   "type": "spritesheet",
+   "file": "sprites/spr_mascot_mist.png",
+   "width": 768,
+   "height": 128,
+   "layer": "ui",
+   "note": "吉祥物『小雾团』（E17，原创）6 个表情，每格 128×128、透明底、统一缩放：0 平静 / 1 开心 / 2 犯困（带小泡泡）/ 3 惊讶（带三道短线）/ 4 难过（泪滴）/ 5 眨眼（带星光）",
+   "frame": {
+    "w": 128,
+    "h": 128
+   },
+   "frame_names": [
+    "neutral",
+    "happy",
+    "sleepy",
+    "surprised",
+    "sad",
+    "wink"
+   ]
+  },
+  {
+   "key": "ui_arcade_mascot_badge",
+   "type": "image",
+   "file": "ui/ui_arcade_mascot_badge.png",
+   "width": 96,
+   "height": 96,
+   "layer": "ui",
+   "note": "街机开机画面 / 屏幕角标用的小雾团：32×32 像素格放大 3 倍 = 96×96，12 色粗像素，和街机画面同一粗像素风，透明底"
+  },
+  {
+   "key": "icon_sticker_smile",
+   "type": "image",
+   "file": "icons/icon_sticker_smile.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标（贴纸机收集用），128×128 透明底，白边不干胶质感。顺序 1 smile 开心 / 2 sleep 睡帽 / 3 rocket 骑火箭 / 4 camera 拿相机 / 5 flashlight 拿手电 / 6 gold 稀有金箔星形"
+  },
+  {
+   "key": "icon_sticker_sleep",
+   "type": "image",
+   "file": "icons/icon_sticker_sleep.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标（贴纸机收集用），128×128 透明底，白边不干胶质感。顺序 1 smile 开心 / 2 sleep 睡帽 / 3 rocket 骑火箭 / 4 camera 拿相机 / 5 flashlight 拿手电 / 6 gold 稀有金箔星形"
+  },
+  {
+   "key": "icon_sticker_rocket",
+   "type": "image",
+   "file": "icons/icon_sticker_rocket.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标（贴纸机收集用），128×128 透明底，白边不干胶质感。顺序 1 smile 开心 / 2 sleep 睡帽 / 3 rocket 骑火箭 / 4 camera 拿相机 / 5 flashlight 拿手电 / 6 gold 稀有金箔星形"
+  },
+  {
+   "key": "icon_sticker_camera",
+   "type": "image",
+   "file": "icons/icon_sticker_camera.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标（贴纸机收集用），128×128 透明底，白边不干胶质感。顺序 1 smile 开心 / 2 sleep 睡帽 / 3 rocket 骑火箭 / 4 camera 拿相机 / 5 flashlight 拿手电 / 6 gold 稀有金箔星形"
+  },
+  {
+   "key": "icon_sticker_flashlight",
+   "type": "image",
+   "file": "icons/icon_sticker_flashlight.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标（贴纸机收集用），128×128 透明底，白边不干胶质感。顺序 1 smile 开心 / 2 sleep 睡帽 / 3 rocket 骑火箭 / 4 camera 拿相机 / 5 flashlight 拿手电 / 6 gold 稀有金箔星形"
+  },
+  {
+   "key": "icon_sticker_gold",
+   "type": "image",
+   "file": "icons/icon_sticker_gold.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标（贴纸机收集用），128×128 透明底，白边不干胶质感。顺序 1 smile 开心 / 2 sleep 睡帽 / 3 rocket 骑火箭 / 4 camera 拿相机 / 5 flashlight 拿手电 / 6 gold 稀有金箔星形"
+  },
+  {
+   "key": "st_sticker_machine_idle",
+   "type": "image",
+   "file": "states/st_sticker_machine_idle.png",
+   "width": 128,
+   "height": 168,
+   "layer": "real",
+   "note": "街机厅贴纸机（E14，固定顺序）状态图：idle 静置。128×168，机身占 150 px 高、顶边 y=4，机座触地在 y≈154；origin 对齐机座底边",
+   "display": {
+    "w": 32,
+    "h": 42
+   },
+   "origin": [
+    0.5,
+    0.92
+   ]
+  },
+  {
+   "key": "st_sticker_machine_dispense",
+   "type": "image",
+   "file": "states/st_sticker_machine_dispense.png",
+   "width": 128,
+   "height": 168,
+   "layer": "real",
+   "note": "街机厅贴纸机（E14，固定顺序）状态图：dispense 吐贴纸（出口露出一张贴纸，罩子亮黄，旋钮有动线）。128×168，机身占 150 px 高、顶边 y=4，机座触地在 y≈154；origin 对齐机座底边",
+   "display": {
+    "w": 32,
+    "h": 42
+   },
+   "origin": [
+    0.5,
+    0.92
+   ]
+  },
+  {
+   "key": "st_radio_off",
+   "type": "image",
+   "file": "states/st_radio_off.png",
+   "width": 128,
+   "height": 112,
+   "layer": "real",
+   "note": "收音机（D3）状态图：off 关，刻度窗灰黑。128×112，底边贴图底，用 st_<物件id>_off/on 约定（物件 id 由关卡定，程序改名即可）",
+   "display": {
+    "w": 32,
+    "h": 28
+   }
+  },
+  {
+   "key": "st_radio_on",
+   "type": "image",
+   "file": "states/st_radio_on.png",
+   "width": 128,
+   "height": 112,
+   "layer": "real",
+   "note": "收音机（D3）状态图：on 开，刻度窗琥珀色亮 + 红指针 + 喇叭声波弧。128×112，底边贴图底，用 st_<物件id>_off/on 约定（物件 id 由关卡定，程序改名即可）",
+   "display": {
+    "w": 32,
+    "h": 28
+   }
+  },
+  {
+   "key": "icon_sticker_yawn",
+   "type": "image",
+   "file": "icons/icon_sticker_yawn.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标补图，打哈欠（张大嘴、眼睛挤成 > <，嘴里只有一团雾），128×128 透明底，风格尺寸同 icon_sticker_smile 等；对应剧情第 2 张"
+  },
+  {
+   "key": "icon_sticker_redlight",
+   "type": "image",
+   "file": "icons/icon_sticker_redlight.png",
+   "width": 128,
+   "height": 128,
+   "layer": "ui",
+   "note": "小雾团贴纸图标补图，红灯（暗房红色安全灯下，通体泛红，眼睛放松半闭），128×128 透明底，风格尺寸同 icon_sticker_smile 等；对应剧情第 6 张"
   }
  ],
  "named_frames": {

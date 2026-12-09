@@ -4,7 +4,8 @@ import { GameScene } from './scenes/GameScene';
 import { fetchManifest } from './assets/manifest';
 import { DATA, validateData } from './data';
 import { debugAllowed } from './ui/debug';
-import { hideLoading, setLoadLabel } from './ui/loading';
+import { addCreatorTips, hideLoading, setLoadLabel } from './ui/loading';
+import extrasText from './data/extras_text.json';
 
 import { CANVAS_H, CANVAS_W, VIEW_H, VIEW_W } from './core/units';
 export { VIEW_W, VIEW_H };
@@ -23,6 +24,7 @@ function applyZoom(game: Phaser.Game): void {
 }
 
 async function start(): Promise<void> {
+  addCreatorTips(extrasText.e16_loading_tips.tips); // E16
   const warnings = validateData(DATA);
   warnings.forEach((w) => console.warn('[data]', w));
   // ?noart：跳过美术资源，只用占位图（调试用）
