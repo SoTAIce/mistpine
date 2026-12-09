@@ -13385,6 +13385,33 @@
     "w": 233,
     "h": 294
    }
+  },
+  {
+   "key": "bg_map_river_bridge_real",
+   "type": "image",
+   "file": "backgrounds/map_river_bridge_real.png",
+   "width": 4096,
+   "height": 1664,
+   "layer": "real",
+   "display": {
+    "w": 1024,
+    "h": 416
+   },
+   "note": "第二章河湾桥（64×26 格，4096×1664）。img-gen 左右两半图生图拼接+接缝统一。背景里没有信号灯和铁路铃（由状态图负责）。现实层桥完整。"
+  },
+  {
+   "key": "bg_map_river_bridge_dark",
+   "type": "image",
+   "file": "backgrounds/map_river_bridge_dark.png",
+   "width": 4096,
+   "height": 1664,
+   "layer": "dark",
+   "display": {
+    "w": 1024,
+    "h": 416
+   },
+   "note": "第二章河湾桥（64×26 格，4096×1664）。img-gen 左右两半图生图拼接+接缝统一。背景里没有信号灯和铁路铃（由状态图负责）。暗面：河=胶片，桥面断口约 x28.8–34.4（略偏东于关卡 x28–33，由 monster_bridge_mass 覆盖），断口留空等'桥'叠影盖上。",
+   "dark_of": "bg_map_river_bridge_real"
   }
  ],
  "named_frames": {
