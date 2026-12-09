@@ -5,7 +5,18 @@
 
 ## 0. 最新状态（2026-12-02，本地 → 云端交接）⚠ 先读这一节
 
-> **0.20 云端总控收尾（2026-12-04 01:15 PST）⚠ 最新，冲突时以这里为准**
+> **0.22 本地总控暂停（2026-12-09 PST，5 小时额度 77%，本周停工线 90%）⚠ 最新，冲突时以这里为准**
+> - 本节只在分支 `claude/ch2-build` 上，main 未改。0.21 在分支 `claude/handover-0.21`。
+> - **第二章**：设计已裁决（GDD #65–68 + "全部照推荐"），四份设计文档合在 `claude/ch2-design`（559d2eb）。制作第一轮已推送、都未合 main：
+>   - 程序 `claude/code-ch2-95e429`（5df9782）：已合入第二批互动；雷恩、玛琳可操作，队伍上限，信号灯，d20，`ch2_init`；call_zone、暗面来电、费恩潜行、缩微胶片只有逻辑和单测。240 项测试通过。接口见 `docs/handover/code_handover.md` 末尾。
+>   - 关卡 `claude/level-ch2-prod-b5beac`（6cd1ccb）：4 张新图和 7 张复用图的第二章内容，字段约定和待裁决在 `src/data/maps/ch2/README.md`。
+>   - 剧情 `claude/story-ch2-dialogue`（5101833）：对白 94 段，文本数据，`ch2_pending.json`，说明在 `docs/story/ch2_handover.md`。
+>   - 美术 `claude/art-ch2-prod-89552c`（9729cef）：P0 全部、P1 大部分，manifest +56。**提交 b5cee5c 误带约 100 MB 中间图**：合并时用 `git merge --squash`，别把那段历史带进 main。
+> - **集成卡点**：关卡分支基于 ch2-design，程序分支已合第二批互动 `claude/code-interactions-2`，两者在第一章复用地图（`src/data/maps/ch1/*.json`、`src/tools/levels/lib.mjs`、`maps/main_street.mjs`）冲突。地图 JSON 是生成产物，应由关卡会话先把 `claude/code-interactions-2` 合进自己分支、解 `.mjs` 冲突后重新生成。
+> - **下一步**：① 关卡解冲突；② 在 `claude/ch2-build` 依次合程序、关卡、剧情、美术（squash）；③ 程序会话对齐各方字段（关卡 README §3、剧情 `ch2_handover.md`、程序接口说明），把 call_zone 等接进场景，并入 `ch2_pending.json`；④ 逐图实机走一遍。各会话的待裁决清单在各自交接文档里，尚未裁决。
+> - 本周 5 小时停工线为 90%（用户有重置卡），下周恢复 70%。
+
+> **0.20 云端总控收尾（2026-12-04 01:15 PST）**
 > - main 已包含：第一批互动（GDD #64）、云端实测修正 6 处、特写点击放大（点图或 Z）、门开着不能敲暗号、主街电话亭改美式铝框玻璃亭（背景去掉多余亭子，状态图含暗面 _dark）、响铃时暗面电话亭静音不晃。180 项测试、构建通过。
 > - **待用户删的远端分支**（云端代理不允许删）：`claude/mech-interactions-2`、`claude/art-interactions`、`claude/story-interactions-text`、`claude/art-phone-booth`、`claude/code-interactions`，都已在 main 里。
 > - 云端会话：旧的程序、美术、关卡、机制、剧情会话都已归档；现役只有程序（Opus）`session_01YKb66hHqfofzUXHgBtrSyr` 和电话亭美术（Sonnet）`session_01YKb66inCGYjvFXY6bNQTgV`，都空闲。
