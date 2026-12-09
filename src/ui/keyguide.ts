@@ -19,7 +19,7 @@ export function CONTROLS(): [string, string, string][] {
     [k('camera', 'Q'), '相机', '举起相机拍照'],
     [k('ability', 'R'), '能力键', '当前角色的能力'],
     [k('peek', 'X'), '窥视', '在红光点附近窥视另一边'],
-    [`${k('switch_next', 'Tab', 1)} / ${k1('switch_1', '1')} ${k1('switch_2', '2')} ${k1('switch_3', '3')}`, '点头像', '切换角色'],
+    [`${k('switch_next', 'Tab', 1)} / ${k1('switch_1', '1')} ${k1('switch_2', '2')} ${k1('switch_3', '3')}`, '点头像', '切换角色（按住 Tab / RB 或长按头像栏：展开队伍详情）'],
     [k('party_wait', 'G'), '等待/跟上', '让队友原地等或跟上'],
     [k('bike', 'B'), '骑车', '上车 / 下车（室外现实层）'],
     [k('radio', 'V'), '对讲机', '找琼要提示，长按静音'],

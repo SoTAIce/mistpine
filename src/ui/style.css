@@ -19,6 +19,25 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .hud-member .bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: #e8d36a; }
 .hud-member .bar.low > i { background: var(--accent); }
 .hud-member .tag { color: var(--dim); }
+/* 头像圆标（默认收起；按住 Tab 展开成上面的完整列表） */
+.hud-party.chips { flex-direction: row; align-items: flex-start; gap: calc(var(--z) * 2px); }
+.hud-chip { position: relative; width: calc(var(--z) * 13px); height: calc(var(--z) * 13px); flex: none; opacity: 0.85; }
+.hud-chip.active { width: calc(var(--z) * 17px); height: calc(var(--z) * 17px); opacity: 1; }
+.hud-chip .face { position: absolute; inset: 12%; border-radius: 50%; background-position: 0 0; background-repeat: no-repeat; image-rendering: pixelated; display: flex; align-items: center; justify-content: center; font-size: calc(var(--z) * 5px); color: #fff; box-shadow: 0 0 0 calc(var(--z) * 0.5px) rgba(0,0,0,0.8); }
+.hud-chip .face.smooth { image-rendering: auto; }
+.hud-chip.active .face { box-shadow: 0 0 0 calc(var(--z) * 0.6px) var(--gold), 0 0 calc(var(--z) * 2px) rgba(255, 216, 74, 0.6); }
+.hud-chip .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.hud-chip .ring-bg { fill: none; stroke: rgba(0,0,0,0.6); stroke-width: 2; }
+.hud-chip .ring-arc { fill: none; stroke: #e8d36a; stroke-width: 2; }
+.hud-chip .ring-arc.low { stroke: var(--accent); animation: chip-low 0.8s steps(2) infinite; }
+@keyframes chip-low { 50% { opacity: 0.25; } }
+.hud-chip.grey { filter: grayscale(1); opacity: 0.4; }
+.hud-chip .bd { position: absolute; font-style: normal; font-size: calc(var(--z) * 4.5px); line-height: 1; color: #fff; text-shadow: 0 0 calc(var(--z) * 1px) #000, 0 0 calc(var(--z) * 1px) #000; }
+.hud-chip .bd.dark { right: 0; top: 0; width: calc(var(--z) * 3.5px); height: calc(var(--z) * 3.5px); border-radius: 50%; background: #b07cff; box-shadow: 0 0 0 calc(var(--z) * 0.5px) #1a1024; }
+.hud-chip .bd.wait { left: 0; top: -2%; color: #9fd0ff; }
+.hud-chip .bd.hide { left: 0; bottom: 0; color: #c8c0a8; }
+.hud-chip .bd.cd, .hud-chip .bd.extra { right: -4%; bottom: -4%; background: rgba(0,0,0,0.75); padding: 0 calc(var(--z) * 0.6px); border-radius: calc(var(--z) * 1px); color: #ffd84a; }
+.hud-chip .nm { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font-size: calc(var(--z) * 4.5px); color: var(--gold); text-shadow: 0 0 calc(var(--z) * 1px) #000; }
 .hud-top { position: absolute; right: calc(var(--z) * 3px); top: calc(var(--z) * 3px); text-align: right; font-size: calc(var(--z) * 7px); max-width: calc(var(--z) * 150px); }
 .hud-top .layer { display: inline-block; padding: 0 calc(var(--z) * 3px); background: rgba(0,0,0,0.6); }
 .hud-top .layer.dark { color: #9fd0ff; }
@@ -149,7 +168,7 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 body.touch-ui .hud-top { right: calc(var(--z) * 20px); }
 body.touch-ui .hud-minimap { bottom: auto; top: calc(var(--z) * 26px); right: calc(var(--z) * 3px); width: calc(var(--z) * 64px); pointer-events: auto; }
 body.touch-ui .hud-toasts { right: auto; left: 50%; transform: translateX(-50%); top: calc(var(--z) * 14px); align-items: center; }
-body.touch-ui .hud-member { pointer-events: auto; }
+body.touch-ui .hud-member, body.touch-ui .hud-chip { pointer-events: auto; }
 body.touch-ui .hud-prompt { bottom: calc(var(--z) * 14px); }
 body.touch-ui { touch-action: none; }
 /* 线索板指示（GDD #61） */

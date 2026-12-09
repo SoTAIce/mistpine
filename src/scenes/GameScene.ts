@@ -71,6 +71,9 @@ import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, 
 
 const TU = DATA.tuning;
 /** 自动检查点：slice_flow §4 的 ID（GDD §11 #35）；slice 没有的用 cp_<地图短名> */
+/** 按住 Tab / RB / 长按头像栏多久算"展开"（秒）；短于它是轻按换人 */
+export const PARTY_HOLD_S = 0.3;
+
 const PORTRAIT: Record<string, string> = {
   char_theo: '#4f7d3f', char_june: '#d27a2c', char_felix: '#3a63b5', char_ezra: '#8b4f8f',
   npc_sheriff_caldwell: '#6b5a2a', npc_gus_albright: '#8a5a3a', npc_test_guide: '#2e8fbf', npc_harvey_pike: '#6a6a8a',
@@ -242,11 +245,19 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.touch = new TouchControls();
     this.inp.attachTouch(this.touch);
     this.touch.onActiveChange((on) => { this.hud.touchKeys = on; });
+    // 点头像切到这个人；长按头像栏展开完整列表，松手收起（不切人）
     this.hud.partyEl.addEventListener('pointerdown', (e) => {
       if (!this.touch.active) return;
-      const m = (e.target as HTMLElement).closest('.hud-member');
+      const m = (e.target as HTMLElement).closest('.hud-member, .hud-chip');
       const i = m ? [...this.hud.partyEl.children].indexOf(m) : -1;
-      if (i >= 0 && i < 3) this.touch.tap((['switch_1', 'switch_2', 'switch_3'] as const)[i]);
+      const t0 = performance.now();
+      this.touchPartyHold = true; this.touchPartyTapConsumed = true;
+      const up = () => {
+        window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        this.touchPartyHold = false;
+        if (performance.now() - t0 < PARTY_HOLD_S * 1000 && i >= 0 && i < 5) this.touch.tap((['switch_1', 'switch_2', 'switch_3', 'switch_4', 'switch_5'] as const)[i]);
+      };
+      window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     });
     this.minimap.el.addEventListener('pointerdown', () => { if (this.touch.active) this.touch.tap('map'); });
     this.hud.clueBadge.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.touch.tap('clue_board'); });
@@ -511,6 +522,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.updateTouch();
     this.debug.update(dt);
     // 进图就弹对白时也要刷新右上角地名 / 目标（以前要等对白关掉才更新，显示的是上一张图）
+    this.switchNextTap = this.partyHoldTick(dt);
     if (this.modals.open) { this.modals.update(this.inp, dt); if (this.world) this.refreshTop(); this.render(); return; }
     if (!this.world) return;
     if (!this.crossing && !this.catching && !this.transitioning) this.step(dt);
@@ -549,7 +561,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     else if (this.aim) this.updateAim(dt);
     else if (this.empAim) this.updateEmpAim();
     else {
-      if (this.inp.justDown('switch_next')) this.trySwitch((this.activeIdx + 1) % this.members.length);
+      if (this.switchNextTap) this.trySwitch((this.activeIdx + 1) % this.members.length);
       if (this.inp.justDown('switch_prev')) this.trySwitch((this.activeIdx + this.members.length - 1) % this.members.length);
       (['switch_1', 'switch_2', 'switch_3', 'switch_4', 'switch_5'] as const).forEach((k, i) => { if (this.inp.justDown(k)) this.trySwitch(i); });
       if (this.inp.justDown('party_wait')) this.toggleWait();
@@ -2217,10 +2229,19 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   private portraitUrls = new Map<string, string>();
   /** 左上队伍栏、右上地名/目标栏在画面上占的区域（游戏像素） */
+  /** 队伍栏底边（视野坐标 0..VIEW_H）：读 DOM；读不到时按圆标一行估 */
+  private partyBottomY(): number {
+    const root = document.getElementById('ui')?.getBoundingClientRect();
+    const r = this.hud.partyEl.getBoundingClientRect();
+    if (!root || !root.height || !r.height) return px(24);
+    return ((r.bottom - root.top) / root.height) * VIEW_H;
+  }
+
   private hudRects(W: number): { x0: number; y0: number; x1: number; y1: number }[] {
     const root = document.getElementById('ui')?.getBoundingClientRect();
     const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
-    if (!root || !root.width) return [{ x0: 0, y0: 0, x1: px(100), y1: px(40) }, { x0: W - px(120), y0: 0, x1: W, y1: px(26) }];
+    // 读不到 DOM 时的估计：队伍圆标一行（5 人约 80×24，含当前角色名字和验电器表盘再往下 26）、右上角目标
+    if (!root || !root.width) return [{ x0: 0, y0: 0, x1: px(84), y1: px(50) }, { x0: W - px(120), y0: 0, x1: W, y1: px(26) }];
     const k = W / root.width;
     for (const sel of ['.hud-party', '.hud-top', '.hud-minimap:not(.hidden)']) {
       const r = document.querySelector(sel)?.getBoundingClientRect();
@@ -2608,6 +2629,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const a = this.active;
     this.hud.setParty(this.members.map((m, i) => ({
       id: m.id, name: `${i + 1} ${m.name}`, battery: m.battery, active: m === a, layer: m.layer,
+      portrait: this.portraitLook(m.id), waiting: m !== a && (m.mode === 'wait' || m.mode === 'guard'), hidden: m.hidden,
       mode: m === a ? (m.hidden ? '躲藏中' : m.onBike ? '骑车' : m.flashlightOn ? (m.focus ? '聚光' : '手电') : '') : ({ follow: '跟随', wait: '待命', guard: '守门', active: '' } as Record<string, string>)[m.mode] + (m.hidden ? '·躲藏' : ''),
       grey: m !== a && !!this.switchBlockReason(i) && this.switchBlockReason(i) !== '切换冷却中',
       cooldown: m.ability_cooldown,
@@ -2787,7 +2809,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       this.hud.setPrompt(`取景中　<b>E</b> 拍照　<b>Esc</b> 放下　（剩 ${TU.photo.roll_size - film.shots} 张）`);
     }
     this.drawGuideArrow(gh);
-    this.renderElectroscope(gh, px(4), px(10 + this.members.length * 15));
+    // 验电器表盘：贴在队伍栏（圆标或展开列表）正下方
+    this.renderElectroscope(gh, px(4), this.partyBottomY() + px(2));
     if (this.shutterFlash > 0) gh.fillStyle(0xffffff, this.shutterFlash * 3).fillRect(0, 0, VIEW_W, VIEW_H);
     const guard = this.members.some((m) => m.mode === 'guard');
     if (guard && a.layer === 'layer_dark') {
@@ -3779,8 +3802,29 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 数字键在蹲下时也能切走（controls §5 的唯一例外） */
   private tickSwitchKeys(): void {
     (['switch_1', 'switch_2', 'switch_3', 'switch_4', 'switch_5'] as const).forEach((k, i) => { if (this.inp.justDown(k)) this.trySwitch(i); });
-    if (this.inp.justDown('switch_next')) this.trySwitch((this.activeIdx + 1) % this.members.length);
+    if (this.switchNextTap) this.trySwitch((this.activeIdx + 1) % this.members.length);
   }
+
+  /**
+   * 队伍栏展开（用户选的"头像圆标"方案）：Tab / 手柄 RB 轻按 = 换下一个人（松开时换），按住 ≥ PARTY_HOLD_S 秒 = 展开完整列表，松开收起；
+   * 触屏长按头像栏同理。返回本帧是否是一次"轻按"。
+   */
+  private partyHoldT = -1;
+  private switchNextTap = false;
+  touchPartyHold = false;
+  private partyHoldTick(dt: number): boolean {
+    const down = this.inp.isDown('switch_next') || this.touchPartyHold;
+    if (down) {
+      this.partyHoldT = this.partyHoldT < 0 ? 0 : this.partyHoldT + dt;
+      if (this.partyHoldT >= PARTY_HOLD_S) this.hud.setPartyExpanded(true);
+      return false;
+    }
+    const tap = this.partyHoldT >= 0 && this.partyHoldT < PARTY_HOLD_S && !this.hud.partyIsExpanded && !this.touchPartyTapConsumed;
+    this.partyHoldT = -1; this.touchPartyTapConsumed = false;
+    this.hud.setPartyExpanded(false);
+    return tap;
+  }
+  private touchPartyTapConsumed = false;
 
   debugSwitchLayer(): void {
     const a = this.active, to = otherLayer(a.layer);

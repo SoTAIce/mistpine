@@ -1,7 +1,33 @@
 // HUD（DOM）：队伍与电量、所在层、目标、交互提示、获得提示、字幕、白屏。
 import { h, uiRoot } from './dom';
+import type { PortraitLook } from './log_view';
 
-export interface HudMember { id: string; name: string; battery: number; active: boolean; mode: string; layer: string; grey: boolean; cooldown: number; extra?: string }
+export interface HudMember {
+  id: string; name: string; battery: number; active: boolean; mode: string; layer: string; grey: boolean; cooldown: number; extra?: string;
+  /** 头像（第 0 帧 data URL）；没有就用色块 */
+  portrait?: PortraitLook;
+  /** 待命（非跟随、非当前） */
+  waiting?: boolean;
+  /** 躲藏中 */
+  hidden?: boolean;
+}
+
+/** 电量低于等于这个值：电量圈变红、闪烁（和展开列表的 low 一致） */
+export const BATTERY_LOW = 15;
+
+/** 圆标的角标（纯函数，单测用）：暗面紫点、待命 Z、躲藏、能力冷却秒数、其他 extra（换电池等）用省略号 */
+export function chipBadges(m: HudMember): { dark: boolean; wait: boolean; hide: boolean; cd: string; extra: boolean; low: boolean } {
+  return {
+    dark: m.layer === 'layer_dark', wait: !!m.waiting && !m.active, hide: !!m.hidden,
+    cd: m.cooldown > 0 ? String(Math.ceil(m.cooldown)) : '', extra: !!m.extra, low: m.battery <= BATTERY_LOW,
+  };
+}
+
+/** 电量弧：圆周长按电量比例画（SVG stroke-dasharray） */
+export function batteryDash(battery: number, r: number): string {
+  const c = 2 * Math.PI * r, f = Math.max(0, Math.min(100, battery)) / 100;
+  return `${(c * f).toFixed(2)} ${c.toFixed(2)}`;
+}
 
 export class Hud {
   private party = h('div', { class: 'hud-party' });
@@ -18,16 +44,61 @@ export class Hud {
 
   constructor() { uiRoot().append(this.el); }
 
+  /** 按住 Tab / RB / 长按头像时展开成完整列表 */
+  private partyExpanded = false;
+  setPartyExpanded(on: boolean): void {
+    if (on === this.partyExpanded) return;
+    this.partyExpanded = on;
+    this.last.party = '';
+    if (this.lastMs) this.setParty(this.lastMs);
+  }
+  get partyIsExpanded(): boolean { return this.partyExpanded; }
+  private lastMs: HudMember[] | null = null;
+
   setParty(ms: HudMember[]): void {
-    const key = JSON.stringify(ms.map((m) => [m.id, Math.ceil(m.battery), m.active, m.mode, m.layer, m.grey, Math.ceil(m.cooldown), m.extra]));
+    this.lastMs = ms;
+    const key = JSON.stringify([this.partyExpanded, ms.map((m) => [m.id, Math.ceil(m.battery), m.active, m.mode, m.layer, m.grey, Math.ceil(m.cooldown), m.extra, m.waiting, m.hidden, m.portrait?.url ?? m.portrait?.color])]);
     if (key === this.last.party) return;
     this.last.party = key;
     this.party.innerHTML = '';
+    this.party.classList.toggle('chips', !this.partyExpanded);
+    if (!this.partyExpanded) { for (const m of ms) this.party.append(this.chip(m)); return; }
     for (const m of ms) {
       const bar = h('div', { class: `bar${m.battery <= 15 ? ' low' : ''}` }, h('i', { style: `width:${Math.max(0, Math.min(100, m.battery))}%` }));
       const tag = [m.mode, m.layer === 'layer_dark' ? '暗面' : '', m.cooldown > 0 ? `能力 ${Math.ceil(m.cooldown)}s` : '', m.extra ?? ''].filter(Boolean).join(' · ');
       this.party.append(h('div', { class: `hud-member${m.active ? ' active' : ''}${m.grey ? ' grey' : ''}` }, h('span', {}, m.name), bar, h('span', { class: 'tag' }, tag)));
     }
+  }
+
+  /** 头像圆标：圆形头像 + 外圈电量弧 + 角标；当前角色大一号、高亮框，下面一个小名字 */
+  private chip(m: HudMember): HTMLElement {
+    const b = chipBadges(m);
+    const face = h('div', { class: 'face' });
+    const p = m.portrait;
+    face.style.backgroundColor = p?.color ?? '#555';
+    if (p?.url) {
+      face.style.backgroundImage = `url("${p.url}")`;
+      face.style.backgroundSize = `${(p.frames ?? 1) * 100}% 100%`;
+      face.classList.toggle('smooth', p.smooth !== false);
+    } else face.textContent = m.name.replace(/^\d+\s*/, '').slice(0, 1);
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 20 20'); svg.setAttribute('class', 'ring');
+    const bg = document.createElementNS(ns, 'circle'), arc = document.createElementNS(ns, 'circle');
+    for (const c of [bg, arc]) { c.setAttribute('cx', '10'); c.setAttribute('cy', '10'); c.setAttribute('r', '9'); }
+    bg.setAttribute('class', 'ring-bg');
+    arc.setAttribute('class', `ring-arc${b.low ? ' low' : ''}`);
+    arc.setAttribute('stroke-dasharray', batteryDash(m.battery, 9));
+    svg.append(bg, arc);
+    const kids: (HTMLElement | SVGElement)[] = [svg, face];
+    if (b.dark) kids.push(h('i', { class: 'bd dark', title: '暗面' }));
+    if (b.wait) kids.push(h('i', { class: 'bd wait', title: '待命' }, 'Z'));
+    if (b.hide) kids.push(h('i', { class: 'bd hide', title: '躲藏' }, '▾'));
+    if (b.cd) kids.push(h('i', { class: 'bd cd', title: '能力冷却' }, b.cd));
+    else if (b.extra) kids.push(h('i', { class: 'bd extra', title: m.extra ?? '' }, '…'));
+    const el = h('div', { class: `hud-chip${m.active ? ' active' : ''}${m.grey ? ' grey' : ''}`, title: m.name }, ...(kids as HTMLElement[]));
+    if (m.active) el.append(h('span', { class: 'nm' }, m.name.replace(/^\d+\s*/, '')));
+    return el;
   }
 
   setTop(layerDark: boolean, mapName: string, objective: string, extra: string, side: string[] = []): void {
