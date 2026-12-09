@@ -363,3 +363,9 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 4. 图书馆 / 警局内部是否需要真正的瓦片版（`tiles_*`）？目前只有整图背景。
 5. 分支历史里有 ~100 MB 误提交的中间图，要不要 squash 后重推？
 6. 头像表情（128×128 新画风）要不要另开一轮，基于哪个分支？
+
+## 2026-12-09 PST 第二章修补（分支 claude/art-ch2-fix）
+
+- 警局 / 图书馆 / 暗房出口门：用 img-gen 图生图重画整扇门（`art/ch2/scripts/patch_door.py` 出图，`paste_door.py` 抠出新门贴到出口格底边，旧缺口用左邻墙面镜像补平；原图备份在 `art/ch2/work/orig_*.png`，被 gitignore）。三张背景尺寸不变。暗房出口格按关卡 (6,7) 放，原来的门缺口偏左约 1 格，已盖掉。
+- 新增暗面主街状态图（`art/ch2/scripts/export_msd.py`）：`st_door_frame_dark`（64×128，左上锚点世界像素 (256,1088)）、`st_door_pry_main_dark_boards_nailed` / `_pried`（96×64，中心 (288,1248)）。
+- 待定：`st_door_frame_dark` 目前是干净的冷色门框，没做"显影不完全"的渐隐（渐隐会被抠图吃掉）；若要加，可在程序里用 alpha 渐变。
