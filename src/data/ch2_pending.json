@@ -1,0 +1,206 @@
+{
+  "_note": "第二章待并入的数据（剧情会话 2026-12-09）。这些条目指向的地图、物件还没有（map_library、map_photo_darkroom、警局出口、汽水后巷设备、河湾路出口等由关卡会话新做），或需要程序的 tier_if（调查点升 K）。现有的数据校验测试（core / feedback1 / inspect_tier / objective_steps / puzzles）会因此失败，所以先放在这里，不进 objectives.json / barks.json。关卡和程序合入后，把 objectives 并入 src/data/objectives.json，barks 并入 src/data/barks.json，然后删掉本文件。obj_ch2_burn_negative 的步骤数和提示数已对齐（2 步 2 条）。",
+  "objectives": {
+    "obj_ch2_sheriff": {
+      "text": "去警局，把照片交给警长",
+      "target": {
+        "map": "map_main_street",
+        "object": "exit_main_street_to_police"
+      },
+      "complete_when": {
+        "flag": "flag_ch2_sheriff_met"
+      },
+      "hints": [
+        "昨晚定了：照片，交给警长。",
+        "警局在主街东头。",
+        "警长在办公室，她等你们一早上了。"
+      ]
+    },
+    "obj_ch2_bridge_lead": {
+      "text": "弄清楚“桥”到底是哪座桥",
+      "target": {
+        "map": "map_main_street",
+        "object": "inspect_main_street_phone_booth"
+      },
+      "complete_when": {
+        "flag": "flag_ch2_bridge_lead"
+      },
+      "hints": [
+        "以斯拉画的断桥，是真的有一座桥。",
+        "1982 年那辆车，是从哪里掉下去的？",
+        "问问爸爸们：电话亭，调度室，修理铺。"
+      ]
+    },
+    "obj_ch2_fix_sign": {
+      "text": "修好汽水招牌",
+      "target": {
+        "map": "map_main_street",
+        "object": "gate_main_street_soda"
+      },
+      "steps": [
+        {
+          "until": "flag_soda_box_open",
+          "text": "修好汽水招牌：撬开后巷的配电箱",
+          "object": "door_pry_soda_box"
+        },
+        {
+          "until": "flag_soda_transformer_fixed",
+          "text": "修好汽水招牌：换上变压器",
+          "object": "device_soda_transformer"
+        },
+        {
+          "until": "flag_ch2_gate_soda_open",
+          "text": "修好汽水招牌：点亮灯管",
+          "object": "device_soda_neon"
+        }
+      ],
+      "complete_when": {
+        "flag": "flag_ch2_gate_soda_open"
+      },
+      "hints": [
+        "雷恩说，招牌是她出来的地方。",
+        "三件事：撬开后巷的配电箱，换上变压器，点亮灯管。前两件顺序不限，灯管放最后。",
+        "玛琳撬配电箱，琼换变压器，最后才轮到雷恩。别忘了先问她可以吗。"
+      ]
+    },
+    "obj_ch2_answer_booth": {
+      "text": "接暗面电话亭的电话",
+      "target": {
+        "map": "map_main_street",
+        "object": "inspect_main_street_dark_booth"
+      },
+      "complete_when": {
+        "flag": "flag_ch2_booth_call"
+      },
+      "hints": [
+        "暗面里有一部电话在响。",
+        "在暗面主街的西边，路口旁边。",
+        "走近，按 [E] 接起来。"
+      ]
+    },
+    "obj_ch2_call_dad": {
+      "text": "给爸爸们打个电话",
+      "target": {
+        "map": "map_main_street",
+        "object": "inspect_main_street_phone_booth"
+      },
+      "complete_when": {
+        "flag": "flag_ch2_dads_called"
+      },
+      "hints": [
+        "琼要一个变压器，西奥要问 1982 年那座桥。",
+        "电话亭在主街。",
+        "琼打修理铺，西奥打铁路调度室。"
+      ]
+    },
+    "obj_ch2_bridge": {
+      "text": "去河湾铁路桥",
+      "target": {
+        "map": "map_main_street",
+        "object": "exit_main_street_to_river"
+      },
+      "complete_when": {
+        "flag": "flag_ch2_bridge_revealed"
+      },
+      "hints": [
+        "“桥”是真的有一座桥：河湾铁路桥。",
+        "从暗面走：主街西南角，土路到河边。",
+        "到了桥上，别回答任何叫你名字的声音。"
+      ]
+    },
+    "obj_ch2_read_microfilm": {
+      "text": "在图书馆里查 1982 年的日报",
+      "target": {
+        "map": "map_library",
+        "object": "inspect_library_microfilm"
+      },
+      "complete_when": {
+        "flag": "flag_library_microfilm_read"
+      },
+      "hints": [
+        "琼的妈妈在图书馆。",
+        "阅读器在东墙。旋钮往右转，慢一点。",
+        "十月。找有内容的那两帧。"
+      ]
+    },
+    "obj_ch2_see_follower": {
+      "text": "让雷恩看看西奥的身后",
+      "target": {
+        "map": "map_photo_darkroom",
+        "object": "peek_ghost_follower"
+      },
+      "complete_when": {
+        "flag": "flag_ch2_follower_seen"
+      },
+      "hints": [
+        "西奥身后，一直有个别人看不见的东西。",
+        "只有雷恩看得见。",
+        "雷恩靠近西奥，按住 [X] 窥视。"
+      ]
+    },
+    "obj_ch2_burn_negative": {
+      "text": "用放大机烧掉那卷底片",
+      "target": {
+        "map": "map_photo_darkroom",
+        "object": "inspect_photo_enlarger"
+      },
+      "steps": [
+        {
+          "until": "flag_ch2_enlarger_fixed",
+          "text": "烧掉底片：修好放大机的灯座",
+          "object": "inspect_photo_enlarger"
+        },
+        {
+          "until": "flag_negative_burned",
+          "text": "烧掉底片：让雷恩把灯烧到最亮",
+          "object": "inspect_photo_enlarger"
+        }
+      ],
+      "complete_when": {
+        "flag": "flag_negative_burned"
+      },
+      "hints": [
+        "哈维说：用最亮的光，整卷烧掉。先把底片装上放大机，琼修灯座。",
+        "灯座修好后，让雷恩把灯烧到最亮。喝一口汽水，会好受一点。"
+      ]
+    },
+    "obj_ch2_lydia": {
+      "text": "去松林边缘，找莉迪亚",
+      "target": {
+        "map": "map_forest_edge",
+        "object": "spawn_forest_lydia_smoke"
+      },
+      "complete_when": {
+        "flag": "flag_ch2_lydia_ally"
+      },
+      "hints": [
+        "莉迪亚给过雷恩饼干。",
+        "岗亭后面，她每晚在那里抽烟。",
+        "让雷恩先说话。"
+      ]
+    }
+  },
+  "barks": {
+    "inspect_police_bulletin": {
+      "text": "以斯拉的寻人启事。……他的照片，是去年校庆拍的，笑得很勉强。"
+    },
+    "inspect_police_evidence_hook": {
+      "text": "这一圈水渍……还没干。",
+      "char": "char_june"
+    },
+    "inspect_library_catalog": {
+      "text": "有一张卡片，借阅人那一栏，被划成了一道线。"
+    },
+    "inspect_library_kids_corner": {
+      "text": "一排小人，手拉着手。……画得挺认真的。"
+    },
+    "inspect_river_real_tracks": {
+      "text": "货车轮印。北岭的人刚过去。",
+      "char": "char_theo"
+    },
+    "inspect_river_signal_box": {
+      "text": "箱门敞着，里面没有线。……灯，是靠什么亮的？",
+      "char": "char_june"
+    }
+  }
+}

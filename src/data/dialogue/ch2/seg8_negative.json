@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "asker": {
+      "name": "",
+      "portrait": null
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "npc_harvey_pike": {
+      "name": "哈维·派克",
+      "portrait": "portrait_harvey_pike"
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_darkroom_follower": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "雷恩闭上一只眼睛，窥视。雪花爬满视野的边缘。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "请不要回头，西奥。",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……为什么？",
+          "emotion": "scared",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "它就站在您后面。很高。重影一层叠着一层。它的手……离您的肩膀，很近。",
+          "emotion": "scared",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "西奥的肩膀，僵住了。",
+          "set_flags": [
+            "flag_ch2_follower_seen"
+          ],
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "它是被第一章最后一格照片\"登记\"的。照片拍到了谁，它就跟着谁。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_pike_negative": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "底片怕光，可它也只记得光。……那卷底片，给我。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "它记得你，是因为\"最后一格\"还在。把它放进放大机，用最亮的光，整卷烧掉，它就忘了。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_harvey_pike",
+          "text": "放大机的灯座坏了很久。我这双手，修不了。",
+          "emotion": "neutral",
+          "give": [
+            "item_negative_registered"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_enlarger_loaded": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "底片夹进了片夹。放大机的灯座里，只有一团烧黑的钨丝。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_enlarger_fixed": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "灯座换了线。现在它能亮，不过亮得……像一根快没电的蜡烛。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "要烧到最亮，只有你。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_enlarger_fixed"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_wren_consent_enlarger": {
+      "start": "Q",
+      "nodes": {
+        "Q": {
+          "speaker": "asker",
+          "by_speaker": {
+            "char_theo": "放大机。只有你能烧到最亮。……你可以吗？",
+            "char_june": "灯座我修好了。剩下的，只有你。……你可以吗？",
+            "char_felix": "这一下大的。……你可以吗？",
+            "char_marlene": "该你。……你行吗？"
+          },
+          "text": "……放大机。烧到最亮。",
+          "warn_line": {
+            "char_theo": "指针在 70 上。再加一下……会过头。……可以吗？",
+            "char_june": "指针 70。再加 35 就是透支。……喝一瓶再来？",
+            "char_felix": "你头痛着呢。……要不要先喝一口？",
+            "char_marlene": "你站着都晃。……可以吗？"
+          },
+          "choices": [
+            {
+              "text": "……可以。",
+              "next": "C",
+              "action": "cast"
+            },
+            {
+              "text": "等一下。",
+              "next": "D",
+              "action": "cancel"
+            }
+          ]
+        },
+        "C": {
+          "speaker": "char_wren",
+          "text": "……可以。",
+          "emotion": "neutral",
+          "next": null
+        },
+        "D": {
+          "speaker": "char_wren",
+          "text": "请问，我先喝一口汽水。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_enlarger_burned": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "放大机的灯，亮到刺眼。整卷底片，像被阳光晒过的雪，一格一格变白，卷边，碎成粉末。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "西奥身后，那个高高的重影，像一层被擦掉的雾，散开了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……散了。",
+          "emotion": "happy",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "（低头，看自己的手）……手指没好。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_negative_burned",
+            "flag_afterimage_follower_gone"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_pike_collapse_variant": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "……蹲下了？没事。红灯底下，谁都有蹲下的权利。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_pike_cabinet": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "这是丹尼尔留下的。我没打开过。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "哈维把一只旧铁盒放在柜台上。盒盖上落着一层薄薄的灰。里面是一叠玻璃底板。对着红灯看，是北岭观测站的结构草图，水塔下面，有一条地下通道。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "……他画了出去的路。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "不。他画了\"进去\"的路。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_has_daniel_plates"
+          ],
+          "give": [
+            "item_daniel_plates"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

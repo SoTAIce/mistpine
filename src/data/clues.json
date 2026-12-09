@@ -109,5 +109,78 @@
     "image": "card_ezra_warning",
     "symbol": "sym_broken_bridge"
   },
-  "clue_ezra_contact_sheet": {"type": "photo", "title": "以斯拉的最后一张", "summary": "汽水招牌下的灰斑，被圈了出来，写着“第四个”。", "detail": "以斯拉出门前在家放大的最后一张：主街的汽水招牌。招牌下面的人行道上有一块灰斑，被他用红蜡笔圈了起来，旁边写着“第四个”。"}
+  "clue_ezra_contact_sheet": {"type": "photo", "title": "以斯拉的最后一张", "summary": "汽水招牌下的灰斑，被圈了出来，写着“第四个”。", "detail": "以斯拉出门前在家放大的最后一张：主街的汽水招牌。招牌下面的人行道上有一块灰斑，被他用红蜡笔圈了起来，旁边写着“第四个”。"},
+
+  "clue_1982_accident": {
+    "type": "evidence",
+    "title": "1982 年的“车祸”",
+    "summary": "丹尼尔·格雷的车冲下河湾铁路桥东侧护栏，车里没有人，也没有找到尸体。",
+    "detail": "官方说法是车祸。可是车里没有人，河水也不算深。桥头的信号灯，那一夜红了一整夜，没人去碰它。",
+    "variants": {
+      "flag_ch1_trust_adults": {
+        "detail": "警长给的卷宗副本：1982 年 10 月，丹尼尔·格雷的车冲下河湾铁路桥东侧护栏。车里没有人，也没有找到尸体。卷宗最后一页只有一行手写批注：“桥头信号灯，当晚红灯亮了一整夜。”"
+      },
+      "flag_ch1_keep_secret": {
+        "detail": "西奥的爸爸在电话里说的：1982 年 10 月，有辆车冲下了河湾铁路桥东侧护栏，那晚值班的人都被叫去问话。桥头的信号灯红了一整夜，没人去碰它。后来护栏补了，夜里没有列车愿意在桥上停。"
+      }
+    },
+    "image": "photo_bridge_1982_daniel"
+  },
+  "clue_dark_booth_call": {
+    "type": "testimony",
+    "title": "暗面电话：别回答",
+    "summary": "暗面里的电话亭自己响了，是以斯拉的回声：桥上的东西会叫我们的名字，别回答。",
+    "detail": "“……桥上的……别回答。他们会叫你们的名字。……别回答。……我数过了。他们是……”话没说完，线路断了。背景里有很多人的呼吸声，排成一列，像在听。",
+    "image": "cu_dark_phone_receiver"
+  },
+  "clue_1982_bridge_film": {
+    "type": "evidence",
+    "title": "晾着的底片：七个人上桥",
+    "summary": "1982 年那一夜，七个穿白大褂的人扛着电缆走上桥，桥身升起，他们没有再下来。丹尼尔从另一头走下去，回头看了一眼。",
+    "detail": "暗面桥墩上晾着的底片。七个人，一卷电缆，一座升起来的桥。最后一格里，一个背着相机的男人从桥的另一头走下去，回头看了一眼。他看见了，他逃出来了。然后是“车祸”。",
+    "image": "photo_bridge_1982_seven"
+  },
+  "clue_microfilm_seven_staff": {
+    "type": "evidence",
+    "title": "七名职员“调往外州”",
+    "summary": "1982 年 10 月的日报：北岭观测站发生设备事故，七名职员调往外州，一名摄影师车祸身亡。",
+    "detail": "缩微胶片上的短讯，只占四行。七个人，同一天，同一个理由。没有名字，没有去向。",
+    "image": "cu_library_microfilm"
+  },
+  "clue_microfilm_wednesday_tests": {
+    "type": "evidence",
+    "title": "“周三例行试验”",
+    "summary": "1982 年的日报里，有一条给各单位的通告：周三例行试验，请配合。",
+    "detail": "通告写得很客气：每周三例行试验，请各单位配合，避免使用大功率无线电。不是只有这一周。",
+    "image": "cu_library_microfilm"
+  },
+  "clue_halloween_calendar": {
+    "type": "evidence",
+    "title": "被圈起来的万圣夜",
+    "summary": "图书馆的挂历上，10 月 31 日被人用红笔圈了一圈。",
+    "detail": "南瓜图案的挂历，十月三十一日被圈了一圈。不像是在期待节日，像是在给一件事倒数。",
+    "image": "card_halloween_calendar"
+  },
+  "clue_fenn_card": {
+    "type": "evidence",
+    "title": "费恩的名片",
+    "summary": "如果见到一位穿黄雨衣的小姑娘，请打这个号码：555-0188。",
+    "detail": "奶油色的名片，只印着一个小圆圈和一个号码：555-0188。格雷家清单上，被露丝划得最重的，就是这个号码。",
+    "image": "cu_fenn_business_card"
+  },
+  "clue_wednesday_window": {
+    "type": "testimony",
+    "title": "周三 21:00 的十分钟",
+    "summary": "周三晚上二十一点到二十一点十分，北岭东门货车交接，莉迪亚在那里值班。",
+    "detail": "莉迪亚能放行的只有这十分钟，只有一次。她会在东门，用丹尼尔的卡。过了二十一点十分，门就关了。",
+    "image": "card_wednesday_window"
+  },
+  "clue_daniel_plates_sketch": {
+    "type": "evidence",
+    "optional": true,
+    "title": "丹尼尔的底板草图",
+    "summary": "丹尼尔留下的玻璃底板，是北岭观测站水塔下面的地下通道草图。",
+    "detail": "对着红灯看，每一张底板上都是手绘的线：水塔，地下通道，几道门，一道门上画着一个小小的钥匙。不是出去的路，是进去的路。",
+    "image": "card_daniel_plates"
+  }
 }

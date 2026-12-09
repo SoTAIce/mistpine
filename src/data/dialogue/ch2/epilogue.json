@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_ezra": {
+      "name": "以斯拉",
+      "portrait": "portrait_ezra"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "npc_gus_albright": {
+      "name": "古斯",
+      "portrait": "portrait_gus"
+    },
+    "npc_sheriff_caldwell": {
+      "name": "考德威尔警长",
+      "portrait": "portrait_sheriff_caldwell"
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_epilogue_chips": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "周一，深夜。后屋的台球桌上，薯条已经凉了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "古斯端着一盘新的薯条走进来。他把那把空椅子，往里推了推。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……请问，我可以坐吗？",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_gus_albright",
+          "text": "……椅子，是用来坐的。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "雷恩走过去，慢慢地，坐下了。",
+          "set_flags": [
+            "flag_ch2_backroom_chair_wren"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_epilogue_card": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "……好。建档。",
+          "emotion": "happy",
+          "cg": "cg_ch2_character_card",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "姓名？",
+          "emotion": "happy",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "雷恩。……鹪鹩，那只是一只鸟的名字。我想保留它。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "属性，按你的数。胆量 2，口才 3，机灵 4，身手 3。……头痛，不算属性。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "职业？",
+          "emotion": "happy",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "雷恩想了很久。笔尖在纸上，停了又停。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_wren",
+          "text": "……\"玩家\"。",
+          "emotion": "happy",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_theo",
+          "text": "（把清单放下）……欢迎入队。",
+          "emotion": "happy",
+          "cg": null,
+          "set_flags": [
+            "flag_wren_character_card"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_epilogue_radio": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "后半夜，琼调到那个频段。静电声里，一个很轻的声音，慢慢浮起来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "……新一章的第一页，先画地图。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……他在跑团。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "他在，主持。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_epilogue_radio"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_epilogue_a": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "窗外停着一辆警车，车灯熄着。是保护，也是监视。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "system",
+          "text": "第二章　完",
+          "set_flags": [
+            "flag_ch2_complete"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_epilogue_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "后门的门缝里夹着一张字条，是警长的字迹：",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "周三，我不知道你们在哪。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "system",
+          "text": "第二章　完",
+          "set_flags": [
+            "flag_ch2_complete"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

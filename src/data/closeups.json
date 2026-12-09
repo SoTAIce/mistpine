@@ -173,5 +173,41 @@
   "inspect_forest_floodlight_wire": {"image": "cu_forest_floodlight_wire", "title": "缠了黑胶布的电线", "text": "外皮裂过好几处，每一处都缠着黑胶布，有的发白发脆，有的还黏手。这根线一直有人在照看。", "once": true},
   "inspect_forest_dark_booth_wall": {"image": "cu_forest_dark_booth_wall", "title": "倒下的墙", "text": "墙面平得像刚擦过的黑板，摸上去是凉的，像在窗台上放了一夜的玻璃。看久了，觉得它像是在等人写点什么。", "once": true},
   "inspect_outskirts_dark_pool": {"image": "cu_outskirts_dark_pool", "title": "悬着的池子", "text": "水珠挂在池沿，一滴一滴，就是不落下来。池底那层薄薄的膜被看不见的风吹得轻轻起伏，像在呼吸。", "once": true},
-  "inspect_outskirts_pump_house": {"image": "cu_outskirts_pump_house", "title": "水泵房的门", "text": "锁是新的，锁芯亮得发白，门板的漆却旧得起了皮。门缝底下湿了一小片，泥是软的。里面有水，在慢慢地流。", "once": true}
+  "inspect_outskirts_pump_house": {"image": "cu_outskirts_pump_house", "title": "水泵房的门", "text": "锁是新的，锁芯亮得发白，门板的漆却旧得起了皮。门缝底下湿了一小片，泥是软的。里面有水，在慢慢地流。", "once": true},
+
+  "inspect_river_film_main": {
+    "image": "cu_hanging_negatives_bridge",
+    "title": "晾着的底片",
+    "text": "一串底片，夹在生锈的夹子上，轻轻晃。格子里是同一个夜晚：七个人，一卷电缆，一座桥。",
+    "once": true
+  },
+  "inspect_library_microfilm": {
+    "image": "cu_library_microfilm",
+    "title": "缩微胶片阅读器",
+    "text": "灰绿色的屏幕，转动的卷轴，旁边放着一卷标着 1982 的胶片。旋钮很旧，被很多人转过。",
+    "once": true
+  },
+  "inspect_library_calendar": {
+    "image": "card_halloween_calendar",
+    "title": "墙上的挂历",
+    "text": "南瓜图案的挂历，十月三十一日被红笔圈了一圈，笔画很重，几乎划破了纸。",
+    "once": true
+  },
+  "inspect_photo_enlarger": {
+    "image": "cu_darkroom_hanging_negatives",
+    "title": "放大机",
+    "text": "红灯下，放大机的灯座里只剩一团烧黑的钨丝。旁边挂着几串底片，有一串，几乎全白。"
+  },
+  "inspect_police_evidence_hook": {
+    "image": "cu_police_evidence_door",
+    "title": "空挂钩",
+    "text": "证物室尽头的一只空挂钩，下面的地上有一圈水渍，还没有干透。",
+    "once": true
+  },
+  "inspect_main_street_dark_booth": {
+    "image": "cu_dark_phone_receiver",
+    "title": "暗面里的听筒",
+    "text": "听筒悬在半空，线绳在轻轻晃。没有人碰它。听筒里，有很轻的呼吸声。",
+    "once": true
+  }
 }

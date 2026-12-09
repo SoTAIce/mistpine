@@ -489,5 +489,133 @@
     "desc": "警长掩护分钟数（A 90 / B 30）",
     "owner": "mechanics",
     "type": "int"
+  },
+  "flag_ch2_backroom_chair_wren": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_chair_placed": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_complete": {
+    "desc": "第二章完成",
+    "owner": "story"
+  },
+  "flag_ch2_cover_30": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_cover_90": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_dads_called": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_darkroom_rest_taught": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_epilogue_radio": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_fenn_visited": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_has_badge": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_june_theo_talked": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_library_mother_talked": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_lydia_ally": {
+    "desc": "莉迪亚站到小队一边",
+    "owner": "story"
+  },
+  "flag_ch2_prologue_done": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_prologue_emp_done": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_ruth_met": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_sunday_a": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_sunday_b": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_terms_june": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_ch2_wren_switched": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_check_marlene_fail": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_dark_main_street_done": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_deduced_bridge_people": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "code"
+  },
+  "flag_deduced_wednesday": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_has_marlene_photo": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_library_microfilm_read": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "code"
+  },
+  "flag_river_film_seen": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
+  },
+  "flag_theo_shows_fingers": {
+    "desc": "西奥给大家看了发灰的手指",
+    "owner": "story"
+  },
+  "flag_wren_character_card": {
+    "desc": "雷恩的角色卡",
+    "owner": "story"
+  },
+  "flag_wren_in_party": {
+    "desc": "雷恩从暗房出来，跟队",
+    "owner": "story"
+  },
+  "flag_wren_joined": {
+    "desc": "雷恩入队谈话完成",
+    "owner": "story"
+  },
+  "flag_wren_refused_trade": {
+    "desc": "第二章（见 docs/story/chapter2.md §9.1）",
+    "owner": "story"
   }
 }

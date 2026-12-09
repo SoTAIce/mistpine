@@ -51,5 +51,22 @@
   "event_arcade_gus": {
     "text": "别把机器拍坏了。",
     "char": "npc_gus_albright"
+  },
+
+  "event_ch2_wren_lamp": {
+    "text": "……好了。",
+    "char": "char_wren"
+  },
+  "event_ch2_marlene_dark": {
+    "text": "我在做梦。对吧？",
+    "char": "char_marlene"
+  },
+  "event_ch2_wren_soda": {
+    "text": "……有气泡。它又在说话了。",
+    "char": "char_wren"
+  },
+  "event_ch2_felix_bridge": {
+    "text": "我不说话。我真的不说话。我要把嘴缝上。",
+    "char": "char_felix"
   }
 }

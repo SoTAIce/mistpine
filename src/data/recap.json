@@ -44,5 +44,53 @@
       }
     ],
     "outro": "后门响了三下。门外有人说：“他画给你们的那座桥，不是桥。”"
+  },
+
+  "ch2": {
+    "title": "第二章：不在名单上的玩家",
+    "slides": [
+      {
+        "image": "cg_prologue_wren_ezra_film",
+        "text": "周六下午，水塔底下。薄膜里的男孩对一个陌生的女孩，说了一句话：“主持人，不能慌。”"
+      },
+      {
+        "image": "cu_wren_character_card",
+        "text": "她说，请把我当设备使用。我们说，人不是设备。"
+      },
+      {
+        "image": "cu_police_evidence_door",
+        "text": "警长放走了一个有礼貌的小偷，还把相机，一起给了她。",
+        "requires_flag": "flag_ch1_trust_adults"
+      },
+      {
+        "image": "cu_ezra_photo_marlene",
+        "text": "一张没人来取的照片，让一个说“不”的人，说了“就这一次”。"
+      },
+      {
+        "image": null,
+        "text": "汽水招牌亮了。第三扇门，从里面，关好了。"
+      },
+      {
+        "image": "cu_hanging_negatives_bridge",
+        "text": "桥上有人。七个。他们站成了一座桥。"
+      },
+      {
+        "image": "cu_library_microfilm",
+        "text": "周三，万圣夜。北岭要把池子，满开。"
+      },
+      {
+        "image": "cu_fenn_business_card",
+        "text": "一个号码，被露丝划掉。一个号码，被费恩递过来。"
+      },
+      {
+        "image": "cu_darkroom_hanging_negatives",
+        "text": "底片烧白了。重影散了。可是西奥指尖的灰，没散。"
+      },
+      {
+        "image": "cu_wren_character_card",
+        "text": "职业，写的是“玩家”。"
+      }
+    ],
+    "outro": "对讲机里，有个声音说：“新一章的第一页，先画地图。”"
   }
 }

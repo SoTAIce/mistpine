@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "asker": {
+      "name": "",
+      "portrait": null
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "npc_harvey_pike": {
+      "name": "哈维·派克",
+      "portrait": "portrait_harvey_pike"
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_hardware_marlene": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "哟，侦探小队。电池只剩上次买剩下的。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "我们需要一把撬棍，一个变压器。……还有你。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_marlene",
+          "text": "我？",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "汽水招牌。后巷的配电箱被焊死了。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "那是消防隐患。你们想让我帮三个小屁孩修一块招牌？",
+          "emotion": "angry",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "怎么说服她？",
+          "check": {
+            "id": "check_marlene",
+            "stat": "stat_speech",
+            "dc": 13,
+            "bonus_flags": {
+              "flag_met_marlene": 1,
+              "flag_ch2_sheriff_met": 1
+            },
+            "bonus_items": {
+              "clue_red_bulbs": 2
+            },
+            "mark_target": "npc_marlene",
+            "retry": "none",
+            "success": "mar_pass",
+            "fail": "mar_fail"
+          }
+        },
+        "mar_pass": {
+          "speaker": "char_marlene",
+          "text": "……行。变压器在第三层货架。撬棍我自己带。电池，拿去，两节，算我的。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_check_marlene_pass"
+          ],
+          "give": [
+            "item_transformer",
+            "item_battery",
+            "item_battery"
+          ],
+          "next": "mar_end"
+        },
+        "mar_fail": {
+          "speaker": "char_marlene",
+          "text": "没门。出去，别挡柜台。",
+          "emotion": "angry",
+          "set_flags": [
+            "flag_check_marlene_fail"
+          ],
+          "next": "mar_end"
+        },
+        "mar_end": {
+          "speaker": "char_marlene",
+          "text": "……还有，要是有人问，我今天没有见过你们。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_wren_joins_team": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "暗房的门开了。雷恩走出来，雨衣洗过，晾了一夜，还有一点潮。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "我睡得很好。谢谢您。……请问，我可以一起去吗？",
+          "emotion": "happy",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "请问，你可以问\"请问\"。很多人，不问。",
+          "emotion": "happy",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "……好的。我会……保持。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_wren_in_party"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_pike_photo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "来得正好。……玛琳那丫头的照片。去年秋天，以斯拉来洗的。他说，要给她。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "她一直没来取。你们替我送去，我腿脚不行了。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "哈维把一张没有塑封的照片推过柜台。照片里，一个短发的高个女孩，在五金店后门擦着一块板子，笑得很自然。",
+          "set_flags": [
+            "flag_has_marlene_photo"
+          ],
+          "give": [
+            "item_marlene_photo"
+          ],
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "……她笑起来，跟平时一点都不像。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_harvey_pike",
+          "text": "他说，拍照不看人，看光。她那天，在光里。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_hardware_return_pass": {
+      "start": "n1",
+      "require_flags": [
+        "flag_check_marlene_pass"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "玛琳把照片翻过来，又翻回去。五金店里很安静，只有一台旧收音机在沙沙响。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "……他什么时候拍的。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "去年秋天。他说，要给你。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "……我不知道他在拍。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "招牌在哪儿。我去拿撬棍。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_marlene_joined"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_hardware_return_fail": {
+      "start": "n1",
+      "require_flags": [
+        "flag_check_marlene_fail"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "玛琳把照片翻过来，又翻回去。她的嘴唇动了一下，没出声。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "……他什么时候拍的。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "去年秋天。……他说，要给你。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "……就这一次。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "变压器在第三层。撬棍我自己带。电池不给，自己买。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_marlene_joined",
+            "flag_marlene_reluctant"
+          ],
+          "give": [
+            "item_transformer"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_sign_survey": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "主街后巷。汽水招牌的背面，一只铁皮配电箱被人用铁条焊死了。招牌上方，\"汽水\"两个字的霓虹，只亮了一半。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "清单。一，配电箱。二，变压器。三，灯管。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "变压器烧了，灯管死了一半，电路是通的。三样事，三个人。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "闭嘴，先撬。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "请问，需要我做什么？",
+          "emotion": "neutral",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_june",
+          "text": "等。最后才轮到你。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_sign_box_pried": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "撬开了。里面全是锈。……谁焊的？焊得这么难看。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_sign_transformer_missing": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "缺变压器。没有它，我什么也接不了。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_sign_transformer_fixed": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "好了。旧的烧成黑炭，新的……先别碰。它在发热。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_wren_consent_soda": {
+      "start": "Q",
+      "nodes": {
+        "Q": {
+          "speaker": "asker",
+          "by_speaker": {
+            "char_theo": "雷恩，轮到你了。……可以吗？",
+            "char_june": "电路通了，就差灯管。……你可以吗？",
+            "char_felix": "这一下有点大。……你可以吗？",
+            "char_marlene": "该你了。……你行吗？"
+          },
+          "text": "请问……可以开始了吗？",
+          "warn_line": {
+            "char_theo": "你的指针快到头了。……真的可以吗？",
+            "char_june": "指针……会过头。你确定？",
+            "char_felix": "它在你手上抖。……要不要先喝一口？",
+            "char_marlene": "指针要爆了。你确定？"
+          },
+          "choices": [
+            {
+              "text": "……可以。",
+              "next": "C",
+              "action": "cast"
+            },
+            {
+              "text": "等一下。",
+              "next": "D",
+              "action": "cancel"
+            }
+          ]
+        },
+        "C": {
+          "speaker": "char_wren",
+          "text": "……可以。",
+          "emotion": "neutral",
+          "next": null
+        },
+        "D": {
+          "speaker": "char_wren",
+          "text": "请问，我先喝一口汽水，再继续，可以吗？",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_sign_lit": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "招牌的红光，一寸一寸，稳稳地亮起来。\"汽水\"两个字，第一次完整地映在人行道上。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "……行。亮了。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "它比我家的灯还稳！",
+          "emotion": "happy",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "我就是从这里出来的。它一直在闪，是因为我每次经过，都没有把门关好。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "对不起。……现在，它关好了。",
+          "emotion": "happy",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_theo",
+          "text": "红光点。第三个。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_soda_sign_fixed",
+            "flag_ch2_gate_soda_open"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

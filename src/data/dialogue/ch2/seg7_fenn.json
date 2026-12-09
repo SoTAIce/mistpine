@@ -1,0 +1,526 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "npc_dr_fenn": {
+      "name": "费恩博士",
+      "portrait": "portrait_dr_fenn"
+    },
+    "npc_gus_albright": {
+      "name": "古斯",
+      "portrait": "portrait_gus"
+    },
+    "npc_sheriff_caldwell": {
+      "name": "考德威尔警长",
+      "portrait": "portrait_sheriff_caldwell"
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_fenn_arrive": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "周一，傍晚。前厅的铃响了。古斯放下抹布，没有说话，走到后屋门口，站定。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "非常抱歉，打扰了。我只是想看看，孩子们今天过得好不好。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_gus_albright",
+          "text": "后屋，不对外。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_gus_blocks_door"
+          ],
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_dr_fenn",
+          "text": "当然，当然。我完全理解。……请不要误会。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_a_sheriff": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "门外又响起一串脚步声。警长走进街机厅，帽檐压得很低。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "费恩博士。您这是——",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_dr_fenn",
+          "text": "考德威尔警长。真巧。我正好在拜访古斯。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我正好例行巡逻。前厅，请。后屋是私人区域。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_dr_fenn",
+          "text": "当然。……啊，西奥。你的手。冷吗？",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_theo",
+          "text": "……不冷。",
+          "emotion": "scared",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "npc_dr_fenn",
+          "text": "那就好。这个，请收着。如果你们见到一位穿黄雨衣的小姑娘——她病了。请打这个号码。",
+          "emotion": "worried",
+          "give": [
+            "clue_fenn_card"
+          ],
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "npc_dr_fenn",
+          "text": "周三是个重要的日子。请让孩子们，早点回家。",
+          "emotion": "neutral",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "（压低声音）他有州里的文件。我拖不过周二早上八点。……谁也别让我看见她。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_tuesday_clock",
+            "flag_ch2_fenn_visited",
+            "flag_fenn_saw_fingers"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_a_codeword_light": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "……雷恩，请回到座位。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "后屋里，雷恩的身体自己站了起来。她面朝那把空椅子，慢慢走去。她的眼睛没有焦点。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "菲利克斯伸手，握住了她的手。他什么也没说。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "……抱歉。我……",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "（小声）坐这儿。不是椅子。是我。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_wren_held_by_char_felix"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_intro": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "后屋里，雷恩缩在柜子边，脸色发白。琼的验电器指针，停在 82。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "抱歉。一夜耳鸣没停。不要紧。……我只是，耳朵里一直有人在说话。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "指针 82。……喝了。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "琼把一瓶汽水推到她手边，什么也没说。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "躲好。别出声。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_codeword": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "……雷恩，请回到座位。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "躲藏点里，雷恩的身体自己动了。她钻出来，面朝那把空椅子，一步一步走过去。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "三秒。只有三秒。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_held": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "菲利克斯冲出来，一把握住了她的手。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "（小声）不是椅子。是我。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……抱歉。我……站不住。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "（小声）那就靠着我。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_wren_held_by_char_felix"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_unheld": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "没有人来得及。雷恩走到椅子前，坐下，双手放在膝盖上，眼睛直直地看着前面。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "过了几秒，她才像从水里浮上来一样，眨了眨眼睛。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……抱歉。我刚才……不在这里。",
+          "emotion": "scared",
+          "set_flags": [
+            "flag_wren_pulled_to_seat"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_check": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "费恩在后屋中间站了很久。他看着台球桌，看着那把空椅子，看着每一个人的脸。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "……孩子们，我只是担心。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "谁来替躲着的人打掩护？",
+          "check": {
+            "id": "check_fenn",
+            "stat": "stat_wits",
+            "dc": 14,
+            "bonus_flags": {
+              "flag_ch2_gus_blocks_door": 1
+            },
+            "mark_target": "npc_dr_fenn",
+            "retry": "none",
+            "bonus_vars": {
+              "var_ch2_fenn_exposed": {
+                "0": 2,
+                "1": -1,
+                "2": -2,
+                "3+": -3
+              }
+            },
+            "penalties": [
+              {
+                "when": "strain_wren_ge",
+                "value": 80,
+                "delta": -2,
+                "scope": "scene"
+              }
+            ],
+            "success": "fb_pass",
+            "fail": "fb_fail"
+          }
+        },
+        "fb_pass": {
+          "speaker": "npc_dr_fenn",
+          "text": "……是我多虑了。古斯，谢谢你的茶。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_check_fenn_pass"
+          ],
+          "next": "fb_end"
+        },
+        "fb_fail": {
+          "speaker": "npc_dr_fenn",
+          "text": "……西奥。你的手。冷吗？",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_check_fenn_fail",
+            "flag_fenn_saw_fingers"
+          ],
+          "next": "fb_end"
+        },
+        "fb_end": {
+          "speaker": "npc_dr_fenn",
+          "text": "这个，请收着。如果你们见到一位穿黄雨衣的小姑娘——她病了。请打这个号码。周三是个重要的日子，请让孩子们早点回家。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_fenn_visited"
+          ],
+          "give": [
+            "clue_fenn_card"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_sheriff_b_folder": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "后门缝里，塞进来一个牛皮纸文件夹。警长的字迹：",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我替你们挡了他一天。别让我白挡。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "里面的东西，你们大概已经知道一半了。另一半，周三之前，自己想办法。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_cover_30"
+          ],
+          "give": [
+            "clue_1982_accident"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_card": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "0188。……这个号码，我见过。格雷家清单上，被划掉的那一个。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "露丝划掉它，是因为，这是他们给她的号码。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "……而我们有一个，会自己响的电话亭。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_theo_fingers": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "……等一下。",
+          "emotion": "scared",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "西奥把右手从口袋里拿出来，摊开。他的指尖灰了，已经到了第二个指节，像一块被橡皮擦轻轻擦过的铅笔画。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "……西奥。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "它在暗面的时候发灰，我以为回来会好。……它没好。我一直没说。",
+          "emotion": "scared",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "……我早就看出来了。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "菲利克斯没说话，把自己的手，放在西奥的手旁边。",
+          "set_flags": [
+            "flag_theo_shows_fingers"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_theo_fingers_guilt": {
+      "start": "n1",
+      "require_flags": [
+        "flag_theo_guilt_hint"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "……等一下。",
+          "emotion": "scared",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "西奥把右手从口袋里拿出来，摊开。他的指尖灰了，已经到了第二个指节。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "……西奥。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "我一直没说。……暗房那天夜里，我也没说。",
+          "emotion": "scared",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "我早就看出来了。那天夜里的事，你什么时候想说，我们都在。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "菲利克斯没说话，把自己的手，放在西奥的手旁边。",
+          "set_flags": [
+            "flag_theo_shows_fingers"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

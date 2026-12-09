@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_prologue_intro": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "周六，下午。北岭外围。这里是暗面：灰白的雾，倒着长的树。红色的应急灯一盏一盏亮着，像一串不肯熄灭的眼睛。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "请问……出口在哪里？",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……没有人回答。抱歉，我习惯了。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "设备说明书第四条：迷路时，沿着有红灯的方向走。红灯的意思是，这里可以过去。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_prologue_door": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "一道电子门挡在排水管道前面。门上的小灯是红色的，一闪一闪，像在数她的心跳。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "门禁卡，我没有。……可是它在叫我。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "她把手掌按在面板上。面板里的灯，一盏一盏，熄了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "……抱歉，打扰了。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "门开了一道缝。太阳穴里像有人在拧一枚很小的螺丝。耳朵里有一声很细的哨音，拉得很长。",
+          "set_flags": [
+            "flag_ch2_prologue_emp_done"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_prologue_headache": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "system",
+          "text": "【头痛】雷恩每次使用能力，头痛指针都会升高。指针高了，视野里会出现雪花，耳朵里会有哨音。找个安静的地方，它会慢慢降下来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_prologue_pool": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "水塔下面，倒挂的池子悬在雾里，像一滴还没落下的水。",
+          "cg": "cg_ch2_prologue_pool",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "池子里，一个男孩被包在半透明的薄膜里，睁着眼睛。他的手指已经褪成了灰色。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……您好。请问，您是……",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "男孩看见了她。他的嘴唇很慢地动，像隔着水说话：主、持、人，不、能、慌。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "……谢谢您。可是我现在不能留下。对不起。",
+          "emotion": "scared",
+          "cg": null,
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "警报灯亮了。红光顺着管道，一盏一盏，追着她跑。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_prologue_drain": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "……出口。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "排水口的另一头是真正的天空。灰白的，没有颜色，可是那是外面。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "再见。……我会记得您。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "system",
+          "text": "《雾松镇》　第二章：不在名单上的玩家",
+          "set_flags": [
+            "flag_ch2_prologue_done"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}
