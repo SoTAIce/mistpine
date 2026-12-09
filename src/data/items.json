@@ -1,44 +1,144 @@
 {
   "item_battery": {
-    "name": "电池", "desc": "两节一号电池，用胶带缠在一起。",
-    "category": "consumable", "stack_max": 4, "icon": "icon_item_battery",
-    "use": { "type": "swap_battery" }
+    "name": "电池",
+    "desc": "两节一号电池，用胶带缠在一起。",
+    "category": "consumable",
+    "stack_max": 4,
+    "icon": "icon_item_battery",
+    "use": {
+      "type": "swap_battery"
+    }
   },
   "item_pebble": {
-    "name": "石子", "desc": "菲利克斯从河边捡的，大小刚好。",
-    "category": "consumable", "stack_max": 15, "icon": "icon_pebble"
+    "name": "石子",
+    "desc": "菲利克斯从河边捡的，大小刚好。",
+    "category": "consumable",
+    "stack_max": 15,
+    "icon": "icon_pebble"
   },
   "item_dad_camera": {
-    "name": "丹尼尔的旧相机", "desc": "快门修好了。按 Q 举起相机。",
-    "category": "key", "icon": "icon_item_dad_camera",
-    "grants_action": "camera", "sets_flag": "flag_has_camera"
+    "name": "丹尼尔的旧相机",
+    "desc": "快门修好了。按 Q 举起相机。",
+    "category": "key",
+    "icon": "icon_item_dad_camera",
+    "grants_action": "camera",
+    "sets_flag": "flag_has_camera"
   },
   "item_film_roll": {
-    "name": "未冲洗的胶卷", "desc": "交给派克照相馆冲洗。",
-    "category": "key", "icon": "icon_item_film_roll"
+    "name": "未冲洗的胶卷",
+    "desc": "交给派克照相馆冲洗。",
+    "category": "key",
+    "icon": "icon_item_film_roll"
   },
   "item_gm_notebook": {
-    "name": "主持人笔记", "desc": "《灰塔编年史》的图例符号表。",
-    "category": "key", "icon": "icon_item_gm_notebook",
+    "name": "主持人笔记",
+    "desc": "《灰塔编年史》的图例符号表。",
+    "category": "key",
+    "icon": "icon_item_gm_notebook",
     "card_image": "card_gm_legend",
-    "clue_card": { "type": "reference", "image": "card_gm_legend" }
+    "clue_card": {
+      "type": "reference",
+      "image": "card_gm_legend"
+    }
   },
   "item_spell_cards": {
-    "name": "法术卡", "desc": "镂空的模板卡。挡在手电前，聚光时能投出符号。",
-    "category": "spell_card", "icon": "icon_item_spell_cards",
-    "sub_cards": ["sym_key", "sym_eye", "sym_tower", "sym_lamp", "sym_hand"]
+    "name": "法术卡",
+    "desc": "镂空的模板卡。挡在手电前，聚光时能投出符号。",
+    "category": "spell_card",
+    "icon": "icon_item_spell_cards",
+    "sub_cards": [
+      "sym_key",
+      "sym_eye",
+      "sym_tower",
+      "sym_lamp",
+      "sym_hand"
+    ]
   },
   "item_red_cellophane": {
-    "name": "红色玻璃纸", "desc": "安全灯用的滤片。",
-    "category": "key", "icon": "icon_item_red_cellophane",
-    "use_on": ["obj_cabin_hook", "lamp_gray_safelight"]
+    "name": "红色玻璃纸",
+    "desc": "安全灯用的滤片。",
+    "category": "key",
+    "icon": "icon_item_red_cellophane",
+    "use_on": [
+      "obj_cabin_hook",
+      "lamp_gray_safelight"
+    ]
   },
-  "item_walkie_talkie": { "name": "对讲机", "desc": "琼改装的，天线很长。", "category": "key", "icon": "icon_item_walkie_talkie" },
-  "item_clipboard": { "name": "西奥的写字板", "desc": "线索都记在这里。按 C 打开。", "category": "key", "icon": "icon_item_clipboard" },
+  "item_walkie_talkie": {
+    "name": "对讲机",
+    "desc": "琼改装的，天线很长。",
+    "category": "key",
+    "icon": "icon_item_walkie_talkie"
+  },
+  "item_clipboard": {
+    "name": "西奥的写字板",
+    "desc": "线索都记在这里。按 C 打开。",
+    "category": "key",
+    "icon": "icon_item_clipboard"
+  },
   "item_soda": {
-    "name": "汽水", "desc": "第二章起：雷恩头痛 −30。", "category": "consumable", "stack_max": 3,
-    "use": { "type": "reduce_strain", "amount": 30, "target": "char_wren" }
+    "name": "汽水",
+    "desc": "第二章起：雷恩头痛 −30。",
+    "category": "consumable",
+    "stack_max": 3,
+    "use": {
+      "type": "reduce_strain",
+      "amount": 30,
+      "target": "char_wren"
+    },
+    "quick_key": "quick_item",
+    "needs_layer_match": true
   },
-  "item_exposed_paper": {"name": "曝过光的相纸", "desc": "以斯拉在放大机下压着的最后一张。还没显影，别见白光。", "category": "key", "icon": "icon_item_film_roll", "use_on": ["inspect_gray_garage_tray"]},
-  "item_arcade_token": {"name": "古斯的代币", "desc": "一枚磨得发亮的黄铜代币，印着一只小火箭。古斯隔着门给的。街机厅里只有那台贴纸机收它。", "category": "key"}
+  "item_exposed_paper": {
+    "name": "曝过光的相纸",
+    "desc": "以斯拉在放大机下压着的最后一张。还没显影，别见白光。",
+    "category": "key",
+    "icon": "icon_item_film_roll",
+    "use_on": [
+      "inspect_gray_garage_tray"
+    ]
+  },
+  "item_arcade_token": {
+    "name": "古斯的代币",
+    "desc": "一枚磨得发亮的黄铜代币，印着一只小火箭。古斯隔着门给的。街机厅里只有那台贴纸机收它。",
+    "category": "key"
+  },
+  "item_transformer": {
+    "name": "变压器",
+    "desc": "旧招牌用的小变压器。琼说装上就能修好汽水招牌。",
+    "category": "consumable",
+    "stack_max": 1
+  },
+  "item_crowbar_marlene": {
+    "name": "撬棍",
+    "desc": "玛琳的撬棍。",
+    "category": "key",
+    "hidden_in_ui": true,
+    "grants_ability": "ability_crowbar"
+  },
+  "item_negative_registered": {
+    "name": "最后一格的底片",
+    "desc": "哈维收着的那卷底片，最后一格登记过。",
+    "category": "key"
+  },
+  "item_daniel_plates": {
+    "name": "丹尼尔的底版",
+    "desc": "铁盒里的玻璃底版。",
+    "category": "key"
+  },
+  "item_daniel_badge": {
+    "name": "丹尼尔的工作证",
+    "desc": "一张旧工作证。",
+    "category": "key"
+  },
+  "item_daniel_badge_active": {
+    "name": "丹尼尔的工作证（激活）",
+    "desc": "工作证上的磁条又有反应了。",
+    "category": "key"
+  },
+  "item_wren_camera_roll": {
+    "name": "三格胶卷",
+    "desc": "雷恩的胶卷，只剩三格。",
+    "category": "key"
+  }
 }

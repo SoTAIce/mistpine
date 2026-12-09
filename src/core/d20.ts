@@ -16,6 +16,23 @@ export interface CheckContext {
   mark_bonus: number;
   /** 其他情境加值（雷恩头痛等），由宿主提供 */
   situational?(speaker: string): { label: string; value: number }[];
+  /** 变量读取（bonus_vars 用，ch2 §5） */
+  getVar?(id: string): number | string | undefined;
+  /** 固定减值条件判定（penalties 用，ch2 §5；不占加值上限） */
+  penaltyActive?(p: CheckPenalty, speaker: string): boolean;
+}
+
+export interface CheckPenalty { when: string; value?: number; delta: number; scope?: 'scene' | 'speaker' }
+
+/** bonus_vars 的取值表：精确值优先，其次 "N+"（取满足的最大 N） */
+export function varBonus(table: Record<string, number>, v: number): number | null {
+  if (String(v) in table) return table[String(v)];
+  let best: number | null = null, bn = -Infinity;
+  for (const [k, val] of Object.entries(table)) {
+    const m = /^(-?\d+)\+$/.exec(k);
+    if (m && v >= Number(m[1]) && Number(m[1]) > bn) { bn = Number(m[1]); best = val; }
+  }
+  return best;
 }
 
 export interface CheckPreview {
@@ -49,9 +66,16 @@ export function previewCheck(check: DialogueCheck, speaker: string, ctx: CheckCo
   if (check.mark_target && ctx.marked.has(check.mark_target) && speaker !== ctx.marker) {
     bonuses.push({ label: `mark:${check.mark_target}`, value: ctx.mark_bonus });
   }
+  for (const [vid, table] of Object.entries(check.bonus_vars ?? {})) {
+    const b = varBonus(table, Number(ctx.getVar?.(vid) ?? 0) || 0);
+    if (b) bonuses.push({ label: vid, value: b });
+  }
   bonuses.push(...(ctx.situational?.(speaker) ?? []));
   const raw = bonuses.reduce((s, b) => s + b.value, 0);
-  const bonusTotal = Math.min(raw, ctx.bonus_cap);
+  // penalties：固定减值，不占 +5 上限（ch2 §5）
+  let pen = 0;
+  for (const p of check.penalties ?? []) if (ctx.penaltyActive?.(p, speaker)) { pen += p.delta; bonuses.push({ label: `penalty:${p.when}`, value: p.delta }); }
+  const bonusTotal = Math.min(raw, ctx.bonus_cap) + pen;
   let wins = 0;
   for (let r = 1; r <= 20; r++) if (outcome(r, r + mod + bonusTotal, check.dc) !== 'fail') wins++;
   const need = Math.min(20, Math.max(2, check.dc - mod - bonusTotal));
