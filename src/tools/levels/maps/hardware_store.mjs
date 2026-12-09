@@ -13,13 +13,14 @@ const dark = real.clone();
 
 const objects = [
   { type: 'spawn', spawn_id: 'spawn_from_main_street', x: 9, y: 9 },
-  { type: 'npc', id: 'npc_marlene', npc: 'char_marlene', dialogue: 'dlg_ch1_marlene', body: 'adult', x: 15, y: 3, note: '玛琳第一章是 NPC（第二章可操作），npc 字段用角色 ID' },
+  { type: 'npc', id: 'npc_marlene', npc: 'char_marlene', dialogue: 'dlg_ch1_marlene', body: 'adult', skip_if_flag: 'flag_marlene_joined', x: 15, y: 3, note: '玛琳第一章是 NPC（第二章可操作），npc 字段用角色 ID' },
   { type: 'inspect', id: 'inspect_hardware_counter', tier: 'optional', text: '柜台上摆着一盒电池。收银机上贴着一张便签："玛琳，别在柜台上写作业。"便签背面是一道写了一半的几何题。', x: 14, y: 3, note: '对话后自动给 item_battery ×2（slice 第 2 段）' },
-  { type: 'inspect', id: 'inspect_hardware_bulbs', tier: 'optional', text: '货架上一排红灯泡全空了，只剩价签。', x: 9, y: 5, note: '呼应 clue_red_bulbs' },
+  { type: 'inspect', id: 'inspect_hardware_bulbs', tier: 'optional', text: '货架上一排红灯泡全空了，只剩价签。', text_ch2: '货架上一排红灯泡全空了，只剩价签。价签旁夹着一张周三取货单。', x: 9, y: 5, note: '呼应 clue_red_bulbs' },
   { type: 'inspect', id: 'inspect_hardware_shelf', tier: 'optional', text: '螺丝、铁丝、胶带。胶带那格被翻得最乱。看来镇上的东西都是靠它撑着的。', x: 4, y: 5 },
   { type: 'lamp', id: 'lamp_hardware', state: 'on', radius: 64, x: 11, y: 6 },
 ];
 const triggers = [
+  { type: 'trigger', id: 'trg_hardware_marlene_check', requires_flag: 'flag_ch2_start', x: 13, y: 4, w: 4, h: 2, note: '第 3 段：玛琳柜台前对话触发区（check_marlene；A 线 flag_ch2_sheriff_met +1）。第二章：flag_marlene_joined 后玛琳从店里消失，柜台牌子换成"午饭，马上回来"（装饰）。item_transformer 由对白 give，不放地图对象' },
   { type: 'exit', id: 'exit_hardware_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_hardware', x: 9, y: 11, w: 1, h: 1 },
 ];
 
@@ -27,5 +28,5 @@ export default {
   id: 'map_hardware_store', w: W, h: H,
   props: { outdoor: false, time_of_day: 'morning', display_name: '赫斯五金店', music_real: 'bgm_main_street' },
   real, dark, objects, paths: [], triggers,
-  check: { played: ['real'], starts: { real: ['spawn_from_main_street'] } },
+  check: { played: ['real'], starts: { real: ['spawn_from_main_street'] }, variants: [{ name: '第一章', flags: [] }, { name: '第二章', flags: ['flag_ch2_start'] }, { name: '玛琳已入队', flags: ['flag_ch2_start', 'flag_marlene_joined'] }] },
 };

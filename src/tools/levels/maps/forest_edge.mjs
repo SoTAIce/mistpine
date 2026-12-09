@@ -80,12 +80,19 @@ const objects = [
   { type: 'monster', id: 'afterimage_forest', monster: 'monster_afterimage', patrol_path: 'path_forest_dark_loop', start_state: 'PATROL', x: 12, y: 2 },
 ];
 
+// ───── 第二章第 9 段：莉迪亚站位（requires_flag: flag_ch2_start；设计 ch2_levels.md §5.7）。工作证在对话中激活，不放地图对象 ─────
+objects.push(
+  { type: 'spawn', spawn_id: 'spawn_forest_lydia_smoke', layer: 'real', x: 28, y: 16, note: '莉迪亚从 (29,14) 走到岗亭南侧抽烟' },
+  { type: 'spawn', spawn_id: 'spawn_forest_ch2_team', layer: 'real', x: 24, y: 18, note: '队伍站这里等她' },
+  { type: 'inspect', id: 'inspect_forest_ch2_ashtray', tier: 'secret', layer: 'real', requires_flag: 'flag_ch2_start', text: '岗亭旁的铁罐烟灰缸。烟蒂不是莉迪亚的牌子。', x: 28, y: 17, note: '文案归剧情；不给线索' },
+);
 const paths = [
   { id: 'path_forest_dark_loop', pts: [[12, 2], [26, 2], [26, 9], [12, 9]],
     note: '北边空地矩形环线：周长 42 格 ≈ 21 s + 四角各停 2 s ≈ 29 s 一圈。土路 x22..24 在 y2、y9 两处横穿；离烧印墙最近 7 格' },
 ];
 
 const triggers = [
+  { type: 'trigger', id: 'trg_forest_lydia_talk', layer: 'real', requires_flag: 'flag_ch2_start', x: 26, y: 16, w: 5, h: 3, note: '第 9 段：进入后对话；flag_lydia_badge_shown 决定她是软还是硬' },
   { type: 'exit', id: 'exit_forest_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_forest', x: 22, y: 35, w: 3, h: 1 },
   { type: 'exit', id: 'exit_forest_to_outskirts', to_map: 'map_northridge_outskirts', to_spawn: 'spawn_from_forest', requires_flag: 'flag_reply_key_sent', x: 22, y: 0, w: 3, h: 1,
     note: '现实层被铁丝网挡住；暗面里烧印成功后才放行（未成功时提示"现在还不能去那里"）' },
@@ -104,6 +111,7 @@ export default {
     starts: { real: ['spawn_from_main_street'], dark: ['spawn_forest_cabin'] },
     exitLayers: { exit_forest_to_main_street: ['real', 'dark'], exit_forest_to_outskirts: ['dark'] },
     skip: { dark: ['npc_lydia_chen'] },
+    variants: [{ name: '第一章', flags: [] }, { name: '第二章', flags: ['flag_ch2_start'] }],
     spawnCheck: { real: ['spawn_forest_june_guard', 'spawn_forest_cabin'], dark: ['spawn_from_outskirts', 'spawn_cp_dark_forest_wall'] },
   },
 };

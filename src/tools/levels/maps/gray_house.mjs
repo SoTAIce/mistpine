@@ -121,6 +121,13 @@ const objects = [
   { type: 'inspect', id: 'inspect_gray_black_sedan', tier: 'optional', text: '一辆黑色轿车，车窗贴着膜。仪表盘上摊着一本鸣禽图鉴，夹满了书签。', x: 6, y: 21 },
 ];
 
+// ───── 第二章 B 线夜间小潜行（requires_flag: flag_ch1_keep_secret；设计 ch2_levels.md §5.6）─────
+// 夜里去车库取 item_daniel_badge；巡夜邻居被发现只是放回 spawn_from_main_street（不失败）；前门需对白给钥匙，所以后院不是唯一路径
+objects.push(
+  { type: 'npc', id: 'npc_neighbor_watcher', npc: 'npc_neighbor', body: 'adult', watcher: true, fov_deg: 60, facing_seq: 'left,down,right,down', requires_flag: 'flag_ch1_keep_secret', x: 24, y: 20,
+    note: '巡夜邻居，人行道上，手里一支手电；朝向 西→南→东→南 每 3 s 转头；朝西时覆盖院门 (18–21,19)。被发现 = 放回 spawn_from_main_street' },
+  { type: 'pickup', id: 'pickup_daniel_badge_garage', tier: 'key', item: 'item_daniel_badge', count: 1, requires_flag: 'flag_ch1_keep_secret', requires_char: 'char_felix', requires_char_optional: true, text: '杂物箱旁的铁皮工具箱，里面是一枚工作证。', x: 33, y: 14, note: '站 (33,13)；建议菲利克斯拾取，不强制' },
+);
 const triggers = [
   { type: 'exit', id: 'exit_gray_house_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_gray_house', x: 39, y: 21, w: 1, h: 3 },
   { type: 'checkpoint', cp_id: 'cp_gray_house', id: 'cp_gray_house', x: 18, y: 18, w: 4, h: 2 },
@@ -132,7 +139,7 @@ const triggers = [
 export default {
   id: 'map_gray_house', w: W, h: H,
   wallFace: 'wall_face_base',
-  props: { outdoor: false, time_of_day: 'noon', display_name: '格雷家', music_real: 'bgm_gray_house', music_dark: 'bgm_dark_house' },
+  props: { outdoor: false, time_of_day: 'noon', time_of_day_ch2: 'night', display_name: '格雷家', music_real: 'bgm_gray_house', music_dark: 'bgm_dark_house' },
   real, dark, objects, paths: [], triggers,
-  check: { played: ['real'], starts: { real: ['spawn_from_main_street'] }, spawnCheck: { real: ['spawn_gray_window_listen', 'spawn_gray_porch'] } },
+  check: { played: ['real'], variants: [{ name: '第一章', flags: [] }, { name: '第二章 B 线', flags: ['flag_ch2_start', 'flag_ch1_keep_secret'] }], starts: { real: ['spawn_from_main_street'] }, spawnCheck: { real: ['spawn_gray_window_listen', 'spawn_gray_porch'] } },
 };

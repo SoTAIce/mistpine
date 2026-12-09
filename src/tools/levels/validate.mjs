@@ -23,14 +23,18 @@ export function validate(map, opts = {}) {
   const errs = [], warns = [];
   const id = m.mp.id;
   const played = opts.played ?? ['real', 'dark'];
+  // 状态旗：requires_flag 不在 flags 里 / skip_if_flag(hide_if_flag) 在 flags 里的对象视为"这个状态下不存在"
+  const flags = new Set(opts.flags ?? []);
+  const active = (o) => (!o.requires_flag || flags.has(o.requires_flag)) && !(o.skip_if_flag && flags.has(o.skip_if_flag)) && !(o.hide_if_flag && flags.has(o.hide_if_flag));
+  const blockerAt = (lk, x, y) => m.trig.some((t) => t.type === 'blocker' && active(t) && (!t.layer || t.layer === lk) && x >= t.x0 && x < t.x0 + t.w && y >= t.y0 && y < t.y0 + t.h);
   const solidTile = (lk, x, y) => x < 0 || y < 0 || x >= m.w || y >= m.h || m.L[`${lk}_collision`].data[y * m.w + x] !== 0;
   const objBlocks = (lk, x, y, forReach) => m.objs.some((o) => {
-    if (!exists(o, lk) || o.tx !== x || o.ty !== y) return false;
-    if (o.type === 'door') return !forReach && !o.open;
+    if (!exists(o, lk) || o.tx !== x || o.ty !== y || !active(o)) return false;
+    if (o.type === 'door' || o.type === 'door_pry') return !forReach && !o.open;
     if (o.type === 'door_locked') return !(forReach && o.event_open) && !o.open;
     return o.type === 'hide_spot' || o.type === 'noise_target' || (o.type === 'npc' && lk === 'real');
   });
-  const pass = (lk, x, y, forReach = true) => !solidTile(lk, x, y) && !objBlocks(lk, x, y, forReach);
+  const pass = (lk, x, y, forReach = true) => !solidTile(lk, x, y) && !blockerAt(lk, x, y) && !objBlocks(lk, x, y, forReach);
 
   for (const lk of played) {
     // BFS 起点：本层可用的出生点 / 红光点
@@ -49,7 +53,7 @@ export function validate(map, opts = {}) {
     const reach = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && seen[y * m.w + x] === 1;
     const near = (x, y) => reach(x, y) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => reach(x + dx, y + dy));
     for (const o of m.objs) {
-      if (!exists(o, lk) || ['monster', 'spawn'].includes(o.type) || o.unreachable_ok) continue;
+      if (!exists(o, lk) || !active(o) || ['monster', 'spawn', 'prop'].includes(o.type) || o.unreachable_ok) continue;
       if (opts.skip?.[lk]?.includes(o.id)) continue;
       if (!near(o.tx, o.ty)) (o.optional_reach ? warns : errs).push(`[${lk}] ${o.type} ${o.id} 不可达 (${o.tx},${o.ty})`);
     }
@@ -58,6 +62,7 @@ export function validate(map, opts = {}) {
     }
     for (const t of m.trig) {
       if (t.layer && t.layer !== lk) continue;
+      if (t.type === 'blocker' || t.type === 'env' || (t.type !== 'exit' && !active(t)) || (!active(t) && /flag_ch2/.test((t.requires_flag ?? '') + (t.skip_if_flag ?? '')))) continue;
       let any = false;
       for (let y = t.y0; y < t.y0 + t.h; y++) for (let x = t.x0; x < t.x0 + t.w; x++) if (reach(x, y)) any = true;
       if (!any && !(t.layer === undefined && played.length > 1 && t.only_one_layer)) {
@@ -82,7 +87,7 @@ export function validate(map, opts = {}) {
     return false;
   };
   for (const p of m.paths) {
-    if (p.id.includes('_ref_')) continue; // 参考路线（给程序脚本看的），不是巡逻路线
+    if (p.id.includes('_ref_') || p.id.startsWith('search_node_')) continue; // 参考路线 / 搜查点，不是巡逻路线 // 参考路线（给程序脚本看的），不是巡逻路线
     const segs = p.pts.map((a, i) => [a, p.pts[(i + 1) % p.pts.length]]).slice(0, p.loop ? p.pts.length : p.pts.length - 1);
     for (const [a, b] of segs) {
       const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(d / 4));
@@ -109,4 +114,24 @@ export function preview(map, lk, gridRows) {
   for (const o of m.objs) if (exists(o, lk) && rows[o.ty]) rows[o.ty][o.tx] = ch[o.type] ?? 'o';
   for (const p of m.paths) for (const a of p.pts) { const x = Math.floor(a.x / 16), y = Math.floor(a.y / 16); if (lk === 'dark' && rows[y][x] !== 'Z') rows[y][x] = 'z'; }
   return rows.map((r, i) => `${String(i).padStart(2)} ${r.join('')}`).join('\n');
+}
+
+/**
+ * 多状态自检：def.check.variants = [{ name, flags, ...覆盖项 }]，每个状态各跑一遍 validate（比如第一章状态 / 第二章状态 / 货车撤走后）。
+ * 没有 variants 时等同 validate。
+ */
+export function validateAll(map, check = {}) {
+  const { variants, ...base } = check;
+  if (!variants?.length) { const stats = {}; const r = validate(map, { ...base, stats }); r.stats = stats; return r; }
+  const out = { id: undefined, errs: [], warns: [] };
+  for (const v of variants) {
+    const { name, ...ov } = v;
+    const stats = {};
+    const r = validate(map, { ...base, ...ov, stats });
+    out.id = r.id;
+    for (const e of r.errs) out.errs.push(`〈${name}〉${e}`);
+    for (const w of r.warns) out.warns.push(`〈${name}〉${w}`);
+    out.stats ??= {}; Object.assign(out.stats, Object.fromEntries(Object.entries(stats).map(([k, n]) => [k, Math.max(n, out.stats[k] ?? 0)])));
+  }
+  return out;
 }

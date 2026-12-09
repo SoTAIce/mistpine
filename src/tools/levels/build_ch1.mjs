@@ -6,22 +6,18 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildMap } from './lib.mjs';
-import { validate, preview } from './validate.mjs';
+import { validateAll, preview } from './validate.mjs';
 
-import backroom from './maps/backroom.mjs';
-import mainStreet from './maps/main_street.mjs';
-import photoShop from './maps/photo_shop.mjs';
-import hardware from './maps/hardware_store.mjs';
-import grayHouse from './maps/gray_house.mjs';
-import school from './maps/school.mjs';
-import forest from './maps/forest_edge.mjs';
-import outskirts from './maps/northridge_outskirts.mjs';
+import { ch1Defs } from './maps/ch1_index.mjs';
+import ch2Defs from './maps/ch2_index.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'maps', 'ch1');
 mkdirSync(OUT, { recursive: true });
 
-const defs = [backroom, mainStreet, photoShop, hardware, grayHouse, school, forest, outskirts];
-const ids = new Set(defs.map((d) => d.id));
+const defs = ch1Defs;
+// 第二章新图只用于出口/出生点的跨图检查（它们由 build_ch2.mjs 生成）
+const ch2Built = new Map(ch2Defs.map((d) => [d.id, buildMap(d)]));
+const ids = new Set([...defs.map((d) => d.id), ...ch2Defs.map((d) => d.id)]);
 const built = new Map();
 let failed = false;
 for (const def of defs) {
@@ -35,10 +31,11 @@ const spawnsOf = (map) => map.layers.find((l) => l.name === 'objects').objects
   .filter((o) => o.type === 'spawn').map((o) => o.properties.find((p) => p.name === 'spawn_id').value);
 for (const { def, map } of built.values()) {
   const stats = {};
-  const r = validate(map, { ...def.check, stats });
+  const r = validateAll(map, { ...def.check, stats });
+  Object.assign(stats, r.stats ?? {});
   for (const t of def.triggers.filter((x) => x.type === 'exit')) {
     if (!ids.has(t.to_map)) r.errs.push(`出口 ${t.id} 指向不存在的地图 ${t.to_map}`);
-    else if (!spawnsOf(built.get(t.to_map).map).includes(t.to_spawn)) r.errs.push(`出口 ${t.id} 指向 ${t.to_map} 不存在的出生点 ${t.to_spawn}`);
+    else if (!spawnsOf((built.get(t.to_map)?.map) ?? ch2Built.get(t.to_map)).includes(t.to_spawn)) r.errs.push(`出口 ${t.id} 指向 ${t.to_map} 不存在的出生点 ${t.to_spawn}`);
   }
   const ok = r.errs.length === 0;
   failed ||= !ok;
