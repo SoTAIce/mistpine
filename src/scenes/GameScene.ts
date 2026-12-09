@@ -1984,9 +1984,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const wr = this.wren;
         return !!wr && wr.layer === this.active.layer && wr.strain >= (p.value ?? this.strainT.severe);
       },
-      situational: (sp) => {
+      selfPenalty: (sp) => {
         const wr = this.wren;
-        return sp === 'char_wren' && wr && wr.strain >= this.strainT.severe ? [{ label: 'strain_wren_self', value: 0 }] : [];
+        return sp === 'char_wren' && wr && wr.strain >= this.strainT.severe ? { when: 'strain_wren_ge', value: this.strainT.severe, delta: -2 } : null;
       },
     };
   }
@@ -2713,7 +2713,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       this.hud.setPrompt(`取景中　<b>E</b> 拍照　<b>Esc</b> 放下　（剩 ${TU.photo.roll_size - film.shots} 张）`);
     }
     this.drawGuideArrow(gh);
-    this.renderElectroscope(gh, px(4), px(6 + this.members.length * 12));
+    this.renderElectroscope(gh, px(4), px(10 + this.members.length * 15));
     if (this.shutterFlash > 0) gh.fillStyle(0xffffff, this.shutterFlash * 3).fillRect(0, 0, VIEW_W, VIEW_H);
     const guard = this.members.some((m) => m.mode === 'guard');
     if (guard && a.layer === 'layer_dark') {

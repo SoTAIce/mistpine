@@ -386,6 +386,12 @@ describe('ch2 §9.7-20 d20', () => {
     const big = previewCheck({ ...fenn, bonus_flags: { f: 9 } }, 'char_june', ctx({ hasFlag: () => true, getVar: () => 0, penaltyActive: () => true }));
     expect(big.bonus_total).toBe(3); // min(9+2, 5) − 2
   });
+  it('雷恩 ≥ 80 自己出面 −2，与场景惩罚合并成一次', () => {
+    const self = { when: 'strain_wren_ge', value: 80, delta: -2 };
+    const plain: DialogueCheck = { stat: 'stat_speech', dc: 12, success: 'a', fail: 'b' };
+    expect(previewCheck(plain, 'char_wren', ctx({ selfPenalty: () => self })).bonus_total).toBe(-2);
+    expect(previewCheck(fenn, 'char_wren', ctx({ getVar: () => 1, penaltyActive: () => true, selfPenalty: () => self })).bonus_total).toBe(-1 - 2);
+  });
   it('check_marlene 示例 75%', () => {
     const m: DialogueCheck = { stat: 'stat_speech', dc: 13, bonus_flags: { flag_met_marlene: 1, flag_ch2_sheriff_met: 1 }, bonus_items: { clue_red_bulbs: 2 }, mark_target: 'npc_marlene', success: 'a', fail: 'b' };
     const p = previewCheck(m, 'char_felix', ctx({ stats: { char_felix: { stat_nerve: 3, stat_speech: 4, stat_wits: 2, stat_agility: 5 } }, hasFlag: () => true, itemCount: () => 1, marked: new Set(['npc_marlene']) }));
