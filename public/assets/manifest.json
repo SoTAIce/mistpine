@@ -13412,6 +13412,46 @@
    },
    "note": "第二章河湾桥（64×26 格，4096×1664）。img-gen 左右两半图生图拼接+接缝统一。背景里没有信号灯和铁路铃（由状态图负责）。暗面：河=胶片，桥面断口约 x28.8–34.4（略偏东于关卡 x28–33，由 monster_bridge_mass 覆盖），断口留空等'桥'叠影盖上。",
    "dark_of": "bg_map_river_bridge_real"
+  },
+  {
+   "key": "monster_bridge_mass",
+   "type": "spritesheet",
+   "file": "sprites/monster_bridge_mass.png",
+   "frame_width": 448,
+   "frame_height": 384,
+   "frame_count": 3,
+   "columns": 3,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "monster_bridge_mass_idle",
+     "name": "idle",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "monster_bridge_mass_turn",
+     "name": "turn",
+     "frames": [
+      2
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "display": {
+    "w": 112,
+    "h": 96
+   },
+   "note": "第二章'桥'叠影（状态图，不可战斗）。3 帧 448×384（display 112×96，origin 中心）：0/1=起伏，2=转向对焦。中心放在暗面断口中心 ≈ 格(31.6, 12.5)。关卡文档碰撞 x28–33,y9–15，本图覆盖 x≈28–35,y≈9.5–15.5。眼睛为柔和抹开的浅灰斑（第 3 帧个别脸偏深，已确认无骷髅/张嘴）。"
   }
  ],
  "named_frames": {
