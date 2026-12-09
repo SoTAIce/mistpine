@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "asker": {
+      "name": "",
+      "portrait": null
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "radio_chorus": {
+      "name": "对讲机里的声音",
+      "portrait": null
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_bridge_arrive": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "暗面的河，是一条流动的底片。水面一格一格，慢慢展开。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "铁路桥中间断了一截。两端的桥面像被扯开的胶片边缘。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "……和照片里一样。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "请小心脚下。……这里的声音，会走得很远。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_film_after": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "桥墩上挂着一串串晾着的底片。七个穿白大褂的人扛着电缆走上桥。桥身升起来。他们没有再下来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "最后一格：一个背着相机的男人，从桥的另一头走下去。他回头看了一眼。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……那是丹尼尔。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "他看见了，他逃出来了。然后……",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "然后，是\"车祸\"。",
+          "emotion": "angry",
+          "set_flags": [
+            "flag_river_film_seen"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_gap_reveal": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "断口上，有东西躺着。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "一个巨大的叠影，由几十个重影叠成。它的身体，横在断口上，当桥面。每个重影，都有一张模糊的脸。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "叠影一只一只，踩着它的背走过断口，从北岭那一边，走向镇子这一边。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "（耳语）别出声。",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_chorus_hint": {
+      "start": "n1",
+      "require_flags": [
+        "flag_river_chorus_started"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "（耳语）他们会叫我们的名字。别回答。一个字都别说。",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_wren_near_answer": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "radio_chorus",
+          "text": "……鹪鹩……",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "……是您吗？是……",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_marlene",
+          "text": "喂！",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "玛琳一把拽住雷恩的后领，用手捂住她的嘴。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "别应。",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_collapse": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "雷恩的头痛满了。她抱住头，蹲下，雪花一下子盖满视野。一圈声波，从她脚下荡了出去。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "\"桥\"，转过了头。所有叠影，同时对焦。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "……跑！",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_responded": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "有人应了一声。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "合唱，停了。\"桥\"，转过了头。所有叠影，同时对焦。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_marlene",
+          "text": "……该死。跑！",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_chase_start": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "（拽着雷恩）跟着我。别回头。",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_wren_consent_signal": {
+      "start": "Q",
+      "nodes": {
+        "Q": {
+          "speaker": "asker",
+          "by_speaker": {
+            "char_theo": "信号灯。只有你能点亮它。……你可以吗？",
+            "char_june": "信号灯。电路我没法接。……你可以吗？",
+            "char_felix": "信号灯。就剩你了。……你可以吗？",
+            "char_marlene": "灯。你。……你可以吗？"
+          },
+          "text": "……信号灯。只有你能点亮它。",
+          "warn_line": {
+            "char_theo": "你已经透支过了。……你可以吗？",
+            "char_june": "指针……早就过头了。……你可以吗？",
+            "char_felix": "我知道你很累。……你可以吗？",
+            "char_marlene": "你快站不住了。……你可以吗？"
+          },
+          "choices": [
+            {
+              "text": "……可以。",
+              "next": "C",
+              "action": "cast"
+            }
+          ]
+        },
+        "C": {
+          "speaker": "char_wren",
+          "text": "……可以。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_escape": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "信号灯\"嗡\"地亮了。红光涨开，把所有人吞了进去。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "现实里的桥头，什么都没有。铁轨，枕木，一根立着的信号杆。雷恩跪在地上，嘴唇发白。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……抱歉。我现在，可以说话了。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "它们不是桥。它们是人。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "他们叫它\"桥\"，是因为人要踩着他们，才能过去。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_theo",
+          "text": "（翻笔记）断桥是\"危险的路\"。眼睛是\"守卫\"。……他是字面的意思。",
+          "emotion": "worried",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_felix",
+          "text": "\"别过去，也别回答。\"……他一直在警告我们。",
+          "emotion": "worried",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_marlene",
+          "text": "我们刚才……放过去了几只？",
+          "emotion": "worried",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_june",
+          "text": "数不清。……今晚的镇子，要有麻烦了。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_bridge_revealed",
+            "flag_gate_river_signal_open"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_signal_spent": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "全队刚过完，信号灯\"啪\"地一声，烧出一缕青烟。灯罩里，什么都没剩下。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "……它尽力了。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_bridge_real_marks": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "现实层的桥栏上刻着一串缩写，字很浅。最新的两个是：E.G. 和 M.H.。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "……E.G.，是以斯拉。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_marlene",
+          "text": "……M.H.。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "……他拍我的时候，没说过他来过这里。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    }
+  }
+}

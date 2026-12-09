@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "npc_june_mother": {
+      "name": "奥卡福太太",
+      "portrait": null
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_library_mother": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_june_mother",
+          "text": "……琼。你爸说你昨晚没回家。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "妈。我——",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_june_mother",
+          "text": "我不问。我只问你，吃过饭没有。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "……吃了。薯条。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_june_mother",
+          "text": "……那不算。",
+          "emotion": "neutral",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "npc_june_mother",
+          "text": "你们要的，是 1982 年的日报？缩微胶片在阅读器那边。旋钮往右转，别太快，会卡片。",
+          "emotion": "neutral",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "npc_june_mother",
+          "text": "……琼。不管你们在查什么，别一个人去。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_library_mother_talked"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_microfilm_f04": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "……十月。\"北岭观测站发生设备事故，七名职员调往外州，一名摄影师车祸身亡。\"",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "七名职员。……调往外州。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "一下子调走七个人。他们是搬家公司吗？",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_microfilm_f09": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "\"周三例行试验，请各单位配合。\"……每周三。不是只有这一周。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "周三。红灯泡每周三来。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_library_calendar": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "十月三十一日，被人用红笔圈了一圈。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "万圣夜。周三。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "谁会在图书馆的挂历上圈这个？……不是节日。是日程表。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_library_deduce_bridge": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "七个人，调往外州。七个人，上了桥。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "桥是七个人。……不对。桥是\"曾经\"七个人。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "我数了一下我的手指，不够用。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "……他们不是被调走的。他们是被\"用\"了。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_library_deduce_wednesday": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "红灯泡，每周三。试验，每周三。万圣夜，周三。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "周三晚上，北岭要把池子，满开。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "……那是后天。",
+          "emotion": "scared",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "清单：一，周三。二，别迟到。……三，以斯拉等着。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_deduced_wednesday"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_library_deduce_warning": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "\"眼睛 + 断桥\" = 守卫在桥上。……别走桥，别回答。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "他一直在对我们说话，而我们一直在翻译。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    }
+  }
+}

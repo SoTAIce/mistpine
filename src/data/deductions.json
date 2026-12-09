@@ -37,5 +37,72 @@
       "红灯亮了一整夜，他就是在红灯下面过去的。"
     ]
   },
-  "deduce_fourth_gray_spot": {"title": "汽水招牌下面也有一块灰斑：以斯拉知道那里也有“门”。", "inputs": ["clue_gray_spot_photos", "clue_ezra_contact_sheet"], "effects": [{"type": "set_flag", "flag": "flag_knows_soda_spot"}], "hints": ["以斯拉为什么要圈出那块灰斑？哈维那卷照片里的灰斑都在哪？", "把哈维的灰斑照片和这张相纸连起来。", "灰斑照片 + 以斯拉的最后一张。"]}
+  "deduce_fourth_gray_spot": {"title": "汽水招牌下面也有一块灰斑：以斯拉知道那里也有“门”。", "inputs": ["clue_gray_spot_photos", "clue_ezra_contact_sheet"], "effects": [{"type": "set_flag", "flag": "flag_knows_soda_spot"}], "hints": ["以斯拉为什么要圈出那块灰斑？哈维那卷照片里的灰斑都在哪？", "把哈维的灰斑照片和这张相纸连起来。", "灰斑照片 + 以斯拉的最后一张。"]},
+
+  "deduce_bridge_is_people": {
+    "title": "桥 = 1982 年失踪的七个人",
+    "inputs": [
+      "clue_1982_accident",
+      "clue_1982_bridge_film",
+      "clue_microfilm_seven_staff"
+    ],
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "flag_deduced_bridge_people"
+      },
+      {
+        "type": "start_dialogue",
+        "id": "dlg_ch2_library_deduce_bridge"
+      }
+    ],
+    "hints": [
+      "七个人，上了桥，没下来。",
+      "报纸说他们去了哪？",
+      "车祸卷宗 + 晾着的底片 + 缩微胶片上的七名职员。"
+    ]
+  },
+  "deduce_wednesday_full_develop": {
+    "title": "周三万圣夜，北岭要满开池子",
+    "inputs": [
+      "clue_red_bulbs",
+      "clue_microfilm_wednesday_tests",
+      "clue_lydia_warning",
+      "clue_halloween_calendar"
+    ],
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "flag_deduced_wednesday"
+      },
+      {
+        "type": "start_dialogue",
+        "id": "dlg_ch2_library_deduce_wednesday"
+      }
+    ],
+    "hints": [
+      "红灯泡，每周三。",
+      "试验，也是每周三。",
+      "红灯泡 + 周三试验 + 莉迪亚的警告 + 被圈起来的日子。"
+    ]
+  },
+  "deduce_ezra_warning_literal": {
+    "title": "“守卫在桥上” = 别走桥，别回答",
+    "optional": true,
+    "inputs": [
+      "deduce_bridge_is_people",
+      "clue_ezra_warning"
+    ],
+    "effects": [
+      {
+        "type": "start_dialogue",
+        "id": "dlg_ch2_library_deduce_warning"
+      }
+    ],
+    "hints": [
+      "以斯拉的警告，是不是字面的意思？",
+      "桥上有人。",
+      "桥是人 + 眼睛加断桥。"
+    ]
+  }
 }

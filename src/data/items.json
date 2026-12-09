@@ -40,5 +40,55 @@
     "use": { "type": "reduce_strain", "amount": 30, "target": "char_wren" }
   },
   "item_exposed_paper": {"name": "曝过光的相纸", "desc": "以斯拉在放大机下压着的最后一张。还没显影，别见白光。", "category": "key", "icon": "icon_item_film_roll", "use_on": ["inspect_gray_garage_tray"]},
-  "item_arcade_token": {"name": "古斯的代币", "desc": "一枚磨得发亮的黄铜代币，印着一只小火箭。古斯隔着门给的。街机厅里没有哪台机器收它。", "category": "key"}
+  "item_arcade_token": {"name": "古斯的代币", "desc": "一枚磨得发亮的黄铜代币，印着一只小火箭。古斯隔着门给的。街机厅里没有哪台机器收它。", "category": "key"},
+
+  "item_wren_camera_roll": {
+    "name": "学校相机里的胶卷",
+    "desc": "雷恩带回来的。里面还剩最后三格没冲洗。",
+    "category": "key"
+  },
+  "item_transformer": {
+    "name": "变压器",
+    "desc": "一只旧变压器，外壳上沾着机油。汽水招牌用得上。",
+    "category": "key"
+  },
+  "item_marlene_photo": {
+    "name": "玛琳的照片",
+    "desc": "以斯拉去年给她拍的，一直没人来取。",
+    "category": "key",
+    "card_image": "photo_marlene_ezra",
+    "clue_card": {
+      "type": "reference",
+      "image": "photo_marlene_ezra"
+    }
+  },
+  "item_daniel_badge": {
+    "name": "丹尼尔的工作证",
+    "desc": "北岭观测站的旧工作证，塑料壳已经发黄。照片里的人，眼睛和以斯拉一样。",
+    "category": "key"
+  },
+  "item_daniel_badge_active": {
+    "name": "丹尼尔的工作证（已激活）",
+    "desc": "莉迪亚把权限写回去了。只能用一次：周三晚上二十一点到二十一点十分，东门。",
+    "category": "key"
+  },
+  "item_final_roll": {
+    "name": "最后一格的胶卷",
+    "desc": "第一章尾声冲洗的那一卷，最后一格拍到了西奥，和他身后的重影。",
+    "category": "key"
+  },
+  "item_negative_registered": {
+    "name": "登记过的底片",
+    "desc": "最后一格的底片。照片拍到了谁，那个高高的重影就跟着谁。放大机里的光，能把它烧掉。",
+    "category": "key"
+  },
+  "item_daniel_plates": {
+    "name": "丹尼尔的底板",
+    "desc": "一叠玻璃底板，装在旧铁盒里。对着红灯看，是北岭观测站地下通道的草图。",
+    "category": "key",
+    "clue_card": {
+      "type": "reference",
+      "image": "card_daniel_plates"
+    }
+  }
 }

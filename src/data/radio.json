@@ -290,5 +290,87 @@
     ],
     "channel": "normal",
     "garble": "never"
+  },
+
+  "radio_ch2_chorus_theo": {
+    "speaker": "radio_chorus",
+    "lines": [
+      "……西奥……"
+    ],
+    "channel": "echo",
+    "garble": "always"
+  },
+  "radio_ch2_chorus_june": {
+    "speaker": "radio_chorus",
+    "lines": [
+      "……琼……"
+    ],
+    "channel": "echo",
+    "garble": "always"
+  },
+  "radio_ch2_chorus_marlene": {
+    "speaker": "radio_chorus",
+    "lines": [
+      "……玛琳……"
+    ],
+    "channel": "echo",
+    "garble": "always"
+  },
+  "radio_ch2_chorus_wren": {
+    "speaker": "radio_chorus",
+    "lines": [
+      "……鹪鹩……"
+    ],
+    "channel": "echo",
+    "garble": "always"
+  },
+  "radio_ch2_booth_fallback": {
+    "speaker": "char_june",
+    "lines": [
+      "刚才电话里那句——“桥上的，别回答。”我录下来了。",
+      "他们会叫名字。叫到谁，谁都别出声。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_ch2_bell_command": {
+    "speaker": "char_june",
+    "lines": [
+      "菲利克斯，桥头西岸，信号杆上有一只铃。打响它，快！"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch2_bell_done": {
+    "speaker": "char_felix",
+    "lines": [
+      "打中了！铃在响，它们往我这边转了——跑快点！"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch2_felix_hold_sign": {
+    "speaker": "char_felix",
+    "lines": [
+      "招牌这边很安静。安静得……让我想讲个笑话，可是我讲不出来。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_ch2_wren_strain_high": {
+    "speaker": "char_wren",
+    "lines": [
+      "抱歉……指针，可能错了。……请问，我可以再坚持一下吗？"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_ch2_gate_low": {
+    "speaker": "char_june",
+    "lines": [
+      "雷恩，指针快到头了。喝一口，我等你。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
   }
 }

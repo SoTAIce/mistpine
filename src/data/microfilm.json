@@ -1,0 +1,78 @@
+{
+  "reel_1982": {
+    "frames": [
+      {
+        "id": "f01",
+        "image": "cu_mf_f01",
+        "text": "一则本地广告：派克照相馆，结婚照、毕业照，当天取件。",
+        "clue": null
+      },
+      {
+        "id": "f02",
+        "image": "cu_mf_f02",
+        "text": "天气：多云转雾，傍晚有雨。",
+        "clue": null
+      },
+      {
+        "id": "f03",
+        "image": "cu_mf_f03",
+        "text": "校运会通告：初中组 400 米接力，周六下午，请家长到场。",
+        "clue": null
+      },
+      {
+        "id": "f04",
+        "image": "cu_mf_f04",
+        "text": "十月。北岭观测站发生设备事故，七名职员调往外州，一名摄影师车祸身亡。",
+        "clue": "clue_microfilm_seven_staff"
+      },
+      {
+        "id": "f05",
+        "image": "cu_mf_f05",
+        "text": "镇议会：河湾路加装路灯的议案，再次推迟。",
+        "clue": null
+      },
+      {
+        "id": "f06",
+        "image": "cu_mf_f06",
+        "text": "一则寻狗启事：棕色，右耳缺了一角，名叫“灰尘”。",
+        "clue": null
+      },
+      {
+        "id": "f07",
+        "image": "cu_mf_f07",
+        "text": "铁路时刻表更正：夜间班次，不再在河湾桥上临时停车。",
+        "clue": null
+      },
+      {
+        "id": "f08",
+        "image": "cu_mf_f08",
+        "text": "教堂的义卖：手工果酱，旧毛衣，二手磁带。",
+        "clue": null
+      },
+      {
+        "id": "f09",
+        "image": "cu_mf_f09",
+        "text": "通告：每周三例行试验，请各单位配合，避免使用大功率无线电。",
+        "clue": "clue_microfilm_wednesday_tests"
+      },
+      {
+        "id": "f10",
+        "image": "cu_mf_f10",
+        "text": "一则小广告：街角录像带租赁，本周新到三部。",
+        "clue": null
+      },
+      {
+        "id": "f11",
+        "image": "cu_mf_f11",
+        "text": "图书馆闭馆通知：周日不开放。",
+        "clue": null
+      },
+      {
+        "id": "f12",
+        "image": "cu_mf_f12",
+        "text": "体育版：雾松猎鹰队，主场两比零获胜。",
+        "clue": null
+      }
+    ]
+  }
+}
