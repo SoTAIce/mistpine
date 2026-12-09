@@ -290,5 +290,169 @@
     ],
     "channel": "normal",
     "garble": "never"
+  },
+  "radio_dial_news_1": {
+    "speaker": "radio_host",
+    "lines": [
+      "整点新闻。今晚有雾，能见度不足两个街区，开车的朋友请慢些。",
+      "镇东水塔的警示灯又坏了一盏。镇公所说，周一派人。"
+    ],
+    "channel": "normal",
+    "garble": "auto"
+  },
+  "radio_dial_news_2": {
+    "speaker": "radio_host",
+    "lines": [
+      "寻人启事。格雷家的男孩，这几天没有回家，家里人很担心。",
+      "有线索的，请联系警局，电话五五五，零一三三。"
+    ],
+    "channel": "normal",
+    "garble": "auto"
+  },
+  "radio_dial_news_3": {
+    "speaker": "radio_host",
+    "lines": [
+      "本地天气。夜间有雾，局部浓雾，后半夜转晴，但不一定。",
+      "（背景里有什么东西，在很慢很慢地转。）"
+    ],
+    "channel": "normal",
+    "garble": "auto"
+  },
+  "radio_dial_news_dark": {
+    "speaker": "radio_host",
+    "lines": [
+      "整……新……雾……不足……",
+      "……回来……请……回……▒▒……",
+      "寻人启事。寻人启事。寻人启事。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_synth": {
+    "speaker": "radio_host",
+    "lines": [
+      "（一段很慢的合成器曲子，像一盏灯在雾里晃。没有人声。）",
+      "（曲子转了一圈，又转回来。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_synth_dark": {
+    "speaker": "radio_host",
+    "lines": [
+      "（曲子变了调，一半沉在水底。）",
+      "（有人在曲子后面，跟着哼，哼得不对。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_clicks": {
+    "speaker": "radio_host",
+    "lines": [
+      "（静电里有一种规律的“咔、咔、咔”，像胶片在片门里走。）",
+      "（数到第七下，停了。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_clicks_dark": {
+    "speaker": "radio_host",
+    "lines": [
+      "（“咔、咔、咔”，比刚才近。）",
+      "（数到第七下，没有停。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_farm": {
+    "speaker": "radio_host",
+    "lines": [
+      "晚间农业气象。明晨有霜，请给南瓜盖好被子。",
+      "（古斯在吧台后面说：“别听这个。没人听这个。”）"
+    ],
+    "channel": "normal",
+    "garble": "auto"
+  },
+  "radio_dial_numbers": {
+    "speaker": "radio_host",
+    "lines": [
+      "（一个平静的女声，一个字一个字地念。）",
+      "五。五。五。零。一。二。三。",
+      "（停顿。）五。五。五。零。一。二。三。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_numbers_dark": {
+    "speaker": "radio_host",
+    "lines": [
+      "五……▒……五……三……",
+      "零……一……二……还有……",
+      "……请回答……请回答……"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_story": {
+    "speaker": "radio_host",
+    "lines": [
+      "夜间故事台。今晚的故事叫《会冲洗声音的人》。",
+      "从前，镇上有一间暗房，红灯一直亮着，谁也不知道里面在洗什么。",
+      "有一天夜里，灯灭了。故事说到这里——（静电）"
+    ],
+    "channel": "normal",
+    "garble": "auto"
+  },
+  "radio_dial_story_dark": {
+    "speaker": "radio_host",
+    "lines": [
+      "……红灯……一直亮着……",
+      "……里面的人……还在洗……",
+      "……洗好了……你要看吗……"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_shutter": {
+    "speaker": "radio_host",
+    "lines": [
+      "（静电里混进很轻的一声“咔嚓”。）",
+      "（不是收音机的声音。是快门。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_shutter_dark": {
+    "speaker": "radio_host",
+    "lines": [
+      "（“咔嚓”。）",
+      "（“咔嚓”。又一声，离得更近了。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_overlay_1": {
+    "speaker": "radio_host",
+    "lines": [
+      "（所有声音都沉下去，像隔着一层水。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_overlay_2": {
+    "speaker": "radio_host",
+    "lines": [
+      "（杂音里有别的声音，在断句的地方换气。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_dial_overlay_3": {
+    "speaker": "radio_host",
+    "lines": [
+      "（旋钮转到哪儿，哪儿都有一点“沙沙”，像有人在翻很厚的纸。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
   }
 }

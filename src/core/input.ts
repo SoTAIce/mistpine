@@ -5,7 +5,8 @@ import type { InputBindings } from '../types/data';
 export type Action =
   | 'move_up' | 'move_down' | 'move_left' | 'move_right' | 'interact' | 'cancel' | 'run' | 'camera'
   | 'flashlight' | 'ability' | 'peek' | 'switch_next' | 'switch_prev' | 'switch_1' | 'switch_2' | 'switch_3'
-  | 'party_wait' | 'bike' | 'radio' | 'clue_board' | 'inventory' | 'pause' | 'debug' | 'map' | 'minimap' | 'dialogue_log';
+  | 'party_wait' | 'bike' | 'radio' | 'clue_board' | 'inventory' | 'pause' | 'debug' | 'map' | 'minimap' | 'dialogue_log' | 'zoom'
+  | 'switch_4' | 'switch_5' | 'quick_item';
 
 export interface TouchSource { consume(): { down: Set<Action>; stick: { x: number; y: number } } }
 
@@ -34,18 +35,30 @@ export class InputMap {
   constructor(private kb: Phaser.Input.Keyboard.KeyboardPlugin, bindings: InputBindings, debugKeys = true) {
     this.bindings = bindings;
     this.ctrlKey = kb.addKey(Phaser.Input.Keyboard.KeyCodes.CTRL, false, false);
+    this.debugKeys = debugKeys;
+    this.rebind(bindings.keyboard);
+    kb.on('keydown', (e: KeyboardEvent) => { if (kb.enabled) this.tapped.add(e.keyCode); });
+  }
+
+  private debugKeys: boolean;
+  /** 当前键盘绑定（动作 → Phaser 键名） */
+  get keyboard(): Record<string, string[]> { return this.bindings.keyboard; }
+  /** 换绑（设置"按键"页）：去掉旧键，按新表重新注册。Ctrl 另外注册，不受影响 */
+  rebind(keyboard: Record<string, string[]>): void {
+    for (const ks of this.keys.values()) for (const k of ks) this.kb.removeKey(k, false);
+    this.keys.clear();
+    this.bindings = { ...this.bindings, keyboard };
     // 调试面板只在开发模式或 ?debug 时可用（GDD §11 #49）
-    const all: Record<string, string[]> = { ...bindings.keyboard, ...(debugKeys ? { debug: ['F1', 'BACKTICK'] } : {}) };
+    const all: Record<string, string[]> = { ...keyboard, ...(this.debugKeys ? { debug: ['F1', 'BACKTICK'] } : {}) };
     for (const [action, names] of Object.entries(all)) {
       const ks: Phaser.Input.Keyboard.Key[] = [];
       for (const n of names) {
         const code = (Phaser.Input.Keyboard.KeyCodes as Record<string, number>)[n];
         if (code === undefined) { console.warn(`[input] 未知按键名 ${n}`); continue; }
-        ks.push(kb.addKey(code, true, false));
+        ks.push(this.kb.addKey(code, true, false));
       }
       this.keys.set(action, ks);
     }
-    kb.on('keydown', (e: KeyboardEvent) => { if (kb.enabled) this.tapped.add(e.keyCode); });
   }
 
   attachGamepad(gp: Phaser.Input.Gamepad.GamepadPlugin): void { this.gp = gp; }

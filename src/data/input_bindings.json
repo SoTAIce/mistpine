@@ -5,16 +5,16 @@
     "interact": ["E", "SPACE"], "cancel": ["ESC", "BACKSPACE"],
     "run": ["SHIFT"], "camera": ["Q"], "flashlight": ["F"], "ability": ["R"],
     "peek": ["X"], "switch_next": ["TAB"], "switch_1": ["ONE"],
-    "switch_2": ["TWO"], "switch_3": ["THREE"], "party_wait": ["G"],
+    "switch_2": ["TWO"], "switch_3": ["THREE"], "switch_4": ["FOUR"], "switch_5": ["FIVE"], "party_wait": ["G"],
     "bike": ["B"], "radio": ["V"], "clue_board": ["C"],
     "inventory": ["I"], "pause": ["P"],
-    "map": ["M"], "minimap": ["N"], "dialogue_log": ["L"]
+    "map": ["M"], "minimap": ["N"], "dialogue_log": ["L"], "zoom": ["Z"]
   },
   "gamepad": {
     "interact": "A", "cancel": "B", "ability": "X", "flashlight": "Y",
     "run": "LT", "camera": "R3", "peek": "RT", "switch_prev": "LB", "switch_next": "RB",
     "party_wait": "DPAD_DOWN", "bike": "DPAD_UP", "radio": "DPAD_RIGHT",
-    "inventory": "DPAD_LEFT", "clue_board": "BACK", "pause": "START"
+    "inventory": "DPAD_LEFT", "clue_board": "BACK", "pause": "START", "zoom": "X"
   },
   "hold_threshold_ms": { "flashlight": 300 },
   "stick_deadzone": 0.25

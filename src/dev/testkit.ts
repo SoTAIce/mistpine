@@ -12,7 +12,7 @@ import { currentTarget, guidePoint } from '../game/guide_runtime';
 
 const KC: Record<string, number> = {
   W: 87, A: 65, S: 83, D: 68, E: 69, F: 70, R: 82, G: 71, B: 66, X: 88, Q: 81, C: 67, I: 73, P: 80, V: 86, L: 76, M: 77, N: 78, CTRL: 17,
-  TAB: 9, SHIFT: 16, ESC: 27, ONE: 49, TWO: 50, THREE: 51, F1: 112, UP: 38, DOWN: 40, LEFT: 37, RIGHT: 39, SPACE: 32,
+  TAB: 9, SHIFT: 16, ESC: 27, Z: 90, K: 75, H: 72, J: 74, DELETE: 46, BACKSPACE: 8, ONE: 49, TWO: 50, THREE: 51, F1: 112, UP: 38, DOWN: 40, LEFT: 37, RIGHT: 39, SPACE: 32,
 };
 
 export function installTestkit(game: Phaser.Game): void {

@@ -926,6 +926,7 @@ export class Director {
       const caught = Number(this.st.getVar('var_catch_count') ?? 0);
       s.lastRun = { sec: s.playTime, caught };
       await s.titleCard(`第一章　完\n\n游戏时间 ${mins} 分 ${secs} 秒　·　被抓 ${caught} 次\n\n感谢游玩`, 6);
+      await s.endTeaser(); // E15 片尾预告（制作者彩蛋）
       s.modals.closeAll();
       s.showTitle();
     });

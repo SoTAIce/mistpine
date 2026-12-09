@@ -1,24 +1,70 @@
 {
   "ability_mark": {
-    "type": "aimed", "range": 128, "needs_los": true, "cooldown": 6, "max_active": 2,
-    "monster_reveal_time": 20, "device_mark_time": 30, "dc_bonus_for_teammate": 2,
-    "repair_time_mul": 0.5, "command_move_speed": 64, "noise": 0
+    "type": "aimed",
+    "range": 128,
+    "needs_los": true,
+    "cooldown": 6,
+    "max_active": 2,
+    "monster_reveal_time": 20,
+    "device_mark_time": 30,
+    "dc_bonus_for_teammate": 2,
+    "repair_time_mul": 0.5,
+    "command_move_speed": 64,
+    "noise": 0
   },
   "ability_tune": {
-    "type": "channel", "channel_time": 2, "cooldown": 10, "radius_tiles": 12,
-    "reveal_time": 6, "noise_in_dark": 32,
-    "repair": { "hold_time": 3, "noise_per_sec_in_dark": 16 }
+    "type": "channel",
+    "channel_time": 2,
+    "cooldown": 10,
+    "radius_tiles": 12,
+    "reveal_time": 6,
+    "noise_in_dark": 32,
+    "repair": {
+      "hold_time": 3,
+      "noise_per_sec_in_dark": 16
+    }
   },
-  "passive_gate_listen": { "gate_radius_tiles": 2, "monster_radius_tiles": 16, "update_interval": 0.5 },
+  "passive_gate_listen": {
+    "gate_radius_tiles": 2,
+    "monster_radius_tiles": 16,
+    "update_interval": 0.5
+  },
   "ability_slingshot": {
-    "type": "aimed", "range": 128, "projectile_speed": 240, "cooldown": 1.0,
-    "ammo_item": "item_pebble", "faulty_lamp_flicker": 14
+    "type": "aimed",
+    "range": 128,
+    "projectile_speed": 240,
+    "cooldown": 1.0,
+    "ammo_item": "item_pebble",
+    "faulty_lamp_flicker": 14
   },
   "ability_emp": {
-    "type": "aimed", "range": 80, "needs_los": false, "cooldown": 2,
-    "strain_cost": { "small": 20, "large": 35 }, "marked_discount": 10,
-    "radio_blast_time": 6, "radio_blast_interval": 1, "radio_blast_noise": 96,
-    "walkie_mute_time": 20, "faulty_lamp_flicker": 10
+    "type": "aimed",
+    "range": 80,
+    "needs_los": false,
+    "cooldown": 2,
+    "strain_cost": {
+      "small": 20,
+      "large": 35
+    },
+    "marked_discount": 10,
+    "radio_blast_time": 6,
+    "radio_blast_interval": 1,
+    "radio_blast_noise": 96,
+    "walkie_mute_time": 20,
+    "faulty_lamp_flicker": 10,
+    "aim_cycle": true,
+    "consent_memory_s": 60,
+    "ignore_lock": false
   },
-  "ability_crowbar": { "pry_time": 2, "pry_noise": 64, "shove_range_tiles": 1, "shove_stun": 2, "shove_cooldown": 20 }
+  "ability_crowbar": {
+    "pry_time": 2,
+    "pry_noise": 64,
+    "shove_range_tiles": 1,
+    "shove_stun": 2,
+    "shove_cooldown": 20,
+    "shove_knockback_px": 24,
+    "shove_noise": 32,
+    "shove_range_px": 20,
+    "pry_mark_mul": 1.0
+  }
 }

@@ -5,6 +5,7 @@
 import type { InputMap } from '../core/input';
 import type { Modal, ModalStack } from './modals';
 import { h, uiRoot } from './dom';
+import { k1 } from '../core/keybinds';
 
 export interface CloseupDef {
   /** cu_<名字>，对应 public/assets/closeups/cu_<名字>.webp；可以没有 */
@@ -17,6 +18,8 @@ export interface CloseupDef {
   once?: boolean;
   /** 叠在图上的 DOM 文字（GDD #64）：号码清单这类要清楚的字不画进图里 */
   overlay?: CloseupOverlay;
+  /** 关掉这张后接着弹的下一张（街机正面 → 机箱背面的维修贴纸） */
+  then?: CloseupDef;
 }
 
 /**
@@ -68,8 +71,8 @@ export function zoomFocus(VW: number, VH: number, base: { w: number; h: number }
   const place = (view: number, size: number, c: number) => (size <= view ? (view - size) / 2 : Math.min(0, Math.max(view - size, view / 2 - c)));
   return { w, h, x: place(VW, w, (ov[0] + ov[2] / 2) * w), y: place(VH, h, (ov[1] + ov[3] / 2) * h) };
 }
-/** 放大键（键盘）。触屏点图；手柄暂不支持 */
-export const ZOOM_KEY = 'z';
+/** 放大是 zoom 动作：键盘默认 Z（可在设置里换绑），手柄 X，触屏点图 */
+export const zoomHint = (): string => `${k1('zoom', 'Z')} / 手柄 X / 点图`;
 
 /** 特写弹出时最多等图多久（毫秒）；超时先出文字，图到了再淡入 */
 export const CLOSEUP_WAIT_MS = 300;
@@ -127,8 +130,6 @@ export class CloseupModal implements Modal {
   private t = 0;
   private wrap: HTMLElement | null = null;
   private zoomEl: HTMLElement | null = null;
-  private zoomReq = false;
-  private onKey = (e: KeyboardEvent) => { if (e.key.toLowerCase() === ZOOM_KEY && !e.repeat) { this.zoomReq = true; e.preventDefault(); } };
   constructor(private stack: ModalStack, def: CloseupDef, private done?: () => void) {
     // 图和字一起淡入（GDD #64）：图在 CLOSEUP_WAIT_MS 内到了 → 整张卡带图淡入；
     // 超时 → 先淡入文字卡，图到了再单独淡入（不再"字先出、图后跳出来"）；图不存在 → 文字卡
@@ -147,17 +148,16 @@ export class CloseupModal implements Modal {
       this.wrap,
       h('div', { class: 'cu-title' }, def.title),
       def.text ? h('div', { class: 'cu-text' }, def.text) : null,
-      h('div', { class: 'cu-foot' }, img ? 'E / Esc 关闭　Z / 点图 放大' : 'E / Esc 关闭'));
+      h('div', { class: 'cu-foot' }, img ? `E / Esc 关闭　${zoomHint()} 放大` : 'E / Esc 关闭'));
     this.el = h('div', { class: 'closeup' }, card);
     if (!img) show(false);
     else setTimeout(() => show(false), CLOSEUP_WAIT_MS);
     // 点图放大；放大时点哪里都收回；其他地方点一下关闭
     this.wrap?.addEventListener('pointerdown', (e) => { if (this.zoomEl) return; e.stopPropagation(); if (this.t > 0.25) this.zoom(true); });
     this.el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (this.zoomEl) { this.zoom(false); return; } if (this.t > 0.25) this.close(); });
-    window.addEventListener('keydown', this.onKey, true);
   }
   private close(): void { this.stack.close(this); }
-  onClose(): void { window.removeEventListener('keydown', this.onKey, true); this.done?.(); }
+  onClose(): void { this.done?.(); }
   get zoomed(): boolean { return !!this.zoomEl; }
   /** 放大查看（GDD #64 遗留裁决）：复制图和叠字铺到接近全屏，叠字按放大倍数一起放大 */
   zoom(on: boolean): void {
@@ -168,7 +168,7 @@ export class CloseupModal implements Modal {
     const view = h('div', { class: 'cu-zoom-view' });
     const copy = this.wrap.cloneNode(true) as HTMLElement;
     view.append(copy);
-    layer.append(view, h('div', { class: 'cu-foot cu-zoom-foot' }, 'Z / Esc / 点一下 收回'));
+    layer.append(view, h('div', { class: 'cu-foot cu-zoom-foot' }, `${k1('zoom', 'Z')} / Esc / 手柄 X·B / 点一下 收回`));
     this.el.append(layer);
     const VW = view.clientWidth, VH = view.clientHeight;
     const base = zoomSize(VW, VH, img.naturalWidth / img.naturalHeight, 0.02);
@@ -185,7 +185,7 @@ export class CloseupModal implements Modal {
   }
   update(inp: InputMap, dt: number): void {
     this.t += dt;
-    const zr = this.zoomReq; this.zoomReq = false;
+    const zr = inp.justDown('zoom');
     if (this.t < 0.25) return; // 防止调查那一下 E 直接把特写关掉
     if (this.zoomEl) { if (zr || inp.justDown('interact') || inp.justDown('cancel') || inp.justDown('pause')) this.zoom(false); return; }
     if (zr) { this.zoom(true); return; }

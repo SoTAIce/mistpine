@@ -723,3 +723,143 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 ## 云端程序会话 · 暗面电话亭静音不晃（2026-12-04 01:10 PST，用户裁决）
 - 来电响铃期间进暗面：暗面电话亭（布景）一律显示静止的 `_dark` idle 图（`inspectStateName`），铃声只在现实层、200 px 内响（`boothRingAudible`）。现实层照旧 ring_a / ring_b 交替 + 铃声 + "!"。物件状态本身仍是 ring，回到现实层继续响，接听规则不变。
 - 实测（生产构建 + Playwright，按 1000 Hz 铃声振荡器计数）：现实层有铃声、两帧交替；暗面 6 s 内铃声 0 次、贴图始终 `st_inspect_main_street_phone_booth_idle_dark`。测试 180 项、tsc、build 通过。
+
+## 程序会话 · 小遗留三项 + 按键换绑（2026-12-04 PST，分支 `claude/code-polish-2`）
+基于 main 76211c2。测试 180 → **189** 项、tsc、`npm run build` 通过；生产构建 `vite preview` + `?debug&testkit` 实测（手柄用 `inp.pollGamepad` 注入动作模拟，按键映射本身是数据驱动、没改）。
+
+| 项 | 做法 | 单测 / 实测 |
+|---|---|---|
+| 拨号盘手柄 | 方向键（含左摇杆、WASD）在 4×3 键盘上移光标（`dialMove`，回绕，第一下落在 5，选中键黄框），A（互动）按、**X（能力）退格**、B 挂断（手柄时有号码也挂断；键盘 Backspace 规则不变）。底部提示加手柄说明 | `dialMove`；实测 5→6→9 拨出"569"，X 退成"56"，B 关 |
+| 特写放大手柄 | 新动作 `zoom`：键盘 Z（可换绑）、手柄 **X**（`input_bindings.json` 加 `"zoom"`），放大层 B / A / X 收回。原来 closeup 自己监听 Z 的 keydown 删掉，统一走动作 | 实测键盘 Z、手柄 X 都能开 / 收 |
+| 街机榜单对齐 | 榜单改 CSS 网格四列（名次右对齐 / 缩写左对齐 / 分数右对齐 / 留言记号），"睡着了"也落在分数列 | `boardCells`；实测分数列右边缘同一 x |
+| 按键换绑 | 暂停菜单"按键"页（`src/ui/keybind_menu.ts`，逻辑在 `src/core/keybinds.ts`）：25 个动作、每个两个键槽；↑↓ 选动作、←→ 选槽、E 改键（再按一个键，Esc 取消）、Delete 清掉（至少留一个键）、最后一行"恢复默认"。**冲突 = 对调**：新键原来属于别的动作，就把本槽原来的键给它，提示"K 原来是「互动」的键，已和它对调"；本槽原来是空的则对方少一个键，没键的动作标红"（没有键）"。保留键 Esc / Ctrl / F1 / ` 不能用；取消的 Esc 槽固定。存 `localStorage` 的 `mistpine_keybinds`（只存和默认不同的动作；读回时丢掉未知动作 / 键名 / 保留键）。改完立刻生效（`InputMap.rebind`），左下按键提示条和"操作说明"跟着当前绑定显示 | 9 项单测；实测改键、冲突对调提示、立刻生效（K 开手电、F 互动）、刷新后保留、恢复默认清掉存档 |
+
+### 遗留 / 注意
+- 换绑只改了按键提示条、操作说明、特写底部提示的键名；**其他界面里写死的键名**（对白里的"按 E"、街机"E 开始"、拨号盘"Esc 挂断"、各菜单底部"↑↓ 选择 E 确定"等）仍显示默认键。要全改得把这些文字改成 `k1(action, 默认)`，量不小，等总控定。
+- 手柄不能换绑（按任务）。手柄 X 同时是"能力"和"放大"，世界里只有能力生效、特写里只有放大生效，没有冲突。
+- 换绑页叠在暂停菜单上，背后半透明能看到暂停菜单的字（和"操作说明"页一样，原有样式）。
+- 测试脚本：`testkit` 的 `tap` 把事件发在 `window` 上，Phaser 的监听先于界面的捕获监听执行；测换绑等键要用 `document.body.dispatchEvent`（真实按键也是发给 body）。另外改了互动键后 `advance()` 仍按 E，会死循环，测完要清 `mistpine_keybinds`。
+
+## 程序会话 · 第二批互动挂接（2026-12-04 PST，分支 `claude/code-interactions-2`）
+从 main 76211c2 开分支，合入 `claude/code-polish-2`（60c0aa7）、`origin/claude/story-interactions-2`（e285466）、`origin/claude/art-interactions-2`（ed96668）、`origin/claude/level-interactions-2`（39d6875），都没有冲突。测试 189 → **202** 项、tsc、`npm run build` 通过；生产构建 + `?debug&testkit` 实测（见下表）。新逻辑在 `src/game/extras2.ts`（纯函数）、`src/ui/radio_modal.ts`，场景挂接在 GameScene「第二批互动」一节。
+
+| 项 | 做法 | 实测 |
+|---|---|---|
+| D3 收音机 | 后屋 / 照相馆两台 `device`（`device_type: radio`），按 E「调台」→ `RadioModal`：←→ 转（按住加速）、点 / 拖刻度条；±0.3 MHz 内显示台名和信号条，停 0.6 s 播这个台（文字出在面板里、进对话记录），数组按次数轮流（`vars.dial_<收音机>_<频率>_i`），暗面用 `dark` 变体，没有变体的台叠一句 `dark_overlay`；其他频率显示静电提示；白噪音音量随信号变小；关掉时记住频率 | 91.7 播雾松调频新闻、记探索日志；按住 → 快转到 102.4 显示静电；频率保存 |
+| D4 隐藏拍摄点 | `photo_secret` 物件：举相机时取景框里有一圈很淡的亮边（没拍过的才有），对准按 E 拍它（主线拍照点优先）。**不占胶卷**，记 `vars.ps_shot_<photo_id>`，换一次地图后「冲洗好」（`ps_dev_<id>`）、提示、记探索日志；6 张齐了记「拼起来」并给 2 枚代币 | 格雷家水渍点：亮边可见、拍到 shoot_text、胶卷数不变、到主街提示冲好、相册显示标题 / 说明 / 照片 |
+| 收集册 | 暂停菜单新项「收集册」→ 探索日志（49 条，没发现的显示 ？？？，制作者彩蛋关掉时不列 C 层 5 条）/ 相册 / 贴纸（图标或小雾团表情帧） | 三页都打开过 |
+| 探索日志触发 | 按内容 ID 记（`CONTENT_EXPLORE`：对白开始、电话录音、自言自语），加上街机榜单（E2/E4）、开机画面（E17）、调试画面（E9）、收音机台、拍摄点、贴纸、片尾预告、加载提示；只记第一次，存 `vars.explore_<key>` | 单测：除电视 4 条外每个 key 都有触发点，内容 ID 都存在 |
+| E9 调试画面 | 秘籍 EZR 用过或三枚纪念章齐、制作者彩蛋开着、没进过 → 开机画面 / 榜单上按 E 进出戏方框；方向键选右下角「？」格子，E 显示格中文字（给 1 枚代币）；不选格子按 E 回开机画面 | 进入、选格子、文字、代币 +1 |
+| E10 | 第一批已有，没动 | — |
+| E14 贴纸机 | `device_type: sticker_machine`，「投币」：先用古斯的代币道具（E13），再用代币存量 `vars.token_bank`；固定顺序吐 8 张（`vars.sticker_n`），机器换 dispense 图 1.2 s；没代币 / 吐完有对应文字 | 无币提示、道具币和存量币各吐一张、dispense 图 |
+| E15 片尾预告 | 「第一章 完」之后保持黑屏，10 秒或按任意键 / 点一下后出一行字 3.5 秒（制作者彩蛋关掉时跳过） | 直接调用 `endTeaser`：按键提前出字、记日志 |
+| E16 加载提示 | JS 包到了以后把 11 条制作者提示和 index.html 原来的 11 条隔条混排（`addCreatorTips`）；开关读 `mistpine_meta_eggs`；看到过记 `localStorage mistpine_tip_seen`，进图后补进探索日志 | 刷新后记上了 |
+| E17 小雾团 | 街机开机画面右下角角标 `ui_arcade_mascot_badge` + 一句；第一次看过后关街机，古斯在后屋说 `gus_remark`（气泡在古斯头上） | 截图看过角标；古斯气泡出现 |
+| 遗留特写叠字 | `inspect_photo_shop_counter` 改用 `cu_photo_shop_pickup_slip`，叠字落在 text_area（「派克照相馆 / 电话 555-0142」，不再垫纸条）；`inspect_backroom_arcade` 正面去掉纸条，关掉后接着弹第二张 `cu_backroom_arcade_back`（特写新字段 `then`），维修贴纸上叠「故障请拨 / 555-0117」 | 两张都截图核对，字在空白框里 |
+| 设置 | 「制作者彩蛋」开关沿用第一批的 `mistpine_meta_eggs`（剧情文档写的 `mistpine_creator_eggs` 没用，以代码为准） | — |
+
+### 待主会话裁决（新格式、ID 对不上、数量）
+1. **三方 ID 对照表在程序里**（`src/game/extras2.ts`），以后谁改 ID 都要同步：
+   - 收音机：关卡 `device_backroom_radio` / `device_photo_shop_radio` ↔ 剧情 `radio_backroom` / `radio_photo_shop`（`RADIO_DEVICE_LINK`）。
+   - 拍摄点：关卡 photo_id、剧情 `ps_*`、美术照片是三套，按地图 / 题材配（`PHOTO_SECRET_LINK`）：后屋荧光 → 箭头 + glow_scrawl；主街橱窗 → 倒影 + window_reflection；格雷家水渍 → 指印 + fog_handprint；学校前院 → 水渍 + stain_figure；**松林人影 → 划痕 + puddle_sky、五金店防盗镜 → 纸飞机 + empty_swing，这两组图文对不上**，要剧情改文字或美术重画，或关卡挪位置。剧情写的地图（主街后巷纸飞机、学校走廊水渍、格雷家二楼窗、照相馆通风口）和关卡放的位置也不完全一致。
+   - 贴纸：剧情 8 张、美术 6 张图；2「打哈欠」、6「红灯」暂用小雾团 sleepy / wink 表情帧（`STICKER_ART`），等美术补两张。
+2. **代币来源**（剧情建议，机制没定）：E13 道具 1 + 三枚纪念章各 1 + 榜首 E10 1 + 拍摄点集齐 2 + E9 格子 1 = 8，正好吐完 8 张（`TOKEN_SOURCES`）。剧情原建议是 7 枚 + 「第 8 枚来自 E9」，我把榜首加了 1 枚凑齐。冲突文字：E9 格子说"它不给你任何东西"，但这里给了代币；古斯代币道具说明"街机厅里没有哪台机器收它"，现在贴纸机收。请剧情改字或总控改来源。
+3. **数据格式**：`photo_secret` 物件类型（属性 `photo_id`、`requires_flag`）、`device_type: radio | sticker_machine`、特写 `then` 字段、`vars` 新键（`explore_*`、`ps_shot_*`、`ps_dev_*`、`dial_<收音机>_<频率>_i`、`radio_freq_*`、`sticker_n`、`token_bank`、`token_from_*`、`arcade_debug_seen` / `_cell`、`gus_mascot_remark`）都没写进 `data_schema.md`（不是我负责的目录）。
+4. **C 层数量**：E9、E10、E15、E16 共 4 处，超过 systems §14.7 的每章 3 处；现在 4 处都受「制作者彩蛋」开关控制，删哪处由总控定（剧情建议 E9 降为 A 层）。
+5. **D9 老电视没做**：关卡没放电视物件、美术没画静帧，`radio_stations.json` 的 `tv` 和探索日志 `tv_*` 4 条暂时触发不到（日志里显示 ？？？）。
+6. 收音机 100.3 的 `cue`（合成器曲子）现在只播一声界面音，没接 `src/audio` 的曲子；暗面"大动静"没区分，暗面里一律算有杂音。
+7. 机箱背面那张特写的标题、正文（「机箱背面」「转到背面，胶合板上贴着一张维修贴纸。」）是程序占位，请剧情替换。
+
+### 测试脚本注意
+- 收音机 / 街机 / 贴纸机可以直接 `S().openRadio(S().world.obj('device_backroom_radio'))`、`S().useStickerMachine(...)`、`S().openArcade()`；`goto` 在格雷家从门口找不到路时直接设 `S().active.x / y`。
+- 从街机特写走 `interact` 时，关掉特写会接着开街机，`advance()` 会按 E 开一局并一直循环，测完要 `closeAll()`。
+
+## 程序会话 · 第二批收尾（2026-12-04 PST，分支 `claude/code-interactions-2`）
+用户批准上一节的待裁决项。合入 `origin/claude/story-interactions-2` b1f60f1（拍摄点文字按 `PHOTO_SECRET_LINK` 和关卡位置重写、代币定 8 枚、矛盾文字改好、E9 改 A 层、机箱背面特写文字、`data_schema.md` 补齐）和 `origin/claude/art-interactions-2` 70c8db1（贴纸图标 `icon_sticker_yawn`、`icon_sticker_redlight`），没有冲突。202 项测试、`npm run build` 通过。
+
+- `STICKER_ART`：2 号 → `icon_sticker_yawn`，6 号 → `icon_sticker_redlight`，8 张都用图标（单测改成"每张都有图标"）。
+- **E9 改 A 层**：`debugRoomReady` 去掉制作者彩蛋开关参数；探索日志的 `creator_keys` 由剧情改成 E10 / E15 / E16 三条，E9 两条开关关掉也列出（单测）。C 层现为 E10、E15、E16。
+- **ID 核对**：剧情没改 `ps_*`、收音机、贴纸、E9 / E14–E17 的键名，代码引用全对得上（单测"每个条目都有触发点""内容 ID 都存在"仍通过）。代币 8 枚和 `TOKEN_SOURCES` 一致；只有 E13 由对白 `give` 道具，其余 7 枚由程序发，不会重复。
+- 实测（生产构建 + testkit）：贴纸机连吐 6 张，贴纸页 2 号「打哈欠」、6 号「红灯」显示新图标；相册里松林那张显示「水洼」+ 新说明 + `puddle_sky` 照片，图文一致。
+- 裁决记录：D9 老电视不做；收音机 100.3 曲子先不接；"界面里写死的键名跟着换绑变"进待办。
+- 小遗留（剧情记的）：`fog_handprint` 画的是车后窗，文字按格雷家客厅墙上水汽写，美术有空可重画。
+
+## 程序会话 · 对白框补头像（2026-12-05 PST，分支 `claude/code-interactions-2`，用户试玩反馈）
+- **原因**：对白框（`DialogueModal`）一直只画色块，从没用过头像图（对话记录 L 里才有图），所以所有对白都"只有色块"，不止以斯拉那句（那句在序章 `dlg_ch1_prologue_enlarger`）。
+- **改法**：头像查找统一成 `portraitKey`（`src/ui/portrait.ts`）：对白节点写的 `portrait`（贴图存在才用）→ `characters.json` → 对白文件 `speakers`；都没有才是色块。对白框、单句 `say`（调查变体 by_char、贴纸机等）、对话记录共用 `applyPortrait`，取第 0 帧。顺手修了 `say` 的名字只查 `characters`、NPC 说话时名字为空的问题。
+- **其他路径**：自言自语是头顶气泡、电话录音和收音机是字幕条 / 面板，本来就不显示头像；它们进对话记录时按说话人查头像（电话里的哈维、古斯有图，`phone_voice`、`radio_host` 等没有图，用色块）。
+- 测试 206 项（新增 `portrait.test.ts`：以斯拉、古斯 / 露丝 / 莉迪亚、节点优先、所有对白和调查变体里的说话人除了本来没图的都有头像）、构建通过；生产构建截图核对以斯拉那句有头像，古斯单句、对话记录里也有。
+
+## 程序会话 · 合入新画风头像（2026-12-05 PST，分支 `claude/code-interactions-2`）
+- 合入 `origin/claude/art-interactions-2` 2075160：13 张头像改成每帧 128×128（manifest 帧宽高已改），无冲突。
+- **没有写死 48 的地方**：头像按 manifest 的 `frame_width` 加载成 spritesheet，对话记录 / 对白框转 data URL 用的是贴图第 0 帧的实际裁切尺寸；队伍栏 `ui_party_portraits` 是另一张 20×20 的图，和对话头像无关，没受影响。
+- **缩放**：新头像是平滑绘画风（不是硬像素），按 GDD §11 #55「新素材平滑缩放、旧素材最近邻」处理：帧宽 ≥ 96 的头像加 `smooth` 类（`image-rendering: auto`），旧的小像素头像仍是最近邻（`portraitSmooth`）。方图铺满方格（对白框 32、记录 16 逻辑像素），不裁头。如果美术 / 总控希望硬像素观感，把 `portraitSmooth` 改成恒 false 即可。
+- 测试 207 项（单测：13 张头像都是 128×128、平滑规则）、构建通过；生产构建截图核对以斯拉序章那句、露丝单句、对话记录两行，头像清楚完整。
+
+## 程序会话 · 第二章机制第一轮（2026-12-09 PST，分支 `claude/code-ch2-95e429`）
+先合入 `origin/claude/code-interactions-2`（**冲突其实有两处**：`docs/handover/art_handover.md` 和 `docs/mechanics/data_schema.md`，都是两边各自追加，按时间顺序保留两边：12-04/§14.x 在前、12-09/§15 在后）。合完 207 项、构建通过。
+
+### 做了什么（按 ch2_mechanics §9）
+- **纯逻辑层** `src/game/ch2/`（不依赖 Phaser，单测全覆盖）：`strain.ts`（头痛增减、阈值、透支、能力锁、自然恢复、休息、汽水、验电器角度）、`emp.ts`（`emp` 属性解析与默认表、目标判定、"对讲机"伪目标、读条、"可以吗？"问话人与 60 s 记忆）、`marlene.ts`（撬、推开）、`party.ts`（层上限、分队面板勾选、force_roster、受上限约束的自动收回、support_spawn、跨图成员）、`objects.ts`（`requires_flag`/`skip_if_flag` 门控、信号灯三态与图、`dark_unplayable`、shared 噪声）、`call_zone.ts`、`scenes.ts`（暗面来电、费恩搜查、放大机、缩微胶片）、`init.ts`（`ch2_init`、`ensure_item`、`ensure_clue`）、`tuning.ts`。
+- **接进 GameScene（实机验证过）**：
+  - 雷恩 R：瞄准（方向键轮换目标，对讲机伪目标永远在最后）→ 确认对白 → 读条（大型 2 s，取消 / 被抓 / 透支只取消）→ 效果先生效再结算头痛与冷却 → 可能透支（暗面 96 px、蹲 4 s 可切走、设 70、能力锁 10 s）。效果：灯开关、坏灯闪、收音机大声、对讲机静音 20 s、电子门解锁、`power_on`（含 `circuit`、`opens_gate`）、`repair_to`（红光点）、`overbright`（放大机）。
+  - 头痛：自然恢复（3 s 延迟，现实 1.5 / 暗面 0.5，过场不恢复）、重度移速 48 不能跑、轻度起暗面 8 格内收音机每 3 s 尖叫 64 px；检查点回滚随存档还原 `strain`、`ability_lock`。
+  - 雷恩窥视任意位置（+6/s、6 s / 3 s、到 100 立即透支、`peek_blocked` 触发区）；其他角色仍需 4 格内红光点，`spent` 不算起点。
+  - 休息：`rest` / `rest_spot` 物件按住 E（`rate_mul`，红灯写 1.5）；暗面安全区里没有可交互对象时按住 E 0.5 s。方向键 / Esc / 头痛归零结束。
+  - 汽水：Z（和"特写放大"同键，见待裁决 3）或背包"使用"；1 s、−30、不同层 / 头痛 0 / 透支中拒绝。
+  - 验电器 HUD：`flag_ch2_electroscope_built` 后，左上队伍栏下方；雷恩当前角色全尺寸，否则 ≥ 30 显示小版；50/80 刻度、抖动、瞄准时预览指针（≥ 100 变红 + 小闪电）、锁定变灰 + 倒计时环。
+  - 玛琳：`door_pry` 按住 E（`pry_s`、标记倍率、完成瞬间 `noise_radius`、`on_pry`）；R 推开（20 px、CHASE / SCRIPTED_CHASE、`shovable: false` 无效、击退 24 px + 僵直 2 s、普通追逐转 RETREAT、剧本追逐继续追、32 px、冷却 20 s、没目标不进冷却）；暗面第一次推开设 `flag_ch2_dark_shove_done`。`shoveMonster(id, true)` 给脚本推开用（不吃冷却）。
+  - 队伍：花名册最多 5、键 1–5、固定顺序；去暗面超员弹分队面板（当前角色固定，没勾的人"留守"）、暗面满 4 人拒绝；`force_roster` 锁面板；自动收回不超暗面上限；换图 `support_spawn`；`member.map` / `switchable: false` 头像灰 + `grey_text`。`flag_marlene_joined` → 自动入队并给 `item_crowbar_marlene`（`hidden_in_ui`，背包不显示）。
+  - 对讲机技能指令：留守 / 待命且在现实层的菲利克斯"打 <radio_label>"（8 格内 `radio_ok` 的目标、必中、耗 1 颗石子）；琼"调频"（通用接口）。
+  - shared 噪声：现实层石子 / 指令命中 `sync: shared` 的 `noise_target`，暗面同位置 80 px。
+  - `gate_river_signal`：`emp` 带 `repair_to` 的红光点被点亮 → 自动穿越（不弹分队面板）→ 过完后释放推迟的透支（`kneel_after_cross`）→ 3 s 后 `spent`；`spent` 等同 closed。
+  - d20：`bonus_vars`（计上限）、`penalties`（不计上限）；雷恩 ≥ 80 在场的场景惩罚和她自己出面的 −2 合并成一次。
+  - 新 effect：`set_strain`、`ensure_item`、`ensure_clue`、`force_active`、`force_roster`、`ch2_init`、`relocate_member`，另加程序用的 `set_member`、`join_roster`。
+  - 物件 `requires_flag` / `skip_if_flag`：对所有物件生效（`exit`、`photo_spot`、`photo_secret`、`monster`、`trigger` 保留第一章原语义）。
+- **数据注册**：`tuning.json`（party 5 / layer_cap、strain 补充、emp、crowbar_extra、call、booth_dark、fenn_search、enlarger、microfilm、shared_noise）、`abilities.json`、`characters.json`（`char_wren.playable_from`、新 `char_marlene`）、`items.json`（7 个新道具）、`flags.json`（§8 全部 flag / 变量）。
+- **单测**：`src/tests/ch2_logic.test.ts` 33 项（§9.7 的 1–3、5–12、13、14–21、23–26 的逻辑部分）。共 240 项、构建通过。实机（`?debug&testkit` + 测试小镇）验证过：干扰灯、对讲机伪目标、透支→70→锁、窥视、汽水、分队面板、推开、验电器显示，无控制台错误。
+
+### 没做完（下一轮）
+1. **`call_zone` 运行时**：状态机和单测有了（`CallZoneRun`），还没在 GameScene 里挂"进区开始、应答判定（E / 对话 / 对讲机）、+2.5/s、结束 / 应答 effect"。要等河湾桥地图。
+2. **暗面电话亭来电运行时**：`DarkBoothCall` 有了，没接 `phone_incoming` 数据和电话亭交互。
+3. **现实潜行（费恩）运行时**：`FennSearch` 有了，没接随行 NPC 走位、头顶"！"、握手 QTE 的按键、`check_fenn` 触发。
+4. **缩微胶片 `MicrofilmModal` 界面**：`MicrofilmReader` 有了，弹窗 UI 和 `microfilm.json` 没做。
+5. **头痛的画面表现**：边缘雪花、画面抖动、耳鸣、手柄震动、静电竖发覆盖层都没做（只有验电器和透支时的镜头抖一下）。
+6. 信号灯 `broken / flicker / lit` 的状态图选择（`signalArt` 已写，没接到精灵；等美术出图）；`peek_ghost` 现在用灰色椭圆占位。
+7. `consent_warn` 只取对白的 `warn_line`，没有时用占位句；确认对白用的是选项菜单（`ListMenu`），不是对白框。
+8. 汽水 / 休息 / 撬 / 推的动作帧没接（等美术）；玛琳 `body: adult` 的碰撞用 manifest 的 body。
+9. 第 4 段"撬开第一块木板后强制教学"的导演脚本、5.4 追逐脚本、各段头痛基线的调用点——都由数据里的 effect 驱动，导演里还没写对应段落。
+10. §9.7 第 22 条（存档往返）只靠 `MemberSave` 可选字段保证，没单独写往返单测；第 29 条数据校验（`call_zone` 只能在河湾桥等）函数有了，没接进 `validateData`。
+
+### 给关卡 / 剧情的接口说明
+**物件属性**（Tiled 自定义属性；JSON 写成字符串，同 `on_interact`）
+| 属性 | 用在 | 例子 / 说明 |
+|---|---|---|
+| `emp` | 任何对象 | `{"class":"large","effect":"power_on","to_state":"lit","requires_flags_all":["flag_soda_box_open","flag_soda_transformer_fixed"],"consent":"dlg_ch2_wren_consent_soda","consent_decline":true,"invalid_bark":"没有电，点不亮"}`。没写 `emp` 时按 ch2 §1.1 默认表（`lamp`、`lamp_faulty`、`door_electronic`、`device` 的 radio / tv / fusebox / generator / neon_sign / enlarger）；`gate` 必须写 `emp` 才能被干扰。其他字段：`requires_flag`、`requires_state`、`ignore_lock`、`strain_override`、`collapse_mode`（`quiet` / `kneel_after_cross`）、`channel_s` |
+| `on_emp` | 被干扰的对象 | 生效后执行的 effects，如 `[{"type":"set_object_state","object":"gate_main_street_soda","state":"open"},{"type":"set_flag","flag":"flag_soda_sign_fixed"}]` |
+| `opens_gate` | `power_on` 的设备 | 点亮时顺带把这个红光点设为 open（汽水招牌可以用它代替 `on_emp`） |
+| `auto_cross` | `gate` | 被干扰点亮后自动穿越。带 `emp.collapse_mode: kneel_after_cross` 的也会自动穿越 |
+| `on_cross` | `gate_river_signal` | 自动穿越结束后执行的 effects（如 `flag_ch2_bridge_revealed`、`flag_gate_river_signal_open`） |
+| `door_pry` 的 `variant`、`pry_s`、`noise_radius`、`sync`、`on_pry`、`text` | `door_pry` | `text` 是非玛琳调查时的文字，缺省"撬不开。也许玛琳有办法。" |
+| `rate_mul` | `rest` / `rest_spot` | 暗房行军床写 1.5 |
+| `device_type: enlarger` + `state: lamp_dead` | 放大机 | 状态 `lamp_dead → lamp_weak → lamp_burnt`，`loaded` 进存档；装底片 = 带 `item_negative_registered` 按 E |
+| `peek_ghost`：`follow`、`seen_flag`（缺省 `flag_ch2_follower_seen`）、`on_seen` | 追踪叠影 | |
+| `radio_ok`、`radio_label`、`on_hit` | `noise_target` / `lamp_faulty` / `switch` | 对讲机"叫菲利克斯：打 <radio_label>" |
+| `shovable: false` | `monster` | 不能被推开（桥叠影） |
+| `requires_flag` / `skip_if_flag` | 任何对象 | 见上 |
+| 地图属性 `support_spawn`、`dark_unplayable` | 地图 | |
+| 触发区 `peek_blocked` | 触发区 | |
+
+**effect 补充**：`{"type":"set_member","char":"char_wren","switchable":false,"grey_text":"雷恩在暗房休息"}`（第 2 段）；`{"type":"join_roster","char":"char_wren"}`（第 1 段末入队）；`{"type":"set_member","char":"char_wren","switchable":true}` 恢复。
+
+**确认对白**（剧情，`src/data/dialogue/ch2/`）：程序读 `dialogues[consent]` 的第一个节点：`by_speaker`（每个问话人一句）、`warn_line`（同结构，预计 ≥ 100 时放在问话前）、`choices[].text` 与 `action: "cast" | "cancel"`。没有数据时用占位句。
+
+**剧情需要登记的线索**：`clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar`、`clue_dark_booth_call`、`clue_fenn_card`、`clue_1982_accident`（`clues.json` 文本归剧情，程序没加占位条目）。`ensure_clue` 的 `variant` 是一个 flag 名，补线索时设上它，`clues.json` 的 `variants` 用这个 flag 写保底文本（如 `flag_ch2_default`）。
+
+### 待主会话裁决（都已按推荐先实现）
+1. **范围内没有电器时按 R**：文档 §1.1 一处写"不进入瞄准"，一处写"对讲机伪目标在没有别的目标时是默认项"。现在：进入瞄准、只有对讲机一项，同时头顶气泡"附近没有电器"（或最近的 `invalid_bark`）。取消不耗头痛、不进冷却。推荐保持。
+2. **能力锁期间**：`ignore_lock: true` 的目标仍可瞄准，其余目标和对讲机都不列；窥视仍被锁。
+3. **汽水快捷键 Z**：默认键不允许重复（已有单测），Z 已是"特写放大"（只在特写弹窗里用），所以汽水直接读同一个按键动作，不另设 `quick_item` 绑定；换绑"特写放大"会一起改。手柄 LB 长按没做（LB 是换上一个人）。推荐：手柄另定键位。
+4. **确认对白用选项菜单**（标题是问话、选项"……可以。/ 等一下。"），不走对白框；对白记录里记一行。要做成完整对白框需要剧情给的格式落进 DialogueRunner。
+5. **推开教学的 flag**：任何时候在暗面第一次推开都设 `flag_ch2_dark_shove_done`（不要求在教学段）。
+6. **跟随者被分队面板留下**时设为"待命"，可用对讲机"回来"/技能指令。

@@ -289,12 +289,205 @@
     "desc": "两张必需的照片都冲洗出来了",
     "owner": "code"
   },
-  "flag_garage_safelight_wrapped": {"desc": "P2：车库安全灯包上了红玻璃纸", "owner": "code"},
-  "flag_lamp_gray_safelight_fitted": {"desc": "P2：安全灯装好了 requires_item（程序通用名，和上一条同时设）", "owner": "code"},
-  "flag_contact_sheet_developed": {"desc": "P2：以斯拉的相纸冲出来了", "owner": "code"},
-  "flag_knows_soda_spot": {"desc": "P3：知道汽水招牌下有第四块灰斑（推论或调频回声）", "owner": "code"},
-  "flag_breaker_repaired": {"desc": "P5：小屋电闸修好了", "owner": "code"},
-  "flag_floodlight_used": {"desc": "P5：叫琼开过一次探照灯", "owner": "code"},
-  "flag_called_crossed_out": { "desc": "D2：拨通过格雷家清单上划掉的 555-0188", "owner": "code" },
-  "flag_booth_call_done": { "desc": "D8：接过电话亭来电（不可重播）", "owner": "code" }
+  "flag_garage_safelight_wrapped": {
+    "desc": "P2：车库安全灯包上了红玻璃纸",
+    "owner": "code"
+  },
+  "flag_lamp_gray_safelight_fitted": {
+    "desc": "P2：安全灯装好了 requires_item（程序通用名，和上一条同时设）",
+    "owner": "code"
+  },
+  "flag_contact_sheet_developed": {
+    "desc": "P2：以斯拉的相纸冲出来了",
+    "owner": "code"
+  },
+  "flag_knows_soda_spot": {
+    "desc": "P3：知道汽水招牌下有第四块灰斑（推论或调频回声）",
+    "owner": "code"
+  },
+  "flag_breaker_repaired": {
+    "desc": "P5：小屋电闸修好了",
+    "owner": "code"
+  },
+  "flag_floodlight_used": {
+    "desc": "P5：叫琼开过一次探照灯",
+    "owner": "code"
+  },
+  "flag_called_crossed_out": {
+    "desc": "D2：拨通过格雷家清单上划掉的 555-0188",
+    "owner": "code"
+  },
+  "flag_booth_call_done": {
+    "desc": "D8：接过电话亭来电（不可重播）",
+    "owner": "code"
+  },
+  "flag_ch2_start": {
+    "desc": "第二章开始",
+    "owner": "mechanics"
+  },
+  "flag_ch2_electroscope_built": {
+    "desc": "琼做出验电器：显示头痛 HUD",
+    "owner": "mechanics"
+  },
+  "flag_ch2_wren_terms": {
+    "desc": "雷恩的约定生效：关键干扰前要问",
+    "owner": "mechanics"
+  },
+  "flag_ch2_dark_shove_done": {
+    "desc": "玛琳推开教学完成",
+    "owner": "mechanics"
+  },
+  "flag_ch2_bridge_chase": {
+    "desc": "5.4 追逐开始：信号灯可以点亮",
+    "owner": "mechanics"
+  },
+  "flag_ch2_follower_seen": {
+    "desc": "雷恩窥视看见追踪叠影",
+    "owner": "mechanics"
+  },
+  "flag_negative_burned": {
+    "desc": "底片烧白",
+    "owner": "mechanics"
+  },
+  "flag_afterimage_follower_gone": {
+    "desc": "追踪叠影散开",
+    "owner": "mechanics"
+  },
+  "flag_has_daniel_plates": {
+    "desc": "拿到丹尼尔的底版",
+    "owner": "mechanics"
+  },
+  "flag_check_marlene_pass": {
+    "desc": "check_marlene 成功",
+    "owner": "mechanics"
+  },
+  "flag_marlene_reluctant": {
+    "desc": "check_marlene 失败：玛琳勉强答应",
+    "owner": "mechanics"
+  },
+  "flag_marlene_joined": {
+    "desc": "玛琳入队",
+    "owner": "mechanics"
+  },
+  "flag_check_fenn_pass": {
+    "desc": "check_fenn 成功",
+    "owner": "mechanics"
+  },
+  "flag_check_fenn_fail": {
+    "desc": "check_fenn 失败",
+    "owner": "mechanics"
+  },
+  "flag_fenn_saw_fingers": {
+    "desc": "费恩看到西奥的手指",
+    "owner": "mechanics"
+  },
+  "flag_ch2_gus_blocks_door": {
+    "desc": "古斯挡在门口（check_fenn +1）",
+    "owner": "mechanics"
+  },
+  "flag_ch2_bridge_responded": {
+    "desc": "合唱时应答了",
+    "owner": "mechanics"
+  },
+  "flag_river_chorus_started": {
+    "desc": "合唱开始",
+    "owner": "mechanics"
+  },
+  "flag_soda_box_open": {
+    "desc": "汽水配电箱撬开",
+    "owner": "mechanics"
+  },
+  "flag_soda_transformer_fixed": {
+    "desc": "汽水变压器修好",
+    "owner": "mechanics"
+  },
+  "flag_soda_sign_fixed": {
+    "desc": "汽水招牌点亮",
+    "owner": "mechanics"
+  },
+  "flag_ch2_gate_soda_open": {
+    "desc": "汽水红光点 open",
+    "owner": "mechanics"
+  },
+  "flag_ch2_tuesday_clock": {
+    "desc": "A 线：周二早上八点",
+    "owner": "mechanics"
+  },
+  "flag_ch2_booth_call": {
+    "desc": "接到暗面电话亭来电",
+    "owner": "mechanics"
+  },
+  "flag_ch2_enlarger_fixed": {
+    "desc": "放大机灯座修好",
+    "owner": "mechanics"
+  },
+  "flag_ch2_bridge_revealed": {
+    "desc": "信号灯点亮、桥揭晓",
+    "owner": "mechanics"
+  },
+  "flag_gate_river_signal_open": {
+    "desc": "gate_river_signal 点亮",
+    "owner": "mechanics"
+  },
+  "flag_wren_pulled_to_seat": {
+    "desc": "握手失败：雷恩坐下",
+    "owner": "mechanics"
+  },
+  "flag_ch2_sheriff_met": {
+    "desc": "A 线：见过警长",
+    "owner": "mechanics"
+  },
+  "flag_ch2_sheriff_cold": {
+    "desc": "B 线：警长冷淡",
+    "owner": "mechanics"
+  },
+  "flag_ch2_bridge_lead": {
+    "desc": "拿到河湾桥的线索",
+    "owner": "mechanics"
+  },
+  "flag_ch2_default": {
+    "desc": "保底线索的变体文本（ensure_clue variant）",
+    "owner": "mechanics"
+  },
+  "flag_ch2_wren_held_by_char_theo": {
+    "desc": "握手 QTE：握住雷恩的人",
+    "owner": "mechanics"
+  },
+  "flag_ch2_wren_held_by_char_june": {
+    "desc": "握手 QTE：握住雷恩的人",
+    "owner": "mechanics"
+  },
+  "flag_ch2_wren_held_by_char_felix": {
+    "desc": "握手 QTE：握住雷恩的人",
+    "owner": "mechanics"
+  },
+  "flag_ch2_wren_held_by_char_marlene": {
+    "desc": "握手 QTE：握住雷恩的人",
+    "owner": "mechanics"
+  },
+  "var_ch2_wren_collapses": {
+    "desc": "雷恩透支次数",
+    "owner": "mechanics",
+    "type": "int"
+  },
+  "var_ch2_consent_declined": {
+    "desc": "确认对白选\"等一下\"次数",
+    "owner": "mechanics",
+    "type": "int"
+  },
+  "var_bridge_responses": {
+    "desc": "合唱应答次数",
+    "owner": "mechanics",
+    "type": "int"
+  },
+  "var_ch2_fenn_exposed": {
+    "desc": "费恩搜查暴露人数",
+    "owner": "mechanics",
+    "type": "int"
+  },
+  "var_ch2_cover_minutes": {
+    "desc": "警长掩护分钟数（A 90 / B 30）",
+    "owner": "mechanics",
+    "type": "int"
+  }
 }
