@@ -60,7 +60,8 @@ describe('互动提示设置', () => {
 });
 
 describe('第一章分级数据', () => {
-  const inspects = DATA.map_entries.filter((e) => e.folder.startsWith('ch1')).flatMap((e) => parseTiledMap(e.raw, e.id).objects.filter((o) => o.type === 'inspect'));
+  const inspects = DATA.map_entries.filter((e) => e.folder.startsWith('ch1')).flatMap((e) => parseTiledMap(e.raw, e.id).objects.filter((o) => o.type === 'inspect' && !String(o.props.requires_flag ?? '').startsWith('flag_ch2')));
+  // 第二章在复用图里新增的调查点都带 requires_flag: flag_ch2_*，不算第一章的 42 个
   it('42 个调查点都有 tier，数量和方案 §2.4 一致（K16 / O22 / G2 / H2；#26 警长文件夹是目标步骤对象，升为 K → K17 / O21）', () => {
     const n: Record<string, number> = {};
     for (const o of inspects) n[String(o.props.tier)] = (n[String(o.props.tier)] ?? 0) + 1;
