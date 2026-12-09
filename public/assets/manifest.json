@@ -14416,6 +14416,45 @@
     "w": 40,
     "h": 24
    }
+  },
+  {
+   "key": "bg_map_police_station_real",
+   "type": "image",
+   "file": "backgrounds/map_police_station_real.png",
+   "width": 1792,
+   "height": 1024,
+   "layer": "real",
+   "display": {
+    "w": 448,
+    "h": 256
+   },
+   "note": "第二章室内图，仅现实层（dark_unplayable：不出暗面背景，程序加滤镜）。img-gen 以关卡布局色块图图生图，裁掉外圈后缩放到格数×64。物件位置与关卡布局基本对应，出口门在底边中央，偏差见 art_handover。警局 28×16。"
+  },
+  {
+   "key": "bg_map_library_real",
+   "type": "image",
+   "file": "backgrounds/map_library_real.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "real",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "note": "第二章室内图，仅现实层（dark_unplayable：不出暗面背景，程序加滤镜）。img-gen 以关卡布局色块图图生图，裁掉外圈后缩放到格数×64。物件位置与关卡布局基本对应，出口门在底边中央，偏差见 art_handover。图书馆 20×12。"
+  },
+  {
+   "key": "bg_map_photo_darkroom_real",
+   "type": "image",
+   "file": "backgrounds/map_photo_darkroom_real.png",
+   "width": 768,
+   "height": 512,
+   "layer": "real",
+   "display": {
+    "w": 192,
+    "h": 128
+   },
+   "note": "第二章室内图，仅现实层（dark_unplayable：不出暗面背景，程序加滤镜）。img-gen 以关卡布局色块图图生图，裁掉外圈后缩放到格数×64。物件位置与关卡布局基本对应，出口门在底边中央，偏差见 art_handover。暗房 12×8，红色安全灯。"
   }
  ],
  "named_frames": {
