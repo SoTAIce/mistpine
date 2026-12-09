@@ -1,0 +1,93 @@
+// 第二章整合：字段对齐的纯逻辑（状态图映射、NPC 换对白、text_ch2、时段、tier_if、保底线索文字）
+import { describe, expect, it } from 'vitest';
+import { DATA } from '../data';
+import { GameState } from '../core/state';
+import { ch2Decor, envDecor } from '../game/ch2/decor';
+import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
+import { ch2InspectText, ch2Text, ch2TimeOfDay, objectPresent } from '../game/ch2/objects';
+import { ensureClue } from '../game/ch2/init';
+import { tierOf } from '../game/inspect_hint';
+
+const has = (...fs: string[]) => (f: string) => fs.includes(f);
+const tex = () => true;
+
+describe('第二章物件状态图', () => {
+  const base = { type: 'gate', present: true, dark: false, hasFlag: has(), hasTex: tex };
+  it('信号灯：broken / spent 用 broken，open 用 lit，暗面读条中 flicker，暗面优先 _dark', () => {
+    expect(ch2Decor({ ...base, id: 'gate_river_signal', state: 'broken' })?.key).toBe('st_gate_river_signal_broken');
+    expect(ch2Decor({ ...base, id: 'gate_river_signal', state: 'spent' })?.key).toBe('st_gate_river_signal_broken');
+    expect(ch2Decor({ ...base, id: 'gate_river_signal', state: 'open', dark: true })?.key).toBe('st_gate_river_signal_lit_dark');
+    expect(ch2Decor({ ...base, id: 'gate_river_signal', state: 'broken', dark: true, transition: 'powering' })?.key).toBe('st_gate_river_signal_flicker_dark');
+  });
+  it('路障：第二章在场 present，车撤走后 gone；第一章不画', () => {
+    const v = { ...base, id: 'blocker_main_van_a', type: 'prop', state: undefined };
+    expect(ch2Decor({ ...v, hasFlag: has() })).toBeNull();
+    expect(ch2Decor({ ...v, hasFlag: has('flag_ch2_start') })).toMatchObject({ key: 'st_main_street_roadblock_present', anchor: 'tl', at: [1.5, 16] });
+    expect(ch2Decor({ ...v, present: false, hasFlag: has('flag_ch2_start') })?.key).toBe('st_main_street_roadblock_gone');
+    expect(ch2Decor({ ...v, id: 'blocker_main_van_b', hasFlag: has('flag_ch2_start') })).toBeNull();
+  });
+  it('汽水招牌只在 open 后盖图；桥上大团只在暗面；晾挂底片三张', () => {
+    expect(ch2Decor({ ...base, id: 'gate_main_street_soda', state: 'unstable' })).toBeNull();
+    expect(ch2Decor({ ...base, id: 'gate_main_street_soda', state: 'open', dark: true })?.key).toBe('st_gate_main_street_soda_open_dark');
+    expect(ch2Decor({ ...base, id: 'monster_bridge_mass', type: 'prop', state: 'rest' })).toBeNull();
+    expect(ch2Decor({ ...base, id: 'monster_bridge_mass', type: 'prop', state: 'turning', dark: true })?.anim).toBe('monster_bridge_mass_turn');
+    expect(envDecor('env_hanging_film', tex).map((d) => d.tx)).toEqual([20, 22, 24]);
+  });
+});
+
+describe('第二章字段', () => {
+  it('普通触发区的 requires_flag 也是存在门控（出口、检查点保留第一章语义）', () => {
+    expect(objectPresent('trigger', { requires_flag: 'flag_ch2_start' }, has())).toBe(false);
+    expect(objectPresent('blocker', { skip_if_flag: 'flag_ch2_start' }, has('flag_ch2_start'))).toBe(false);
+    expect(objectPresent('exit', { requires_flag: 'flag_x' }, has())).toBe(true);
+  });
+  it('text_ch2 / text_ch2_fixed；剧情调查文字：专属句、翻页、看过之后', () => {
+    const p = { text: 'a', text_ch2: 'b', text_ch2_fixed: 'c' };
+    expect(ch2Text(p, has())).toBe('a');
+    expect(ch2Text(p, has('flag_ch2_start'))).toBe('b');
+    expect(ch2Text(p, has('flag_ch2_start', 'flag_ch2_gate_soda_open'))).toBe('c');
+    const e = { text: 't', text_after: 'after', char_lines: { char_june: 'j' } };
+    expect(ch2InspectText(e, 0, 'char_june')).toBe('j');
+    expect(ch2InspectText(e, 0, 'char_theo')).toBe('t');
+    expect(ch2InspectText(e, 1, 'char_june')).toBe('after');
+    expect(ch2InspectText({ pages: ['1', '2'] }, 3, 'char_theo')).toBe('2');
+  });
+  it('时段：第二章 time_of_day_ch2，第 4 段 _seg4', () => {
+    const mp = { time_of_day: 'morning', time_of_day_ch2: 'noon', time_of_day_ch2_seg4: 'afternoon' };
+    expect(ch2TimeOfDay(mp, has())).toBe('morning');
+    expect(ch2TimeOfDay(mp, has('flag_ch2_start'))).toBe('noon');
+    expect(ch2TimeOfDay(mp, has('flag_ch2_start', 'flag_ch2_gate_soda_open'))).toBe('afternoon');
+    expect(ch2TimeOfDay(mp, has('flag_ch2_start', 'flag_ch2_gate_soda_open', 'flag_dark_main_street_done'))).toBe('noon');
+  });
+  it('tier_if：所列目标进行中时按 K', () => {
+    const p = { tier: 'play', tier_if: 'obj_ch2_bridge_lead,obj_ch2_call_dad' };
+    expect(tierOf(p)).toBe('play');
+    expect(tierOf(p, ['obj_ch2_call_dad'])).toBe('key');
+  });
+  it('NPC 按 flag 换第二章对白：哈维第 3 段照片 → 第 8 段底片 → 烧完后柜子（透支过先播变体一次）', () => {
+    const ctx = (flags: string[], v = 0, seen: string[] = []) => ({ hasFlag: has(...flags), getVar: () => v, seen: (d: string) => seen.includes(d), canStart: () => true });
+    expect(ch2NpcDialogue('npc_harvey_pike', ctx([]))).toBeNull();
+    expect(ch2NpcDialogue('npc_harvey_pike', ctx(['flag_ch2_start']))).toBe('dlg_ch2_pike_photo');
+    expect(ch2NpcDialogue('npc_harvey_pike', ctx(['flag_ch2_start', 'flag_ch2_follower_seen']))).toBe('dlg_ch2_pike_negative');
+    expect(ch2NpcDialogue('npc_harvey_pike', ctx(['flag_negative_burned'], 2))).toBe('dlg_ch2_pike_collapse_variant');
+    expect(ch2NpcDialogue('npc_harvey_pike', ctx(['flag_negative_burned'], 2, ['dlg_ch2_pike_collapse_variant']))).toBe('dlg_ch2_pike_cabinet');
+    expect(ch2NpcDialogue('npc_marlene', ctx(['flag_ch2_start', 'flag_marlene_joined']))).toBeNull();
+  });
+  it('NPC 表里的对白都存在', () => {
+    for (const id of ['dlg_ch2_pike_photo', 'dlg_ch2_pike_negative', 'dlg_ch2_pike_cabinet', 'dlg_ch2_pike_collapse_variant', 'dlg_ch2_hardware_marlene', 'dlg_ch2_hardware_return_pass', 'dlg_ch2_hardware_return_fail', 'dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard']) expect(DATA.dialogues[id], id).toBeTruthy();
+  });
+  it('保底补发的线索卡显示 ch2_ensure.json 的文字；本来就有的不改', () => {
+    const st = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives, ensure: DATA.ch2_ensure });
+    expect(ensureClue(st, 'clue_red_bulbs')).toBe(true);
+    expect(st.clueDetail('clue_red_bulbs').detail).toBe(DATA.ch2_ensure.clue_red_bulbs.detail);
+    const st2 = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives, ensure: DATA.ch2_ensure });
+    st2.giveClue('clue_red_bulbs');
+    expect(ensureClue(st2, 'clue_red_bulbs')).toBe(false);
+    expect(st2.clueDetail('clue_red_bulbs').detail).not.toBe(DATA.ch2_ensure.clue_red_bulbs.detail);
+  });
+  it('缩微胶片：12 帧，f04、f09 带线索', () => {
+    const fr = DATA.microfilm.reel_1982.frames;
+    expect(fr.length).toBe(12);
+    expect(fr.filter((f) => f.clue).map((f) => f.id)).toEqual(['f04', 'f09']);
+  });
+});

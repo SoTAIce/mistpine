@@ -66,3 +66,18 @@ export function ch2TimeOfDay(mapProps: Record<string, unknown>, hasFlag: (f: str
   if (mapProps.time_of_day_ch2_seg4 && hasFlag('flag_ch2_gate_soda_open') && !hasFlag('flag_dark_main_street_done')) return String(mapProps.time_of_day_ch2_seg4);
   return mapProps.time_of_day_ch2 ? String(mapProps.time_of_day_ch2) : base;
 }
+
+/** 剧情 ch2_inspect_text.json 的一条（剧情 ch2_handover §1） */
+export interface Ch2InspectText { text?: string; text_after?: string; pages?: string[]; char_lines?: Record<string, string>; text_occupied?: string }
+
+/**
+ * 第二章调查文字：第一次看且有本角色专属句 → char_lines；翻页类 → 第 prev 页；看过之后有 text_after → text_after；否则 text。
+ * occupied：物件处于"被占用"状态（椅子上坐着人）时用 text_occupied。
+ */
+export function ch2InspectText(e: Ch2InspectText, prev: number, charId: string, occupied = false): string | undefined {
+  if (occupied && e.text_occupied) return e.text_occupied;
+  if (prev === 0 && e.char_lines?.[charId]) return e.char_lines[charId];
+  if (e.pages?.length) return e.pages[prev % e.pages.length];
+  if (prev > 0 && e.text_after) return e.text_after;
+  return e.text;
+}

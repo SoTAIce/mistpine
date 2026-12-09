@@ -15,7 +15,7 @@ import { ch2Init, ensureClue, ensureItem } from '../game/ch2/init';
 
 const TS = DATA.tuning.strain as unknown as S.StrainTuning;
 const EMP = DATA.abilities.ability_emp as unknown as { strain_cost: { small: number; large: number }; marked_discount: number };
-const newState = () => new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
+const newState = () => new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives, ensure: DATA.ch2_ensure });
 
 describe('ch2 §9.7-1 头痛增量', () => {
   it('小型 20 / 大型 35，标记 10 / 25，override 覆盖', () => {

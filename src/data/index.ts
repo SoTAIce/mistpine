@@ -22,6 +22,9 @@ import inspectVariantsJson from './inspect_variants.json';
 import recapJson from './recap.json';
 import barksJson from './barks.json';
 import phoneJson from './phone_numbers.json';
+import ch2EnsureJson from './ch2_ensure.json';
+import ch2InspectTextJson from './ch2_inspect_text.json';
+import microfilmJson from './microfilm.json';
 import { parsePhoneBook } from '../game/phone';
 import { TIERS, tierIfIds, type BarkDef } from '../game/inspect_hint';
 import type { InspectVariant } from '../story/inspect_variants';
@@ -117,6 +120,12 @@ export const DATA = {
   barks: strip<BarkDef>(barksJson),
   /** 电话亭号码簿（GDD #64 D2、D8） */
   phone: parsePhoneBook(phoneJson as Record<string, unknown>),
+  /** 第二章：ensure_clue 保底文字（剧情 ch2_ensure.json，主会话裁决直接读这个文件） */
+  ch2_ensure: strip<{ when?: string; detail: string }>(ch2EnsureJson),
+  /** 第二章调查点文字（剧情 ch2_inspect_text.json），以物件 ID 为键 */
+  ch2_inspect_text: strip<import('../game/ch2/objects').Ch2InspectText>(ch2InspectTextJson),
+  /** 缩微胶片卷（ch2_mechanics §9.3） */
+  microfilm: strip<{ frames: { id: string; image?: string; text: string; clue?: string | null }[] }>(microfilmJson),
   dialogues,
   speakers,
   maps,

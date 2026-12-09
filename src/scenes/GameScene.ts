@@ -59,10 +59,11 @@ import type { StrainTuning } from '../game/ch2/strain';
 import * as E from '../game/ch2/emp';
 import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../game/ch2/marlene';
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
-import { ch2Text, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
+import { ch2InspectText, ch2Text, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { enlargerEmpReady, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
+import { ensureClue } from '../game/ch2/init';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
 import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
@@ -213,7 +214,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   // ═════════════════════════════ 启动 ═════════════════════════════
   create(): void {
     LayerTransition.register(this.game);
-    this.state = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
+    this.state = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives, ensure: DATA.ch2_ensure });
     this.state.host = this;
     // 按键换绑：存档里的改动合到默认绑定上（未知键名丢掉）
     const binds = mergeBinds(DATA.bindings.keyboard, readSavedBinds(), (n) => n in Phaser.Input.Keyboard.KeyCodes);
@@ -254,6 +255,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     ev.on('flag', (e) => {
       this.debug.dirty(); this.director.onFlag(e.id, e.value);
       // 第二章：玛琳入队（§2）；requires_flag / skip_if_flag 门控的物件刷新显示
+      // ch2_ensure.json 的 when：这个 flag 设上时补发线索（第一章跳过可选内容的玩家）
+      if (e.value) for (const [cid, en] of Object.entries(DATA.ch2_ensure)) if (en.when === e.id && ensureClue(this.state, cid)) this.hud.toast('线索板上多了一张卡');
       if (e.id === 'flag_marlene_joined' && e.value) { this.state.giveItem('item_crowbar_marlene'); this.state.applyEffect({ type: 'join_roster', char: 'char_marlene' }); }
       // open_when_flag（汽水招牌）跟着 flag 变 open；状态图（路障、招牌、椅子）跟着 flag 换，所以全部刷新
       if (this.world) { this.world.applyFlagStates(this.viewLayer); for (const o of this.world.objects.values()) this.world.refreshSprite(o, this.viewLayer); }
@@ -1495,7 +1498,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         // D2 / D8 电话亭：在响就接来电，否则弹拨号盘
         if (p.game === 'phone') { if (!o.s.done) w.setObj(o.def.id, { done: true }); if (String(o.s.state ?? '').startsWith('ring')) this.answerIncoming(o); else this.openDial(); break; }
             const variant = DATA.inspect_variants[o.def.id];
-        const base = ch2Text(p, (f) => this.state.hasFlag(f));
+        // 第二章调查点：剧情 ch2_inspect_text.json 优先（专属句 / 翻页 / 看过之后），否则地图 text_ch2 / text
+        const ct = DATA.ch2_inspect_text[o.def.id];
+        const base = (ct && ch2InspectText(ct, prev, a.id, o.s.state === 'occupied')) || ch2Text(p, (f) => this.state.hasFlag(f));
         const text = pickInspectText(base, variant, prev, a.id);
         // D5 翻页 / 开合：物件换状态（有 st_<id>_<状态> 图就显示）
         const act = inspectAction(p);

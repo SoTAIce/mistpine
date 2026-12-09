@@ -36,6 +36,8 @@ export interface StateDefs {
   items: Record<string, ItemDef>;
   clues: Record<string, ClueDef>;
   objectives: Record<string, ObjectiveDef>;
+  /** 第二章 ensure_clue 的保底文字（ch2_ensure.json）：补发的线索卡显示这里的 detail */
+  ensure?: Record<string, { when?: string; detail: string }>;
 }
 
 /** 需要场景配合的 effect 交给宿主（GameScene）处理。 */
@@ -138,6 +140,7 @@ export class GameState {
     if (!c) return { title: id, summary: '', detail: '' };
     let detail = c.detail ?? '';
     let summary = c.summary;
+    if (this.getVar(`ensured_${id}`) && this.defs.ensure?.[id]) return { title: c.title, summary, detail: this.defs.ensure[id].detail };
     for (const [flag, v] of Object.entries(c.variants ?? {})) {
       if (this.hasFlag(flag)) { detail = v.detail ?? detail; summary = v.summary ?? summary; break; }
     }
