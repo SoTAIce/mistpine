@@ -14489,6 +14489,41 @@
     0,
     0
    ]
+  },
+  {
+   "key": "st_gate_main_street_soda_open",
+   "type": "image",
+   "file": "states/st_gate_main_street_soda_open.png",
+   "width": 256,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 64,
+    "h": 48
+   },
+   "note": "汽水招牌修好后稳定亮起（第 3 段后）。256×192（display 64×48），不透明方块贴图，左上角锚点放在主街世界像素 (1664,40)/4 = 格 (26,0.625)，盖住背景里原招牌和屋顶。现实：红色霓虹管全亮、屋顶溢红光。",
+   "origin": [
+    0,
+    0
+   ]
+  },
+  {
+   "key": "st_gate_main_street_soda_open_dark",
+   "type": "image",
+   "file": "states/st_gate_main_street_soda_open_dark.png",
+   "width": 256,
+   "height": 192,
+   "layer": "dark",
+   "display": {
+    "w": 64,
+    "h": 48
+   },
+   "note": "汽水招牌修好后稳定亮起（第 3 段后）。256×192（display 64×48），不透明方块贴图，左上角锚点放在主街世界像素 (1664,40)/4 = 格 (26,0.625)，盖住背景里原招牌和屋顶。暗面：稳定深红，是画面里唯一的暖色（红光点）。",
+   "dark_of": "st_gate_main_street_soda_open",
+   "origin": [
+    0,
+    0
+   ]
   }
  ],
  "named_frames": {
