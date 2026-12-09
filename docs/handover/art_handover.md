@@ -290,3 +290,12 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 7. **主街傍晚 / 夜景背景变体**（大纲 §8.3 可选）：推荐不做，用程序给背景加色调滤镜表示时间。
 8. **信号灯三状态（`broken / flicker / lit`）是否在暗面也要？** 推荐：现实、暗面各一套，`flicker` 只出暗面（只在暗面里点亮过程中出现）。
 9. 关卡会话如果提出具体瓦片需求，与本清单 §5 冲突时以谁为准——推荐以关卡为准，美术按需求出，清单随之更新。
+
+## 2026-12-09 PST 第二章清单按裁决更新（只改文档，没出正式图）
+**已裁决（2026-12-09，用户：全部照推荐）**：上一节美术 9 条待裁决全部采纳；机制、关卡的待裁决同样照推荐。清单 `docs/art/ch2_asset_list.md` 已据此更新：
+- 尺寸改按关卡分支 `claude/level-ch2-9c0b8d` 的 `docs/levels/ch2_levels.md`：警局 28×16、河湾桥 64×26、图书馆 20×12、暗房 12×8（冲突时听关卡）。
+- **新增**：`map_photo_darkroom_real`（红安全灯、放大机）、`st_phone_booth_dark_ringing`（1–2 帧；第一章已有 `_ring_a_dark/_ring_b_dark`，先核对能否复用）、`st_main_street_roadblock_present/_gone`（货车在场 / 离开）、`st_sign_library`、`st_noise_river_rail_bell_idle/_ring`（现实暗面共用，各一套 `_dark`）。
+- **不画**警局、图书馆、暗房的暗面背景，标 `dark_unplayable`，程序加滤镜。
+- **信号灯**：数据 `broken → open → spent`；画 broken / flicker（只暗面）/ lit，`spent` 复用 broken。
+- **正式出图三处修正已写进英文描述**：桥叠影眼睛柔和抹开、无黑眼窝；过桥小人换成更矮更糊的无脸灰影；玛琳撬棍整根留在画内、不裁切。
+下一步：用户确认后按 P0 顺序出正式图（桥叠影、雷恩 / 玛琳新动作帧、追踪叠影、信号灯和断口状态图、三张新地图背景）。
