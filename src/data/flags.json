@@ -397,7 +397,7 @@
     "desc": "汽水配电箱撬开",
     "owner": "mechanics"
   },
-  "flag_soda_transformer_fixed": {
+  "flag_soda_transformer_fitted": {
     "desc": "汽水变压器修好",
     "owner": "mechanics"
   },

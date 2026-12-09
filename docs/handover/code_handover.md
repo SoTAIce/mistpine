@@ -835,7 +835,7 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 **物件属性**（Tiled 自定义属性；JSON 写成字符串，同 `on_interact`）
 | 属性 | 用在 | 例子 / 说明 |
 |---|---|---|
-| `emp` | 任何对象 | `{"class":"large","effect":"power_on","to_state":"lit","requires_flags_all":["flag_soda_box_open","flag_soda_transformer_fixed"],"consent":"dlg_ch2_wren_consent_soda","consent_decline":true,"invalid_bark":"没有电，点不亮"}`。没写 `emp` 时按 ch2 §1.1 默认表（`lamp`、`lamp_faulty`、`door_electronic`、`device` 的 radio / tv / fusebox / generator / neon_sign / enlarger）；`gate` 必须写 `emp` 才能被干扰。其他字段：`requires_flag`、`requires_state`、`ignore_lock`、`strain_override`、`collapse_mode`（`quiet` / `kneel_after_cross`）、`channel_s` |
+| `emp` | 任何对象 | `{"class":"large","effect":"power_on","to_state":"lit","requires_flags_all":["flag_soda_box_open","flag_soda_transformer_fitted"],"consent":"dlg_ch2_wren_consent_soda","consent_decline":true,"invalid_bark":"没有电，点不亮"}`。没写 `emp` 时按 ch2 §1.1 默认表（`lamp`、`lamp_faulty`、`door_electronic`、`device` 的 radio / tv / fusebox / generator / neon_sign / enlarger）；`gate` 必须写 `emp` 才能被干扰。其他字段：`requires_flag`、`requires_state`、`ignore_lock`、`strain_override`、`collapse_mode`（`quiet` / `kneel_after_cross`）、`channel_s` |
 | `on_emp` | 被干扰的对象 | 生效后执行的 effects，如 `[{"type":"set_object_state","object":"gate_main_street_soda","state":"open"},{"type":"set_flag","flag":"flag_soda_sign_fixed"}]` |
 | `opens_gate` | `power_on` 的设备 | 点亮时顺带把这个红光点设为 open（汽水招牌可以用它代替 `on_emp`） |
 | `auto_cross` | `gate` | 被干扰点亮后自动穿越。带 `emp.collapse_mode: kneel_after_cross` 的也会自动穿越 |

@@ -107,7 +107,7 @@ objects.push(
   { type: 'device', id: 'device_soda_transformer', device_type: 'transformer', layer: 'real', state: 'burnt', repair_requires_item: 'item_transformer', repair_s: 3, tier: 'key', requires_flag: 'flag_soda_box_open', x: 32, y: 2,
     note: '站 (32,3)。琼修理 3 s（标记 1.5 s），消耗 1 个 item_transformer（对白给，保底 ensure_item）。箱开后才显示' },
   { type: 'device', id: 'device_soda_neon', device_type: 'neon_sign', layer: 'real', state: 'half_dead', mark_bonus: true, tier: 'key', ...C2,
-    emp: { class: 'large', effect: 'power_on', to_state: 'lit', requires_flags_all: ['flag_soda_box_open', 'flag_soda_transformer_fixed'], consent: 'dlg_ch2_wren_consent_soda', consent_decline: true, ignore_lock: false, invalid_bark: '没有电，点不亮' },
+    emp: { class: 'large', effect: 'power_on', to_state: 'lit', requires_flags_all: ['flag_soda_box_open', 'flag_soda_transformer_fitted'], consent: 'dlg_ch2_wren_consent_soda', consent_decline: true, ignore_lock: false, invalid_bark: '没有电，点不亮' },
     on_success: [{ type: 'set_flag', flag: 'flag_ch2_gate_soda_open' }], x: 28, y: 5, text: '红色霓虹的"汽水"招牌，氖管一半是死的。',
     note: '取代第一章 inspect_main_street_soda_sign 的位置；雷恩站 (27,8)（离 gate 32 px，80 px 射程内）；前两步没做完不画圈' },
   // 暗面：河湾路门框 / 木板 / 电话亭来电 / 汽水

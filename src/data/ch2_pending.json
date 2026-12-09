@@ -44,7 +44,7 @@
           "object": "door_pry_soda_box"
         },
         {
-          "until": "flag_soda_transformer_fixed",
+          "until": "flag_soda_transformer_fitted",
           "text": "修好汽水招牌：换上变压器",
           "object": "device_soda_transformer"
         },
