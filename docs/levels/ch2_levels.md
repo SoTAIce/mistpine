@@ -2,8 +2,9 @@
 
 > 关卡会话产出，2026-12-09（PST）。**只是设计文档和草图**，不含 Tiled 正式地图；等美术瓦片/背景确定后，再按第一章的做法（`src/tools/levels/` 脚本生成）出地图。
 > 依据：`docs/GDD.md`（§2、§8、§9–11 #65–68）、`docs/story/chapter2.md`（§2、§3、§7.2、§8.2）、`docs/mechanics/systems.md`、`src/data/maps/ch1/README.md` 及其生成脚本 `src/tools/levels/maps/*.mjs`。
-> 机制会话对第二章的规则还没落文档（`systems.md` 里雷恩、玛琳只有占位）。凡是依赖未定规则的地方，本文按现有 `systems.md` 数值设计，并在 §9"待主会话裁决"里列出，不改机制和剧情文档。
-> 数值和位置都是**建议值**，Tiled 阶段会用 BFS 自检（可达性、站位、巡逻线距离）实测后再调。
+> 机制规则以机制会话的 `docs/mechanics/ch2_mechanics.md`（分支 `claude/mech-ch2-bfe3ab`）为准，已对齐，见 §0.4。
+> 数值和位置都是建议值，Tiled 阶段会用 BFS 自检（可达性、站位、巡逻线距离）实测后再调。
+> **2026-12-09 同步**：用户裁决"全部照推荐"（本文 §9 的 19 条、机制会话 `ch2_mechanics` §10 的 21 条、美术会话 9 条全部采纳）。本文已按机制文档（`claude/mech-ch2-bfe3ab` 的 `docs/mechanics/ch2_mechanics.md`）对齐 ID 和规则，核对结果见 §0.4；暗房小图转为正式方案；缩微胶片线索统一用机制命名。
 
 ## 0. 约定与速览
 
@@ -24,7 +25,7 @@
 | `map_police_station` | **新** | 28×16 | 现实（暗面只留壳，不进） | 第 2 段 A 线；B 线只提到 | 约 2.5 分钟 |
 | `map_river_bridge` | **新** | 64×26 | **现实 + 暗面** | 第 5 段全部 | 约 7 分钟 |
 | `map_library` | **新** | 20×12 | 现实（暗面只留壳，不进） | 第 6 段 | 约 3 分钟 |
-| `map_photo_darkroom` | **新（建议，小图）** | 12×8 | 现实 | 第 1 段落脚、第 8 段曝光；见 §4 与待裁决 #1 | 约 3.5 分钟 |
+| `map_photo_darkroom` | **新（已裁决，小图）** | 12×8 | 现实 | 第 1 段落脚、第 2 段雷恩休息、第 8 段曝光；见 §4 | 约 3.5 分钟 |
 | `map_main_street` | 复用，改 | 64×20 | 现实 + **暗面可走** | 第 2–4 段 | 暗面约 5 分钟 |
 | `map_northridge_outskirts` | 复用，加序章状态 | 40×22 | 暗面（序章状态） | 序章 | 约 2.5 分钟 |
 | `map_backroom` | 复用，改 | 20×12 | 现实 | 第 1、7 段、尾声 | 约 9 分钟（合计） |
@@ -42,9 +43,39 @@
 |---|---|---|
 | 序章 | 移动、雷恩的干扰和头痛 | 无叠影，一条直线，一道电子门 |
 | 3 | 三人技能合修招牌 | 后巷小死胡同（箱子）→ 五金店取件 → 招牌下点亮，顺序弱约束 |
-| 4 | 窥视、玛琳撬棍、推开叠影、暗面电话 | 一条路，一只叠影，一个门框，一块木板 |
-| 5 | 【不要应答】、躲避、逃跑到出口 | 3 格宽桥面不能擦肩，用龛、天桥躲；信号灯是出口 |
-| 7（B 线） | 现实潜行（简化） | 后屋 5 个躲藏点，3 个扫视位 |
+| 4 | 窥视、玛琳撬棍、推开叠影、暗面电话 | 一条路，一只叠影，一个门框，一块木板；推开教学做完才响电话 |
+| 5 | 【不要应答】、躲避、逃跑到出口 | 3 格宽桥面不能擦肩，用龛、天桥躲；信号灯是出口，点亮后 3 s 烧毁（`spent`） |
+| 7（B 线） | 现实潜行（简化） | 后屋 5 个躲藏点（容量 5）、4 个搜查点、两名随行按固定时间检查 |
+
+### 0.4 与机制 `ch2_mechanics` 的核对结果（2026-12-09）
+
+| 机制条目 | 核对结果 | 本文改动 |
+|---|---|---|
+| §3.3 `support_spawn`、§3.1 暗面 4 人/现实 5 人 | 一致。`map_river_bridge` 带 `support_spawn: spawn_river_felix_real` (8,9)，菲利克斯从主街现实层"到"河湾桥现实西岸；第 4 段他留守主街招牌（`force_roster`）。第一章的图没有 `support_spawn`，行为不变 | §2.3 |
+| §3.3 第 2 段雷恩 `member.map = map_photo_shop` | **不一致**：雷恩的落脚点现在是 `map_photo_darkroom`（暗房小图已裁决新增） | 机制示例里的地图 ID 应改为 `map_photo_darkroom`（见 §0.5 第 1 条） |
+| §4.1 `call_zone`、ID `trg_bridge_gap_view`、`path_bridge_mass_back`、`cp_bridge_gap`、`cp_bridge_chase`、`afterimage_bridge_1/2/3` | 采用机制命名；叫名 32 s（t0+5/14/23/32）；应答只产生 96 px 声波，不触发追逐；第 4 声由脚本转头 | §2.3–2.7 重写（取代本文第一版"应答即追逐"） |
+| §4.1 看断口触发区 | 机制没给位置。本文放天桥东端 (22–26,15–16)，不放桥面，让演出和合唱时队伍在巡逻线外 | §2.3 |
+| §4.2 暗面来电：`when_flag: flag_ch2_dark_shove_done`、半径 8 格、"12 格内无巡逻线" | 必须**先完成推开教学再响电话**。因此主街暗面的路线恢复成大纲原序：门框 → 窥视 → 撬棍/推开 → 折返北上到电话亭 → 回出口。公园巡逻线离电话亭最近 10 格；铃声 64 px = 4 格，实际不会被听到（"12 格"偏保守，见 §0.5 第 3 条） | §5.1.2、§5.1.3 |
+| §4.3 现实潜行：`hide_spot_fenn_cabinet`（容 2）/`_pool`/`_vent`/`_bar`、`npc_dr_fenn`、`npc_fenn_aide_a/b`、`search_node_1..4`、`chair_backroom_seat` | 采用机制 ID。后屋没有吧台，`hide_spot_fenn_bar` 放在纸箱后 (17,10)，ID 沿用，显示名写"纸箱后"。总容量 5 | §5.3 |
+| §4.4 底片曝光在 `map_photo_shop` | **不一致**：放大机改在 `map_photo_darkroom`；ID 用 `device_enlarger`；追踪叠影 `peek_ghost_follower` 由程序跟随西奥生成，只要求雷恩在照相馆/暗房两张图内距西奥 ≤ 6 格（暗房 12×8 满足） | §4 |
+| §4.5 缩微胶片 | 采用 `MicrofilmModal` 12 帧、目标帧 f04/f09；另加 `inspect_library_calendar`（K） | §3.2 |
+| §4.6.1 汽水三层顺序固定 | 采用机制 ID：`door_pry_soda_box`、`device_soda_transformer`、`device_soda_neon`；`item_transformer` A 线由玛琳入队对白给，**不放五金店地图对象**；B 线由琼父亲的对白给 | §5.1.1、§5.5 |
+| §4.6.2 `gate_river_signal` 三态、`emp.requires_flag: flag_ch2_bridge_chase` | 一致。`broken → open → spent` | §2.4、§2.8 |
+| §4.6.3 铃在"桥栏第一榀桁架" | 按用户要求保留本文坐标：西岸北侧信号杆上的铃 (11,5)，菲利克斯在 (8,9)，5 格内 | §2.4（机制需改一个词） |
+| §6.2 B 线车库：`pickup_daniel_badge_garage`、`npc_neighbor_watcher`；主街 `trg_street_sheriff_stop` | 采用机制 ID。取代本文第一版的"轿车里的看守" | §5.1.1、§5.6 |
+| §1.4 休息点 `rest_spot_backroom`、`rest_spot_darkroom`（红灯 ×1.5） | 采用 ID；对象类型 `rest_spot` | §4、§5.3 |
+| §1.5 汽水：后屋冰柜 + 暗面散落 2 瓶 + 段首保底 | 后屋 `pickup_backroom_soda_cooler`，暗房冰箱，主街暗面 `pickup_main_dark_soda`，桥西岸 `pickup_bridge_soda` | §2.4、§4、§5.1.2、§5.3 |
+| §7 脚本头痛基线 | 对地图无影响；第 7 段 B 的雷恩 82、第 8 段的 70 都需要手边有汽水：后屋冷柜、暗房冰箱已覆盖 | — |
+| §3.4 对讲机"叫菲利克斯：打 X"需 `radio_ok`、8 格内、石子 | 铃 `radio_ok: true`、`radio_label: "桥头的铃"`；菲利克斯石子由 §5.3 后屋、暗房补给（石子堆 `pebbles_*` 也可放在 `spawn_river_felix_real` 旁） | §2.4 |
+
+### 0.5 同步中发现的小问题（待主会话，不阻塞）
+
+1. 机制 §3.3 的"第 2 段雷恩留在照相馆暗房"示例用了 `map_photo_shop`，应改成 `map_photo_darkroom`。
+2. 机制 §4.3 需要 `chair_backroom_seat`（后屋的空椅子）在第 7 段就存在，而大纲尾声是"古斯数了数椅子，又搬来一把"。本文处理：该椅子在第 1 段末由古斯拉出来（`empty`），第 7 段 B 的暗语让雷恩走向它，尾声雷恩才坐上去（`occupied`）；尾声那句"搬来一把"可以改成"把椅子往里推了推"（剧情小改）。
+3. 机制 §4.2 说"12 格内没有巡逻线"，本文是 10 格（公园巡逻线）；铃声只有 64 px = 4 格，请机制确认 10 格可以。
+4. 机制 §4.6.3 写的是"桥栏第一榀桁架的铃"；本文铃在西岸北侧信号杆（用户指定坐标）。机制/剧情改"桥栏"为"桥头"。
+
+---
 
 ---
 
@@ -160,102 +191,109 @@
 
 ### 2.3 出入口与出生点
 
+> 地图属性 `support_spawn: spawn_river_felix_real`（机制 `ch2_mechanics` §3.3）：全队从主街暗面进来时，留在主街现实层的菲利克斯**自动出现在本图现实层的这个出生点**，`mode: wait`，对讲机里"菲利克斯：我跟上了。"。
+
 | ID | 位置 | 说明 |
 |---|---|---|
-| `exit_river_to_main_street` | (4,0) w3 h1 → `map_main_street` `spawn_from_river` | 现实、暗面都有效（保持所在层）；暗面落到主街暗面的木板后 |
-| `spawn_from_main_street` | (5,2) | 暗面进图点；检查点 `cp_river_bank` 设在 x2–8,y2–6 |
-| `spawn_river_felix_real` | (8,9) 现实 | 菲利克斯待命位置（现实西岸，离铃 80 px、在弹弓射程内），见 §2.7 |
-| `spawn_cp_river_deck` | (13,12) | 过了桥头进桥面时的检查点 `cp_river_deck`（触发区 x13–15,y11–13） |
-| `spawn_cp_river_escape` | (21,12) | 追逐开始的检查点位置（**事件设置**，追逐期间不换检查点，沿用 `systems.md` §4.7） |
-| `spawn_river_wren_overload` | (20,12) | 雷恩透支蹲下的站位（剧本） |
-| `spawn_river_mass` | (30,12) | "桥"的位置（巨大叠影，剧本，不可对抗） |
+| `exit_river_to_main_street` | (4,0) w3 h1 → `map_main_street` `spawn_from_river` | 现实、暗面都有效（保持所在层）；暗面落到主街暗面的门框和出口之间 |
+| `spawn_from_main_street` | (5,2) | 暗面进图点；进图检查点 `cp_river_bridge` 设在 x2–8,y2–6 |
+| `spawn_river_felix_real` | (8,9) 现实 | **`support_spawn`**：菲利克斯待命位置（现实西岸），离铁路铃 (11,5) 80 px、在 8 格（128 px）对讲机支援范围内 |
+| `cp_bridge_gap`（触发区） | x13–15,y11–13 | 走上桥面入口时设；**在进入 `trg_bridge_gap_view` 之前**（机制 §4.1）。被抓后回到这里，不用重走西岸 |
+| `trg_bridge_gap_view` | x22–26,y15–16（天桥东端） | 看断口的触发区，需 `flag_river_film_seen` 且玩家确认"看断口"；**放在天桥上而不是桥面中线**，是为了让 5 s 演出和合唱期间队伍站在离巡逻线 ≥ 64 px 的位置 |
+| `spawn_cp_bridge_chase` | (24,16) | 追逐开始的检查点位置 `cp_bridge_chase`（**事件设置**，追逐期间不换检查点，`systems.md` §4.7） |
+| `spawn_bridge_wren_overload` | (24,16) | 雷恩透支蹲下的站位（天桥东端，剧本） |
+| `spawn_bridge_mass` | (30,12) | "桥"（`monster_bridge_mass`）的位置，剧本道具 |
 
 ### 2.4 暗面对象表
 
 | ID | 类型 | 级别 | 位置 | 说明 |
 |---|---|---|---|---|
-| `gate_river_signal` | gate | — | (12,9) | **初始 `broken`**，`repaired_state: open`，两层同一位置（现实是红灯，暗面是暗红的雾）；只有雷恩大型干扰（+35，西奥标记 −10）能点亮；干扰前有"可以吗？—可以"对白 |
-| `inspect_river_signal_box` | inspect | O | (13,9) | 现实/暗面都有：信号灯的控制箱，暗面里箱门敞着，里面没有线路 |
-| `inspect_river_film_main` | inspect | **K** | (20,17)，站 (20,16) | 第 5.1 段：晾挂的底片，**翻页**（`action: flip`, pages 4）：七人扛电缆上桥 / 桥身升起 / 他们没再下来 / 丹尼尔回头。`on_interact` 给 `clue_1982_bridge_film`，设 `flag_river_film_seen` ✎ |
-| `inspect_river_film_b` | inspect | O | (22,17)，站 (22,16) | 另一串底片：只有灯串和雾，什么都没拍到 |
+| `gate_river_signal` | gate | — | (12,9) | **三态 `broken → open → spent`**（机制 §4.6.2，GDD 待办已裁决）。`broken`：初始，现实灯不亮、暗面是不动的暗红雾，不能穿、不算可用红光点；`open`：点亮后，稳定红光，暗面雾变亮成 24 px 安全区，可穿；`spent`：**全队过完红光点 3 s 后烧毁**，灯罩烧黑、雾散，状态机等同 `closed`，不再可用、不再作为窥视起点。点亮条件 `emp.requires_flag: flag_ch2_bridge_chase`；确认对白 `dlg_ch2_wren_consent_signal`；`emp.ignore_lock: true`。两层同一位置 |
+| `inspect_river_signal_box` | inspect | O | (13,9) | 信号灯控制箱，暗面里箱门敞着，里面没有线路 |
+| `inspect_river_film_main` | inspect | **K** | (20,17)，站 (20,16) | 第 5.1 段晾挂的底片，**翻页**（`action: flip`, pages 4）：七人扛电缆上桥 / 桥身升起 / 他们没再下来 / 丹尼尔回头。`on_interact` 给 `clue_1982_bridge_film`，设 `flag_river_film_seen` ✎ |
+| `inspect_river_film_b` | inspect | O | (22,17)，站 (22,16) | 另一串底片：只有灯串和雾 |
 | `inspect_river_film_c` | inspect | O | (24,17)，站 (24,16) | 又一串：全是人的脚，朝同一个方向 |
-| `inspect_river_pier_marks` | inspect | H（real） | (16,10)，站 (16,11) | **现实层**桥栏上刻着一串缩写，最新的两个是 E.G. 和 M.H.（以斯拉和玛琳）。文案归剧情，建议但不强求 |
+| `inspect_river_pier_marks` | inspect | H（real） | (16,10)，站 (16,11) | **现实层**桥栏上刻着一串缩写，最新的两个是 E.G. 和 M.H.。文案归剧情，建议但不强求 |
+| `pickup_bridge_soda` | pickup | O | (2,6) | **暗面散落的汽水**（机制 §1.5："暗面散落 2 瓶"之一，另一瓶在主街暗面）；`item_soda` ×1 |
 | `hide_river_bush_w1` | hide_spot | — | (3,8) | 西岸灌木，容 2 人，离 B 线 96 px |
 | `hide_river_bush_w2` | hide_spot | — | (6,16) | 容 2 人，离 B 线 48 px |
-| `hide_river_bush_w3` | hide_spot | — | (12,19) | 容 2 人，离 B 线 51 px（已避开 B 线南端点） |
-| `hide_river_niche_n1` | hide_spot | — | (17,9) | 桥面北侧检修龛，容 2 人；离 A 线 48 px |
-| `hide_river_niche_n2` | hide_spot | — | (22,9) | 同上；离 A 线 48 px |
-| `ladder_river_catwalk` | 通道 | — | (19,14) | 桥面 → 天桥的梯口（可走格，不是对象门），暗面才有 |
-| `noise_river_rail_bell` | noise_target | — | (11,5) | **`sync: shared`**：现实层菲利克斯用弹弓打它，暗面里同一位置响（命中 80 px 声波），用来引开 B 线（见 §2.7） |
-| `env_hanging_film` | 布景 | — | x19–26,y17 | 天桥栏杆外一排晾着的底片，没有碰撞；美术需求 |
-| `env_ghost_stream` | 布景（动画，无碰撞、无听觉） | — | 路径 (48,12)→(34,12) | 断口东侧，叠影一只只走向断口、踩着"桥"过去的**远景**；**不是威胁**，玩家到不了它们 |
-| `monster_bridge_mass` | 剧本怪 | — | (30,12) | 躺在断口上，**不可击败、不可对抗**，是碰撞体；躺在 x28–33,y9–15 |
-| `afterimage_river_a` | monster | — | 起点 (26,12) | 桥面巡逻 A，路线见 §2.5 |
-| `afterimage_river_b` | monster | — | 起点 (9,18) | 西岸巡逻 B，路线见 §2.5 |
-| `afterimage_river_c` | monster | — | (27,12)，`requires_flag: flag_river_chorus_done` ✎ | 合唱结束后从"桥"上下来的剧本追击者，`scripted_chase` |
+| `hide_river_bush_w3` | hide_spot | — | (12,19) | 容 2 人，离 B 线 51 px |
+| `hide_river_niche_n1` | hide_spot | — | (17,9) | 桥面北侧检修龛，容 2 人；离巡逻线 48 px |
+| `hide_river_niche_n2` | hide_spot | — | (22,9) | 同上 |
+| `noise_river_rail_bell` | noise_target | — | (11,5) | **`sync: shared`，`radio_ok: true`，`radio_label: "桥头的铃"`**（机制 §3.4 的"叫菲利克斯：打 X"目标）：现实层菲利克斯在 8 格内打它，暗面同位置响 80 px，引开 `afterimage_bridge_2`。**机制文档写的是"桥栏第一榀桁架"，本文按用户要求用这个坐标：铃立在西岸北侧的铁路信号杆上，不在桥栏上**（机制需把"桥栏的铃"改成"桥头的铃"） |
+| `env_hanging_film` | 布景 | — | x19–26,y17 | 天桥栏杆外一排晾着的底片，无碰撞 |
+| `env_ghost_stream` | 布景（动画，无碰撞、无听觉） | — | 路径 (48,12)→(34,12) | 断口东侧，叠影一只只走向断口、踩着"桥"过去的**远景**，不是威胁 |
+| `monster_bridge_mass` | 剧本道具 | — | (30,12) | 躺在断口 x28–33,y9–15，**不可击败、不可推开、没有 AI**，是碰撞体 |
+| `call_bridge` | call_zone | — | 区域 x17–27,y9–17，layer dark | 【不要应答】，见 §2.6；`enabled_flag: flag_ch2_bridge_gap_view` |
+| `afterimage_bridge_1` | monster | — | 起点 (26,12) | 桥面巡逻，路径 `path_bridge_deck` |
+| `afterimage_bridge_2` | monster | — | 起点 (9,18) | 西岸巡逻，路径 `path_bridge_bank` |
+| `afterimage_bridge_3` | monster | — | 起点 (27,12)，`requires_flag: flag_ch2_bridge_gap_view` | 看断口 5 s 演出之后从"桥"背上下来，沿 `path_bridge_mass_back` 走（"南岸叠影过断口"的对应物），合唱后三只一起 `SCRIPTED_CHASE`（`call_bridge.on_finish` 里的 `afterimage_bridge_1/2/3`） |
 
 ### 2.5 叠影巡逻路线
 
 | 路径 | 节点 | 长度/时间 | 说明 |
 |---|---|---|---|
-| `path_river_dark_deck_a` | (11,12) ↔ (26,12) | 15 格，单程 7.5 s，两端各停 2 s，一个来回约 19 s | 走桥面中线 y12。桥面只有 3 格宽，擦肩必进呼吸距离，**只能躲龛、躲天桥、或在岸上等**。离龛 (17,9)(22,9) 48 px、离天桥 64 px |
-| `path_river_dark_bank_b` | (9,4) ↔ (9,18) | 14 格，单程 7 s，两端各停 2 s | 西岸南北向，**在桥头广场入口 x9 横穿**，要看时机过；离出生点 72 px、离信号灯 48 px |
-| `path_river_chase_ref` | (21,12) → (12,9) | 参考：约 10 格 | 5.4 追逐路线：沿桥面向西，下桥头，到信号灯 |
+| `path_bridge_deck`（`afterimage_bridge_1`） | (11,12) ↔ (26,12) | 15 格，单程 7.5 s，两端各停 2 s，一个来回约 19 s | 走桥面中线 y12。桥面只有 3 格宽，擦肩必进呼吸距离，**只能躲龛、躲天桥、或在岸上等**。离龛 48 px、离天桥 64 px |
+| `path_bridge_bank`（`afterimage_bridge_2`） | (9,4) ↔ (9,18) | 14 格，单程 7 s，两端各停 2 s | 西岸南北向，**在桥头广场入口 x9 横穿**，要看时机过；离出生点 72 px、离信号灯 48 px |
+| `path_bridge_mass_back`（`afterimage_bridge_3`） | (27,12) ↔ (14,12) | 13 格，单程 6.5 s，两端各停 2 s | 从"桥"背上下来后沿桥面走，和 1 号共线、错相位；看断口时它才出现 |
+| `path_bridge_chase_ref` | (24,16) → (19,15) → 梯口 (19,14) → (19,12) → (13,12) → (12,10) | 约 16 格 | 5.4 追逐路线（天桥 → 梯口 → 桥面 → 桥头 → 信号灯） |
 
-- **为什么这样排**：叠影"一只只踩着它的背走过断口，从北岭走向镇上"是剧情，真正走到玩家面前的只有 A（刚下断口，在桥面往西走到桥头）、B（上岸，在岸上走），所以断口东侧只画远景 `env_ghost_stream`，不占碰撞、不占 AI。
-- **A、B 的相位**：玩家从 (5,2) 走到桥头 (10,12) 约 12 格，3 s 走完；B 起点放在南端 (9,18)，开局先向北走，玩家到 y12 时 B 大约在 y14–15，需要停一下再过。这是"看规律"的第一个小考验。
-- **走过桥面**：玩家进桥面 (13,12) 后，A 在中线往来。最短躲法：在 A 刚转身往东走（它在 (11,12) 停了 2 s 后）时跟在后面 ≥ 3 格，A 走到 (17,12) 前钻进龛 n1；等它返回，再走到 n2；同样再等一轮走到 (19,14) 梯口下天桥。每一步都留出了 ≥ 48 px 余量。
-- **天桥**：离桥面中线 4 格（64 px），A 经过时走路的 16 px 声波传不到；奔跑的 80 px 声波会传到，所以天桥上也要慢走。
+- **为什么这样排**：叠影"一只只踩着它的背走过断口，从北岭走向镇上"是剧情，真正走到玩家面前的只有 1、3 号（桥面）和 2 号（岸上）；断口东侧只画远景 `env_ghost_stream`。
+- **相位**：玩家从 (5,2) 走到桥头约 3 s；2 号起点放在南端 (9,18)，玩家到 y12 时它大约在 y14–15，需要停一下再过。
+- **走过桥面**：进桥面 (13,12) 后 1 号在中线往来。最短躲法：在 1 号刚转身向东时跟在后面 ≥ 3 格，它走到 (17,12) 前钻进龛 n1；等它返回，再走到 n2；再等一轮走到梯口 (19,14) 下天桥。每一步都留出 ≥ 48 px 余量。
+- **天桥**：离桥面中线 4 格（64 px），走路 16 px 声波传不到；奔跑 80 px 会传到，所以天桥上也要慢走。
 
-### 2.6 【不要应答】区域与合唱（第 5.2–5.3 段）
+### 2.6 【不要应答】区域与合唱（第 5.2–5.3 段，按机制 §4.1）
 
-- 区域：`trg_river_no_reply_zone`，x17–27,y9–17（龛、桥面近断口段、天桥），**暗面层**。
-- 触发：`trg_river_gap_view`（桥面 x22–27,y11–13，需 `flag_river_film_seen`）→ 剧本：叠影躺在断口上的画面 → 合唱开始（`flag_river_chorus_started` ✎）。
-- 合唱持续约 25 s，依次叫 4 个名字（西奥、琼、玛琳、"鹪鹩"），间隔 6 s。
-- **算应答的动作**（建议）：对话、`interact`（E）、对讲机回话（含给待命队员下指令，64 px 声波）。移动**不算**，拍照不算。
-- 应答的后果：合唱立刻停，"桥"转头，所有叠影对焦 1 s，进入 5.4 追逐，雷恩头痛 +40。**不应答**：合唱结束时雷恩的头痛按剧本到 100，透支，后果也是追逐（见 5.3）——所以"不应答"的奖励是**多出的约 20 s 躲避/站位时间和较低的头痛**，不是"不触发追逐"。
-- **合唱期间叠影继续巡逻**（A、B 不停），所以玩家在 25 s 里要么待在龛/天桥，要么站在安全位置。对讲机在暗面本来就有乱码（`systems.md` §9.1），合唱时静音处理。
+- `call_bridge`（`call_zone`）区域 x17–27,y9–17，**暗面层**。别的地图写了不生效（机制校验只允许 `map_river_bridge`）。
+- 计时从玩家进入 `trg_bridge_gap_view`（天桥东端）并确认"看断口"开始（t0）；t0–t0+5 是 5 s 演出，`afterimage_bridge_3` 此时从"桥"背上下来。
+- 叫名：t0+5 西奥、+14 琼、+23 玛琳、+32"鹪鹩"（脚本事件 `evt_wren_near_answer`，玛琳拽住雷恩，不是玩家选择）。每声窗口 3 s，宽限 1 s。**暗面队伍就是这四个人**（西奥、琼、玛琳、雷恩）。
+- **应答的定义**：窗口内按被叫者的"［E］回头"才算；其余 interact 被锁、冒"（别出声）"，**不惩罚**。移动、手电、窥视、能力、汽水都不算应答。
+- **应答的后果**：应答者位置 **96 px** 声波（`response_noise`），附近叠影按普通状态机反应，`var_bridge_responses += 1`，设 `flag_ch2_bridge_responded`。**不直接抓人、不回滚，不触发"桥转头"**（只有第 4 声的脚本会转头并进追逐）。*这条取代了本文第一版"应答立即进入追逐"的写法。*
+- **关卡对应**：站位在天桥东端 (22–26,15–16)，离桥面巡逻线 ≥ 64 px；应答的 96 px 声波会覆盖桥面中线（4 格 = 64 px），所以**应答会把 1、3 号引到天桥梯口附近**——关卡上这就是"应答的代价"，而且玩家还有 16 格逃路可以跑（路线 `path_bridge_chase_ref`）。
+- 合唱期间对讲机锁定（`radio_lock`），雷恩在区域内每秒 +2.5 头痛，段首基线 20，第 4 声前约 85–90，再由脚本推到 100（机制 §7）。
+- 检查点：`cp_bridge_gap`（进桥面时，在 gap_view 之前）、`cp_bridge_chase`（追逐开始处）。
 
-### 2.7 5.4 逃生：从断口到信号灯
+### 2.7 5.4 逃生：从天桥到信号灯（按机制 §4.6.3）
 
-| 步骤 | 位置 | 机制 |
+| 节点 | 位置 | 机制 |
 |---|---|---|
-| 1 | 雷恩在 (20,12) 透支，蹲下 4 s，原地 96 px 声波 | `systems.md` §2.4 |
-| 2 | "桥"转头，叠影对焦 1 s，`afterimage_river_c` 从断口西缘 (27,12) 起追，A 同时改为剧本追逐 | `SCRIPTED_CHASE`，速度 72 |
-| 3 | 玛琳推开最近的一只（R，叠影僵直 2 s） | `systems.md` §2.3，冷却 20 s |
-| 4 | 全队沿桥面往西跑到桥头 (13,12)，转北到 (12,10) | 约 10 格；叠影从 ≥ 10 格外起追，西奥/琼/玛琳步行 64 对追兵 72 要靠推开拉开 |
-| 5 | **B 线挡在桥头**：此时 B 在西岸 y4–18 之间。对讲机让菲利克斯（现实层待命，`spawn_river_felix_real`）用弹弓打 `noise_river_rail_bell`（暗面里在 (11,5) 响 80 px），把 B 引到铃附近 | 现实 → 暗面通过 `shared` 噪声对象；需要机制确认 |
-| 6 | 雷恩在 (12,10) 对信号灯干扰，**问"可以吗"→"可以"，再读条约 2 s**（建议，大型干扰的读条）；这 2 s 追兵逼近，玛琳 R 再推一次 | 大型干扰 +35，开 `gate_river_signal` |
-| 7 | 红光点 24 px 内是安全区；穿过红光点追击者放弃，全队回现实桥头 (12,9) 附近 | `systems.md` §1.1 |
+| 起点 | 雷恩在 (24,16) 透支蹲下 4 s，96 px 声波，"桥"转头；所有桥上叠影（`afterimage_bridge_1/2/3`）`SCRIPTED_CHASE`（速度 72）；`force_active: char_marlene`，雷恩变跟随，头痛 70 | 玛琳拽着雷恩跑；`cp_bridge_chase` |
+| 路线 | 天桥向西 → 梯口 (19,14) → 桥面 (19,12) → 向西到 (13,12) → (12,10) | 约 16 格，只有一条路（天桥是死胡同）：所有人都要挤过梯口，这是最紧的一处 |
+| E1（桥面中段，x14–17） | 1 号被脚本放在 (15,12) 向东走来，窄桥面过不去 | 玛琳 R 推开（教学提示"R 推开"；叠影僵直 2 s 后继续追）；冷却 20 s 内不会有第二次需要 |
+| E2（桥头） | 2 号在西岸，堵在信号灯前 | 对讲机 `叫 菲利克斯：打桥头的铃`（`noise_river_rail_bell`），暗面同时发 80 px 把 2 号引向 (11,5)；V 菜单在这一段放行 |
+| 终点 | `trg_bridge_signal_zone`（x10–14,y8–11） | `force_active: char_wren`，追击叠影被脚本定住 6 s；确认对白（单选"……可以。"）→ 点亮（**建议读条 2 s，被脚本定住的叠影不会打断**）→ 自动穿越 |
+| 穿越 | 全队过红光点，现实层桥头，雷恩跪下 4 s | `gate_river_signal` 3 s 后进入 `spent`，设 `flag_ch2_bridge_revealed`、`flag_gate_river_signal_open` |
+| 失败 | 被抓回 `cp_bridge_chase` | 第 2 次失败起追逐速度降到 64 |
 
-- **叠影数**：A、B、C 三只，加断口东侧远景（不威胁）。
-- **检查点**：追逐开始处 `cp_river_escape`（事件设置）；被抓回到这里，不重播合唱（flag 保留，`systems.md` §4.7）。
-- **机制未定的两点**：① 大型干扰要不要有 2 s 读条（现有规则里干扰是瞬发）；② 菲利克斯待命在现实层，能不能通过 `shared` 铃把声音送到暗面。建议都采纳，见待裁决 #8、#9。
+- **时间余量**：追逐起点（雷恩蹲完）时，3 号在断口 (27,12)，距梯口约 8 格；全队从 (24,16) 到梯口约 8 格。叠影对焦 1 s 后才追，所以队伍大约领先 1 s，**很紧，Tiled 阶段实测后调**（备选：把 3 号起点放到 (30,12) 以外不可行，因为那里是"桥"；可改成叠影起追延迟 1.5 s）。
+- **叠影数**：三只加断口东侧远景（不威胁）。
 
 ### 2.8 现实层（桥完整）
 
 | ID | 类型 | 级别 | 位置 | 说明 |
 |---|---|---|---|---|
-| `gate_river_signal` | gate | — | (12,9) | 现实层是红色铁路信号灯（坏时灯是灰的）；5.4 之后常亮 |
-| `inspect_river_real_rail_gap` | inspect | O | (46,10)，站 (46,11) | 东侧护栏的缺口，补过的铁丝，地上有旧刹车痕——丹尼尔的车冲出去的地方（给 `clue_1982_accident` 加一层印证，不给线索） |
-| `inspect_river_real_tracks` | inspect | O | (40,12)，站 (40,11) | 铁轨上一枚新鲜的火车票根/或一圈白色货车轮印；暗示北岭的人刚过 |
-| `inspect_river_real_tunnel` | inspect | O | (58,12) | 东岸隧道口，铁栅栏上挂锁；只是调查，不走过去 |
-| `inspect_river_pier_marks` | H | | (16,10) | 同 2.4 |
+| `gate_river_signal` | gate | — | (12,9) | 现实层是红色铁路信号灯：`broken` 灯不亮；`open` 稳定红光；**`spent` 灯罩烧黑、不亮**（本章其后一直如此） |
+| `spawn_river_felix_real` | spawn | — | (8,9) | 菲利克斯的 `support_spawn`，见 §2.3 |
+| `inspect_river_real_rail_gap` | inspect | O | (46,10)，站 (46,11) | 东侧护栏的缺口，补过的铁丝，地上有旧刹车痕 |
+| `inspect_river_real_tracks` | inspect | O | (40,12)，站 (40,11) | 铁轨上一圈白色货车轮印；暗示北岭的人刚过 |
+| `inspect_river_real_tunnel` | inspect | O | (58,12) | 东岸隧道口，铁栅栏上挂锁 |
+| `inspect_river_pier_marks` | inspect | H | (16,10) | 同 2.4 |
 
-- 现实层没有叠影、没有看守。作用：① 5.4 之后的落点（`gate_river_signal` 同位置）；② 菲利克斯待命位置；③ 玩家想走过去看看时有几个 O 点。
-- **货车**：现实层河湾路被两辆白色货车封死的位置在**主街西南角**（见 §5.1），不在本图；本图从北缘进来，现实里通过主街货车撤走后（`flag_dark_main_street_done`）才能到达。
+- 现实层没有叠影、没有看守。作用：① 5.4 之后的落点；② 菲利克斯的 `support_spawn` 和打铃位置；③ 玩家想走过去看看时有几个 O 点。
+- **货车**：现实层封路的货车在主街西南角（§5.1），不在本图。**货车在 `flag_dark_main_street_done` 后撤走**，不是为了菲利克斯（他走 `support_spawn`），而是为了第 5.4 段之后全队能从现实层走回主街。
 
 ### 2.9 路线和节奏（暗面约 7 分钟）
 
 | 时间 | 事件 |
 |---|---|
 | 0:00–1:00 | 河湾路进图 → 西岸，见到坏掉的信号灯（走进 x8–14,y8–14 触发琼的对讲机一句"那是红光点，灯坏了"，`trg_river_signal_hint`） |
-| 1:00–2:30 | 过 B 线 → 桥面 A 线躲龛 → 下天桥 |
+| 1:00–2:30 | 过 2 号 → 桥面 1 号躲龛 → 下天桥 |
 | 2:30–3:30 | 天桥上调查底片（K 翻页 4 页，约 60 s） |
-| 3:30–4:30 | 走到断口看"桥"（5.2 剧本 40 s） |
-| 4:30–5:30 | 合唱 25 s + 雷恩透支 |
-| 5:30–6:45 | 追逐、点亮信号灯、回现实 |
-| 6:45–7:00 | 5.5 揭晓对白 |
+| 3:30–4:00 | 走到天桥东端看"桥"（5 s 演出）|
+| 4:00–5:10 | 合唱 32 s + 雷恩透支 |
+| 5:10–6:30 | 追逐、点亮信号灯、回现实 |
+| 6:30–7:00 | 5.5 揭晓对白 |
 
 ---
 
@@ -289,13 +327,17 @@
 | ID | 类型 | 级别 | 位置 | 说明 |
 |---|---|---|---|---|
 | `spawn_from_main_street` | spawn | — | (9,10) | 进门；检查点 `cp_library` 覆盖整个房间 |
-| `exit_library_to_main_street` | exit | — | (9,11) w1 | → 主街 `spawn_from_library`（见 §5.1，图书馆在主街东北 x60–63） |
-| `npc_june_mother` | npc | — | (14,3) | 奥卡福太太。对话 `dlg_ch2_library_mother`（暂名）：帮他们调出 1982 年缩微胶片；那句"你爸说你昨晚没回家" |
-| `inspect_library_microfilm` | inspect | **K（G 玩法：翻页）** | (16,2)，站 (16,3) | 缩微胶片阅读器，**转旋钮翻页**（`action: flip`, pages 4）：1 10 月的"设备事故"报道；2 七名职员"调往外州"的名单（姓名不可读）；3 摄影师"车祸身亡"；4 北岭观测站每周三例行检修公告。`on_interact` 给 `clue_microfilm_1982_staff` ✎、`clue_microfilm_wednesday` ✎，设 `flag_library_microfilm_read` ✎。**线索 ID 大纲 §9.3 里没有，待剧情登记（待裁决 #12）** |
+| `exit_library_to_main_street` | exit | — | (9,11) w1 | → 主街 `spawn_from_library`（图书馆在主街东北 x60–63，见 §5.1） |
+| `npc_june_mother` | npc | — | (14,3) | 奥卡福太太。对话 `dlg_ch2_library_mother`（暂名）：帮他们调出 1982 年缩微胶片；"你爸说你昨晚没回家"。机制 `ensure_clue`：读缩微胶片时补 `clue_lydia_warning`（跳过第一章可选内容的玩家） |
+| `inspect_library_microfilm` | inspect | **G（play）；`tier_if` 在 `obj_ch2_read_microfilm` 激活时为 K，两条线索都拿到后降为 play** | (16,2)，站 (16,3) | 缩微胶片阅读器，`MicrofilmModal`（机制 §4.5）：一卷 `reel_1982`，**12 帧**，`←/→` 转格，interact 阅读。目标帧 `f04`（十月"设备事故、七名职员调往外州、摄影师车祸身亡"）→ `clue_microfilm_seven_staff`；`f09`（"周三例行试验"通告）→ `clue_microfilm_wednesday_tests`；其余 10 帧填充。第一次进入先弹特写 |
+| `inspect_library_calendar` | inspect | **K** | (6,1)，站 (6,2) | 北墙上的挂历，10 月 31 日被人用红笔圈过。`on_interact` 给 `clue_halloween_calendar`（`deduce_wednesday_full_develop` 的输入之一，机制 §8）。`flag_library_calendar_seen` ✎ |
 | `inspect_library_film_cabinet` | inspect | O | (18,3)，站 (17,3) | 胶片柜。抽屉按年份贴标签，1982 那一格是空的，管理员已经拿出来了 |
-| `inspect_library_catalog` | inspect | O | (12,9)，站 (12,10) | 卡片目录，翻页 3 张：《河湾铁路志》《雾松镇日报合订本》，某张卡的"借阅人"栏被划成了一道线 |
-| `inspect_library_kids_corner` | inspect | H | (17,9)，站 (16,9) | 儿童角的地毯上放着一张小朋友的画，是用铅笔画的一排小人（`sym_people` 的雏形），落款日期是去年。文案归剧情；**只是氛围，不给线索** |
-| `trg_library_deduce` | trigger | — | x1–18,y2–10 | 阅读完成后提示"可以用 C 整理线索板了"（`deduce_bridge_is_people`、`deduce_wednesday_full_develop`）。不强制回后屋 |
+| `inspect_library_catalog` | inspect | O | (12,9)，站 (12,10) | 卡片目录，翻页 3 张；某张卡的"借阅人"栏被划成了一道线 |
+| `inspect_library_kids_corner` | inspect | H | (17,9)，站 (16,9) | 儿童角地毯上一张小朋友的铅笔画：一排小人（`sym_people` 的雏形），落款是去年。**只是氛围，不给线索** |
+| `trg_library_deduce` | trigger | — | x1–18,y2–10 | 三条线索（`clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar`）都拿到后提示"可以用 C 整理线索板了"。不强制回后屋 |
+
+> 目标指引：`obj_ch2_read_microfilm` 的对象是阅读器（必须 K，机制 §4.5）；日历是第二个 K，不进目标，只用"!"。两个 K 都在东/北墙，进门就看得见。
+
 
 ### 3.3 路线和节奏（约 3 分钟）
 
@@ -303,9 +345,9 @@
 
 ---
 
-## 4. 照相馆暗房：`map_photo_darkroom`（建议新增的小图）
+## 4. 照相馆暗房：`map_photo_darkroom`（第 4 张新图，已裁决）
 
-> 这是**第 4 张新图**，大纲 §7.2 只写了 3 张。原因：大纲要求"雷恩落脚照相馆暗房（红色安全灯）"和"放大机谜题"，但 `map_photo_shop` 现有的暗房只是北墙上的一扇锁着的门（`door_photo_shop_darkroom`，(12,1)），没有房间；前店 20×12 已被柜台和展架占满，向北加房间会让第一章所有坐标和背景错位。建议用一张 12×8 的小图承接，工作量 S（待裁决 #1）。如果裁决不加图，用 §5.4 的"前店窗帘角"备选方案。
+> 2026-12-09 用户裁决新增（原待裁决 #1，"全部照推荐"）。原因：大纲要求"雷恩落脚照相馆暗房（红色安全灯）"和第 8 段放大机谜题，而 `map_photo_shop` 现有的暗房只是北墙上一扇锁着的门（`door_photo_shop_darkroom`，(12,1)），前店 20×12 已被柜台和展架占满，向北加房间会让第一章坐标和背景错位。所以用一张 12×8 的小图承接，工作量 S。前店"窗帘角"备选方案**已删除**。
 
 **尺寸**：12×8，**层**：现实（暗面克隆，不进）。
 
@@ -323,22 +365,24 @@
 
 | ID | 类型 | 级别 | 位置 | 说明 |
 |---|---|---|---|---|
-| `spawn_from_photo_shop` | spawn | — | (6,6) | 从前店北墙门 (12,1) 进来 |
+| `spawn_from_photo_shop` | spawn | — | (6,6) | 从前店北墙门 (12,1) 进来；进图检查点 `cp_photo_darkroom` |
 | `exit_photo_darkroom_to_shop` | exit | — | (6,7) w1 → `map_photo_shop` `spawn_from_photo_darkroom` (12,3) | |
 | `lamp_photo_safe_red` | lamp | — | (6,2) | 红色安全灯，半径 40，`color: red`，**常亮** |
-| `rest_photo_darkroom` | rest | — | (3,5)，站 (3,4) | **雷恩休息点**：行军床 + 毯子；红灯下按住 interact 休息 −15/s；是安全区（现实层无意义，但沿用规则） |
-| `pickup_photo_soda_fridge` | pickup | K（第 1 段给雷恩汽水） | (10,5)，站 (9,5) | 小冰箱；每次进图补 1 瓶 `item_soda`，总数上限 3 |
-| `inspect_photo_enlarger` | inspect | **K**（第 8 段） | (8,2)，站 (8,3) | 放大机：灯座坏了（`state: lamp_dead`）；琼修后装上整卷底片，再由雷恩把灯"烧"到最亮。`flag_ch2_enlarger_fixed` ✎ |
+| `rest_spot_darkroom` | rest_spot | — | (3,5)，站 (3,4) | 机制 §1.4 的雷恩休息点：行军床 + 毯子，红灯下 ×1.5（22.5/s），`anim_wren_rest_red` 可选 |
+| `pickup_photo_soda_fridge` | pickup | K（第 1 段给雷恩汽水） | (10,5)，站 (9,5) | 小冰箱，每次进图补满到 3 瓶 `item_soda`（机制 §1.5） |
+| `device_enlarger` | device | **K**（第 8 段） | (8,2)，站 (8,3) | 机制 §4.4：状态机 `lamp_broken → lamp_weak`，`loaded`（装底片）、`dose`；琼修 3 s，雷恩大型干扰烧到最亮 `overbright` 6 s，曝光 ≥ 4 s 完成。装的是 `item_negative_registered`；错序不惩罚，目标不画圈，气泡提示 |
 | `inspect_photo_trays` | inspect | O | (3,2)，站 (3,3) | 显影盘 |
 | `inspect_photo_print_line` | inspect | O | (5,2)，站 (5,3) | 晾着的相纸：全是雾，只有最左边一张有人形 |
-| `inspect_photo_cabinet` | inspect | **K**（第 8 段） | (10,2)，站 (10,3) | 柜里的旧铁盒，哈维"我没打开过"；开后给 `item_daniel_plates` ✎、设 `flag_has_daniel_plates` |
+| `inspect_photo_cabinet` | inspect | **K**（第 8 段，曝光成功后） | (10,2)，站 (10,3) | 哈维"我没打开过"的旧铁盒；开后给 `item_daniel_plates`、设 `flag_has_daniel_plates` |
 | `trg_photo_darkroom` | trigger | — | x1–10,y2–6 | `dark_room_circuit: circuit_photo_dark`（`systems.md` §3.5 局部暗房遮罩）；电路关着时只有红灯圈 |
+| `trg_photo_darkroom_ghost` | trigger | — | x1–10,y2–6 | `peek_ghost_follower`（程序按 `follow: char_theo` 生成，只在雷恩窥视时画出）的可见范围；雷恩距西奥 ≤ 6 格（本图最远 ≈ 9 格，所以西奥要走进来；实测调） |
 
-- **第 8 段曝光谜题的关卡含义**：只有一个房间，所有东西在 8 格内，玩家不用跑图；难度在机制（琼修灯座 3 s → 放底片 → 雷恩读条 → 喝汽水压头痛）。
-- 路线：前店 → 北墙门 (12,1) → 暗房。约 3 分钟。
-- 第 1 段落脚：队员送雷恩到这里，红灯下一瓶汽水，后屋那边的"古斯不放心"在对白里。
+- **第 8 段曝光谜题的关卡含义**：只有一个房间，所有东西在 8 格内，玩家不用跑图；难度在机制（琼修灯座 3 s → 放底片 → 雷恩 `consent` → 喝汽水压头痛，机制 §7 段首头痛 70）。
+- 第 1 段：队员送雷恩到这里，红灯下一瓶汽水；第 2 段她留在这里（**不可切换**，头像灰"雷恩在暗房休息"，机制 §3.3、§10 #6）。
+- 路线：前店 → 北墙门 (12,1) → 暗房。约 3.5 分钟。
 
 ---
+
 
 ## 5. 复用地图的改动清单
 
@@ -353,7 +397,7 @@
 | 改动 | 位置 | 说明 |
 |---|---|---|
 | **警局入口**：新增出口触发区 `exit_main_street_to_police` | (48,5) w1 → `map_police_station` `spawn_from_main_street` | `requires_flag: flag_ch1_trust_adults`（A 线）。B 线门锁住，门上文本"警长说周一之前不知道你们在哪"。`spawn_from_police` (48,7) |
-| **警长 NPC 状态** | `npc_sheriff_caldwell` 原位 (49,6)、`obj_sheriff_folder` (50,6) | 第二章：A 线不在街上（在警局里）；B 线在 `spawn_main_street_sheriff_b` (12,7) 出现，走到 (9,7) 拦人。第一章的文件夹 `obj_sheriff_folder` 第二章 `hide_if_flag: flag_ch1_complete` |
+| **警长 NPC 状态** | `npc_sheriff_caldwell` 原位 (49,6)、`obj_sheriff_folder` (50,6) | 第二章：A 线不在街上（在警局里）；**B 线触发区 `trg_street_sheriff_stop`**（机制 §6.2，`requires_flag: flag_ch1_keep_secret`，x5–8,y6–7，队伍从后屋出来就触发）：警长从 `spawn_main_street_sheriff_b` (12,7) 走到 (9,7) 拦人。第一章的文件夹 `obj_sheriff_folder` 第二章 `hide_if_flag: flag_ch1_complete` |
 | **图书馆入口** | 北侧 x60–63 把树改成立面：`shop(60,63,'S',62)`，门格 (62,4)(62,5)，招牌 `sign_library` | 出口触发区 `exit_main_street_to_library` (62,5) → `map_library`；`spawn_from_library` (62,7)。**原来这四格是树，不影响东北土路 x58–59 和东端学校出口 x63,y8–11** |
 | **货车封路（河湾路在西南角）** | 现实层碰撞：x2–7,y17–18 封死 | 两辆白色货车占 (2–3,16–18)、(6–7,16–18)，中间 (4–5,17–18) 是路障栏。**在 `flag_dark_main_street_done` 之前封死**，之后撤走（货车换成空地）。把原 (3,16) 的松树挪走（原本 `real.pine(3,16)`） |
 | **河湾路土路** | x4–5,y14–19，南缘 (4–5,19) 开口 | 原来是公园草地；把一段 2 格宽的土路铺到南缘树墙开口。出口触发区 `exit_main_street_to_river` (4,19) w2 → `map_river_bridge` `spawn_from_main_street`。`spawn_from_river` (4,18)。第一章里这条土路不存在，需要新瓦片 `dirt_path` |
@@ -361,19 +405,19 @@
 | **汽水招牌状态** | `gate_main_street_soda` (27,6) | `unstable → open`，由 `flag_ch2_gate_soda_open` 驱动；`inspect_main_street_soda_sign` (28,5) 文本加变体"现在亮得很稳"；`photo_spot_soda_sign`、`echo_main_street_soda` 第二章不再出现（`hide_if_flag: flag_ch1_complete`） |
 | 时间段 | `props.time_of_day` | 第 2–3 段 `noon`，第 4 段 `afternoon`（暗面不分），建议加一张傍晚版背景（可选，大纲 §8.3） |
 
-**汽水招牌修复（第 3.2 段）的关卡布置**（三步弱顺序，**不强制先后**：箱 → 变压器 → 干扰，因为最后一步开 gate 需要前两步，另外两步顺序无所谓）：
+**汽水招牌修复（第 3.2 段）的关卡布置**（机制 §4.6.1：**三步顺序固定**，后一层 `requires_flag` 前一层；ID 用机制命名）：
 
 | 步骤 | 对象 | 位置 | 级别 | 能力 |
 |---|---|---|---|---|
-| 1 | `door_pry_soda_breaker` 配电箱，焊了铁条 | (32,2)，站 (32,3) | K（目标） | 玛琳 `door_pry` 2 s，64 px 声波 |
-| 2 | `device_soda_transformer` 烧了的变压器 | 同一箱子内部，或 (32,3) 旁 | K | 琼修理 3 s，需 `item_transformer`（A：五金店 `pickup_hardware_transformer`；B：琼的父亲的修理铺，经对白给） |
-| 3 | `gate_main_street_soda` | (27,6)，雷恩站 (27,8)（离 gate 32 px，在 80 px 射程内） | K | 雷恩大型干扰 +35；西奥可标 `inspect_main_street_soda_sign`（氖管）让头痛 −10 |
+| 1 | `door_pry_soda_box` 配电箱，焊了铁条（`variant: bars`） | (32,2)，站 (32,3) | K（目标 `obj_ch2_fix_sign`） | 玛琳 `door_pry` 2 s，64 px 声波；撬开设 `flag_soda_box_open` |
+| 2 | `device_soda_transformer`（`burnt`，`requires_flag: flag_soda_box_open`） | (32,2)（箱子里，箱开后才显示），站 (32,3) | K | 琼修理 3 s（标记 1.5 s），**消耗 1 个 `item_transformer`**；道具由对白给（A 线玛琳入队时、B 线琼父亲那段），保底 `ensure_item`。**五金店地图不放变压器对象** |
+| 3 | `device_soda_neon`（氖管，`half_dead`，`requires_flag: flag_soda_transformer_fixed`，`mark_bonus: true`）；成功后把 `gate_main_street_soda` (27,6) 设为 `open` | (28,5)（取代原 `inspect_main_street_soda_sign` 的位置，该点变成 device），雷恩站 (27,8)（离 gate 32 px，在 80 px 射程内） | K | 雷恩大型干扰 +35，西奥标记氖管 −10；`consent: dlg_ch2_wren_consent_soda`（带"等一下"） |
 
 站位注意：配电箱在后巷尽头，距 gate 5 格，雷恩不用进巷子。后巷是死胡同，**没有叠影**（这是现实层）。
 
 ```
    x:  24 25 26 27 28 29 30 31 32 33 34
- y2    药  药  药  药  药  药  药  药  [箱] 五  五         [箱]=device_soda_breaker (32,2)
+ y2    药  药  药  药  药  药  药  药  [箱] 五  五         [箱]=door_pry_soda_box + device_soda_transformer (32,2)
  y3    店  店  店  招  店  店  店  店   ·  金  金
  y4    店  店  店  牌  店  店  店  店   ·  店  店         后巷 x32，y3–5
  y5    店  店  店  ·  ·  店  店  店   ·  店  店
@@ -391,22 +435,26 @@
    - **门框 `door_frame_dark`**：(4,17)、(4,18) 两格竖排，现实里这两格是路障栏（实心），暗面里是一道"显影不完全"的门框，**只留这一格宽**；(5,17)(5,18) 在暗面里仍是实心（所以队伍单列通过）。
    - **木板 `door_pry_main_dark_boards`**：(4,19)，只在暗面，堵住出口缝隙，需要玛琳撬开（2 s，64 px 声波）。木板在暗面里存在，现实里不存在（现实里是货车 + 栏杆封路，二选一不叠加）。撬开后才能走出口触发区 (4,19)。
    - 保持"单格走廊"是有意的：4 人单列穿过，撬板时队伍挤在门框里，**1 只叠影靠近时没地方躲，只能推开**——这是玛琳 R 的教学位。
-3. **暗面电话亭**：`inspect_main_street_dark_booth` ✎，layer `dark`，位置 (13,5)，站 (13,6)。第一章暗面里电话亭是布景（`HANDOVER 0.20` 的静音/不晃处理）；第二章第 4 段**一次性来电**：`trg_main_dark_booth` x10–16,y5–8 触发电话响，接起来是以斯拉的回声（复用 D8 来电机制）。`clue_dark_booth_call`、`flag_ch2_booth_call`。**路线次序见 5.1.3**。
+3. **暗面电话亭**：`inspect_main_street_phone_booth` 的暗面一侧，位置 (13,5)，站 (13,6)。**机制 §4.2**：`phone_incoming` 条目 `incoming_dark_booth`，`layer: dark`，**`when_flag: flag_ch2_dark_shove_done`（推开教学完成后）**，当前角色在暗面且距电话亭 ≤ 8 格时响铃（20 s，最多 3 次），铃声每 2 s 一圈 64 px；接听后 `dlg_ch2_booth_call`、`clue_dark_booth_call`、`flag_ch2_booth_call`，之后暗面电话亭恢复 idle 布景；现实层电话亭一直是 G 级拨号，不受影响。触发区 `trg_main_dark_booth` x10–16,y5–8。电话亭本身在公园巡逻线以北 10 格（路线 y15，电话亭 y5），铃声 64 px = 4 格，不会引到叠影。（第一章 `10b6c6e` 的"暗面布景一律 idle"是默认，这里是受控例外。）
 4. **感光苔**（手电教学，第 4 段的【手电】）：`moss_main_dark_a` 一小段，x19–21,y6–7，堵住人行道上的路；绕路走马路 (y8–11) 也行，所以不是必经（可选，手电照一下是最近路线）。
 5. **暗面叠影 `afterimage_main_dark_park`**：1 只，路线 `path_main_dark_park`：(9,15) ↔ (21,15)，单程 12 格 6 s，两端各停 2 s。
    - 离门框 (4,17)：(9,15) 是 5.4 格 = 87 px，**巡逻线不进玩家的路线**。
+   - 玩家撬木板的 64 px 声波中心 (4,19) 到端点 (9,15) 约 102 px，**默认不会被听到**；教学靠剧本：撬棍撬开后导演生成 `afterimage_main_dark_pushdemo`（剧本叠影，从 (10,18) 以 CHASE 走来），**强制让玛琳教学推开**（推开后设 `flag_ch2_dark_shove_done`，之后才允许电话响）。
+   - 离门框 (4,17)：(9,15) 是 5.4 格 = 87 px，**巡逻线不进玩家的路线**。
    - 玩家撬木板的 64 px 声波中心 (4,19) 到端点 (9,15) 约 102 px，**默认不会被听到**；教学靠剧本：撬棍撬开后导演生成 `afterimage_main_dark_pushdemo`（剧本叠影，从 (10,18) 以 CHASE 走来），**强制让玛琳教学推开**（待裁决 #7）。
 6. **窥视教学**（雷恩）：站点 `trg_main_dark_peek_teach` ✎ x26–28,y10–12（马路上，路口）；从这里窥视（V，无需红光点）能看到公园方向 (9–21,15) 的叠影巡逻线，头痛 +6/s。看到之后教学结束，琼验电器指针上升。
+7. **暗面散落的汽水 `pickup_main_dark_soda`**（机制 §1.5 "暗面散落 2 瓶"之一）：(16,6)，人行道上，电话亭东 3 格；`item_soda` ×1。另一瓶在河湾桥西岸 (2,6)。
 
 #### 5.1.3 暗面路线与节奏（约 5 分钟）
 
 ```
- 入口 (27,6) ─→ 路口窥视教学 (27,11) ─→ 沿人行道西行 ─→ 暗面电话亭 (13,5) ─→
- (5–9,13) ─→ 公园西南 (4,14–16) ─→ 门框 (4,17–18) ─→ 撬木板 (4,19) ─→ 出口 → 河湾桥 (5,2)
+ 入口 (27,6) ─→ 路口窥视教学 (27,11) ─→ 沿人行道/马路西行 ─→ (5–9,13) ─→ 公园西南 (4,14–16) ─→
+ 门框 (4,17–18) ─→ 撬木板 (4,19) + 推开教学 ─→ 折返北上 ─→ 暗面电话亭 (13,5) 来电 ─→ 回南 ─→ 出口 → 河湾桥 (5,2)
 ```
 
-- 路线总长约 35 格，步行约 9 s（纯移动），其余是演出和教学；总 5 分钟符合大纲。
-- **次序和大纲不同**：大纲第 4 段写的是 门框 → 窥视 → 撬棍 → 电话。主街的地理是电话亭在中西部 (13,5)、河湾路在西南角 (4,17)，门框/撬棍在路线终点，所以电话必然在它们之前。建议按几何排序（入口 → 窥视 → 电话 → 门框 → 撬棍），**只改小节顺序，内容不变**（待裁决 #5）。
+- 路线约 35 格，加折返到电话亭约 30 格（往返）：纯步行共约 16 s，其余是演出和教学；总 5 分钟符合大纲。
+- **次序**：**恢复大纲原序**（门框 → 窥视 → 撬棍/推开 → 电话 → 出口）。本文第一版曾按地理改成"电话亭在门框之前"，但机制 §4.2 规定电话必须在推开教学完成之后才响，所以大纲原序成立，代价是折返约 30 格（约 8 s），由目标箭头（`obj_ch2_answer_booth` ✎，指向 (13,5)）引导。原待裁决 #5 作废。
+
 
 #### 5.1.4 小结：主街需要的新对象
 
@@ -419,8 +467,10 @@
 | `spawn_from_library` | 两层 | (62,7) | spawn |
 | `spawn_from_river` | 两层 | (4,18) | spawn |
 | `spawn_main_street_sheriff_b` | 现实 | (12,7) | spawn（B 线警长出场） |
-| `device_soda_breaker` | 现实 | (32,2) | device（有 `welded` → `open`） |
-| `door_pry_soda_breaker` | 现实 | (32,2) | door_pry（撬配电箱） |
+| `trg_street_sheriff_stop` | 现实 | x5–8,y6–7 | trigger，`requires_flag: flag_ch1_keep_secret` |
+| `pickup_main_dark_soda` | 暗面 | (16,6) | pickup |
+| `door_pry_soda_box` | 现实 | (32,2) | door_pry（`variant: bars`） |
+| `device_soda_transformer`、`device_soda_neon` | 现实 | (32,2)、(28,5) | device |
 | `door_frame_dark` ×2 | 暗面 | (4,17)(4,18) | door_frame_dark |
 | `door_pry_main_dark_boards` | 暗面 | (4,19) | door_pry |
 | `inspect_main_street_dark_booth` | 暗面 | (13,5) | inspect/来电 |
@@ -462,35 +512,33 @@
 
 **路线（约 30 格，8 s 步行 + 演出 2 分钟）**：水泵房 (32,6) → 西行到池下 (21,9)（约 12 格）→ 南行到门禁 (22,13)（4 格）→ 解锁 → 穿过 (22,14) 到 y15–17 走廊 → 西行到排水口 (13,17)（约 9 格）→ 爬出。**没有任何危险**，叠影不会出现；这一段是教学：移动、干扰、头痛显示。
 
-### 5.3 `map_backroom`（S：空椅子、搜查躲藏点）
+### 5.3 `map_backroom`（S：空椅子、休息点、搜查躲藏点）
 
 | 改动 | 位置 | 说明 |
 |---|---|---|
-| **雷恩的椅子（空椅子状态）** `prop_backroom_chair_wren` ✎ | (12,8) | 状态 `absent → carried_in → occupied`：尾声古斯"数了数椅子又搬来一把"（carried_in），雷恩入座（occupied）。**不和 (9,6) 的主持人空位冲突**，那把仍是空的 |
-| 雷恩入座点 `spawn_backroom_seat_wren` | (12,8) | 与 `spawn_backroom_seat_june` (13,6)、`spawn_backroom_seat_felix` (7,6) 并列；尾声三人坐在台球桌边 `spawn_backroom_epilogue` (10,8) 不变，雷恩坐 (12,8) |
-| 雷恩第 1 段到访点 `spawn_backroom_wren_arrive` | (3,10) | 后门进来，湿透；古斯站 (18,5) 不动，端薯条走过去 |
-| 躲藏点（费恩搜查，B 线第 7 段） | 见下表 | 共 5 个，容纳雷恩、西奥、琼、菲利克斯、玛琳 |
-| 汽水冰箱 `pickup_backroom_soda_cooler` ✎ | (16,2)，站 (16,3) | 把 (15,2) 的旧椅子旁补一台汽水冷柜（美术需求），每次进图补 1 瓶，总数上限 3；**这是第 1 段菲利克斯递汽水的来源** |
-| 门 `door_backroom_front` | (19,4) | 第 7 段 A、B 线由剧本打开（`event_open`），费恩从这里进，古斯挡在后屋门口 (18,5) |
+| **雷恩的椅子** `chair_backroom_seat`（机制 §4.3 名字） | (12,8) | 状态 `absent → empty → occupied`：第 1 段末古斯拉出来一把（`empty`，第 7 段 B 线暗语让雷恩走向它），尾声雷恩坐上（`occupied`）。**不和 (9,6) 的主持人空位冲突**，那把仍空。见 §0.5 第 2 条 |
+| 雷恩入座点 `spawn_backroom_seat_wren` | (12,8) | 与 `spawn_backroom_seat_june` (13,6)、`spawn_backroom_seat_felix` (7,6) 并列；尾声西奥 `spawn_backroom_epilogue` (10,8) 不变 |
+| 雷恩第 1 段到访点 `spawn_backroom_wren_arrive` | (3,10) | 后门进来，湿透；古斯站 (18,5) |
+| **休息点** `rest_spot_backroom` | (15,7)，站 (15,8) | 机制 §1.4：台球桌东侧一条长椅，15/s。需要一张长椅（美术） |
+| 汽水冷柜 `pickup_backroom_soda_cooler` | (16,2)，站 (16,3) | 补满到 3 瓶（机制 §1.5）；**第 1 段菲利克斯递汽水的来源**，也是第 7 段 B 雷恩头痛 82 时的补给 |
+| 门 `door_backroom_front` | (19,4) | 第 7 段 A、B 线由剧本打开，费恩、随行从这里进，古斯挡在后屋门口 (18,5) |
 | 第 1 段"白车从窗外开过" | — | 后屋没有窗，演出用**光扫过墙面**的过场效果，不加地图对象 |
-| 台球桌下躲藏（第 1 段雷恩躲，第 7 段全队躲） | (9,7)(11,7) | 见下表 |
 
-**第 7 段 B 线躲藏点**
+**第 7 段 B 线躲藏点与搜查点（机制 §4.3 的 ID）**
 
 | ID | 位置 | 容量 | 备注 |
 |---|---|---|---|
-| `hide_backroom_pool_w` | (9,7) | 1 | 台球桌下西侧 |
-| `hide_backroom_pool_e` | (11,7) | 1 | 台球桌下东侧 |
-| `hide_backroom_cabinet` | (5,2) ✎ | 1 | 北墙边新增一只工具柜（美术需求） |
-| `hide_backroom_vent` | (14,2) ✎ | 1 | 通风口栅格，旧椅子 (15,2) 旁，站椅子上钻入 |
-| `hide_backroom_crates` | (17,10) | 1 | 纸箱后面（原纸箱在 (16,8)(17,8)(17,9)），从 (17,10) 钻入 |
+| `hide_spot_fenn_cabinet` | (5,2) | **2** | 北墙边新增的工具柜（美术）；aide_a 第一个检查 |
+| `hide_spot_fenn_pool` | (10,7) | 1 | 台球桌下；aide_b 第一个检查。**第 1 段雷恩躲台球桌下也用它** |
+| `hide_spot_fenn_vent` | (14,2) | 1 | 通风口栅格，旧椅子 (15,2) 旁；aide_a 第二个检查 |
+| `hide_spot_fenn_bar` | (17,10) | 1 | **后屋没有吧台**，ID 沿用机制，放在纸箱后面（显示名"纸箱后"）；aide_b 第二个检查 |
 
-**费恩搜查（B 线）的简化潜行**（一次性演出，不泛化）：
-- 费恩带两名随行人员在后屋走 4 个**扫视位**，每个停 3 s，每个位置检查一个区域：`P1 (14,8)` 查纸箱区（`crates`）、`P2 (10,8)` 查台球桌下（`pool_w/e`）、`P3 (6,4)` 查工具柜（`cabinet`）、`P4 (14,3)` 查通风口（`vent`）；全程约 20 s，一个来回。
-- 预备阶段 15 s：队伍分散到 5 个点（玩家选择谁躲哪）。
-- **谁被"检查到"**：该位置有人时，由**出面的角色**（当前操作、不躲）做 `check_fenn`（机灵 14，雷恩头痛 ≥80 时 −2）替他打掩护。失败不 game over，只设 `flag_fenn_saw_fingers`，继续剧情。
-- 雷恩的条件反射：费恩说"雷恩，请回到座位"时，雷恩从躲藏点自己走出来朝 (12,8) 走去（剧本强制 3 s），菲利克斯要在 3 s 内跑到她身边按 E"握住手"（QTE 一次，失败也通过，只是对白不同）。**需要机制确认这是不是一次性 QTE**（待裁决 #15）。
-- **A 线**：不用躲，只有对话，不使用上表（躲藏点保留在地图里）。
+- 总容量 5（花名册 5 人：雷恩、西奥、琼、菲利克斯、玛琳）。
+- NPC：`npc_dr_fenn` (17,5)（和古斯 (18,5) 在前门口说话，不动）；`npc_fenn_aide_a` 起点 (18,3)、`npc_fenn_aide_b` 起点 (18,7)，`watcher: true`，视野沿用 `systems.md` §4.8（60°、5 格、累计 0.8 s）。
+- 搜查点（路径对象）：`search_node_1` (6,3)（查柜子，aide_a）、`search_node_2` (10,8)（查台球桌下，aide_b）、`search_node_3` (14,3)（查通风口，aide_a）、`search_node_4` (16,10)（查纸箱后，aide_b）；每点停 4 s。时间轴见机制 §4.3.2（0–18 s 玩家选位、18–36 s 检查、34 s 暗语、44 s `check_fenn`）。
+- 雷恩被叫"回到座位"：从她当前的躲藏点走向 `chair_backroom_seat` (12,8)，4 s 内到达；最远躲藏点 (5,2) 到椅子约 11 格，步行 64 px/s 约 2.8 s，够。2 格内按住 interact 2.0 s "握住手"拦下。
+- **A 线**：不用躲，不做潜行，只有对白和 `evt_fenn_codeword_light`（脚本演出，菲利克斯握手）。躲藏点保留在地图里。
+
 
 ### 5.4 `map_photo_shop`（S：前店小改，暗房见 §4）
 
@@ -498,32 +546,37 @@
 |---|---|---|
 | `door_photo_shop_darkroom` | (12,1) | 第 1 段起变成可进入的门 → `map_photo_darkroom`；第 3、8 段保持开 |
 | `spawn_from_photo_darkroom` | (12,3) | 从暗房出来站在门前 |
-| 哈维 `npc_harvey_pike` | (9,4) | 第 3 段递照片（`dlg_ch2_pike_photo` 暂名），第 8 段递铁盒 |
-| 雷恩 | — | 第 1 段到暗房；第 3 段在队伍里（从暗房走出来），不是前店固定 NPC |
-| **备选方案（不加暗房小图）**：前店 SW 角 x1–4,y6–10 挂一块黑布围成"临时暗室"，门格 (5,8)，用 §4 的休息点、放大机，`dark_room_circuit` 遮罩 | | 缺点：哈维的北墙门还是锁着的"请勿开门"，放大机放在前店里，红灯在店里亮着不合常理；只能作为最省工的退路 |
+| 哈维 `npc_harvey_pike` | (9,4) | 第 3 段递照片（`dlg_ch2_pike_photo` 暂名），第 8 段给 `item_negative_registered` 并递铁盒 |
+| 雷恩 | — | 第 1 段到暗房；**第 2 段留在暗房，不可切换**；第 3 段从暗房走出来入队，不是前店固定 NPC |
+
+> 前店"窗帘角"备选方案**已删除**（暗房小图已裁决新增）。
+
 
 ### 5.5 `map_hardware_store`（S）
 
 | 改动 | 位置 | 说明 |
 |---|---|---|
-| `pickup_hardware_transformer` ✎ | (6,4) | **K**，A 线（`flag_ch1_trust_adults`）：货架通道里的旧变压器，可以免费拿（说服玛琳的筹码，`check_marlene` 成功时多一句台词） |
-| `trg_hardware_marlene_check` | x13–16,y4–5 | 玛琳柜台前对话触发区 |
-| `npc_marlene` | (15,3) | 第 3 段 `flag_marlene_joined` 之后从店里消失（变成队伍成员，`hide_if_flag`），柜台牌子换成"午饭，马上回来"（装饰） |
-| `inspect_hardware_bulbs` | (9,5) | 第二章有变体文本：架子上多了一张"周三取货单"，写着箱数和日期（不新增线索，只复述 `clue_red_bulbs`） |
-| B 线 | — | `item_transformer` 来自琼的父亲修理铺：对话直接给，**不放地图对象** |
+| ~~`pickup_hardware_transformer`~~ **已删除** | — | 机制 §4.6.1：`item_transformer` 来源 A 线是玛琳入队时的对白 `give_item`（说服成败都给），**不放地图对象** |
+| `trg_hardware_marlene_check` | x13–16,y4–5 | 玛琳柜台前对话触发区（`check_marlene`；A 线 `flag_ch2_sheriff_met` +1） |
+| `npc_marlene` | (15,3) | 第 3 段 `flag_marlene_joined` 之后从店里消失（`hide_if_flag`），柜台牌子换成"午饭，马上回来"（装饰） |
+| `inspect_hardware_bulbs` | (9,5) | 第二章变体：架子上多了一张"周三取货单"，复述 `clue_red_bulbs`，不新增线索 |
+
 
 ### 5.6 `map_gray_house`（S：B 线夜间小潜行）
 
-第 2 段 B 线：菲利克斯夜里潜进车库取 `item_daniel_badge`（A 线是露丝在警局交；A 线这张图本章不进）。
+第 2 段 B 线：夜里去车库取 `item_daniel_badge`（A 线是露丝在警局当面交；A 线这张图本章不进）。机制 §6.2：复用 `systems.md` §4.8 的人类看守，加一名 `npc_neighbor_watcher`，被发现只是放回街口，可无限重试；拾取的人建议菲利克斯，不强制。
 
 | 改动 | 位置 | 说明 |
 |---|---|---|
-| 夜间状态 | `props.time_of_day: night` | 露丝夜班不在家，屋里没有人，客厅暗 |
-| 监视者：黑色轿车里的一个人 `npc_gray_sedan_watcher` ✎ | (6,21) 车内 | **现实层人类看守**（`systems.md` §4.8：扇形 60°、射程 5 格、站着每 3 s 转头）。朝向序列：北 → 东 → 北。视野覆盖前院西角 x3–9,y16–20（约 5 格），**不覆盖前门和车库方向** |
-| 小潜行路线 | 院门 (19,19) → 前院 y18 西行 → **西角 x3–9,y16–19 是视野区，要在他朝东时通过** → 后院灌木 `hide_gray_backyard_bush` (2,15) → 后门 `door_gray_back` (8,13)（B 线剧情由琼给钥匙/用窗，`event_open`）→ 厨房 → 车库 | 被发现 = 放回院门，不算失败（同奥蒂斯规则）。**可替代：翻窗/从前门**（前门锁，除非 `flag_ch2_ruth_key`，对话给），所以西角潜行是最短路径，不是唯一路径（待裁决 #16） |
-| 车库里的工作证 `inspect_gray_garage_badge_box` ✎ | (33,14)，站 (33,13) | **K**，给 `item_daniel_badge`（B 线）。在 (32,15)(33,15) 杂物箱旁 |
-| 车库灯 | `lamp_gray_garage` (34,12) | 第一章的开关；夜里要开灯才能看清（不开也能拿，是 K） |
+| 夜间状态 | `props.time_of_day: night` | 露丝夜班不在家，屋里没人，客厅暗 |
+| `npc_neighbor_watcher`（`watcher: true`） | (24,20) 人行道，朝向序列 西 → 南 → 东 → 南，每 3 s 转头 | 巡夜的邻居，手里一支手电。扇形 60°、5 格；朝西时覆盖院门 (18–21,19)，朝东/南时覆盖不到。**被发现 = 放回 `spawn_from_main_street`（主街入口），不失败** |
+| 小潜行路线 | 主街入口 (37,21) → 人行道西行 → **院门 (19,19) 在他朝东/南时通过** → 前院 y18 西行（距离他 ≥ 5 格后不在视野）→ 后院灌木 `hide_gray_backyard_bush` (2,15) → 后门 `door_gray_back` (8,13)（B 线剧情由琼给钥匙，`event_open`）→ 厨房 → 车库 | 也可从前门进（锁，需对白给钥匙），所以后院不是唯一路径 |
+| `pickup_daniel_badge_garage` | (33,14)，站 (33,13) | 机制 §6.2 ID，`requires_flag: flag_ch1_keep_secret`；杂物箱旁的铁皮工具箱，给 `item_daniel_badge`。`requires_char`（可选）菲利克斯 |
+| 车库灯 | `lamp_gray_garage` (34,12) | 第一章的开关；夜里开灯更清楚（不开也能拿） |
 | 时长 | | 约 2 分钟（含对话） |
+
+（第一版里"黑色轿车里的看守"已取消，改用机制的巡夜邻居；轿车保持第一章状态。）
+
 
 ### 5.7 `map_forest_edge`（S）
 
@@ -545,18 +598,18 @@
 | 段 | 地图（层） | 进出点 | 关键对象 | 触发/设置 flag | 预计 |
 |---|---|---|---|---|---|
 | 序章 | `map_northridge_outskirts`（D，序章状态） | 起点 `spawn_wren_prologue_start` (32,6) → 排水口 `exit_outskirts_prologue_drain` (13,18) | `door_ecard_prologue`、池下触发 `trg_outskirts_prologue_pool`、红色应急灯 | 设 `flag_ch2_prologue_active`✎；完成设 `flag_ch2_prologue_done` | 2.5 min |
-| 1 | `map_backroom`（R） | 后门 `spawn_backroom_wren_arrive` (3,10)；出门 → 主街 → 照相馆 | 台球桌下 `hide_backroom_pool_w`、天花灯 `lamp_backroom_ceiling`（雷恩干扰）、汽水冷柜；之后 `map_photo_darkroom`：`rest_photo_darkroom`、`pickup_photo_soda_fridge` | `flag_ch2_start`、`flag_wren_joined`、`flag_ch2_wren_terms` | 4 min |
-| 2 A | `map_main_street`（R）→ `map_police_station`（R） | 主街 (48,5) → 警局 (13,15) | `npc_sheriff_caldwell`、`door_police_evidence`、`npc_ruth_gray` | `flag_ch2_sheriff_met`、`flag_ch2_bridge_lead`、`flag_police_evidence_open`✎ | 警局 2.5 min（含主街约 5 min） |
-| 2 B | `map_main_street`（R）→ 电话亭 → `map_gray_house`（R，夜）| 后屋 → 主街 (6,7) 被拦 → 电话亭 (13,5) → 格雷家 | `spawn_main_street_sheriff_b`、`inspect_main_street_phone_booth`（play，拨铁路调度）、`npc_gray_sedan_watcher`、`inspect_gray_garage_badge_box` | `flag_ch2_sheriff_cold`、`flag_ch2_bridge_lead`；得 `item_daniel_badge` | 约 6 min |
-| 3 | `map_hardware_store`（R）→ `map_photo_shop`/`map_photo_darkroom`（R）→ 回五金店 → 主街后巷、招牌（R） | 主街 (37,5) → (18,5) → (37,5) → 后巷 (32,2) → 招牌 (27,6) | `trg_hardware_marlene_check`（`check_marlene`）、`npc_harvey_pike`（照片）、`door_pry_soda_breaker`、`device_soda_transformer`、`gate_main_street_soda` | `flag_marlene_joined`、`flag_soda_box_open`✎、`flag_soda_transformer_fitted`✎、`flag_soda_sign_fixed`、`flag_ch2_gate_soda_open` | 5 min |
-| 4 | `map_main_street`（D） | 入口 (27,6) → 出口 (4,19)（撬开木板后） | 窥视教学 `trg_main_dark_peek_teach`、暗面电话亭、`door_frame_dark`、`door_pry_main_dark_boards`、`afterimage_main_dark_park`、`afterimage_main_dark_pushdemo` | `flag_dark_main_street_done`、`flag_ch2_booth_call`；`clue_dark_booth_call`；货车撤走 | 5 min |
-| 5 | `map_river_bridge`（D → R） | 主街 (4,19) → 河湾桥 (5,2) → 信号灯 (12,9) → 现实同位置 | `gate_river_signal`、`inspect_river_film_main`、龛 n1/n2、天桥、`monster_bridge_mass`、`afterimage_river_a/b/c`、`noise_river_rail_bell`、【不要应答】区域 | `flag_river_film_seen`✎、`flag_river_chorus_started`✎、`flag_river_chorus_done`✎、`flag_ch2_wren_overload`、`flag_gate_river_signal_open`、`flag_ch2_bridge_revealed`；`clue_1982_bridge_film` | 7 min |
-| 6 | `map_library`（R） | 主街 (62,5) → 图书馆 (9,11) | `npc_june_mother`、`inspect_library_microfilm`（翻页 4 页） | `flag_library_microfilm_read`✎、`flag_deduced_bridge_people`、`flag_deduced_wednesday` | 3 min |
+| 1 | `map_backroom`（R）→ `map_photo_darkroom`（R） | 后门 `spawn_backroom_wren_arrive` (3,10)；出门 → 主街 → 照相馆 → 暗房 | `hide_spot_fenn_pool`（雷恩躲台球桌下）、`lamp_backroom_ceiling`（雷恩干扰）、`pickup_backroom_soda_cooler`、`rest_spot_backroom`；暗房 `rest_spot_darkroom`、`pickup_photo_soda_fridge`；末尾古斯拉出 `chair_backroom_seat`（`empty`） | `flag_ch2_start`、`flag_wren_joined`、`flag_ch2_wren_terms`、`flag_ch2_electroscope_built` | 4 min |
+| 2 A | `map_main_street`（R）→ `map_police_station`（R） | 主街 (48,5) → 警局 (13,15)（雷恩留在暗房，**不可切换**） | `npc_sheriff_caldwell`、`door_police_evidence`、`npc_ruth_gray` | `flag_ch2_sheriff_met`、`flag_ch2_tuesday_clock`、`flag_ch2_bridge_lead`、`flag_police_evidence_open`✎ | 警局 2.5 min（含主街约 5 min） |
+| 2 B | `map_main_street`（R）→ 电话亭 → `map_gray_house`（R，夜） | 后屋 → 主街 (6,7) 被拦 → 电话亭 (13,5) → 格雷家 | `trg_street_sheriff_stop`、`inspect_main_street_phone_booth`（`obj_ch2_call_dad` 激活时升 K）、`npc_neighbor_watcher`、`pickup_daniel_badge_garage` | `flag_ch2_sheriff_cold`、`flag_ch2_bridge_lead`；得 `item_daniel_badge` | 约 6 min |
+| 3 | `map_hardware_store`（R）→ `map_photo_shop`/`map_photo_darkroom`（R）→ 回五金店 → 主街后巷、招牌（R） | 主街 (37,5) → (18,5) → (37,5) → 后巷 (32,2) → 招牌 (27,6) | `trg_hardware_marlene_check`（`check_marlene`）、`npc_harvey_pike`（照片）、`door_pry_soda_box`、`device_soda_transformer`、`device_soda_neon`、`gate_main_street_soda` | `flag_marlene_joined`、`flag_soda_box_open`、`flag_soda_transformer_fixed`、`flag_soda_sign_fixed`、`flag_ch2_gate_soda_open`；`item_transformer` 由对白给 | 5 min |
+| 4 | `map_main_street`（D） | 入口 (27,6) → 西南 (4,17) 门框 → 撬木板 + 推开 → 折返北上到电话亭 (13,5) → 回出口 (4,19) | 窥视教学 `trg_main_dark_peek_teach`、`door_frame_dark`、`door_pry_main_dark_boards`、`afterimage_main_dark_park`、`afterimage_main_dark_pushdemo`、暗面电话亭、`pickup_main_dark_soda`；分队面板：菲利克斯 `force_roster` 留守 | `flag_ch2_dark_shove_done`、`flag_ch2_booth_call`、`flag_dark_main_street_done`；`clue_dark_booth_call`；货车撤走 | 5 min |
+| 5 | `map_river_bridge`（D → R） | 主街 (4,19) → 河湾桥 (5,2) → 信号灯 (12,9) → 现实同位置；菲利克斯 `support_spawn` (8,9) | `gate_river_signal`（`broken → open → spent`）、`inspect_river_film_main`、龛 n1/n2、天桥、`trg_bridge_gap_view`、`call_bridge`、`monster_bridge_mass`、`afterimage_bridge_1/2/3`、`noise_river_rail_bell`、`pickup_bridge_soda` | `flag_river_film_seen`✎、`flag_ch2_bridge_gap_view`、`flag_ch2_bridge_chase`、`flag_ch2_bridge_responded`（可选）、`flag_ch2_wren_overload`、`flag_gate_river_signal_open`、`flag_ch2_bridge_revealed`；`clue_1982_bridge_film` | 7 min |
+| 6 | `map_library`（R） | 主街 (62,5) → 图书馆 (9,11) | `npc_june_mother`、`inspect_library_microfilm`（12 帧 Modal）、`inspect_library_calendar`（K） | `flag_deduced_bridge_people`、`flag_deduced_wednesday`；`clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar` | 3 min |
 | 7 A | `map_backroom`（R） | 前门 (19,4) 开 | 警长、费恩（从前门入）、古斯 (18,5) | `flag_ch2_fenn_visited`、`flag_theo_shows_fingers`；`clue_fenn_card` | 3 min |
-| 7 B | `map_backroom`（R，现实潜行） | 同上 | 5 个躲藏点、4 个扫视位、`check_fenn`、`spawn_backroom_seat_wren` | `flag_ch2_fenn_visited`、`flag_fenn_saw_fingers`（失败时）、`flag_ch2_fenn_search_done`、`flag_theo_shows_fingers` | 3 min |
-| 8 | `map_photo_darkroom`（R） | 前店 (12,1) → 暗房 (6,7) | `inspect_photo_enlarger`、`lamp_photo_safe_red`、`inspect_photo_cabinet` | `flag_ch2_enlarger_fixed`✎、`flag_afterimage_follower_gone`、`flag_has_daniel_plates` | 3 min |
+| 7 B | `map_backroom`（R，现实潜行） | 同上 | `hide_spot_fenn_cabinet/pool/vent/bar`（容量 5）、`search_node_1..4`、`npc_dr_fenn`、`npc_fenn_aide_a/b`、`check_fenn`、`chair_backroom_seat`（暗语 → 握手） | `flag_ch2_fenn_visited`、`flag_fenn_saw_fingers`（失败时）、`flag_ch2_fenn_search_done`、`flag_theo_shows_fingers`、`flag_ch2_wren_held_by_<char_id>`；`var_ch2_fenn_exposed` | 3 min |
+| 8 | `map_photo_darkroom`（R） | 前店 (12,1) → 暗房 (6,7) | `device_enlarger`、`lamp_photo_safe_red`、`inspect_photo_cabinet`、`pickup_photo_soda_fridge`、`peek_ghost_follower`（程序生成） | `flag_ch2_follower_seen`、`flag_negative_burned`、`flag_afterimage_follower_gone`、`flag_has_daniel_plates` | 3 min |
 | 9 | `map_forest_edge`（R） | 主街东北土路 (58,0) → 松林南端 (23,33) → 岗亭南 (28,16) | 莉迪亚站位、`trg_forest_lydia_talk` | `flag_ch2_lydia_ally`、`flag_wren_refused_trade`；`clue_wednesday_window` | 4 min |
-| 尾声 | `map_backroom`（R） | 后门 | `prop_backroom_chair_wren`（absent → carried_in → occupied） | `flag_ch2_complete`、`flag_wren_character_card`、`flag_ch2_backroom_chair_wren`✎ | 2 min |
+| 尾声 | `map_backroom`（R） | 后门 | `chair_backroom_seat`（`empty → occupied`） | `flag_ch2_complete`、`flag_wren_character_card`、`flag_ch2_backroom_chair_wren`✎ | 2 min |
 
 **路线总览**（地图连通，没有新的难绕路）：后屋 ↔ 主街 ↔（警局 / 图书馆 / 照相馆 ↔ 暗房 / 五金店 / 格雷家 / 学校 / 松林 ↔ 外围 / 河湾桥）。
 
@@ -567,6 +620,17 @@
 ## 7. 给美术的瓦片和物件需求清单（英文，具体物件）
 
 > 命名建议沿用现有 manifest 的 `tiles_<set>` / `st_<object_id>_<state>` 约定（GDD §11 #58）。**图里不放可读文字**。整图背景尺寸 = 地图格数 × 64 px（GDD §11 #55）。所有"暗面版"可复用现实图 + 程序滤镜，除非特别说明。
+
+### 7.0 本轮必补项（2026-12-09 用户裁决后，美术请优先确认）
+
+| # | 项目 | 要求 |
+|---|---|---|
+| 1 | **暗房小图 `map_photo_darkroom`**（12×8） | 见 §7.4。背景现实层 12×8 格（每格 64 px → 768×512）；暗面用现实图 + 滤镜。另需放大机三态、红灯、休息点、冰箱、铁盒柜状态图 |
+| 2 | **货车的"在场"和"离开"两个状态** | 主街西南角 (2–7,16–18)：`blocker_main_van_a/b` 两辆白色货车 + 木马栏路障 + 两个锥桶 = "在场"；同一位置空砂石地 + 轮胎印 = "离开"；暗面里不画货车，只画门框 `door_frame_dark` 和木板 |
+| 3 | **图书馆招牌与立面** | 主街北侧 x60–63（4 格宽）：红砖立面、拱形双开门、圆窗、一块吊着的"翻开的书"图形招牌（无字）、绿色遮阳篷；门开/关两帧；`sign_library` |
+| 4 | **铁路铃 `noise_river_rail_bell`** | 河湾桥西岸北侧信号杆 (11,5)：一只锈蚀的铸铁铃挂在细铁杆顶端，下面一根拉绳；现实层和暗面层各一张；状态 `idle` 和 `ring`（摆动 2–3 帧，暗面里伴一圈声波由程序画） |
+| 5 | 机制/关卡新增的小物件 | 后屋：`rest_spot_backroom`（长椅）、`hide_spot_fenn_cabinet`（工具柜，开/关）、通风口栅格、`pickup_backroom_soda_cooler`；图书馆：北墙挂历（10 月 31 日用红笔圈过，图里不放可读文字，只画红圈）、阅读器两态；河湾桥：信号灯三态（`broken`、`open`、`spent`）两层各一套；主街：木板两态、`device_soda_neon` 状态图；格雷家：夜间版与铁皮工具箱；缩微胶片 12 帧特写 `cu_mf_f01…f12`（图里无字，文字由程序叠上） |
+
 
 ### 7.1 `map_police_station` (28×16, real only; dark = same image, program-tinted)
 
@@ -609,7 +673,7 @@
 
 - Small windowless room with black-painted walls, a rubber floor mat, a red safe lamp on the ceiling casting red light (state images `lamp_photo_safe_red_on/off`).
 - Workbench with three chemical trays (developer, stop, fixer), tongs, a film-developing tank, a timer clock.
-- **Photographic enlarger** on a bench: a column with a lamp housing; states: `lamp_dead` (cracked bulb), `lamp_fixed` (bulb in place), `exposed` (blinding white glare).
+- **Photographic enlarger** on a bench: a column with a lamp housing; states: `lamp_dead` (cracked bulb), `lamp_fixed` (bulb in place), `exposed` (blinding white glare).  Object ID `device_enlarger`; the enlarger states are `lamp_broken`, `lamp_weak` (dim bulb), `overbright` (blinding glare for 6 s) and the loaded-film overlay (a negative strip held in the carrier).
 - Rope line with clothes pegs holding wet prints (mostly foggy, one with a faint human shape).
 - A camp cot with a wool blanket and a folded yellow rain jacket on a hook next to it (do not write "Wren's"; just an object), a thermos and a soda bottle.
 - A small refrigerator with a pull-handle, a cabinet with an old iron box inside (box closed/open states).
@@ -641,10 +705,10 @@
 - Change the north door to a light-trap door with a black curtain flap (two states: closed, open), a "darkroom in use" sign graphic (no text).
 
 **`map_hardware_store`**
-- A used **transformer** (cast-iron box with coiled copper, tag label) on a shelf (`pickup_hardware_transformer`), a delivery slip clipped to the bulb shelf, a "back soon" sign on the counter.
+- (The transformer is **no longer a shelf prop** — `item_transformer` is given by dialogue — so only an inventory icon is needed.) A delivery slip clipped to the bulb shelf, a "back soon" sign on the counter.
 
 **`map_gray_house`**
-- Night variants of living room, kitchen, garage (darker, lamp-lit spots), a small **tin tool box** on the garage floor next to the crates with a faded luggage tag (`inspect_gray_garage_badge_box`), a parked **black sedan with a seated driver silhouette** (one frame, no face), night street lamp pool.
+- Night variants of living room, kitchen, garage (darker, lamp-lit spots), a small **tin tool box** on the garage floor next to the crates (`pickup_daniel_badge_garage`), a neighbour standing on the pavement holding a torch (`npc_neighbor_watcher`, adult sprite, 4 facing directions at least W/S/E, a visible 60° torch cone drawn by the program), night street lamp pool.
 
 **`map_forest_edge`**
 - Rusty tin ashtray beside the guard booth (`inspect_forest_ch2_ashtray`), a folding chair by the booth, a guard booth smoke wisp (optional).
@@ -674,7 +738,7 @@ Already in the story outline §8.3 and the art session's list; level-side additi
 | 2 | 地图状态变体 | 序章状态：`flag_ch2_prologue_active` 下同一地图叠加横墙、实心铁丝网、电子门、关掉叠影（§5.2）。建议做成"state 覆盖层"而不是另一张图 |
 | 3 | `door_pry` 对象类型 | `data_schema` §10 没有。建议：`type: door_pry`，属性 `pry_s: 2`、`noise_radius: 64`、`sync`、`open`；按住 interact 2 s |
 | 4 | `door_frame_dark` | 已有类型；本章用 2 格竖排单列，需要暗面碰撞开、现实碰撞合 |
-| 5 | 脚本叠影生成 | `afterimage_main_dark_pushdemo`、`afterimage_river_c` 由导演生成（`spawnMapMonster`），`scripted_chase` |
+| 5 | 脚本叠影生成 | `afterimage_main_dark_pushdemo` 由导演生成（`afterimage_bridge_3` 由 `requires_flag` 生成）（`spawnMapMonster`），`scripted_chase` |
 | 6 | `shared` 噪声对象 | 现实层弹弓击中 → 暗面同位置响（`noise_river_rail_bell`）；与 `systems.md` §4.1 "现实声音不传到暗面，除非是 shared 对象本身的动作"一致 |
 | 7 | 暗面队伍上限 4 | 进红光点时选 4 人（第 4、5 段）；超员的留在现实层（跟随改待命） |
 | 8 | 新出口与 `check_guides.mjs` | 主街新增 3 个出口、`map_river_bridge`、`map_police_station`、`map_library`、`map_photo_darkroom` 都要进邻接表 |
@@ -682,6 +746,10 @@ Already in the story outline §8.3 and the art session's list; level-side additi
 | 10 | 对象字段 `layer: dark` + `sync: layer_only` | 本章大量暗面独有对象（龛、天桥、木板、门框）沿用第一章的写法 |
 | 11 | 【不要应答】 | 区域触发 `trg_river_no_reply_zone`：区域内合唱期间，interact/对讲机/对话 → 触发"应答"事件；对讲机、对话暂停都不在区域内弹窗，需要程序在这些入口加判断 |
 | 12 | 现实潜行（B 线第 7 段） | 4 个扫视位、`check_fenn`、一次性 QTE（握手）；只用于一个场景 |
+| 13 | `support_spawn` 地图属性 | `map_river_bridge` 带 `support_spawn: spawn_river_felix_real`，机制 §3.3 |
+| 14 | 新对象类型 | `rest_spot`、`call_zone`（只允许 `map_river_bridge`）、`peek_ghost`（程序生成，不放地图）；`door_pry` 补 `variant`（`bars`） |
+| 15 | `device` 状态机 | `device_enlarger`（`lamp_broken → lamp_weak`、`loaded`、`dose`）、`device_soda_transformer`（`repair_requires_item`）、`device_soda_neon` |
+| 16 | `gate` 第三态 `spent` | `gate_river_signal`：全队过红光点 3 s 后进入，等同 `closed` |
 
 ---
 
@@ -702,7 +770,7 @@ Already in the story outline §8.3 and the art session's list; level-side additi
 | 9 | **现实层待命者能否通过 `shared` 噪声对象影响暗面**（弹弓打铃） | 能。对象 `sync: shared`，现实命中 → 暗面同位置 80 px 声波；这是 `systems.md` §4.1 已有的"shared 对象本身的动作" | 机制确认 |
 | 10 | **【不要应答】的精确规则** | §2.6：区域 x17–27,y9–17；算应答 = 对话/interact/对讲机/下指令；移动、拍照不算；应答后果 = 立刻转头进入追逐，头痛 +40；不应答 = 多约 20 s 躲避时间，结束时头痛 100 透支，同样进追逐。**两条路都进追逐**，奖励是时间和较低头痛 | 机制（规则）、关卡 |
 | 11 | **序章的状态覆盖**：用同一张图的"序章状态"（关闭叠影、加横墙、实心铁丝网、电子门） | 采纳，不另存地图（GDD §10：旧图在原目录加状态）。程序要支持对象 `skip_if_flag` / `requires_flag` 两个方向 | 程序 |
-| 12 | **缺的线索/道具 ID**：缩微胶片（`clue_microfilm_1982_staff`、`clue_microfilm_wednesday`）、第 8 段"那卷底片"（暂名 `item_final_roll`，应该是第一章尾声冲洗的那一卷）、丹尼尔底板（`item_daniel_plates`）、B 线车库工作证的位置 | 剧情登记（大纲 §9 清单里没有这些）；关卡先用暂名 | 剧情 |
+| 12 | **缺的线索/道具 ID**：缩微胶片（已统一为 `clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar`）、第 8 段"那卷底片"（暂名 `item_final_roll`，应该是第一章尾声冲洗的那一卷）、丹尼尔底板（`item_daniel_plates`）、B 线车库工作证的位置 | 剧情登记（大纲 §9 清单里没有这些）；关卡先用暂名 | 剧情 |
 | 13 | **新增室内图（警局、图书馆、暗房）的暗面背景** | 不画。数据层保持克隆，标 `dark_unplayable: true`，暗面背景用现实图 + 程序滤镜，防止没进过的图占美术工作量 | 美术省 3–4 张背景 |
 | 14 | **图书馆在主街的位置**：大纲没给 | 北侧 x60–63（原来是四棵树），不占现有出口；招牌需要新图 | 美术 |
 | 15 | **B 线现实潜行的规则**：`systems.md` §4.8 只定义一个站着转头的看守 | 用"4 个扫视位 + 5 个躲藏点 + `check_fenn`"的简化版（§5.3）；雷恩被叫回座位是一次性 QTE（菲利克斯 3 s 内按 E 握手） | 机制确认；只在这一个场景用，不泛化 |
@@ -712,6 +780,27 @@ Already in the story outline §8.3 and the art session's list; level-side additi
 | 19 | **可砍的内容** | 总时长压力大时，先砍：图书馆 K 点的翻页 4 页压到 2 页、河湾桥天桥上两个 O 底片、B 线格雷家小潜行（改成对白给工作证）。**不要砍**：龛、桥面 A 线、合唱、信号灯 | 时长 |
 
 ---
+
+### 9.1 裁决记录
+
+**已裁决（2026-12-09，用户：全部照推荐）**：上表 19 条全部采纳，机制会话 `ch2_mechanics` §10 的 21 条和美术会话 9 条也全部采纳。随之的改动：
+
+| 原条目 | 落地 |
+|---|---|
+| #1 暗房小图 | `map_photo_darkroom` 确定新增，§4 转为正式方案，§5.4 备选已删 |
+| #2 菲利克斯的"对岸" | 改为现实西岸打铃（`noise_river_rail_bell` (11,5)，菲利克斯 (8,9)） |
+| #3 货车撤走时间 | `flag_dark_main_street_done` 之后撤；理由改为"第 5.4 段后全队能走回主街"（菲利克斯走 `support_spawn`） |
+| #5 第 4 段小节顺序 | **作废**：机制 §4.2 要求推开教学之后才响电话，所以恢复大纲原序（§5.1.3） |
+| #8 读条 | 保留建议 2 s 读条；机制 §4.6.3 的追击叠影被脚本定住 6 s，所以读条不会被打断 |
+| #10 【不要应答】 | 按机制 §4.1：应答只产生 96 px 声波、不直接追逐；第 4 声脚本转头 |
+| #12 缺的 ID | 缩微胶片 `clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar`（`inspect_library_calendar`，K）；底片 `item_negative_registered`；底板 `item_daniel_plates`；B 线工作证 `pickup_daniel_badge_garage` |
+| #15 B 线现实潜行、#16 车库潜行 | 用机制 ID（`hide_spot_fenn_*`、`npc_neighbor_watcher`），取代本文第一版的"轿车里的看守" |
+| #17 汽水三步 | 顺序固定（机制 §4.6.1），取代"弱约束" |
+
+其余条目（#4、#6、#7、#9、#11、#13、#14、#18、#19）按原推荐执行。同步过程中新发现的 4 个小问题见 §0.5。
+
+---
+
 
 ## 10. 时长核对（关卡部分）
 
@@ -735,9 +824,12 @@ Already in the story outline §8.3 and the art session's list; level-side additi
 
 ## 附录：本文使用的 ID 速查
 
-- 新地图：`map_police_station`、`map_river_bridge`、`map_library`、`map_photo_darkroom`（建议）
-- 红光点：`gate_main_street_soda`（`unstable → open`）、`gate_river_signal`（`broken → open`）
-- 新叠影：`afterimage_main_dark_park`、`afterimage_main_dark_pushdemo`、`afterimage_river_a/b/c`
-- 关键门：`door_frame_dark`、`door_pry_main_dark_boards`、`door_pry_soda_breaker`、`door_police_evidence`、`door_ecard_prologue`
-- 躲藏点：`hide_river_bush_w1/w2/w3`、`hide_river_niche_n1/n2`、`hide_backroom_pool_w/e`、`hide_backroom_cabinet`、`hide_backroom_vent`、`hide_backroom_crates`
-- 新 flag（✎）：`flag_ch2_prologue_active`、`flag_police_evidence_open`、`flag_soda_box_open`、`flag_soda_transformer_fitted`、`flag_river_film_seen`、`flag_river_chorus_started`、`flag_river_chorus_done`、`flag_library_microfilm_read`、`flag_ch2_enlarger_fixed`、`flag_ch2_backroom_chair_wren`
+- 新地图：`map_police_station`、`map_river_bridge`、`map_library`、`map_photo_darkroom`
+- 红光点：`gate_main_street_soda`（`unstable → open`）、`gate_river_signal`（`broken → open → spent`）
+- 新叠影：`afterimage_main_dark_park`、`afterimage_main_dark_pushdemo`、`afterimage_bridge_1/2/3`；剧本道具 `monster_bridge_mass`
+- 关键门/机关：`door_frame_dark`、`door_pry_main_dark_boards`、`door_pry_soda_box`、`door_police_evidence`、`door_ecard_prologue`、`call_bridge`
+- 躲藏点：`hide_river_bush_w1/w2/w3`、`hide_river_niche_n1/n2`、`hide_spot_fenn_cabinet/pool/vent/bar`
+- 休息点：`rest_spot_backroom`、`rest_spot_darkroom`
+- 椅子：`chair_backroom_seat`
+- 线索/道具：`clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar`、`item_negative_registered`、`item_daniel_plates`
+- 关卡新增 flag（✎）：`flag_ch2_prologue_active`、`flag_police_evidence_open`、`flag_river_film_seen`、`flag_library_calendar_seen`、`flag_ch2_backroom_chair_wren`（其余 flag 用机制 §8 的命名）
