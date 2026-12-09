@@ -2,6 +2,7 @@
 
 > 机制会话产出，2026-12-09（PST）。依据：`docs/story/chapter2.md`（§1、§3、§8.1、§9、§10）、GDD §2、§9–11（#65–68）、`systems.md`、`controls.md`、`data_schema.md`、`interactions_design.md`。
 > 目标：把第二章大纲里的机制需求写成**程序可以直接实现**的规格。数值都是**建议值**，最终进 `src/data/tuning.json`（见 §9）。
+> 2026-12-09 同步：用户裁决"全部照推荐"，并按关卡会话（`docs/levels/ch2_levels.md` §9）、美术会话的推荐把规则合并进来（见 §10 末尾的合并记录）。
 > 本文只改 `docs/mechanics/`。和大纲冲突、需要别的会话配合的地方统一收在 §10"待主会话裁决"，不改大纲。
 > 致敬边界：沿用已采纳设定（头痛、雪花、静电竖发、耳鸣；没有流鼻血、没有念力）；"桥"的合唱只做叫名字，不用原著的任何台词、符号或表现。
 
@@ -42,6 +43,12 @@
 **超额**：`头痛 + 消耗 > 100` 时效果照常生效，然后立即透支（§1.2）。
 **覆盖值**：对象可写 `emp.strain_override`（数字），剧本用（序章门禁、5.4 信号灯）。
 
+**读条 `channel_s`（大型干扰，2026-12-09 采纳关卡 #8）**：大型干扰确认后（有 `consent` 的先走确认对白）进入**读条 2.0 s**（`emp.channel_s`，缺省：large = 2.0、small = 0 瞬发）。
+- 读条期间雷恩不能移动、不能窥视；头顶进度圈，目标处"嗡"声预热（暗面 32 px 一次）。
+- 被打断（被抓、透支、`cancel`、被剧本打断）= **只取消**：**不加头痛、不进冷却**，效果不生效；`consent` 记忆 60 s 内再次施放不重复问。
+- 头痛、冷却和效果在读条**结束**那一刻才结算（预览指针照常显示）。
+- 5.4 信号灯：读条的 2 s 里追兵逼近，玛琳那一下推开由**脚本**触发（`scripted_shove`，不吃 20 s 冷却，因为这时控制的是雷恩）。
+
 ### 1.2 头痛（`strain`，0–100）
 
 增长、阈值和表现沿用 `systems.md §2.4`，下面是第二章**补全**的部分。
@@ -50,7 +57,8 @@
 |---|---|
 | 干扰 | +20 / +35（§1.1），标记 −10 |
 | 窥视 | +6 / s（按住期间持续加，§1.3） |
-| 5.2–5.3 合唱（`call_zone` 激活期间，仅雷恩在该区内） | +2.5 / s（`strain.chorus_per_sec`），其他来源照常叠加 |
+| 5.2–5.3 合唱（`call_zone` 激活期间，仅雷恩在该区内） | +2.5 / s（`strain.chorus_per_sec`），其他来源照常叠加；合唱 25 s 约 +62 |
+| 5.2 应答惩罚 | +40（`call.response_strain`，一次性，§4.1） |
 | 汽水 | −30（§1.5） |
 | 休息 | −15 / s（§1.4） |
 | 自然恢复 | 最后一次用干扰 / 窥视 / 合唱加压 **3 s 后**开始：现实层 −1.5 / s，暗面层 −0.5 / s。**只在雷恩在花名册内且游戏在运行时计算**，过场、段落切换、她不在队里时**不恢复**（这也是 §7 要用"脚本基线"的原因） |
@@ -93,8 +101,8 @@
 
 | 地点 | 对象 / 条件 | 速率 |
 |---|---|---|
-| 街机厅后屋 | `rest_spot_backroom`（长沙发 / 台球桌边长椅，关卡放 1 个） | 15 / s |
-| 照相馆暗房 | `rest_spot_darkroom`（红色安全灯下，雷恩的落脚处，关卡放 1 个）。红灯下 ×1.5（`strain.rest_red_light_mul`） | 22.5 / s |
+| 街机厅后屋 | `rest_spot_backroom`（长沙发 / 台球桌边长椅，关卡放 1 个；对象类型 `rest`，关卡里的 ID 前缀 `rest_`，两者等价） | 15 / s |
+| 照相馆暗房（**新图 `map_photo_darkroom`**） | `rest_photo_darkroom`（行军床，红色安全灯 `lamp_photo_safe_red` 下，雷恩的落脚处）。红灯下 ×1.5（`strain.rest_red_light_mul`） | 22.5 / s |
 | 暗面安全区 | 雷恩碰撞框中心在任意安全区（§3.3：暗面灯、红光点、现实灯投下的白洞）内，**不需要物件** | 15 / s |
 | 其他地方 | 不能休息，只有自然恢复 | — |
 
@@ -111,7 +119,7 @@
 | 谁能给 | 任何队员都可从背包"使用"，条件：雷恩在花名册内且**同一层**；不同层提示"雷恩不在这一层" |
 | 声音（暗面） | 16 px（开瓶），一次 |
 | 上限 | 3（`inventory.soda`，已有） |
-| 来源 | ① 第 1 段：菲利克斯递给她的第一瓶是**剧情喝掉**（不进背包）；演出结束时背包里 `item_soda` = 2（古斯一瓶 + 菲利克斯一瓶）。② 后屋冰柜 `restock_soda_backroom`（`pickup` 类，无限次，补到上限 3，只在现实层）。③ 暗面散落 2 瓶（`pickup_soda_dark_main` 暗面主街 1 瓶、`pickup_soda_bridge_approach` 河湾路入口 1 瓶，关卡放）。④ 段落保底：第 7 段 B 线开场、第 8 段开场 `ensure_item item_soda ≥ 1`（§9.4） |
+| 来源 | ① 第 1 段：菲利克斯递给她的第一瓶是**剧情喝掉**（不进背包）；演出结束时背包里 `item_soda` = 2（古斯一瓶 + 菲利克斯一瓶）。② 后屋冰柜 `restock_soda_backroom`（`pickup` 类，无限次，补到上限 3）；照相馆暗房小冰箱 `pickup_photo_soda_fridge`（每次进图补 1 瓶，总数上限 3，关卡 §4）。只在现实层。③ 暗面散落 2 瓶（`pickup_soda_dark_main` 暗面主街 1 瓶、`pickup_soda_bridge_approach` 河湾路入口 1 瓶，关卡放）。④ 段落保底：第 7 段 B 线开场、第 8 段开场 `ensure_item item_soda ≥ 1`（§9.4） |
 | 教学 | 第一次头痛 ≥ 50 时弹一次性提示 `tip_wren_soda`（"背包里有汽水，雷恩可以喝"） |
 
 ### 1.6 琼的验电器 HUD（`hud_electroscope`）
@@ -159,6 +167,7 @@
 | 效果 | 对象变 `open`（门）或消失（木板 / 铁条），设 `on_pry` effects。撬开后不可逆 |
 | 标记协同 | 默认**无**（`ability_crowbar.pry_mark_mul = 1.0`，需要的话可调成 0.5 与琼的修理一致） |
 | 现实层 | 同样可撬，无声音意义（现实层没有叠影） |
+| 数据（2026-12-09 采纳关卡 #6） | `door_pry` 属性 `pry_s`（缺省 2）、`noise_radius`（缺省 64）、`sync`（可 `shared`：暗面撬开，现实同时开）、`open`、`variant`、`on_pry`；已写进 `data_schema` §10 / §15 |
 
 ### 2.2 推开（R，冷却 20 s）
 
@@ -170,6 +179,7 @@
 | 冷却 | 20 s，显示在能力冷却环上；没有目标时按 R 不触发、不进冷却 |
 | 声音（暗面） | 推开瞬间 32 px（`shove_noise`，建议值）。大纲没写声音；推人是扭打，给一个小声更公平 |
 | 伤害 | 无。对 `shovable: false` 的对象（`monster_bridge_mass`）无效 |
+| **强制教学**（采纳关卡 #7） | 第 4 段撬开第一块木板后，导演生成一只剧本叠影（`afterimage_main_dark_pushdemo`，`SCRIPTED_CHASE`）冲向队伍，**强制切到玛琳**（`force_active`），出现提示"R 推开"，直到推开一次才解除（`flag_ch2_dark_shove_done`）；4 人单列走廊里叠影起追距离 ≥ 6 格，保证来得及 |
 | 玛琳不是当前角色时 | **不会自动推**（跟随者位置由 AI 决定，玩家控制不了）。剧本追逐里用 `force_active`（§9.4）把控制权交给玛琳（5.4） |
 
 ### 2.3 四向动作需求（给美术，补 `docs/story` 之外的动作清单）
@@ -211,7 +221,7 @@
 2. **换图**（`systems.md §0`"全队一起走"）：新图属性 `support_spawn`（现实层出生点 ID）存在时，**留在当前角色另一层的人**不跟着去新图的暗面，而是**自动出现在新图现实层的 `support_spawn`**，`mode: wait`，对讲机里"X：我跟上了。"；没有 `support_spawn` 的图（第一章所有图）保持第一章行为。
    - 用在第 4 → 5 段：菲利克斯从主街现实层"到"河湾桥现实层桥头（剧情说他骑车赶去，机制就是这条规则）。
    - 切换角色对在**别的地图**上的队员无效（头像灰，提示"不在这里"），除非剧本放开（`remote_switch`，第二章不用）。
-   - 第 2 段雷恩留在照相馆暗房：用同一规则的特例 `member.map = map_photo_shop` + `switchable: false`（头像灰"雷恩在暗房休息"）。见 §10 #6。
+   - 第 2 段雷恩留在照相馆暗房：用同一规则的特例 `member.map = map_photo_darkroom` + `switchable: false`（头像灰"雷恩在暗房休息"）。见 §10 #6。
 
 ### 3.4 对讲机支援（留守队员，扩充 `systems.md §9.3`）
 
@@ -226,6 +236,8 @@
 - 静音、合唱期间（§4.1 `radio_lock`）整个菜单灰。
 - 第二章只**要求**菲利克斯这一条（第 5.4 段）；琼的是通用接口，实现便宜就做，不做不影响通关。
 
+**现实层 `shared` 噪声对象（采纳关卡 #9）**：`noise_target` 带 `sync: shared` 时，现实层被弹弓（含对讲机指令）命中，**在暗面同位置发出 80 px 声波**（和 §4.1 已有的"shared 对象本身的动作两层同时产生声波"一致；现实层本身的声音仍不过暗面）。暗面一侧被命中（石子无法从暗面打现实物件）不适用。例：`noise_river_rail_bell`。
+
 ### 3.5 地图与切换的其他约束
 
 - 暗面里没有 NPC 对话，所以分队、确认对白只在现实层 / 红光点前发生；**例外**：雷恩的 `consent` 对白（§1.7）可以在暗面里弹出（对白暂停全局逻辑，不会被抓）。
@@ -237,28 +249,30 @@
 
 ### 4.1 【不要应答】（第 5 段专用，`call_zone`，不泛化）
 
-只存在于 `map_river_bridge` 暗面。用地图对象 `type: call_zone` 配置，别的地图写了也不生效（校验：只允许 `map_river_bridge`）。
+只存在于 `map_river_bridge` 暗面。用地图对象 `type: call_zone` 配置（校验：只允许 `map_river_bridge`）。**规则以关卡 §2.6 为准**（用户 2026-12-09 采纳关卡 #10），和 §1.2 的合唱加压合并成同一套：
 
-**阶段（计时从玩家进入 `trg_bridge_gap_view` 并确认"看断口"开始，t0）**
+**区域与触发**：区域 `trg_river_no_reply_zone`（暗面层，关卡 §2.6 的 x17–27,y9–17）；`trg_river_gap_view`（需 `flag_river_film_seen`）触发剧本"叠影躺在断口上"，之后合唱开始（`flag_river_chorus_started`）。
+
+**时间轴**（t0 = 进入 `trg_river_gap_view`）：
 
 | 时间 | 事件 |
 |---|---|
-| t0–t0+5 | 5 s 演出：镜头平移，"桥"的轮廓揭晓（`monster_bridge_mass` 是剧本道具，**不可击败、不可推开、没有 AI**），南岸叠影开始沿 `path_bridge_mass_back` 过断口、转入南岸巡逻环 |
-| t0+5 | 第 1 声叫名：西奥（窗口 3 s）。琼耳语一句"别回头"（教学，只此一次） |
-| t0+14 | 第 2 声：琼 |
-| t0+23 | 第 3 声：玛琳（若叫的名字不在暗面队里，就叫"鹪鹩"之前的下一个在场者） |
-| t0+32 | 第 4 声：**"鹪鹩"**（雷恩）。**脚本事件** `evt_wren_near_answer`：雷恩应答提示强制出现，玛琳拽住她（不是玩家的选择，也不触发应答惩罚）；接着雷恩 `strain = 100` → 透支（96 px 声波，"桥"转头，所有叠影 `SCRIPTED_CHASE`）→ 5.4 |
-| 合唱期间 | 对讲机锁定（`radio_lock`）：V 菜单全灰，新来的消息排队，合唱结束（透支结束）后依次播放。雷恩在 `call_zone` 内每秒 +2.5 头痛，到第 4 声前大约在 85–90（从 §7 基线 20 起算） |
+| t0–t0+5 | 5 s 演出：镜头平移，"桥"的轮廓揭晓（`monster_bridge_mass` 是剧本道具，不可击败、不可推开、没有 AI） |
+| t0+5 / +11 / +17 / +23 | 依次叫 4 个名字：西奥、琼、玛琳、**"鹪鹩"**（间隔 6 s，约 25 s 合唱）。第 4 声是**脚本事件** `evt_wren_near_answer`：雷恩差点应答，玛琳拽住她（不算玩家应答） |
+| 合唱期间 | **叠影继续巡逻**（关卡 A、B 不停）；对讲机静音（`radio_lock`，V 菜单全灰，消息排队，结束后播放）；雷恩在区内每秒 +2.5 头痛 |
+| t0+30（合唱结束） | **未应答**：雷恩头痛按剧本推到 100 → 透支（96 px 声波，"桥"转头，所有叠影对焦 1 s）→ 5.4 追逐 |
 
-**应答的定义**（每次叫名窗口 + 1 s 宽限内）：
-1. 窗口内，**被叫到名字的队员头顶出现**"［E］回头"提示，`interact` 优先给它。按 E = **应答**。
-2. 如果被叫的是当前角色以外的人，提示出现在当前角色头顶并写那个人的名字，规则相同。
-3. 其余 `interact`（调查、撬、拾取、躲藏进出、对白、V 菜单）在窗口内**被锁**，冒气泡"（别出声）"，**不算应答**，不惩罚。——故意不惩罚误按，应答只有一种明确的坏选择。
-4. 窥视、走路、手电、能力（R）、喝汽水都不算应答。
+**应答的定义**（合唱期间，雷恩或任一队员在 `trg_river_no_reply_zone` 内）：
+- 对话、`interact`（E）、对讲机回话（含给待命队员下指令，64 px 声波）——**都算**。
+- **不算**：移动、奔跑（照常发声）、拍照、手电、能力 R、窥视、喝汽水。
+- 区外的 E / 对讲机不受影响；合唱期间 V 菜单本身是灰的（`radio_lock`），所以实际能触发应答的是 E 和已在途的对讲机消息。
+- 为了不让误按显得不公：区域边缘和第一声前画出**警示图标**（头顶小嘴 + 斜杠，`ui_no_reply_icon`），琼在演出里耳语一次"别出声"（教学，只此一次）。
 
-**应答的后果**：在应答者位置立刻产生一圈 **96 px** 声波（`call.response_noise`，沿用声波规则，附近叠影按普通状态机反应），头顶"）））"，`var_bridge_responses += 1`，设 `flag_ch2_bridge_responded`（只给对白变体）。**不直接抓人、不回滚**。大纲的"桥转过头"只在第 4 声的脚本里发生。
+**应答的后果**：合唱立刻停；"桥"转头，所有叠影对焦 1 s；雷恩头痛 **+40**（`call.response_strain`，在当前值上加，≥ 100 就透支）；进入 5.4 追逐。设 `flag_ch2_bridge_responded` 和 `var_bridge_responses += 1`。
 
-**检查点**：进入 `trg_bridge_gap_view` 之前设 `cp_bridge_gap`；5.4 追逐开始处设 `cp_bridge_chase`（追逐中不换检查点，沿用 §4.7）。
+**两条路都进追逐**：不应答的奖励是**多出约 20 s 的躲避 / 站位时间和较低的头痛**；应答则立刻追逐，雷恩多半没透支（头痛 = 当前 + 40）。程序实现 5.4 时**不假设雷恩已透支**：追逐起点统一为 `cp_bridge_chase`，雷恩头痛按实际值。
+
+**检查点**：进入 `trg_river_gap_view` 之前 `cp_bridge_gap`；追逐开始处 `cp_bridge_chase`（关卡 `cp_river_escape` 是同一个点，ID 以 slice_flow §4 登记为准；被抓回这里，**不重播合唱**，flag 保留）。
 
 数据格式见 §9.3 `call_zone`。
 
@@ -279,54 +293,52 @@
 
 ### 4.3 现实潜行（第 7 段 B 线，简化版）
 
-**只用一次，一次性演出。** 地图 `map_backroom` 现实层。A 线（警长上门）**不做潜行**，只有对白和一次轻量的"暗语 + 菲利克斯握手"演出（§4.3.4）。
+**只用一次，一次性演出。** 地图 `map_backroom` 现实层。A 线（警长上门）**不做潜行**（§4.3.3）。**采纳关卡 #15：以关卡 §5.3 的较简版本为准**（扫视位 + 躲藏点 + `check_fenn` + 一次性握手 QTE），本文原来的"随行视野累计 / 换位"规则作废。
 
-#### 4.3.1 角色与物件
+#### 4.3.1 对象
 
 | 对象 | 说明 |
 |---|---|
-| `hide_spot_fenn_cabinet`（柜子，`capacity: 2`）、`hide_spot_fenn_pool`（台球桌下，1）、`hide_spot_fenn_vent`（通风井，1）、`hide_spot_fenn_bar`（吧台后，1） | 躲藏点，规则同 §4.6，**现实层没有声音**；总容量 5 |
-| `npc_dr_fenn`（站在入口跟古斯说话）、`npc_fenn_aide_a`、`npc_fenn_aide_b` | 费恩不动；两名随行 `watcher: true`，视野沿用 §4.8（60°、5 格、累计 0.8 s） |
-| `search_node_1..4` | 随行的搜查点（路径对象），每点停留 4 s 检查附近一个躲藏点 |
+| 5 个躲藏点（关卡 ID：`crates`、`pool_w`、`pool_e`、`cabinet`、`vent`，各容 1 人） | 规则同 §4.6，现实层没有声音；总容量 5 = 花名册人数 |
+| 费恩 `npc_dr_fenn`（站在入口和古斯说话，不动）、两名随行 `npc_fenn_aide_a/b` | 随行**不用视野判定**，只做"扫视" |
+| 4 个扫视位 `P1 (14,8) 查 crates`、`P2 (10,8) 查 pool_w + pool_e`、`P3 (6,4) 查 cabinet`、`P4 (14,3) 查 vent` | 每个位置停 3 s（`fenn_search.scan_dwell`），检查对应躲藏点 |
 
-#### 4.3.2 流程（时间轴，t=0 为费恩开始"搜后屋"）
+#### 4.3.2 流程
 
 | 时间 | 事件 |
 |---|---|
-| 0–18 s | 费恩在门口和古斯说话（脚本）。玩家有 18 s 切换队员、把人放进躲藏点；**至少留 1 人不躲**（出面的人，见下） |
-| 18–22 s | `aide_a` 检查 `hide_spot_fenn_cabinet`；20–24 s `aide_b` 检查 `hide_spot_fenn_pool`。**检查时占着这个躲藏点的人 = 暴露** |
-| 24–30 s | 两人沿路径走向下一组。玩家可趁空**换位**（出躲藏点会被视野看见——视野规则同 §4.8） |
-| 30–34 s | `aide_a` 检查 `hide_spot_fenn_vent`；32–36 s `aide_b` 检查 `hide_spot_fenn_bar` |
-| 34 s | **条件反射事件** `evt_fenn_codeword`：费恩说暗语（"雷恩，请回到座位"）。雷恩（不管躲在哪）自己走出来，朝 `chair_backroom_seat`（后屋的空椅子）走，4 s 内到达。**任何一名队员在她 2 格内按住 `interact` 2.0 s**（"握住手"）即可让她停下，回到原来的躲藏点；没人握住 → 她坐到椅子上，计 **1 名暴露** |
-| 44 s | 搜查结束，费恩走进后屋中间，触发 `check_fenn`（§5.2） |
+| 0–18 s | 费恩在门口和古斯说话（脚本）。玩家有 18 s 切换队员、把人放进躲藏点；**至少留 1 人不躲**（出面的人） |
+| 18–38 s | 随行依次扫 P1→P4，每位 3 s，位置间走动约 2 s，全程约 20 s 一个来回。**扫视停留时占着被检查躲藏点的人 = 暴露**（计数 `var_ch2_fenn_exposed`，头顶"！"，不抓、不放回）。玩家可在扫视位之间换躲藏点（出入躲藏点沿用 §4.6 的 0.5 s 动画） |
+| 30 s | **条件反射事件** `evt_fenn_codeword`：费恩说暗语（"雷恩，请回到座位"）。雷恩（不管躲在哪）自己走出来朝 `chair_backroom_seat`（关卡 (12,8)）走，**3 s**（`wren_walk_s`）到达。**菲利克斯**在 3 s 内到她身边按一次 `interact`（"握住手"，**一次性 QTE**）即可让她停下，回到原来的躲藏点；失败（没人握住）也通过，雷恩坐下，**只是对白不同**（`flag_wren_pulled_to_seat`），不加暴露 |
+| 40 s | 搜查结束，费恩走进后屋中间，触发 `check_fenn`（§5.2） |
 
-- 暴露的定义：①在随行视野里累计 0.8 s 且不在躲藏点内；②检查时占着被检查的躲藏点。暴露只是**计数**（`var_ch2_fenn_exposed`，0–5），头顶"！"，不抓、不放回。
-- 出面的人：`check_fenn` 的出面角色由玩家选（沿用 §5.2），**选中谁谁就走出来**（躲着的会出躲藏点），其余人保持原状。
-- 雷恩在握手事件里被谁握住，设 `flag_ch2_wren_held_by_<char_id>` 供对白用；菲利克斯握住时是大纲弧线节点 6。
-- 玩家在 0–18 s 内什么都不做：全员站着不躲 → 暴露 = 花名册其他人数，`check_fenn` 惩罚封顶 −3（见 §5.2），仍能过，只是概率低。**不卡关、不放回**。
-- 头痛：本段开场 `set_strain 82`（§7）。雷恩 ≥ 80 时 `check_fenn` 再 −2；她可以在躲藏点里喝汽水降到 80 以下（现实层无声音；段首保底 ≥ 1 瓶）。这是本段唯一的"资源决策"。
+- 出面的人：`check_fenn` 的出面角色玩家选（§5.2），**选中谁谁走出躲藏点**，其余保持原状。
+- 握住成功设 `flag_ch2_wren_held_by_char_felix`（菲利克斯是大纲弧线节点 6）。QTE 的 3 s 内，若菲利克斯不在场（被选去出面、离得太远），直接按"失败"处理。
+- 全员站着不躲：暴露 = 花名册其他人数，`check_fenn` 惩罚封顶 −3（§5.2），仍可过。**不卡关、不放回**。
+- 头痛：本段开场 `set_strain 82`（§7）。雷恩 ≥ 80 时 `check_fenn` 再 −2；她可在躲藏点里喝汽水降到 80 以下（现实层无声音；段首保底 ≥ 1 瓶）——本段唯一的资源决策。
 - 成功 / 失败后果见 §5.2，**失败不 game over**。
 
 #### 4.3.3 A 线（不做潜行）
 
-警长走进来，把费恩请到前厅（脚本）。机制只有：费恩一句暗语，雷恩站起来，菲利克斯握住她的手（`evt_fenn_codeword_light`：脚本演出，不需要按住）；费恩看到西奥的手指（`flag_fenn_saw_fingers` 直接由脚本设）。**没有 `check_fenn`**。
+警长走进来，把费恩请到前厅（脚本）。机制只有：一句暗语，雷恩站起来，菲利克斯握住她的手（`evt_fenn_codeword_light`：脚本演出，不需要按键）；费恩看到西奥的手指（`flag_fenn_saw_fingers` 由脚本设）。**没有 `check_fenn`**。
 
 #### 4.3.4 数据
 
-`tuning.fenn_search`（§9.1）；潜行路径与躲藏点由关卡会话放，ID 见上表。
+`tuning.fenn_search`（§9.1）；扫视路径与躲藏点由关卡会话放，ID 以关卡 §5.3 为准。
 
-### 4.4 底片曝光谜题（第 8 段，`map_photo_shop`）
+### 4.4 底片曝光谜题（第 8 段，`map_photo_darkroom`）
 
-**复用第一章的光规则**（`systems.md §8.3`：白光毁底片）：这次是**故意用白光毁掉一卷底片**。全程现实层，没有危险。
+**复用第一章的光规则**（`systems.md §8.3`：白光毁底片）：这次是**故意用白光毁掉一卷底片**。全程现实层，没有危险；场地是第 4 张新图 `map_photo_darkroom`（12×8，所有物件 8 格内，不用跑图）。对象 ID 以关卡 §4 为准：
 
 | 步骤 | 对象 / 条件 | 效果 |
 |---|---|---|
-| ① 看见 | `peek_ghost_follower`（追踪叠影，类型 `peek_ghost`，`follow: char_theo`，现实层，**只在雷恩窥视时画出来**）。雷恩在照相馆、距西奥 ≤ 6 格窥视累计 ≥ 2 s | 设 `flag_ch2_follower_seen`，完成附属目标 `obj_ch2_see_follower`（K 级，指引"让雷恩看看西奥身后"），解锁哈维对白；这次窥视照常 +6/s |
-| ② 拿底片 | 哈维对白 `give_item item_negative_registered`（key，"最后一格的底片"）。没有第一章存档也能拿，不依赖第一章道具 | |
-| ③ 装底片 | 对 `device_enlarger`"使用" `item_negative_registered` → `loaded: true`（底片挂进放大机；此时不消耗） | |
-| ④ 修灯座 | `device_enlarger` 初始 `lamp_broken`。琼按住 `interact` 3 s（标记减半）→ `lamp_weak`（灯亮着但太弱） | |
-| ⑤ 烧到最亮 | **条件**：`state == lamp_weak` 且 `loaded == true`。雷恩干扰（大型 +35，标记 −10，`consent` 带"等一下"）。效果 `overbright` 6 s（`enlarger.overbright_s`），期间"曝光量 dose"每秒 +1，≥ 4 s（`dose_needed_s`）视为曝光完成 | 成功：`flag_negative_burned`，`item_negative_registered` 消耗，整卷变白（演出），追踪叠影散开，设 `flag_afterimage_follower_gone`；放大机变 `lamp_burnt`（终态）。哈维拿出旧铁盒（脚本），`give_item item_daniel_plates`，设 `flag_has_daniel_plates` |
-| 汽水 | 段首头痛 70（§7）。+35 = 105 → 一次透支；喝一瓶（−30）= 40，+35 = 75 | **不喝也能过**：效果已生效，蹲下 4 s 后继续，代价是 `var_ch2_wren_collapses += 1` 和哈维的一句不同台词 |
+| ① 看见 | `peek_ghost_follower`（追踪叠影，类型 `peek_ghost`，`follow: char_theo`，现实层，**只在雷恩窥视时画出来**）。雷恩距西奥 ≤ 6 格窥视累计 ≥ 2 s | 设 `flag_ch2_follower_seen`，完成 `obj_ch2_see_follower`（K 级），解锁哈维对白；这次窥视照常 +6/s。`map_photo_darkroom` 是 `dark_unplayable`，窥视时画的是现实图 + 暗面滤镜（§9.3） |
+| ② 拿底片 | 哈维对白 `give_item item_negative_registered`（key，"最后一格的底片"；关卡暂名 `item_final_roll`，以本文为准）。没有第一章存档也能拿 | |
+| ③ 装底片 | 对 `inspect_photo_enlarger`（`device`，K 级）"使用" `item_negative_registered` → `loaded: true`（不消耗） | |
+| ④ 修灯座 | `inspect_photo_enlarger` 初始 `lamp_dead`。琼按住 `interact` 3 s（标记减半）→ `lamp_weak`，设 `flag_ch2_enlarger_fixed` | |
+| ⑤ 烧到最亮 | **条件**：`lamp_weak` 且 `loaded`。雷恩干扰：大型 +35（标记 −10），**确认对白（带"等一下"）→ 读条 2 s（§1.1）→ 生效**。`overbright` 6 s，`dose` 每秒 +1，≥ 4 视为完成 | 成功：`flag_negative_burned`，底片消耗，整卷变白，追踪叠影散开，`flag_afterimage_follower_gone`；放大机变 `lamp_burnt`（终态） |
+| ⑥ 铁盒 | `inspect_photo_cabinet`（K，第 8 段，哈维"我没打开过"），⑤ 完成后才可开 | `give_item item_daniel_plates`，设 `flag_has_daniel_plates` |
+| 汽水 | 段首头痛 70（§7）。+35 = 105 → 一次透支；喝一瓶（−30）= 40，+35 = 75；暗房小冰箱 `pickup_photo_soda_fridge` 就在 8 格内 | **不喝也能过**：效果已生效，蹲下 4 s 后继续，代价是 `var_ch2_wren_collapses += 1` 和哈维的一句不同台词 |
 
 - **错误顺序不惩罚**：⑤ 在 ③④ 之前不满足条件 → 目标不画圈，气泡"（放大机里还没有底片 / 灯座是坏的）"，不耗头痛。
 - 西奥手指的灰不变（`flag_theo_gray_fingers` 保持，由剧情读）。
@@ -351,41 +363,43 @@
 
 #### 4.6.1 `gate_main_street_soda`：`unstable` → `open`（第 3 段）
 
-**三层机关**，顺序固定（后一层 `requires_flag` 前一层），每层一种能力：
+**三步机关，前两步顺序不限，干扰必须放最后**（采纳关卡 #17，弱约束）：
 
-| 层 | 对象（建议 ID） | 能力 | 规则 |
+| 步 | 对象（建议 ID） | 能力 | 规则 |
 |---|---|---|---|
-| 1 | `door_pry_soda_box`（`door_pry`，`variant: bars`，后巷配电箱，焊了铁条） | 玛琳撬 2 s | 撬开设 `flag_soda_box_open`，配电箱里露出 `device_soda_transformer`（`burnt`） |
-| 2 | `device_soda_transformer`（`device`，`burnt`，`requires_flag: flag_soda_box_open`） | 琼修理 3 s（西奥标记 1.5 s） | **消耗 1 个 `item_transformer`**（新字段 `repair_requires_item`，修好才扣）；没有道具：琼说"缺变压器"，不开始计时。修好设 `flag_soda_transformer_fixed` |
-| 3 | `device_soda_neon`（`device`，`neon_sign`，`half_dead`，`requires_flag: flag_soda_transformer_fixed`，`mark_bonus: true`） | 雷恩干扰，大型 +35，标记 −10 → 25，`consent: dlg_ch2_wren_consent_soda`（带"等一下"） | 成功：`state: lit`，**同时把 `gate_main_street_soda` 设为 `open`**，设 `flag_soda_sign_fixed`、`flag_ch2_gate_soda_open`。标记 30 s 内有效，过期要重标 |
+| A | `door_pry_soda_box`（`door_pry`，`variant: bars`，后巷配电箱，焊了铁条） | 玛琳撬 2 s | 撬开设 `flag_soda_box_open` |
+| B | `device_soda_transformer`（`device`，`burnt`，**与 A 互不依赖**，不设 `requires_flag`） | 琼修理 3 s（西奥标记 1.5 s） | **消耗 1 个 `item_transformer`**（`repair_requires_item`，修好才扣）；没有道具：琼说"缺变压器"，不计时。修好设 `flag_soda_transformer_fixed` |
+| C | `device_soda_neon`（`device`，`neon_sign`，`half_dead`，`mark_bonus: true`） | 雷恩干扰，大型 +35，标记 −10 → 25；确认对白（带"等一下"）→ 读条 2 s | **`emp.requires_flag` 需要 A 和 B 都完成**（`flag_soda_box_open` 且 `flag_soda_transformer_fixed`，数据写成 `requires_flags_all`）；不满足时目标不画圈，气泡"没有电，点不亮" |
 
-- `item_transformer` 来源（数据一致，来源不同）：A 线 = 五金店玛琳的存货（`flag_marlene_joined` 时 `give_item`，成败检定都给）；B 线 = 琼父亲的修理铺（`flag_ch2_bridge_lead` 那段对白 `give_item`）。**保底**：进入目标 `obj_ch2_fix_sign` 时 `ensure_item item_transformer ≥ 1`，防止漏拿后卡关（§9.4）。
-- 修好后红光点在两层都显示稳定；`echo_main_street_soda` / `photo_spot_soda_sign` 保持原样（不再需要，不报错）。
-- 红光点花名册上限规则（§3.2）从此生效；第一次真正用它是第 4 段的分队面板。
+- 成功：`state: lit`，**同时把 `gate_main_street_soda` 设为 `open`**，设 `flag_soda_sign_fixed`、`flag_ch2_gate_soda_open`。标记 30 s 内有效，过期要重标。
+- `item_transformer` 来源（数据一致，来源不同）：A 线 = 五金店玛琳的存货（`flag_marlene_joined` 时 `give_item`，成败检定都给）；B 线 = 琼父亲的修理铺（`flag_ch2_bridge_lead` 那段对白 `give_item`）。**保底**：进入 `obj_ch2_fix_sign` 时 `ensure_item item_transformer ≥ 1`。任何一步卡住，琼的提示按目标 3 级走。
+- 修好后红光点两层都稳定；`echo_main_street_soda` / `photo_spot_soda_sign` 保持原样（不再需要，不报错）。
+- 分队面板规则（§3.2）从此生效；第一次真正用它是第 4 段。
 
 #### 4.6.2 `gate_river_signal`（河湾桥头信号灯，第 5 段）
 
-三态：
+**数据状态**三个：`broken → open → spent`。**美术图**三种：`broken` / `flicker` / `lit`，对应关系（采纳美术推荐）：
 
-| 状态 | 现实层 | 暗面 | 说明 |
+| 数据状态 | 现实层用图 | 暗面层用图 | 说明 |
 |---|---|---|---|
-| `broken` | 红灯不亮（旧信号灯） | 一团**不动**的暗红雾，没有半径安全区 | 初始。**不能穿，不算"可用红光点"**（窥视距离规则对雷恩无意义；对别人 `broken` 仍算非 `closed`，沿用 §1.4） |
-| `open` | 稳定红光 | 暗红雾变亮、成安全区（半径 24 px） | 点亮后。可穿，穿越规则同 §1.1 |
-| `spent` | 灯罩烧黑，不亮 | 雾散 | 全队过完红光点 3 s 后自动进入。第二章不再使用（避免玩家回桥上乱逛、避免 4 人上限的二次分队）。**状态机等同 `closed`**：不算可用，不允许窥视起点 |
+| `broken`（初始） | `broken` | `broken`（一团不动的暗红雾，无安全区） | 不能穿，不算可用红光点 |
+| 读条 / 点亮瞬间（**不是数据状态**，只是显示过渡，从读条开始到穿越转场结束） | `lit` | `flicker`（暗面独有，红雾忽明忽暗）| 对应雷恩的 2 s 读条和之后的自动穿越；暗面里 `flicker` 期间**不**产生引诱脉冲（避免和追逐叠加，演出用） |
+| `open` | `lit`（稳定红光） | `lit`（雾变亮，半径 24 px 安全区） | 点亮后。穿越规则同 §1.1 |
+| `spent` | `broken`（**复用 `broken` 的图**） | `broken`（复用） | 全队过完 3 s 后自动进入；状态机等同 `closed`：不可用、不允许窥视起点。第二章不再使用 |
 
-- 点亮条件：`emp.requires_flag: flag_ch2_bridge_chase`（5.3 透支结束后由脚本设；在这之前雷恩对它施放无效，气泡"（电不够）"）；`emp.consent: dlg_ch2_wren_consent_signal`，`consent_decline: false`；`emp.ignore_lock: true`（透支后 10 s 锁定期内也能放，保证 5.4 不被锁死）；`emp.strain_override` 不用（透支后从 70 + 35 = 105 自然算）；`emp.collapse_mode: kneel_after_cross`。
-- 点亮后触发**自动穿越**：全队过红光点（1.5 s 转场，不判定抓捕），到现实层桥头，雷恩 `strain = 70`，**跪下** 4 s（可切走），之后 `ability_lock` 10 s（锁定从转场结束开始），设 `flag_ch2_bridge_revealed`、`flag_gate_river_signal_open`。这一次**没有 96 px 声波**（现实层）。
-- 设置 `flag_gate_river_signal_open` 的时机：点亮时（和大纲一致）。
+- `flicker` 图只在暗面一侧使用，现实层没有这个状态；程序按 `state + transition` 选图：`state == open` → `lit`；`transition == powering`（暗面）→ `flicker`；其余 → `broken`。
+- 点亮条件：`emp.requires_flag: flag_ch2_bridge_chase`（追逐开始时由脚本设；之前雷恩对它施放无效，气泡"（电不够）"）；`emp.consent: dlg_ch2_wren_consent_signal`，`consent_decline: false`；`emp.channel_s: 2.0`；`emp.ignore_lock: true`；`emp.collapse_mode: kneel_after_cross`。
+- 点亮后触发**自动穿越**：全队过红光点（1.5 s 转场，不判定抓捕），到现实层桥头；若此时雷恩头痛 ≥ 100，她**跪下** 4 s（可切走），随后头痛设 70、`ability_lock` 10 s（从转场结束起算）；未透支（应答路线）则只是喘气，不跪。设 `flag_ch2_bridge_revealed`、`flag_gate_river_signal_open`。这一次**没有 96 px 声波**（现实层）。
 
-#### 4.6.3 5.4 追逐脚本（便于程序实现，3 个节点）
+#### 4.6.3 5.4 追逐脚本（以关卡 §2.7 为准，3 个节点）
 
 | 节点 | 内容 | 机制 |
 |---|---|---|
-| 起点 | 透支结束，`cp_bridge_chase`；所有桥上叠影 `SCRIPTED_CHASE`（速度 72，目标 = 当前角色）；`force_active: char_marlene`；雷恩变跟随（头痛 70，`ability_lock` 剩余 6 s） | 玛琳拽着雷恩跑 |
-| E1（桥面中段） | 一只叠影从前方逼近，窄桥面过不去 | 玛琳 R 推开（教学提示"R 推开"；叠影僵直 2 s 后继续追，不进 RETREAT）。冷却 20 s 内不会有第二次需要 |
-| E2（接近桥头） | 另一只堵在信号灯前 | 对讲机 `叫 菲利克斯：打桥栏的铃`（`radio_ok` 的 `noise_target` 在**现实层桥栏第一榀桁架**上，`sync: shared`，8 格内；暗面同时发 80 px，把这只叠影引走）。V 菜单在这一段**放行**（`radio_lock` 只在合唱期间） |
-| 终点 | 到 `trg_bridge_signal_zone`：`force_active: char_wren`，追击叠影被脚本定住 6 s（"桥"的 `SCRIPTED_CHASE` 暂停，演出：叠影对焦） | 雷恩瞄准信号灯 → 确认对白（单选"……可以。"）→ 点亮 → 自动穿越 |
-| 失败 | 被抓回 `cp_bridge_chase`；第 2 次失败起追逐速度降到 64（沿用 §4.7） | 头痛回到快照 |
+| 起点 | 透支结束（或应答）后 `cp_bridge_chase`；叠影 A、`afterimage_river_c` 等 `SCRIPTED_CHASE`（速度 72，目标 = 当前角色）；`force_active: char_marlene`；雷恩变跟随 | 玛琳拽着雷恩跑 |
+| E1（桥面中段） | 最近一只叠影逼近 | 玛琳 R 推开（提示"R 推开"；僵直 2 s 后**继续追**）。冷却 20 s |
+| E2（桥头西岸） | B 线挡在桥头 | 对讲机 `叫 菲利克斯：打 桥栏的铃`：他在现实西岸 `spawn_river_felix_real`，打 `noise_river_rail_bell`（`shared`，暗面同位置 80 px，把 B 引到铃附近；V 菜单这一段放行，`radio_lock` 只在合唱期间） |
+| 终点 (12,10) | 到 `trg_bridge_signal_zone`：`force_active: char_wren`；瞄准信号灯 → 确认对白（单选"……可以。"）→ **读条 2 s**（追兵逼近，**脚本推开**一次，不吃玛琳冷却）→ 点亮 → 自动穿越 | |
+| 失败 | 被抓回 `cp_bridge_chase`；第 2 次失败起追逐速度降到 64（沿用 §4.7）；头痛回到快照 | |
 
 ---
 
@@ -469,7 +483,7 @@
 | flag | `flag_ch1_trust_adults`；`flag_ch1_complete`；`flag_has_camera`；`flag_clueboard_unlocked`；`flag_met_wren`；`flag_found_ezra` |
 | 道具 | `item_dad_camera`、`item_gm_notebook`、`item_walkie_talkie`、`item_clipboard`、`item_spell_cards`、`item_battery ×2`、`item_pebble ×15` |
 | 线索 | `clue_ezra_warning`（主线必需）。**可选线索不补**（和跳过可选内容的第一章玩家一致）：`clue_red_bulbs`、`clue_lydia_warning`、`clue_keycard_exists` |
-| 解锁地图 | `map_main_street`、`map_gray_house`、`map_school`、`map_forest_edge`、`map_backroom`、`map_hardware_store`、`map_photo_shop` |
+| 解锁地图 | `map_main_street`、`map_gray_house`、`map_school`、`map_forest_edge`、`map_backroom`、`map_hardware_store`、`map_photo_shop`、`map_photo_darkroom` |
 | 变量 | `var_ch2_route` 不存，路线只看 flag |
 
 **可选线索的保底**（关键！第 6 段的主线推论依赖两张第一章**可选**线索，缺了会卡）：
@@ -485,13 +499,13 @@
 
 ## 7. 脚本头痛基线（因为不做"离屏恢复"）
 
-自然恢复只在雷恩在队且游戏运行时计算（§1.2），所以每个段落的**起始头痛由剧本设**（新 effect `set_strain`，`mode: set | at_least | at_most`，§9.4），保证叙事强度可控：
+自然恢复只在雷恩在队且游戏运行时计算（§1.2），所以每个段落的**起始头痛由剧本设**（新 effect `set_strain`，`mode: set | add | at_least | at_most`，§9.4），保证叙事强度可控：
 
 | 位置 | 起始 / 设定 | 目的 |
 |---|---|---|
 | 序章 | 0；门禁处 `strain_override: 55`（教学：让雪花和耳鸣可见，无 HUD） | 教学"干扰会头痛" |
 | 第 1 段 | 0；做出验电器后显示 HUD，教学 R 小型 +20、窥视 +6/s、休息 | 可玩教学 |
-| 第 2 段 | 雷恩 `member.map = map_photo_shop`、`switchable: false`（§3.3） | 不要求跨图切换 |
+| 第 2 段 | 雷恩 `member.map = map_photo_darkroom`、`switchable: false`（§3.3） | 不要求跨图切换 |
 | 第 3 段 | 0 | 大型 +35 一次 |
 | 第 4 段 | 0；窥视教学 | 能看到指针涨 |
 | 第 5 段 | **20**（段首） | 合唱加压后接近 100 |
@@ -509,9 +523,9 @@
 **新增道具**：`item_negative_registered`（key）、`item_daniel_plates`（key，线索卡 `clue_daniel_plates_sketch` 可选）
 **新增线索（建议 ID，待剧情确认，见 §10 #8）**：`clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar`
 **新增目标**：`obj_ch2_fix_sign`、`obj_ch2_read_microfilm`、`obj_ch2_see_follower`、`obj_ch2_burn_negative`、`obj_ch2_call_dad`（B 线）
-**新增对象类型**：`rest_spot`、`call_zone`、`peek_ghost`、`door_pry`（已有名，补 `variant`）
+**新增对象类型**：`rest_spot`（关卡里叫 `rest`）、`call_zone`、`peek_ghost`、`door_pry`（补 `variant`、`pry_s`、`noise_radius`）；**新增地图**：`map_photo_darkroom`（第 4 张新图）；**新增属性**：`dark_unplayable`、`skip_if_flag`、`channel_s`
 **新增检查点**：`cp_bridge_gap`、`cp_bridge_chase`；进图 ID 按 slice_flow §4 约定（`cp_river_bridge` 等由关卡定）
-**新增 UI**：`hud_electroscope`、分队面板、`MicrofilmModal`、call 提示（"［E］回头"）
+**新增 UI**：`hud_electroscope`、分队面板、`MicrofilmModal`、合唱警示图标 `ui_no_reply_icon`
 **新增输入**：`switch_4`、`switch_5`、`quick_item`
 
 ---
@@ -525,13 +539,13 @@
            "switch_cooldown": 1.0, "cross_layer_switch_radius_tiles": 8 },
 "strain": { "chorus_per_sec": 2.5, "rest_red_light_mul": 1.5, "quick_drink_time": 1.0, "rest_start_hold": 0.5,
             "preview": true, "hud_show_threshold_when_follow": 30 },
-"emp": { "consent_memory_s": 60, "aim_cycle": true },
+"emp": { "consent_memory_s": 60, "aim_cycle": true, "channel_s_large": 2.0, "channel_s_small": 0 },
 "crowbar_extra": { "shove_knockback_px": 24, "shove_noise": 32, "shove_range_px": 20, "pry_mark_mul": 1.0 },
-"call": { "first_call_at": 5.0, "interval": 9.0, "window": 3.0, "grace": 1.0, "response_noise": 96,
-          "wren_event_at": 32.0, "intro_s": 5.0 },
+"call": { "intro_s": 5.0, "first_call_at": 5.0, "interval": 6.0, "chorus_end_at": 30.0,
+          "wren_event_at": 23.0, "response_strain": 40, "response_focus_s": 1.0 },
 "booth_dark": { "ring_seconds": 20, "ring_noise": 64, "ring_interval": 2.0, "max_rings": 3, "trigger_radius_tiles": 8 },
-"fenn_search": { "hide_window_s": 18, "spot_dwell_s": 4, "codeword_at_s": 34, "wren_walk_s": 4,
-                 "hold_hand_s": 2.0, "end_at_s": 44, "exposed_penalty_cap": 3 },
+"fenn_search": { "hide_window_s": 18, "scan_dwell": 3, "scan_count": 4, "scan_transit_s": 2,
+                 "codeword_at_s": 30, "wren_walk_s": 3, "end_at_s": 40, "exposed_penalty_cap": 3 },
 "enlarger": { "overbright_s": 6.0, "dose_needed_s": 4.0 },
 "microfilm": { "frames": 12, "repeat_step_s": 0.25, "idle_hint_s": 20 }
 ```
@@ -567,11 +581,13 @@
 **`call_zone` 对象**：
 
 ```json
-{ "type": "call_zone", "id": "call_bridge", "layer": "dark", "enabled_flag": "flag_ch2_bridge_gap_view",
-  "calls": [ { "at": 5.0, "name": "char_theo" }, { "at": 14.0, "name": "char_june" },
-             { "at": 23.0, "name": "char_marlene" }, { "at": 32.0, "name": "char_wren", "scripted": "evt_wren_near_answer" } ],
-  "window": 3.0, "grace": 1.0, "response_noise": 96, "radio_lock": true,
-  "on_finish": "[{\"type\":\"set_flag\",\"flag\":\"flag_ch2_bridge_chase\"},{\"type\":\"scripted_chase\",\"monsters\":[\"afterimage_bridge_1\",\"afterimage_bridge_2\",\"afterimage_bridge_3\"],\"checkpoint\":\"cp_bridge_chase\"}]" }
+{ "type": "call_zone", "id": "trg_river_no_reply_zone", "layer": "dark", "enabled_flag": "flag_river_chorus_started",
+  "calls": [ { "at": 5.0, "name": "char_theo" }, { "at": 11.0, "name": "char_june" },
+             { "at": 17.0, "name": "char_marlene" }, { "at": 23.0, "name": "char_wren", "scripted": "evt_wren_near_answer" } ],
+  "chorus_end_at": 30.0, "radio_lock": true, "response_strain": 40,
+  "counts_as_response": ["dialogue", "interact", "radio_reply", "radio_command"],
+  "on_finish": "[{\"type\":\"set_strain\",\"char\":\"char_wren\",\"value\":100,\"mode\":\"set\"},{\"type\":\"set_flag\",\"flag\":\"flag_ch2_bridge_chase\"},{\"type\":\"scripted_chase\",\"monsters\":[\"afterimage_river_a\",\"afterimage_river_c\"],\"checkpoint\":\"cp_bridge_chase\"}]",
+  "on_response": "[{\"type\":\"set_strain\",\"char\":\"char_wren\",\"value\":40,\"mode\":\"add\"},{\"type\":\"set_flag\",\"flag\":\"flag_ch2_bridge_responded\"},{\"type\":\"set_flag\",\"flag\":\"flag_ch2_bridge_chase\"},{\"type\":\"scripted_chase\",\"monsters\":[\"afterimage_river_a\",\"afterimage_river_c\"],\"checkpoint\":\"cp_bridge_chase\"}]" }
 ```
 
 **`phone_incoming.json`（扩充）**：
@@ -598,7 +614,7 @@
 ```
 （共 12 帧，其余 `clue: null`。图里**不放可读文字**，美术约定同其他特写；文字由程序叠上。）
 
-**其他对象字段**：`door_pry`（`variant`、`on_pry`）、`device`（`repair_requires_item`、`neon_sign`、`enlarger` 的 `state` 机、`loaded`、`dose`）、`rest_spot`（`rate_mul`）、`peek_ghost`（`follow`、`visible_to: "wren_peek"`）、`noise_target` / `lamp_faulty` / `switch_target`（`radio_ok`、`radio_label`）、地图属性 `support_spawn`、触发区 `peek_blocked`。
+**其他对象字段**：`door_pry`（`variant`、`pry_s`、`noise_radius`、`sync`、`open`、`on_pry`）、`emp.channel_s`、`emp.requires_flags_all`（数组，全部满足）、**任何对象**支持 `requires_flag`（满足才出现 / 可交互）和 `skip_if_flag`（满足就隐藏 / 跳过，两个方向对称，采纳关卡 #11；序章状态覆盖、货车、NPC 站位用）、**地图属性 `dark_unplayable`**（警局 `map_police_station`、图书馆 `map_library`、暗房 `map_photo_darkroom` 为 true：数据层保留暗面克隆，**没有红光点、没有叠影、玩家不能进入暗面**；暗面背景 = 现实图 + 程序暗面滤镜；雷恩窥视这些图时显示滤镜后的现实图，用于第 8 段看追踪叠影）、`device`（`repair_requires_item`、`neon_sign`、`enlarger` 的 `state` 机：`lamp_dead → lamp_weak → lamp_burnt`、`loaded`、`dose`）、`rest_spot`（`rate_mul`）、`peek_ghost`（`follow`、`visible_to: "wren_peek"`）、`noise_target` / `lamp_faulty` / `switch_target`（`radio_ok`、`radio_label`）、地图属性 `support_spawn`、触发区 `peek_blocked`。
 
 ### 9.4 新 effect（`data_schema §12` 的补充）
 
@@ -639,16 +655,22 @@
 11. **推开**：只对 `CHASE` / `SCRIPTED_CHASE`；普通进 `RETREAT`，剧本追逐僵直后继续追；20 s 冷却；无目标不进冷却；`shovable: false` 无效；非当前角色不触发。
 12. **队伍上限**：暗面 4 人；穿红光点时超员弹分队面板；`force_roster` 锁定；暗面满员时红光点拒绝第 5 人；暗面 → 现实不限。
 13. **自动收回与换图**：暗面当前角色、暗面 4 人时不收回现实层成员；有 `support_spawn` 的新图把另一层的人放到现实层出生点；没有 `support_spawn` 的图保持第一章行为；跨图成员不可切换。
-14. **`call_zone`**：只在 `map_river_bridge` 生效；窗口内 `interact` 被锁、被叫者头顶有"［E］回头"；按 E = 一圈 96 px + `var_bridge_responses += 1`、不抓人；误按其他交互不算应答；`radio_lock` 排队并在结束后播放；第 4 声脚本强制透支。
+14. **`call_zone`**：只在 `map_river_bridge` 生效；区内合唱期间对话 / E / 对讲机回话 = 应答：合唱停、头痛 +40（≥ 100 透支）、进追逐；移动 / 拍照 / R / 窥视 / 喝汽水不算；区外 E 不算；未应答：结束时头痛置 100、透支、进追逐；两条路追逐起点都是 `cp_bridge_chase`，被抓回不重播合唱；`radio_lock` 排队并在结束后播放。
 15. **暗面来电**：`layer: dark` 只让暗面响铃，现实电话亭全程不响；20 s 超时停铃、flag 保留、最多 3 次；接听后 `once`、恢复 idle、给 `clue_dark_booth_call`；默认 `layer: real` 的来电行为不变（回归）。
-16. **现实潜行**：躲藏点容量；检查时占点 = 暴露；视野累计 0.8 s = 暴露；`var_ch2_fenn_exposed` 累加；握手 2 s 停下雷恩，否则计 1 名暴露；暴露→ `bonus_vars` 修正；`strain_wren_ge 80` 场景惩罚；全员不躲仍能完成检定。
-17. **底片曝光**：错误顺序目标不画圈、不耗头痛；`dose ≥ 4` 才算成功；成功后 `flag_afterimage_follower_gone`、道具消耗；不喝汽水 105 也能过；`peek_ghost` 只在雷恩窥视时可见。
+16. **现实潜行**：5 个躲藏点各容 1 人；扫视停留 3 s 时占着被查躲藏点 = 暴露，`var_ch2_fenn_exposed` 累加；握手 QTE：3 s 内菲利克斯 `interact` 成功停下雷恩，失败也通过（只设 `flag_wren_pulled_to_seat`，不加暴露）；暴露 → `bonus_vars`；`strain_wren_ge 80` 场景惩罚；全员不躲仍能完成检定。
+17. **底片曝光**（`map_photo_darkroom`）：错误顺序目标不画圈、不耗头痛；`dose ≥ 4` 才算成功；成功后 `flag_afterimage_follower_gone`、道具消耗；不喝汽水 105 也能过；`peek_ghost` 只在雷恩窥视时可见。
 18. **缩微胶片**：12 帧恰有 2 个 `clue`；重复阅读不重复给；两线索读完目标完成。
 19. **红光点**：`gate_main_street_soda` 三层顺序、`item_transformer` 消耗、`ensure_item` 保底；`gate_river_signal` `broken → open → spent` 三态，`spent` 不算可用、不允许窥视起点；点亮前雷恩无效；点亮后自动穿越。
 20. **d20**：`check_marlene` 加值封顶 +5、`check_fenn` 的 `bonus_vars` 和 `penalties` 不占 +5 上限；失败分支推进主线；`check_marlene_result`、`check_fenn_result` 变量。
 21. **`ch2_init`**：无存档时恰设 A；脏档 A+B 时清 B；幂等；可选线索保底 `ensure_clue`。
 22. **存档往返**：新字段（`ability_lock`、`member.map`、`switchable`、`var_bridge_responses` 等）存档 / 读档一致；旧第一章存档加载后默认值正确（不需要迁移，`save_version` 不变）。
-23. **数据校验**：`call_zone` 只能在 `map_river_bridge`；`emp.consent` 引用的对白存在；`phone_incoming` 的 `layer` 取值合法；`microfilm` 帧数 = 12；所有 `requires_flag` 引用的 flag 已注册。
+23. **读条**：大型干扰读条 2 s，期间不能移动；被打断只取消，不加头痛、不进冷却；小型瞬发；信号灯读条期间脚本推开不吃冷却。
+24. **shared 噪声对象**：现实层弹弓 / 对讲机指令命中 `sync: shared` 的 `noise_target`，暗面同位置 80 px 声波；非 shared 不过暗面。
+25. **`skip_if_flag` / `requires_flag`**：两个方向对称（满足 `skip_if_flag` 隐藏、满足 `requires_flag` 才出现），对 NPC、障碍、叠影、门、对象都生效。
+26. **`dark_unplayable`**：三张图没有红光点、不能进暗面、没有叠影；雷恩窥视显示滤镜后的现实图，`peek_ghost` 仍可见。
+27. **`door_pry` 属性**：`pry_s`、`noise_radius`、`sync: shared` 两层同步；第一块木板撬开后导演强制切到玛琳教学，推开一次后设 `flag_ch2_dark_shove_done`。
+28. **汽水招牌顺序**：A、B 顺序不限，C 在 A、B 都完成后才有效；`requires_flags_all`。
+29. **数据校验**：`call_zone` 只能在 `map_river_bridge`；`emp.consent` 引用的对白存在；`phone_incoming` 的 `layer` 取值合法；`dark_unplayable` 的图不得有 `gate`；`microfilm` 帧数 = 12；所有 `requires_flag` 引用的 flag 已注册。
 
 ### 9.8 建议实现顺序
 
@@ -691,3 +713,25 @@
 | 19 | **周二早上八点**（A 线人类时钟）不做倒计时系统，只用 `flag_ch2_tuesday_clock` + 目标文字。 | 采纳，和 GDD 的"不做时钟"一致。 |
 | 20 | **新增 flag / 变量 / 目标 / 道具**（§8）需要剧情会话在 `flags.json` 等注册表里登记名称与描述。 | 请主会话通知剧情会话；机制已在 §8 列全。 |
 | 21 | **雷恩 `playable` 字段**目前是 `false` 且写"第二章起可操作"。 | 采纳 §9.2：序章起 `playable_from`，玛琳 `flag_marlene_joined` 时才可操作。 |
+
+---
+
+**已裁决（2026-12-09，用户：全部照推荐）**：本节 21 条推荐全部采纳；关卡会话（`docs/levels/ch2_levels.md` §9，分支 `claude/level-ch2-9c0b8d`）的 19 条和美术会话的 9 条也全部照推荐采纳。
+
+### 10.1 合并记录（同日，本文已按下列结论改写）
+
+| 来源 | 结论 | 落在本文 |
+|---|---|---|
+| 关卡 #6 | `door_pry`：按住 2 s、64 px、可 `shared`，属性 `pry_s`、`noise_radius` | §2.1、§9.3、data_schema §10 / §15 |
+| 关卡 #7 | 玛琳推开在 `SCRIPTED_CHASE` 下同样有效；撬开第一块木板后强制教学 | §2.1、§2.2 |
+| 关卡 #8 | 大型干扰 `channel_s` 读条 2 s，不能移动，被打断只取消、不加头痛 | §1.1、§4.6.3 |
+| 关卡 #9 | 现实层 `shared` 噪声对象命中后，暗面同位置 80 px | §3.4 |
+| 关卡 #10 | 【不要应答】以关卡 §2.6 为准：应答立刻进追逐 +40；不应答多约 20 s、结束时透支并进追逐；与 +2.5/s 合并 | §1.2、§4.1（原"窗口 + 只给 96 px 声波"作废） |
+| 关卡 #15 | 现实潜行以较简版本为准：4 扫视位 + 5 躲藏点 + `check_fenn` + 3 s 握手 QTE（失败也通过） | §4.3（原"视野累计、换位"作废） |
+| 关卡 #17 | 汽水招牌：箱子和变压器顺序不限，干扰必须最后 | §4.6.1 |
+| 关卡 #11 | 对象支持 `skip_if_flag` / `requires_flag` | §9.3、单测 25 |
+| 关卡 #13 / 主会话 | 警局、图书馆、暗房 `dark_unplayable: true` | §9.3、单测 26 |
+| 关卡 #1 | 第 4 张新图 `map_photo_darkroom`（雷恩休息点、放大机谜题、汽水小冰箱） | §1.4、§1.5、§3.3、§4.4、§7 |
+| 美术 | 信号灯数据状态 `broken → open → spent`；美术图 `broken` / `flicker` / `lit`，`flicker` 只在暗面用，`spent` 复用 `broken` | §4.6.2 |
+
+**遗留一处需要关卡 / 剧情留意**（不新增裁决）：关卡 §2.7 步骤 6 写"玛琳 R 再推一次"，而此时控制的是雷恩，玛琳的 R 有 20 s 冷却，所以本文改成**脚本推开**（§1.1、§4.6.3）。

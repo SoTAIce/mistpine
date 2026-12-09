@@ -845,3 +845,13 @@ localStorage（不进存档）：`mistpine_hints`（`guided` / `all` / `minimal`
 - 新 effect：`set_strain`、`ensure_item`、`ensure_clue`、`force_active`、`force_roster`、`ch2_init`、`relocate_member`（ch2 §9.4）；`effects.type` 全集同步增加。
 - 存档：`party[]` 加 `ability_lock`（剩余秒，缺省 0）、`map`（缺省 = 当前图）、`switchable`（缺省 true）；`vars` 加 `var_ch2_*`、`var_bridge_responses`。**全部有默认值，不需要 bump `save_version`**。
 - `flags.json` 要登记的新 flag / 变量 / 目标：见 ch2 §8。
+
+### 15.7 2026-12-09 同步补充（关卡 / 美术裁决合并）
+
+- `door_pry` 属性 `pry_s`（缺省 2）、`noise_radius`（缺省 64）、`sync`、`open`、`variant`、`on_pry`。
+- 地图属性 **`dark_unplayable: true`**（`map_police_station`、`map_library`、`map_photo_darkroom`）：数据层保留暗面克隆，无红光点、无叠影、不可进入暗面；暗面背景 = 现实图 + 程序滤镜；雷恩窥视显示滤镜后的现实图。
+- 任何对象支持 `requires_flag`（满足才出现）和 `skip_if_flag`（满足就隐藏 / 跳过）；`emp.requires_flags_all`（数组）。
+- `emp.channel_s`（large 缺省 2.0 / small 0）；`call_zone` 字段改为 `chorus_end_at`、`counts_as_response`、`response_strain`、`on_finish`、`on_response`（见 ch2 §9.3）。
+- `gate` 状态 `spent`；信号灯状态与美术图的对应见 ch2 §4.6.2（`broken` / `flicker` / `lit`）。
+- `tuning.call`：`intro_s`、`first_call_at`、`interval`（6）、`chorus_end_at`（30）、`wren_event_at`（23）、`response_strain`（40）；`tuning.fenn_search`：`scan_dwell`、`scan_count`、`scan_transit_s`、`codeword_at_s`、`wren_walk_s`、`end_at_s`。
+- 新 effect `set_strain` 的 `mode` 取 `set | add | at_least | at_most`。

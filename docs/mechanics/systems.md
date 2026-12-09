@@ -1042,3 +1042,5 @@ seen(o)          = vars['seen_'+id] >= 1
 ### 15.1 裁决记录
 
 本节新增条目的待裁决项见 `ch2_mechanics.md` §10（21 条，各附推荐）。裁决后由机制会话把结论写回此处。
+
+> **2026-12-09 同步**：用户裁决"全部照推荐"，`ch2_mechanics.md` §10 的 21 条全部采纳，并合并了关卡、美术的裁决（读条 `channel_s`、shared 噪声对象 80 px、【不要应答】以关卡 §2.6 为准、现实潜行较简版、`dark_unplayable`、第 4 张新图 `map_photo_darkroom`、信号灯三态与图的对应）。详见 `ch2_mechanics.md` §10.1。
