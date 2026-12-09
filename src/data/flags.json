@@ -645,5 +645,9 @@
   "flag_ch2_bridge_gap_view": {
     "desc": "暗面桥上看到断口（call_bridge 启用、afterimage_bridge_3 出现）",
     "owner": "level"
+  },
+  "flag_river_chorus_done": {
+    "desc": "桥上合唱结束（唱完或有人应答），call_bridge 不再启动",
+    "owner": "code"
   }
 }

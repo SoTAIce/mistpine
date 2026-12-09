@@ -5,6 +5,7 @@ import { deleteSave, SAVE_SLOTS, writeSave } from '../core/save';
 import type { GameScene } from '../scenes/GameScene';
 import { h } from './dom';
 import { SEGMENT_KEYS, jumpToSegment } from '../story/segments';
+import { CH2_PRESETS, jumpToCh2 } from '../story/ch2_segments';
 
 /** 调试面板只在开发模式或网址带 ?debug 时可用（GDD §11 #49） */
 export function debugAllowed(search: string = typeof location !== 'undefined' ? location.search : '', dev: boolean = !!import.meta.env?.DEV): boolean {
@@ -77,6 +78,8 @@ export class DebugPanel {
     };
     const segSel = h('select', {});
     for (const g of SEGMENT_KEYS) segSel.append(h('option', { value: g.key }, g.label));
+    const seg2Sel = h('select', {});
+    for (const [k, p] of Object.entries(CH2_PRESETS)) seg2Sel.append(h('option', { value: k }, p.label));
     const speed = h('select', {});
     for (const v of ['0.25', '0.5', '1', '2', '4']) speed.append(h('option', { value: v, ...(v === '1' ? { selected: '' } : {}) }, `×${v}`));
     speed.addEventListener('change', () => { s.timeScale = Number(speed.value); speed.blur(); });
@@ -86,6 +89,8 @@ export class DebugPanel {
       this.info,
       h('h4', {}, '第一章段落跳转'),
       h('div', { class: 'row' }, segSel, this.btn('跳到段落开头', () => jumpToSegment(s, segSel.value)), this.btn('测试地图', () => s.newTestGame())),
+      h('h4', {}, '第二章（调试跳段，ch2_init）'),
+      h('div', { class: 'row' }, seg2Sel, this.btn('跳到', () => jumpToCh2(s, seg2Sel.value)), this.btn('开始费恩搜查', () => { if (!s.ch2live.startFenn()) s.hud.toast('要在后屋'); })),
       h('h4', {}, '层 / 传送'),
       h('div', { class: 'row' }, this.btn('切换到另一层（暗面 ⇄ 现实）', () => s.debugSwitchLayer())),
       h('div', { class: 'row' }, mapSel, spawnSel, this.btn('传送', () => s.debugTeleport(mapSel.value, spawnSel.value))),

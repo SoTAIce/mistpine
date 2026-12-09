@@ -64,6 +64,7 @@ import { enlargerEmpReady, enlargerOverbright, enlargerStep, type EnlargerState 
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
 import { ensureClue } from '../game/ch2/init';
+import { Ch2Live } from './ch2_live';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
 import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
@@ -159,6 +160,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   get crossingNow(): boolean { return this.crossing; }
   /** >0 时锁住玩家操作（过场） */
   cutscene = 0;
+  ch2live!: Ch2Live;
   /** 线索板：看过的卡（新卡标"·新"）、已经提醒过的推论（GDD #61） */
   private seenCards = new Set<string>();
   private announcedReady = new Set<string>();
@@ -264,6 +266,17 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     ev.on('clue', ({ id }) => this.director.onClue(id));
 
     this.input.keyboard!.on('keydown-TAB', (e: KeyboardEvent) => e.preventDefault());
+    // 第二章一次性机关的运行时（合唱、暗面来电、费恩搜查、缩微胶片、追踪叠影、头痛表现）
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const gs = this;
+    this.ch2live = new Ch2Live({
+      get state() { return gs.state; }, get world() { return gs.world; }, get active() { return gs.active; }, get members() { return gs.members; },
+      get viewLayer() { return gs.viewLayer; }, get cutscene() { return gs.cutscene + (gs.modals.open ? 1 : 0); }, get modals() { return gs.modals; }, get peeking() { return !!gs.peek; },
+      memberById: (id) => gs.memberById(id), inRect: (m, t) => gs.inRect(m, t), radio: (id) => gs.radio(id),
+      startDialogue: (id, onEnd) => gs.startDialogue(id, onEnd), playDialogue: (id) => gs.playDialogue(id), say: (t, sp) => gs.say(t, sp),
+      toast: (t) => gs.hud.toast(t), emitNoise: (x, y, l, r, src) => gs.noise.emit(x, y, l, r, src), leaveHide: (m) => gs.leaveHide(m),
+      interactPressed: () => gs.inp.justDown('interact'), scene: gs,
+    }, this.ch2T, this.strainT);
     this.showTitle();
   }
 
@@ -435,6 +448,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (isTransition) { this.state.incVar('var_map_transitions'); this.developSecrets(); }
     this.syncTipSeen();
     this.debug.dirty();
+    this.ch2live.onMapLoad();
     this.director.onMapLoaded(mapId, isTransition);
     const cp = party ? null : mapCheckpointId(mapId, this.active.layer);
     // 不设新检查点的地图：如果还一个都没有（直接读档/跳段进来），仍设一个保底，免得被抓无处可回
@@ -1475,9 +1489,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       this.state.setVar(cv, inspPrev + 1);
       this.world!.refreshSprite(o, this.viewLayer);
     }
+    // 【不要应答】合唱期间在区内互动 = 应答（动作照常执行）
+    this.ch2live.respond('interact');
     if (this.director.onInteract(o)) return;
     switch (o.def.type) {
       case 'npc': {
+        this.ch2live.respond('dialogue');
         this.setBike(false);
         // 第二章：按 flag 换对白（ch2/npc_dialogue.ts）
         const id = ch2NpcDialogue(String(p.npc ?? o.def.id), {
@@ -1496,6 +1513,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         // D1 街机：直接进小游戏（第一次先弹过特写卡"开机画面"）
         if (p.game === 'arcade') { if (!o.s.done) w.setObj(o.def.id, { done: true }); this.openArcade(); break; }
         // D2 / D8 电话亭：在响就接来电，否则弹拨号盘
+        // 暗面电话亭来电（ch2 §4.2）、缩微胶片阅读器（§4.5）
+        if (this.ch2live.tryAnswerBooth(o)) break;
+        if (p.present === 'play:microfilm') { if (!o.s.done) w.setObj(o.def.id, { done: true }); this.ch2live.openMicrofilm(); break; }
         if (p.game === 'phone') { if (!o.s.done) w.setObj(o.def.id, { done: true }); if (String(o.s.state ?? '').startsWith('ring')) this.answerIncoming(o); else this.openDial(); break; }
             const variant = DATA.inspect_variants[o.def.id];
         // 第二章调查点：剧情 ch2_inspect_text.json 优先（专属句 / 翻页 / 看过之后），否则地图 text_ch2 / text
@@ -2657,6 +2677,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     for (const p of this.projectiles) if (p.layer === view) g.fillStyle(0xeeeeee, 1).fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
     this.renderCh2World(g);
+    this.ch2live.renderFollower();
+    this.ch2live.renderStrainFx(this.game.loop.delta / 1000);
     const prog = this.hold ? this.hold.t / this.hold.need : this.channel ? this.channel.t / this.channel.total : this.empChannel ? this.empChannel.t / this.empChannel.total
       : this.rest && !this.rest.on ? this.rest.t / (this.strainT.rest_start_hold ?? 0.5) : this.drinking > 0 ? 1 - this.drinking / (this.strainT.quick_drink_time ?? 1) : a.swapping > 0 ? 1 - a.swapping / TU.flashlight.swap_time : 0;
     if (prog > 0) {
@@ -2979,6 +3001,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   /** 轻按 V 且有待命队员：求提示 / 叫 XX：开灯 / 关灯 / 回来 */
   openRadioMenu(): void {
+    if (this.ch2live.radioLocked) { this.hud.toast('📻 对讲机里只有叫名字的声音。……别回答。'); return; }
     const muted = '静音时不能下指令（长按 V 打开对讲机）';
     const menu: ListMenu = new ListMenu(this.modals, () => {
       const items: MenuItem[] = [{ label: '求提示', action: () => { menu.close(); this.requestHint(false); } }];
@@ -3000,6 +3023,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 下指令：在当前角色位置产生 64 px 声波 */
   private radioCommand(m: Member, fn: () => void): void {
     const a = this.active;
+    if (this.ch2live.respond('radio_command')) return;
     this.noise.emit(a.x, a.y, a.layer, TU.noise.radio_command, 'radio_cmd');
     this.hud.subtitle(`📻 ${a.name}：${m.name}，听到吗？`, 2);
     fn();
@@ -3225,6 +3249,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     if (this.drinking > 0) { this.drinking -= dt; if (this.drinking <= 0) this.finishDrink(); }
     this.updateEnlargers(dt);
+    this.ch2live.update(dt);
     if (ctl && !this.aim && !this.empAim && this.inp.justDown('zoom') && this.active.id === 'char_wren' /* quick_item：键盘 Z 与"特写放大"共用（放大只在特写弹窗里生效） */) this.drinkSoda();
     if (this.rest?.on) {
       const a = this.active;
@@ -3329,7 +3354,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const o = this.world!.obj(id);
     if (o && a.layer === 'layer_dark') this.noise.emit(o.def.x, o.def.y, 'layer_dark', TU.noise.emp, 'emp_warm');
     this.empChannel = { target: id, cfg, t: 0, total };
-    if (o?.def.type === 'gate') o.s.transition = 'powering';
+    if (o?.def.type === 'gate') { o.s.transition = 'powering'; this.world!.refreshSprite(o, this.viewLayer); }
     this.hud.toast('雷恩闭上眼睛……');
   }
 
@@ -3337,7 +3362,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   interruptEmp(_why: E.ChannelInterrupt): void {
     if (!this.empChannel) return;
     const o = this.world?.obj(this.empChannel.target);
-    if (o) delete o.s.transition;
+    if (o) { delete o.s.transition; this.world!.refreshSprite(o, this.viewLayer); }
     this.empChannel = null;
   }
 
@@ -3345,6 +3370,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private resolveEmp(id: string, cfg: E.EmpConfig): void {
     const a = this.active, wm = this.world!, A = DATA.abilities.ability_emp;
     const cost = this.empPredicted(id, cfg) - a.strain;
+    const tgt = wm.obj(id);
+    if (tgt && 'transition' in tgt.s) { delete tgt.s.transition; wm.refreshSprite(tgt, this.viewLayer); }
     if (id === E.WALKIE_TARGET) {
       this.walkieMuteUntil = this.now + A.walkie_mute_time;
       this.hud.toast('📻 对讲机全是雪花声（20 秒）');
@@ -3659,7 +3686,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (o) g.lineStyle(1, 0xff8a3a, 0.4 + 0.4 * Math.sin(this.now * 20)).strokeCircle(o.def.x, o.def.y, px(10));
     }
     // 追踪叠影：只有雷恩窥视时画出来（§1.3）
-    if (this.peek && a.id === 'char_wren' && this.world) {
+    // 有 spr_afterimage_follower 时由 ch2live.renderFollower 画 sprite，这里只是没图时的占位
+    if (this.peek && a.id === 'char_wren' && this.world && !this.textures.exists('spr_afterimage_follower')) {
       for (const o of this.world.objects.values()) {
         if (o.def.type !== 'peek_ghost' || (o.def.props.gone_flag && this.state.hasFlag(String(o.def.props.gone_flag))) || this.state.hasFlag('flag_afterimage_follower_gone')) continue;
         const f = this.memberById(String(o.def.props.follow ?? 'char_theo'));

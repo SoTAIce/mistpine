@@ -125,7 +125,7 @@ export const DATA = {
   /** 第二章调查点文字（剧情 ch2_inspect_text.json），以物件 ID 为键 */
   ch2_inspect_text: strip<import('../game/ch2/objects').Ch2InspectText>(ch2InspectTextJson),
   /** 缩微胶片卷（ch2_mechanics §9.3） */
-  microfilm: strip<{ frames: { id: string; image?: string; text: string; clue?: string | null }[] }>(microfilmJson),
+  microfilm: strip<import('../game/ch2/scenes').MicrofilmReel>(microfilmJson),
   dialogues,
   speakers,
   maps,
