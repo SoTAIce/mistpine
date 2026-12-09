@@ -87,9 +87,23 @@ export function ch2InspectText(e: Ch2InspectText, prev: number, charId: string, 
  * gate_river_signal 点亮后自动穿越、kneel_after_cross、穿越时设 flag_ch2_bridge_revealed / flag_gate_river_signal_open（ch2_mechanics §4.6.2）。
  */
 export function ch2PropDefaults(id: string, props: Record<string, unknown>): void {
+  if (id === 'device_soda_transformer') {
+    props.repaired_state ??= 'fitted';
+    props.fitted_flag ??= 'flag_soda_transformer_fitted';
+  }
   if (id === 'gate_river_signal') {
     props.auto_cross ??= true;
     props.on_cross ??= [{ type: 'set_flag', flag: 'flag_ch2_bridge_revealed' }, { type: 'set_flag', flag: 'flag_gate_river_signal_open' }];
     if (props.emp && typeof props.emp === 'object') (props.emp as Record<string, unknown>).collapse_mode ??= 'kneel_after_cross';
   }
 }
+
+/** 暗面遮罩浓度：地图属性 dark_alpha 优先；露天的河湾桥暗面默认 0.8（没有灯，0.93 时只剩手电圈，看不出桥和大团） */
+export const DARK_ALPHA_DEFAULT: Record<string, number> = { map_river_bridge: 0.8 };
+export function darkAlpha(mapId: string, mapProps: Record<string, unknown>): number {
+  const v = Number(mapProps.dark_alpha);
+  return Number.isFinite(v) && v > 0 ? v : DARK_ALPHA_DEFAULT[mapId] ?? 0.93;
+}
+
+/** 进图时队员相对出生点的站位（格）：第 0 个是当前角色以外的第一个 */
+export const SPAWN_SPREAD: [number, number][] = [[0, 0], [-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1]];

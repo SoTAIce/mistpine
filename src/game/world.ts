@@ -304,7 +304,7 @@ export class WorldMap {
     let bangWant = false;
     // 第二章物件状态图（信号灯、汽水招牌、路障、椅子、休息点、桥上的大团）
     const deco = ch2Decor({
-      id: o.def.id, type: t, state: o.s.state, present: this.flagPresent(o), dark: view === 'layer_dark',
+      id: o.def.id, type: t, state: t === 'door_pry' ? (o.s.open ? 'open' : 'closed') : o.s.state, present: this.flagPresent(o), dark: view === 'layer_dark',
       hasFlag: (f) => this.state.hasFlag(f), hasTex: (k) => this.scene.textures.exists(k), transition: (o.s.transition as string | undefined) ?? null,
     });
     if (deco) {
@@ -319,6 +319,8 @@ export class WorldMap {
       // 路障 _gone 图在对象"不存在"（车撤走）后仍要画；其余跟随对象可见性
       const show = o.def.id === 'blocker_main_van_a' ? view === 'layer_real' : base;
       sp.setVisible(show).setDepth(deco.anchor === 'tl' ? sp.y + sp.displayHeight - px(8) : sp.y - px(8));
+      // 桥上大团是布景级的庞然大物：画在暗面遮罩（10000）之上、半透明，不靠手电也看得见轮廓
+      if (o.def.id === 'monster_bridge_mass') sp.setDepth(10000.5).setAlpha(0.6);
       o.bang?.setVisible(false);
       return;
     }

@@ -30,7 +30,7 @@ export class Director {
   /** 第二章导演（第二章状态下接管地图进入 / 触发区 / 出口 / 互动 / flag） */
   readonly ch2: Ch2Director;
   constructor(private s: GameScene) {
-    this.ch2 = new Ch2Director({ s, once: (k) => this.once(k), cut: (fn) => this.cut(fn), dlg: (...ids) => this.dlg(...ids) });
+    this.ch2 = new Ch2Director({ s, once: (k) => this.once(k), cut: (fn) => this.cut(fn), dlg: (...ids) => this.dlg(...ids), later: (fn) => this.pending.push(() => this.cut(fn)) });
   }
   /** 第二章状态（含序章） */
   get inCh2(): boolean { return ch2Active((f) => this.flag(f)); }
@@ -651,6 +651,8 @@ export class Director {
 
   // ═════════════════════════════ 4.1 奥蒂斯（人类看守） ═════════════════════════════
   watcherEnabled(_id: string): boolean {
+    // 第二章：只有 B 线格雷家的邻居看守用视野（费恩随行只做扫视，ch2_mechanics §4.3.1）
+    if (this.inCh2) return _id === 'npc_neighbor_watcher' && this.s.active.layer === 'layer_real' && this.busy === 0;
     return this.mapId === 'map_school' && !this.inPrologue() && !this.flag('flag_otis_let_in') && !this.flag('flag_entered_school') && this.s.active.layer === 'layer_real' && this.busy === 0;
   }
 

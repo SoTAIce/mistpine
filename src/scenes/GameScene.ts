@@ -59,7 +59,7 @@ import type { StrainTuning } from '../game/ch2/strain';
 import * as E from '../game/ch2/emp';
 import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../game/ch2/marlene';
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
-import { ch2InspectText, ch2Text, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
+import { SPAWN_SPREAD, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { enlargerEmpReady, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
@@ -262,6 +262,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       // ch2_ensure.json 的 when：这个 flag 设上时补发线索（第一章跳过可选内容的玩家）
       if (e.value) for (const [cid, en] of Object.entries(DATA.ch2_ensure)) if (en.when === e.id && ensureClue(this.state, cid)) this.hud.toast('线索板上多了一张卡');
       if (e.id === 'flag_marlene_joined' && e.value) { this.state.giveItem('item_crowbar_marlene'); this.state.applyEffect({ type: 'join_roster', char: 'char_marlene' }); }
+      // 带 requires_flag 的叠影：flag 刚满足时在本图生成（推开教学叠影 flag_ch2_dark_pushdemo 等）
+      if (e.value && this.world) for (const o of this.world.parsed.objects) if (o.type === 'monster' && o.props.requires_flag === e.id && !this.monsters.some((m) => m.id === o.id)) this.spawnMapMonster(o.id);
       // open_when_flag（汽水招牌）跟着 flag 变 open；状态图（路障、招牌、椅子）跟着 flag 换，所以全部刷新
       if (this.world) { this.world.applyFlagStates(this.viewLayer); for (const o of this.world.objects.values()) this.world.refreshSprite(o, this.viewLayer); }
     });
@@ -277,7 +279,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       memberById: (id) => gs.memberById(id), inRect: (m, t) => gs.inRect(m, t), radio: (id) => gs.radio(id),
       startDialogue: (id, onEnd) => gs.startDialogue(id, onEnd), playDialogue: (id) => gs.playDialogue(id), say: (t, sp) => gs.say(t, sp),
       toast: (t) => gs.hud.toast(t), emitNoise: (x, y, l, r, src) => gs.noise.emit(x, y, l, r, src), leaveHide: (m) => gs.leaveHide(m), collapse: (m) => { S.startCollapse(m, gs.strainT); gs.onCollapse(m, 'loud'); },
-      interactPressed: () => gs.inp.justDown('interact'), scene: gs,
+      interactPressed: () => gs.inp.justDown('interact'), scene: gs, watcher: (id) => gs.watchers.find((x) => x.o.def.id === id),
     }, this.ch2T, this.strainT);
     this.showTitle();
   }
@@ -431,7 +433,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         if (m.map && m.map !== mapId) return;
         if (m.supportAt) { const q = w.nearestFree('layer_real', m.supportAt, 3); m.layer = 'layer_real'; m.x = q.x; m.y = q.y; m.mode = 'wait'; m.hidden = false; m.hide_spot_id = null; m.supportAt = null; return; }
         m.layer = layer; m.hidden = false; m.hide_spot_id = null; m.onBike = false; m.orderPath = [];
-        const q = w.nearestFree(layer, { x: p.x - i * px(6), y: p.y }, 2);
+        // 跟随者散开站在出生点周围的相邻格（同一格会叠成一个人）
+        const off = SPAWN_SPREAD[Math.min(i, SPAWN_SPREAD.length - 1)];
+        const q = w.nearestFree(layer, m === this.active ? p : { x: p.x + off[0] * TILE, y: p.y + off[1] * TILE }, 2);
         m.x = q.x; m.y = q.y;
         if (m.mode === 'wait' || m.mode === 'guard') m.mode = 'follow';
       });
@@ -1259,6 +1263,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       case 'lamp': return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : o.def.props.requires_item || o.def.props.pull_cord ? '拉灯绳' : null;
       case 'door_locked': return s.open ? null : '查看';
       case 'device': if (o.def.props.device_type === 'enlarger') return '查看';
+        // 第二章：要装零件的设备（汽水招牌变压器）
+        if (o.def.props.repair_requires_item && s.state !== (o.def.props.repaired_state ?? 'fitted')) return this.active.def.can_repair && this.state.itemCount(String(o.def.props.repair_requires_item)) > 0 ? '换上（按住）' : '查看';
         return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : o.def.props.device_type === 'radio' ? '调台' : o.def.props.device_type === 'sticker_machine' ? '投币' : null;
       case 'burn_spot': return '查看';
       case 'door_pry': return s.open ? null : this.active.id === 'char_marlene' ? '撬开（按住）' : '查看';
@@ -1304,6 +1310,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
           // 开关修好后不算"坏"了，开 / 关看 on（repaired_state: on 就直接合闸）
           this.world!.setObj(o.def.id, o.def.type === 'switch' ? { state: 'ok', on: st === 'on' } : { state: st }, this.viewLayer);
           this.hud.toast(`${a.name}修好了${o.def.type === 'gate' ? '红光点' : o.def.type === 'device' ? '它' : o.def.type === 'switch' ? '电闸' : '灯'}`);
+          // 装零件：用掉道具、设完成 flag（fitted_flag）
+          if (o.def.props.repair_requires_item) { this.state.removeItem(String(o.def.props.repair_requires_item), 1); if (o.def.props.fitted_flag) this.state.setFlag(String(o.def.props.fitted_flag)); }
           this.hold = null;
           this.director.onRepaired(o);
         }
@@ -1547,6 +1555,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       }
       case 'device':
         if (o.def.props.device_type === 'enlarger') { this.useEnlarger(o); break; }
+        if (o.def.props.repair_requires_item && o.s.state !== (o.def.props.repaired_state ?? 'fitted')) {
+          if (!this.active.def.can_repair) this.say(String(p.text ?? '要换个零件。琼会弄。')); else this.startRepair(o);
+          break;
+        }
         if (o.s.state === 'broken') this.startRepair(o);
         else if (o.def.props.device_type === 'radio') this.openRadio(o);
         else if (o.def.props.device_type === 'sticker_machine') this.useStickerMachine(o);
@@ -1627,8 +1639,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private startRepair(o: WObj): void {
     const a = this.active;
     if (!a.def.can_repair) { this.hud.toast('坏了。也许琼能修好。'); return; }
+    const need = o.def.props.repair_requires_item ? String(o.def.props.repair_requires_item) : null;
+    if (need && this.state.itemCount(need) <= 0) { this.hud.toast(`缺一个${DATA.items[need]?.name ?? need}。`); return; }
     const marked = o.markedUntil > this.now;
-    this.hold = { id: o.def.id, t: 0, need: DATA.abilities.ability_tune.repair.hold_time * (marked ? DATA.abilities.ability_mark.repair_time_mul : 1), noiseT: 0 };
+    const base = Number(o.def.props.repair_s ?? DATA.abilities.ability_tune.repair.hold_time);
+    this.hold = { id: o.def.id, t: 0, need: base * (marked ? DATA.abilities.ability_mark.repair_time_mul : 1), noiseT: 0 };
   }
 
   private interactGate(o: WObj): void {
@@ -2615,7 +2630,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
     // ── 灯光 ──
     const tod = this.todOverride ?? w.timeOfDay;
-    let alpha = dark ? 0.93 : tod === 'night' ? 0.8 : tod === 'prologue' ? 0.9 : tod === 'dusk' || tod === 'evening' ? 0.45 : 0;
+    let alpha = dark ? darkAlpha(w.id, w.parsed.props) : tod === 'night' ? 0.8 : tod === 'prologue' ? 0.9 : tod === 'dusk' || tod === 'evening' ? 0.45 : 0;
     // P2：现实层局部暗房（触发区写 dark_room_circuit，电路上没有灯亮着时套 0.85 黑暗）
     if (!dark) {
       const room = w.parsed.triggers.find((t) => t.props.dark_room_circuit && this.inRect(this.active, t));
@@ -2709,7 +2724,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     // 看守视野（地上那片是他看得见的范围）
     if (view === 'layer_real') for (const wt of this.watchers) {
-      if (!wt.enabled) continue;
+      // 视野关掉的看守（第二章费恩随行被摆到扫视位）也要站在 pos 上
+      if (!wt.enabled) { if (wt.o.sprite) { wt.o.sprite.setPosition(snap(wt.pos.x), snap(wt.pos.y + px(8))).setDepth(wt.pos.y); this.world!.poseNpc(wt.o, dirToFacing(wt.dir), false); } continue; }
       const pts = [new Phaser.Math.Vector2(wt.pos.x, wt.pos.y)];
       for (let i = 0; i <= 8; i++) { const an = wt.dir - wt.fov / 2 + (wt.fov * i) / 8; pts.push(new Phaser.Math.Vector2(wt.pos.x + Math.cos(an) * wt.range, wt.pos.y + Math.sin(an) * wt.range)); }
       g.fillStyle(wt.spot > 0 ? 0xff5040 : 0xffe080, wt.spot > 0 ? 0.28 : 0.14).fillPoints(pts, true);
@@ -3279,7 +3295,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const cfg = E.empConfigOf(o.def.type, o.def.props);
       if (!cfg) continue;
       let valid = E.empValid(cfg, String(o.s.state ?? ''), (f) => this.state.hasFlag(f));
-      if (valid && cfg.effect === 'overbright' && enlargerEmpReady(this.enlargerOf(o))) valid = false;
+      if (valid && (cfg.effect === 'overbright' || o.def.props.device_type === 'enlarger') && enlargerEmpReady(this.enlargerOf(o))) valid = false;
       if (valid && cfg.effect === 'toggle' && o.s.state === 'broken') valid = false;
       if (valid && cfg.effect === 'repair_to' && o.s.state !== 'broken') valid = false;
       if (valid && (cfg.effect === 'power_on' || cfg.effect === 'unlock') && (o.s.state === (cfg.to_state ?? 'on') || o.s.open === true)) valid = false;
@@ -3411,6 +3427,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       case 'blast': this.blasts.set(o.def.id, { t: DATA.abilities.ability_emp.radio_blast_time, pulse: 0 }); this.hud.toast('收音机突然大声响起来！'); break;
       case 'unlock': wm.setObj(o.def.id, { open: true, state: 'open' }, v); this.hud.toast('咔嗒——锁开了'); break;
       case 'power_on': {
+        // 关卡地图把放大机写成 power_on → overbright：按过曝处理（机制 §4.4）
+        if (p.device_type === 'enlarger' && cfg.to_state === 'overbright') {
+          const e = this.enlargerOf(o);
+          if (enlargerOverbright(e, this.ch2T.enlarger.overbright_s)) { this.enlargerRun.set(o.def.id, e); this.hud.toast('放大机的灯亮得刺眼……'); }
+          break;
+        }
         wm.setObj(o.def.id, { state: cfg.to_state ?? 'on', on: true }, v);
         if (p.circuit) wm.setCircuit(String(p.circuit), true, v);
         if (p.opens_gate) wm.setObj(String(p.opens_gate), { state: 'open' }, v);
@@ -3431,6 +3453,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       default: break;
     }
     this.state.applyEffects(effectsProp(p.on_emp));
+    this.state.applyEffects(effectsProp(p.on_success)); // 关卡地图用的名字（机制 §9.3），两个都认
     this.director.onRepaired(o);
   }
 

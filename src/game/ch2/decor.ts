@@ -51,6 +51,14 @@ export function ch2Decor(c: DecorCtx): Decor | null {
       const key = c.state === 'occupied' ? 'st_backroom_empty_chair_b' : 'st_backroom_empty_chair_a';
       return c.hasTex(key) ? { key, anchor: 'bottom' } : null;
     }
+    case 'door_frame_dark_a':
+      // 暗面主街门框（美术左上锚点背景像素 (256,1088) = 格 (4,17)）；两格竖排共用一张图，_b 不画
+      return c.dark && c.present && c.hasTex('st_door_frame_dark') ? { key: 'st_door_frame_dark', anchor: 'tl', at: [4, 17] } : null;
+    case 'door_pry_main_dark_boards': {
+      // 木板：钉着 / 撬开（中心背景像素 (288,1248) = 格 (4.5,19.5)）
+      const key = c.state === 'open' ? 'st_door_pry_main_dark_boards_pried' : 'st_door_pry_main_dark_boards_nailed';
+      return c.dark && c.present && c.hasTex(key) ? { key, anchor: 'center', at: [4.5, 19.5] } : null;
+    }
     case 'rest_spot_darkroom':
       return c.present && c.hasTex('st_darkroom_rest_point') ? { key: 'st_darkroom_rest_point', anchor: 'bottom' } : null;
     case 'monster_bridge_mass':

@@ -38,6 +38,8 @@ export interface Ch2Host {
   /** 剧本透支（合唱唱完：头痛设 100 后显式蹲下） */
   collapse(m: Member): void;
   interactPressed(): boolean;
+  /** 现实层看守（费恩随行）：搜查期间关掉视野、直接摆到扫视位 */
+  watcher(id: string): { enabled: boolean; pos: { x: number; y: number }; dir: number } | undefined;
   scene: Phaser.Scene;
 }
 
@@ -191,6 +193,8 @@ export class Ch2Live {
     const w = this.h.world;
     if (!w || w.id !== 'map_backroom' || this.fenn) return false;
     this.fenn = new FennSearch(this.T.fenn_search, FENN_POINTS);
+    // 随行不用视野判定，只做扫视（机制 §4.3.1）
+    for (const p of FENN_POINTS) { const wt = this.h.watcher(p.aide); if (wt) wt.enabled = false; }
     this.h.state.setVar('var_ch2_fenn_exposed', 0);
     this.h.toast(`费恩在门口和古斯说话。${this.T.fenn_search.hide_window_s} 秒内躲好——至少留一个人出面。`);
     return true;
@@ -206,7 +210,9 @@ export class Ch2Live {
       if (ev.kind === 'scan_start') {
         const p = FENN_POINTS.find((q) => q.id === ev.point)!;
         const aide = w.obj(p.aide), pt = w.parsed.paths[p.id]?.pts[0];
-        if (aide && pt) { aide.pos = { x: pt.x, y: pt.y }; aide.sprite?.setPosition(pt.x, pt.y + px(8)); }
+        const wt = this.h.watcher(p.aide), spot = w.obj(p.spots[0]);
+        if (pt && wt) { wt.pos = { x: pt.x, y: pt.y }; if (spot) wt.dir = Math.atan2(spot.def.y - pt.y, spot.def.x - pt.x); }
+        else if (aide && pt) { aide.pos = { x: pt.x, y: pt.y }; aide.sprite?.setPosition(pt.x, pt.y + px(8)); }
         const label = String(w.obj(p.spots[0])?.def.props.label ?? '');
         this.h.toast(`随行在查看${label}……`);
       } else if (ev.kind === 'exposed') {

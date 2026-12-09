@@ -10,6 +10,8 @@ export interface Ch2DirectorCtx {
   once(key: string): boolean;
   cut(fn: () => Promise<void>): void;
   dlg(...ids: string[]): Promise<boolean>;
+  /** 等当前对白 / 过场结束再跑（flag 常在对白中途被设，不能叠在上面） */
+  later(fn: () => Promise<void>): void;
 }
 
 /** 第二章状态：开始了第二章（含序章） */
@@ -35,13 +37,22 @@ export class Ch2Director {
   private play(key: string, ...ids: string[]): void {
     if (this.c.once(key)) this.c.cut(() => this.chain(...ids));
   }
+  /** flag 触发的对白：排队到当前对白结束后；已经看过的跳过（对白自己设的 flag 不会让它重播） */
+  private playAfter(key: string, ...ids: string[]): void {
+    if (!this.c.once(key)) return;
+    this.c.later(() => this.chain(...ids.filter((id) => !this.st.getVar(`seen_${id}`))));
+  }
   private objective(id: string): void { if (DATA.objectives[id]) this.st.addObjective(id); }
 
   onMapLoaded(mapId: string): void {
     const s = this.s, dark = s.active.layer === 'layer_dark';
     s.todOverride = null;
     switch (mapId) {
-      case 'map_backroom':
+      case 'map_backroom': {
+        // 费恩和两名随行只在第 7 段出现（地图 requires_flag 只是 flag_ch2_start 占位，关卡 README 注明"实际条件由导演设"）
+        const seg7 = this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited');
+        if (!seg7) for (const id of ['npc_dr_fenn', 'npc_fenn_aide_a', 'npc_fenn_aide_b']) s.world?.removeObject(id);
+        if (!seg7) s.watchers = s.watchers.filter((wt) => !wt.o.def.id.startsWith('npc_fenn_aide'));
         // 第 1 段开场（剧情 §5：一场接一场）
         if (!this.flag('flag_ch2_wren_terms')) {
           this.play('ch2_backroom_open', 'dlg_ch2_backroom_arrival', 'dlg_ch2_wren_cannot_say', 'dlg_ch2_wren_device', 'dlg_ch2_backroom_terms');
@@ -57,6 +68,7 @@ export class Ch2Director {
           this.play('ch2_epilogue', 'dlg_ch2_epilogue_chips', 'dlg_ch2_epilogue_card', 'dlg_ch2_epilogue_radio', 'dlg_ch2_epilogue_a', 'dlg_ch2_epilogue_b');
         }
         break;
+      }
       case 'map_photo_darkroom':
         if (!this.flag('flag_ch2_darkroom_rest_taught')) this.play('ch2_darkroom_arrive', 'dlg_ch2_darkroom_arrive');
         else if (this.flag('flag_ch2_fenn_visited') && !this.flag('flag_ch2_follower_seen')) this.objective('obj_ch2_see_follower');
@@ -130,21 +142,22 @@ export class Ch2Director {
   onFlag(id: string): void {
     switch (id) {
       // 修招牌各步（剧情 §5 第 3 段）
-      case 'flag_soda_box_open': this.play('ch2_box_pried', 'dlg_ch2_sign_box_pried'); break;
-      case 'flag_soda_transformer_fitted': this.play('ch2_transformer_fixed', 'dlg_ch2_sign_transformer_fixed'); break;
+      case 'flag_soda_box_open': this.playAfter('ch2_box_pried', 'dlg_ch2_sign_box_pried'); break;
+      case 'flag_soda_transformer_fitted': this.playAfter('ch2_transformer_fixed', 'dlg_ch2_sign_transformer_fixed'); break;
+      case 'flag_ch2_gate_soda_open': this.playAfter('ch2_sign_lit', 'dlg_ch2_sign_lit'); break;
       // 第 4 段：撬开木板 → 推开教学（导演生成教学叠影）
       case 'flag_ch2_dark_boards_pried':
         this.st.setFlag('flag_ch2_dark_pushdemo');
-        this.play('ch2_shove_demo', 'dlg_ch2_dark_shove_demo');
+        this.playAfter('ch2_shove_demo', 'dlg_ch2_dark_shove_demo');
         break;
       case 'flag_ch2_dark_shove_done': this.objective('obj_ch2_answer_booth'); break;
       // 第 5 段：信号灯穿越后
-      case 'flag_ch2_bridge_revealed': this.play('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); break;
+      case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); break;
       case 'flag_river_film_seen': break;
       // 第 8 段
-      case 'flag_ch2_follower_seen': this.play('ch2_follower', 'dlg_ch2_darkroom_follower'); this.objective('obj_ch2_burn_negative'); break;
-      case 'flag_ch2_enlarger_fixed': this.play('ch2_enlarger_fixed', 'dlg_ch2_enlarger_fixed'); break;
-      case 'flag_negative_burned': this.play('ch2_burned', 'dlg_ch2_enlarger_burned'); break;
+      case 'flag_ch2_follower_seen': this.playAfter('ch2_follower', 'dlg_ch2_darkroom_follower'); this.objective('obj_ch2_burn_negative'); break;
+      case 'flag_ch2_enlarger_fixed': this.playAfter('ch2_enlarger_fixed', 'dlg_ch2_enlarger_fixed'); break;
+      case 'flag_negative_burned': this.playAfter('ch2_burned', 'dlg_ch2_enlarger_burned'); break;
       // 第 7 段 B：check_fenn 结束
       case 'flag_check_fenn_pass': case 'flag_check_fenn_fail': void this.endFenn(); break;
     }
@@ -153,7 +166,7 @@ export class Ch2Director {
   /** 第 7 段共同结尾：名片 → 西奥的手（guilt 版在前） */
   private async endFenn(): Promise<void> {
     if (!this.c.once('ch2_fenn_end')) return;
-    this.c.cut(async () => {
+    this.c.later(async () => {
       await this.c.dlg('dlg_ch2_fenn_card');
       const f = pickDialogue(['dlg_ch2_theo_fingers_guilt', 'dlg_ch2_theo_fingers'], (d) => this.s.canStartDialogue(d));
       if (f) await this.c.dlg(f);
