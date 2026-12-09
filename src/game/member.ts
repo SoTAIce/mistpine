@@ -6,6 +6,7 @@ import { footBox, type FootBox, type Manifest } from '../assets/manifest';
 import { darkTex, pickTex, sheetInfo } from '../assets/v3';
 import { bikeFrame } from './facing';
 import { px, snap, texScale } from '../core/units';
+import { poseAnim, type Ch2Pose } from './ch2/strain';
 
 export class Member {
   layer: LayerId = 'layer_real';
@@ -18,7 +19,23 @@ export class Member {
   battery = 100;
   ability_cooldown = 0;
   strain = 0;
+  // ── 第二章头痛（StrainState 同形，src/game/ch2/strain.ts） ──
+  since_press = 999;
+  collapse = 0;
+  ability_lock = 0;
+  pending_collapse = false;
+  /** 不在当前地图（第 2 段雷恩留在暗房）；null = 跟着当前图 */
+  map: string | null = null;
+  switchable = true;
+  /** 不能切换时头像灰色的提示文字 */
+  grey_text: string | null = null;
+  /** 跨图成员到达那张图时的出生点（relocate_member） */
+  pendingSpawn: string | null = null;
+  /** 换图时要放到的支援出生点（运行时） */
+  supportAt: { x: number; y: number } | null = null;
   hidden = false;
+  /** 第二章动作帧（每帧由场景设，null = 普通站走帧） */
+  pose: Ch2Pose | null = null;
   hide_spot_id: string | null = null;
   /** 跟随者自动躲进去的（当前角色出来时一起出来） */
   autoHidden = false;
@@ -88,6 +105,19 @@ export class Member {
     const riding = this.onBike && scene.textures.exists(rideKey) && scene.anims.exists(rideAnim);
     const sc = texScale(riding ? rideKey : key);
     if (sp.scaleX !== sc) sp.setScale(sc);
+    // 第二章动作帧（雷恩头痛 / 透支 / 窥视 / 休息，玛琳撬 / 推）：贴图 <base>_<pose>（暗面 _dark），没有就照常
+    if (this.pose && !riding) {
+      const pk = `${base}_${this.pose}`, pkd = dark && scene.textures.exists(`${pk}_dark`) ? `${pk}_dark` : pk;
+      const pa = poseAnim(this.pose, this.facing), panim = `${pkd}_${pa.suffix}`;
+      if (scene.anims.exists(panim)) {
+        if (sp.anims.currentAnim?.key !== panim) { sp.setScale(texScale(pkd)); sp.play(panim, true); }
+        if (sp.anims.isPaused) sp.anims.resume();
+        sp.setFlipX(pa.flip);
+        this.bike.setVisible(false);
+        this.label.setPosition(snap(this.x), snap(y - this.height - px(2))).setDepth(y + 0.1).setVisible(visible && active && !this.hidden);
+        return;
+      }
+    }
     const anim = riding ? rideAnim : `${key}_${this.moving && !this.onBike ? (this.running ? 'run' : 'walk') : 'idle'}_${this.facing}`;
     if (scene.anims.exists(anim)) {
       if (sp.anims.currentAnim?.key !== anim) sp.play(anim, true);
@@ -121,6 +151,7 @@ export class Member {
       id: this.id, layer: this.layer, x: Math.round(this.x * 10) / 10, y: Math.round(this.y * 10) / 10, facing: this.facing,
       mode: this.mode, battery: Math.round(this.battery * 10) / 10, ability_cooldown: this.ability_cooldown,
       strain: this.strain, hidden: this.hidden, hide_spot_id: this.hide_spot_id,
+      ability_lock: this.ability_lock, map: this.map, switchable: this.switchable, grey_text: this.grey_text,
     };
   }
 
@@ -128,6 +159,8 @@ export class Member {
     this.layer = s.layer; this.x = s.x; this.y = s.y; this.facing = s.facing; this.mode = s.mode;
     this.battery = s.battery; this.ability_cooldown = s.ability_cooldown; this.strain = s.strain;
     this.hidden = s.hidden; this.hide_spot_id = s.hide_spot_id;
+    this.ability_lock = s.ability_lock ?? 0; this.map = s.map ?? null; this.switchable = s.switchable ?? true; this.grey_text = s.grey_text ?? null;
+    this.collapse = 0; this.pending_collapse = false; this.since_press = 999;
     this.dir = { up: -Math.PI / 2, down: Math.PI / 2, left: Math.PI, right: 0 }[s.facing];
     this.onBike = false; this.bikeSpeed = 0; this.flashlightOn = false; this.focus = false; this.swapping = 0; this.orderPath = [];
     this.autoHidden = false;

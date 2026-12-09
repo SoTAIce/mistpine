@@ -44,6 +44,8 @@ export class AfterimageBrain {
   patrolPause = 0;
   searchLeft = 0;
   scriptedSpeed = 72;
+  /** 本次僵直的时长（玛琳推开 2 s）；null = 用 def.timers.stun */
+  stunTime: number | null = null;
   /** 最近一次听到声音的方向（UI 显示"）））"） */
   heardAt: Pt | null = null;
   heardTimer = 0;
@@ -171,7 +173,8 @@ export class AfterimageBrain {
         break;
       }
       case 'STUNNED': {
-        if (this.t >= T.stun) {
+        if (this.t >= (this.stunTime ?? T.stun)) {
+          this.stunTime = null;
           if (this.resumeScripted) { this.resumeScripted = false; this.enter('SCRIPTED_CHASE'); }
           else this.enter('RETREAT');
         }
@@ -221,6 +224,15 @@ export class AfterimageBrain {
     if (s === 'RETREAT') this.target = null; // 在下一帧由 pickRetreatTarget 设定
     if (s === 'PATROL' || s === 'SCRIPTED_CHASE') { this.target = null; this.targetIsLure = false; }
     if (s === 'EDGE_WAIT' && !this.targetIsLure) this.target = null;
+  }
+
+  /** 玛琳推开（ch2 §2.2）：击退 + 僵直；剧本追逐僵直后继续追，普通追逐进 RETREAT */
+  shove(dx: number, dy: number, stun: number): void {
+    this.x += dx; this.y += dy;
+    this.path = [];
+    this.resumeScripted = this.state === 'SCRIPTED_CHASE';
+    this.enter('STUNNED');
+    this.stunTime = stun;
   }
 
   /** 退避：去离玩家最远的巡逻节点（宿主在 enter RETREAT 后调用） */

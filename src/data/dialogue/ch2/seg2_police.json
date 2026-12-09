@@ -1,0 +1,693 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "npc_ruth_gray": {
+      "name": "露丝",
+      "portrait": "portrait_ruth"
+    },
+    "npc_sheriff_caldwell": {
+      "name": "考德威尔警长",
+      "portrait": "portrait_sheriff_caldwell"
+    },
+    "voice_okafor_father": {
+      "name": "琼的爸爸",
+      "portrait": null
+    },
+    "voice_theo_father": {
+      "name": "西奥的爸爸",
+      "portrait": null
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_sunday_plan_a": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "周日，上午。雾还没散。西奥把一张清单拍在台球桌上。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "按昨晚说的：照片，交给警长。三张显影照片，加上以斯拉的警告。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "……你确定？",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "不确定。……可是你说得对，我们三个初一学生，不该一直只靠自己。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "雷恩留在哈维先生那边休息。我们去。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_sunday_a"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_sunday_plan_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "周日，上午。雾还没散。西奥把一张清单拍在台球桌上，没有写\"警长\"。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "今天先去汽水招牌。其他的，看情况。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "\"看情况\"。西奥，你昨晚说的是\"谁都不告诉\"。你确定有一个雨衣女孩，还能算\"谁都不告诉\"？",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "……我只是想先弄清楚北岭。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "我觉得这顿早饭会很长。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_sunday_b"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_station_sheriff": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "进来，关门。……我等你们一早上了。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "您知道我们要来？",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "三个孩子，一包照片，满脸没睡觉。很难猜吗。",
+          "emotion": "neutral",
+          "next": "sh_q"
+        },
+        "sh_q": {
+          "speaker": "narrator",
+          "text": "警长办公室里，墙上钉着镇地图。红图钉最多的地方，是河湾路和北岭路。",
+          "choices": [
+            {
+              "text": "把三张显影照片放在桌上。",
+              "next": "sh_photos"
+            },
+            {
+              "text": "先问：穿黄雨衣的孩子，是不是在您这儿？",
+              "next": "sh_ask"
+            }
+          ]
+        },
+        "sh_photos": {
+          "speaker": "narrator",
+          "text": "三张照片：墙上的\"水滴\"，地上的\"向下箭头\"，还有那个黄色的小人影。警长一张一张看完，把它们叠整齐。",
+          "next": "sh_confess"
+        },
+        "sh_ask": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "……你们已经找过她了。",
+          "emotion": "neutral",
+          "next": "sh_confess"
+        },
+        "sh_confess": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "昨晚八点，证物室。我听见里面有动静，推开门，一个湿透的孩子，抱着你们学校的相机。电子锁，是自己开的。我没碰它。",
+          "emotion": "neutral",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我本该把她铐起来。我放她走了。相机，我也给了她。",
+          "emotion": "neutral",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_june",
+          "text": "为什么？",
+          "emotion": "neutral",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "她对我说：\"请问，我可以借用这台相机吗？它属于一位需要它的朋友。\"……我当了三十年警察，没被人这么有礼貌地偷过东西。",
+          "emotion": "neutral",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我不信你们说的\"背面\"。但我信我的眼睛。",
+          "emotion": "neutral",
+          "next": "n12"
+        },
+        "n12": {
+          "speaker": "narrator",
+          "text": "她从抽屉里拿出一份旧卷宗，推到西奥面前。封面上写着：1982。",
+          "next": "n13"
+        },
+        "n13": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "丹尼尔·格雷的\"车祸\"。",
+          "emotion": "neutral",
+          "next": "n14"
+        },
+        "n14": {
+          "speaker": "char_theo",
+          "text": "河湾铁路桥，东侧护栏。……车里没有人。",
+          "emotion": "worried",
+          "next": "n15"
+        },
+        "n15": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "也没有尸体。河水不算深。",
+          "emotion": "neutral",
+          "next": "n16"
+        },
+        "n16": {
+          "speaker": "char_theo",
+          "text": "桥。以斯拉画的\"断桥\"……",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_sheriff_met",
+            "flag_ch2_bridge_lead"
+          ],
+          "give": [
+            "clue_1982_accident"
+          ],
+          "next": "n17"
+        },
+        "n17": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "还有一件事。周三夜里，北岭路上的巡逻车，我可以让它晚走九十分钟。别问我怎么办到的。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_cover_90"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_station_ruth": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "办公室的门开了。露丝站在门口，还穿着夜班的护士制服，手里什么也没拿。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_ruth_gray",
+          "text": "我听说了。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "格雷太太……",
+          "emotion": "worried",
+          "next": "ru_q"
+        },
+        "ru_q": {
+          "speaker": "npc_ruth_gray",
+          "text": "叫我露丝。……我不问你们在做什么。我只问一件事。他还活着吗？",
+          "emotion": "neutral",
+          "choices": [
+            {
+              "text": "\"活着。我们看见他了。手指……有点灰。\"",
+              "next": "ru_alive"
+            },
+            {
+              "text": "\"我们不知道。但我们会去找。\"",
+              "next": "ru_unknown"
+            }
+          ]
+        },
+        "ru_alive": {
+          "speaker": "npc_ruth_gray",
+          "text": "……手指发灰。末梢循环不良，躺在冷的地方太久。……我是护士，我明白。",
+          "emotion": "neutral",
+          "next": "ru_badge"
+        },
+        "ru_unknown": {
+          "speaker": "npc_ruth_gray",
+          "text": "……\"会去找\"，比\"不知道\"好。",
+          "emotion": "neutral",
+          "next": "ru_badge"
+        },
+        "ru_badge": {
+          "speaker": "npc_ruth_gray",
+          "text": "这是他爸的工作证。警局还给我的时候，我以为只是个纪念。……你们要用，就拿去。",
+          "emotion": "neutral",
+          "give": [
+            "item_daniel_badge"
+          ],
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "npc_ruth_gray",
+          "text": "别告诉我细节。……我怕我会信。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_has_badge",
+            "flag_ch2_ruth_met"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_station_tuesday": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "还有一件事。费恩带来一份州里的文件，要我把一个\"从机构走失的未成年人\"交出去。我拖到周二早上八点。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "八点以后，我是警长，不是你们的朋友。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……周二早上八点。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_tuesday_clock"
+          ],
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "还有。河边，今天谁也不许去。我说过了。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "……明白。",
+          "emotion": "neutral",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_felix",
+          "text": "（小声）我们要骗她吗？",
+          "emotion": "worried",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_theo",
+          "text": "（小声）……要。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_station_leave": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "你以前从来不骗大人。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "我以前也没有信过大人。……一次。就这一次。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "……我不会告诉她的。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_street_sheriff_pass": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret",
+        "flag_sheriff_check_pass"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "站住。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "上次你们在警局门口说服我的时候，我还以为，你们是会来找我的那种孩子。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "警长，我们——",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我放她走，是因为我以为你们会来找我。看来我看错了。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我不给你们任何东西。周一之前，我不知道你们在哪。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_sheriff_cold"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_street_sheriff_fail": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret",
+        "flag_sheriff_check_fail"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "站住。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我上次就说过，别插手。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "警长，我们——",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我放她走，是因为我以为你们会来找我。看来我看错了。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我不给你们任何东西。周一之前，我不知道你们在哪。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_sheriff_cold"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_june_theo_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "我说过的。如果出事，我第一个告诉我爸。",
+          "emotion": "angry",
+          "next": "jt_q"
+        },
+        "jt_q": {
+          "speaker": "char_theo",
+          "text": "……琼。",
+          "emotion": "worried",
+          "choices": [
+            {
+              "text": "\"好。告诉你爸。\"",
+              "next": "jt_yes"
+            },
+            {
+              "text": "\"再等一天。就一天。\"",
+              "next": "jt_wait"
+            }
+          ]
+        },
+        "jt_yes": {
+          "speaker": "char_june",
+          "text": "……谢谢。我只会说变压器。不会说她。",
+          "emotion": "neutral",
+          "next": "jt_end"
+        },
+        "jt_wait": {
+          "speaker": "char_june",
+          "text": "……一天。多一分钟都不行。我现在先打给他，只说变压器。不说她。",
+          "emotion": "neutral",
+          "next": "jt_end"
+        },
+        "jt_end": {
+          "speaker": "char_felix",
+          "text": "你们俩吵架的样子，跟抢地图一模一样。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_june_theo_talked"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_booth_call_dads": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "主街的电话亭。琼先拨。听筒里响了三声。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "voice_okafor_father",
+          "text": "修理铺。……琼？你一晚上没回家。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "爸。我要借一个变压器。别问。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "voice_okafor_father",
+          "text": "……放在店门口台阶下的箱子里。钥匙，你知道。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "voice_okafor_father",
+          "text": "琼。我只要你一句话：安全吗？",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_june",
+          "text": "……不安全。可是我不是一个人。",
+          "emotion": "neutral",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "voice_okafor_father",
+          "text": "……好。",
+          "emotion": "neutral",
+          "give": [
+            "item_transformer"
+          ],
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "narrator",
+          "text": "琼挂断，擦了一下眼镜。轮到西奥。他拨的是铁路调度室。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "voice_theo_father",
+          "text": "雾松调度室。……西奥？你怎么打这个号码？出什么事了？",
+          "emotion": "worried",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_theo",
+          "text": "爸。1982 年，河湾桥上出过一次事故，是不是？",
+          "emotion": "worried",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "voice_theo_father",
+          "text": "……你听谁说的？",
+          "emotion": "neutral",
+          "next": "n12"
+        },
+        "n12": {
+          "speaker": "voice_theo_father",
+          "text": "那年十月，有辆车冲下了东侧护栏。那晚值班的人，都被叫去问话了。桥头的信号灯，红了一整夜，没人去碰它。",
+          "emotion": "neutral",
+          "next": "n13"
+        },
+        "n13": {
+          "speaker": "voice_theo_father",
+          "text": "后来护栏补了。从那以后，夜里没有列车愿意在桥上停。",
+          "emotion": "neutral",
+          "next": "n14"
+        },
+        "n14": {
+          "speaker": "char_theo",
+          "text": "谢谢爸。",
+          "emotion": "neutral",
+          "next": "n15"
+        },
+        "n15": {
+          "speaker": "voice_theo_father",
+          "text": "西奥。你妹妹今晚我带回家。……你有事，打回来。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_bridge_lead",
+            "flag_ch2_dads_called"
+          ],
+          "give": [
+            "clue_1982_accident"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_gray_garage_badge": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "（小声）车库。工具箱。……别出声，别出声，别出声。",
+          "emotion": "scared",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "杂物箱旁边有一只铁皮工具箱。里面压着一块旧工作证，塑料壳已经发黄。照片上，一个戴着相机的男人，眼睛和以斯拉一样。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "（小声）拿到了。……对不起，格雷太太。我们会还的。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_has_badge"
+          ],
+          "give": [
+            "item_daniel_badge"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_gray_watcher_caught": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "手电的光柱扫过来，停在菲利克斯的脸上。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "\"喂！那边的孩子！\"一个男人的声音。他握着菲利克斯的肩膀，把他一路送回了院门。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "\"回家去，孩子。别在人家院子里乱晃。\"他没有再追问，只是看着菲利克斯走远。",
+          "next": null
+        }
+      }
+    }
+  }
+}

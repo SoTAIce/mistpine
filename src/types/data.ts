@@ -82,7 +82,20 @@ export interface TuneAbility {
 export interface SlingshotAbility {
   type: 'aimed'; range: number; projectile_speed: number; cooldown: number; ammo_item: string; faulty_lamp_flicker: number;
 }
+export interface EmpAbility {
+  type: 'aimed'; range: number; needs_los: boolean; cooldown: number;
+  strain_cost: { small: number; large: number }; marked_discount: number;
+  radio_blast_time: number; radio_blast_interval: number; radio_blast_noise: number;
+  walkie_mute_time: number; faulty_lamp_flicker: number;
+  aim_cycle?: boolean; consent_memory_s?: number; ignore_lock?: boolean;
+}
+export interface CrowbarAbility {
+  pry_time: number; pry_noise: number; shove_range_tiles: number; shove_stun: number; shove_cooldown: number;
+  shove_knockback_px?: number; shove_noise?: number; shove_range_px?: number; pry_mark_mul?: number;
+}
 export interface Abilities {
+  ability_emp: EmpAbility;
+  ability_crowbar: CrowbarAbility;
   ability_mark: MarkAbility;
   ability_tune: TuneAbility;
   ability_slingshot: SlingshotAbility;
@@ -133,7 +146,17 @@ export type Effect =
   | { type: 'radio'; id: string }
   | { type: 'scripted_chase'; monsters: string[]; checkpoint?: string }
   | { type: 'checkpoint'; id: string }
-  | { type: 'say'; text: string; speaker?: string };
+  | { type: 'say'; text: string; speaker?: string }
+  // ── 第二章（ch2_mechanics §9.4） ──
+  | { type: 'set_strain'; char?: string; value: number; mode?: 'set' | 'add' | 'at_least' | 'at_most' }
+  | { type: 'ensure_item'; item: string; count?: number }
+  | { type: 'ensure_clue'; clue: string; variant?: string }
+  | { type: 'force_active'; char: string }
+  | { type: 'force_roster'; dark?: string[]; stay?: string[] }
+  | { type: 'ch2_init'; fresh?: boolean }
+  | { type: 'relocate_member'; char: string; map: string; spawn?: string }
+  | { type: 'set_member'; char: string; switchable?: boolean; map?: string | null; grey_text?: string | null }
+  | { type: 'join_roster'; char: string };
 
 export interface DeductionDef {
   title: string;
@@ -200,6 +223,10 @@ export interface DialogueCheck {
   bonus_flags?: Record<string, number>;
   bonus_items?: Record<string, number>;
   mark_target?: string | null;
+  /** ch2：变量值 → 加值（计入 +5 上限），键可写 "3+" */
+  bonus_vars?: Record<string, Record<string, number>>;
+  /** ch2：条件 → 固定减值（不占上限），如 { when: 'strain_wren_ge', value: 80, delta: -2, scope: 'scene' } */
+  penalties?: { when: string; value?: number; delta: number; scope?: 'scene' | 'speaker' }[];
   speaker_lock?: string | null;
   retry?: 'none' | 'new_bonus' | 'free';
   success: string;

@@ -795,3 +795,119 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - **没有写死 48 的地方**：头像按 manifest 的 `frame_width` 加载成 spritesheet，对话记录 / 对白框转 data URL 用的是贴图第 0 帧的实际裁切尺寸；队伍栏 `ui_party_portraits` 是另一张 20×20 的图，和对话头像无关，没受影响。
 - **缩放**：新头像是平滑绘画风（不是硬像素），按 GDD §11 #55「新素材平滑缩放、旧素材最近邻」处理：帧宽 ≥ 96 的头像加 `smooth` 类（`image-rendering: auto`），旧的小像素头像仍是最近邻（`portraitSmooth`）。方图铺满方格（对白框 32、记录 16 逻辑像素），不裁头。如果美术 / 总控希望硬像素观感，把 `portraitSmooth` 改成恒 false 即可。
 - 测试 207 项（单测：13 张头像都是 128×128、平滑规则）、构建通过；生产构建截图核对以斯拉序章那句、露丝单句、对话记录两行，头像清楚完整。
+
+## 程序会话 · 第二章机制第一轮（2026-12-09 PST，分支 `claude/code-ch2-95e429`）
+先合入 `origin/claude/code-interactions-2`（**冲突其实有两处**：`docs/handover/art_handover.md` 和 `docs/mechanics/data_schema.md`，都是两边各自追加，按时间顺序保留两边：12-04/§14.x 在前、12-09/§15 在后）。合完 207 项、构建通过。
+
+### 做了什么（按 ch2_mechanics §9）
+- **纯逻辑层** `src/game/ch2/`（不依赖 Phaser，单测全覆盖）：`strain.ts`（头痛增减、阈值、透支、能力锁、自然恢复、休息、汽水、验电器角度）、`emp.ts`（`emp` 属性解析与默认表、目标判定、"对讲机"伪目标、读条、"可以吗？"问话人与 60 s 记忆）、`marlene.ts`（撬、推开）、`party.ts`（层上限、分队面板勾选、force_roster、受上限约束的自动收回、support_spawn、跨图成员）、`objects.ts`（`requires_flag`/`skip_if_flag` 门控、信号灯三态与图、`dark_unplayable`、shared 噪声）、`call_zone.ts`、`scenes.ts`（暗面来电、费恩搜查、放大机、缩微胶片）、`init.ts`（`ch2_init`、`ensure_item`、`ensure_clue`）、`tuning.ts`。
+- **接进 GameScene（实机验证过）**：
+  - 雷恩 R：瞄准（方向键轮换目标，对讲机伪目标永远在最后）→ 确认对白 → 读条（大型 2 s，取消 / 被抓 / 透支只取消）→ 效果先生效再结算头痛与冷却 → 可能透支（暗面 96 px、蹲 4 s 可切走、设 70、能力锁 10 s）。效果：灯开关、坏灯闪、收音机大声、对讲机静音 20 s、电子门解锁、`power_on`（含 `circuit`、`opens_gate`）、`repair_to`（红光点）、`overbright`（放大机）。
+  - 头痛：自然恢复（3 s 延迟，现实 1.5 / 暗面 0.5，过场不恢复）、重度移速 48 不能跑、轻度起暗面 8 格内收音机每 3 s 尖叫 64 px；检查点回滚随存档还原 `strain`、`ability_lock`。
+  - 雷恩窥视任意位置（+6/s、6 s / 3 s、到 100 立即透支、`peek_blocked` 触发区）；其他角色仍需 4 格内红光点，`spent` 不算起点。
+  - 休息：`rest` / `rest_spot` 物件按住 E（`rate_mul`，红灯写 1.5）；暗面安全区里没有可交互对象时按住 E 0.5 s。方向键 / Esc / 头痛归零结束。
+  - 汽水：Z（和"特写放大"同键，见待裁决 3）或背包"使用"；1 s、−30、不同层 / 头痛 0 / 透支中拒绝。
+  - 验电器 HUD：`flag_ch2_electroscope_built` 后，左上队伍栏下方；雷恩当前角色全尺寸，否则 ≥ 30 显示小版；50/80 刻度、抖动、瞄准时预览指针（≥ 100 变红 + 小闪电）、锁定变灰 + 倒计时环。
+  - 玛琳：`door_pry` 按住 E（`pry_s`、标记倍率、完成瞬间 `noise_radius`、`on_pry`）；R 推开（20 px、CHASE / SCRIPTED_CHASE、`shovable: false` 无效、击退 24 px + 僵直 2 s、普通追逐转 RETREAT、剧本追逐继续追、32 px、冷却 20 s、没目标不进冷却）；暗面第一次推开设 `flag_ch2_dark_shove_done`。`shoveMonster(id, true)` 给脚本推开用（不吃冷却）。
+  - 队伍：花名册最多 5、键 1–5、固定顺序；去暗面超员弹分队面板（当前角色固定，没勾的人"留守"）、暗面满 4 人拒绝；`force_roster` 锁面板；自动收回不超暗面上限；换图 `support_spawn`；`member.map` / `switchable: false` 头像灰 + `grey_text`。`flag_marlene_joined` → 自动入队并给 `item_crowbar_marlene`（`hidden_in_ui`，背包不显示）。
+  - 对讲机技能指令：留守 / 待命且在现实层的菲利克斯"打 <radio_label>"（8 格内 `radio_ok` 的目标、必中、耗 1 颗石子）；琼"调频"（通用接口）。
+  - shared 噪声：现实层石子 / 指令命中 `sync: shared` 的 `noise_target`，暗面同位置 80 px。
+  - `gate_river_signal`：`emp` 带 `repair_to` 的红光点被点亮 → 自动穿越（不弹分队面板）→ 过完后释放推迟的透支（`kneel_after_cross`）→ 3 s 后 `spent`；`spent` 等同 closed。
+  - d20：`bonus_vars`（计上限）、`penalties`（不计上限）；雷恩 ≥ 80 在场的场景惩罚和她自己出面的 −2 合并成一次。
+  - 新 effect：`set_strain`、`ensure_item`、`ensure_clue`、`force_active`、`force_roster`、`ch2_init`、`relocate_member`，另加程序用的 `set_member`、`join_roster`。
+  - 物件 `requires_flag` / `skip_if_flag`：对所有物件生效（`exit`、`photo_spot`、`photo_secret`、`monster`、`trigger` 保留第一章原语义）。
+- **数据注册**：`tuning.json`（party 5 / layer_cap、strain 补充、emp、crowbar_extra、call、booth_dark、fenn_search、enlarger、microfilm、shared_noise）、`abilities.json`、`characters.json`（`char_wren.playable_from`、新 `char_marlene`）、`items.json`（7 个新道具）、`flags.json`（§8 全部 flag / 变量）。
+- **单测**：`src/tests/ch2_logic.test.ts` 33 项（§9.7 的 1–3、5–12、13、14–21、23–26 的逻辑部分）。共 240 项、构建通过。实机（`?debug&testkit` + 测试小镇）验证过：干扰灯、对讲机伪目标、透支→70→锁、窥视、汽水、分队面板、推开、验电器显示，无控制台错误。
+
+### 没做完（下一轮）
+1. **`call_zone` 运行时**：状态机和单测有了（`CallZoneRun`），还没在 GameScene 里挂"进区开始、应答判定（E / 对话 / 对讲机）、+2.5/s、结束 / 应答 effect"。要等河湾桥地图。
+2. **暗面电话亭来电运行时**：`DarkBoothCall` 有了，没接 `phone_incoming` 数据和电话亭交互。
+3. **现实潜行（费恩）运行时**：`FennSearch` 有了，没接随行 NPC 走位、头顶"！"、握手 QTE 的按键、`check_fenn` 触发。
+4. **缩微胶片 `MicrofilmModal` 界面**：`MicrofilmReader` 有了，弹窗 UI 和 `microfilm.json` 没做。
+5. **头痛的画面表现**：边缘雪花、画面抖动、耳鸣、手柄震动、静电竖发覆盖层都没做（只有验电器和透支时的镜头抖一下）。
+6. 信号灯 `broken / flicker / lit` 的状态图选择（`signalArt` 已写，没接到精灵；等美术出图）；`peek_ghost` 现在用灰色椭圆占位。
+7. `consent_warn` 只取对白的 `warn_line`，没有时用占位句；确认对白用的是选项菜单（`ListMenu`），不是对白框。
+8. 汽水 / 休息 / 撬 / 推的动作帧没接（等美术）；玛琳 `body: adult` 的碰撞用 manifest 的 body。
+9. 第 4 段"撬开第一块木板后强制教学"的导演脚本、5.4 追逐脚本、各段头痛基线的调用点——都由数据里的 effect 驱动，导演里还没写对应段落。
+10. §9.7 第 22 条（存档往返）只靠 `MemberSave` 可选字段保证，没单独写往返单测；第 29 条数据校验（`call_zone` 只能在河湾桥等）函数有了，没接进 `validateData`。
+
+### 给关卡 / 剧情的接口说明
+**物件属性**（Tiled 自定义属性；JSON 写成字符串，同 `on_interact`）
+| 属性 | 用在 | 例子 / 说明 |
+|---|---|---|
+| `emp` | 任何对象 | `{"class":"large","effect":"power_on","to_state":"lit","requires_flags_all":["flag_soda_box_open","flag_soda_transformer_fitted"],"consent":"dlg_ch2_wren_consent_soda","consent_decline":true,"invalid_bark":"没有电，点不亮"}`。没写 `emp` 时按 ch2 §1.1 默认表（`lamp`、`lamp_faulty`、`door_electronic`、`device` 的 radio / tv / fusebox / generator / neon_sign / enlarger）；`gate` 必须写 `emp` 才能被干扰。其他字段：`requires_flag`、`requires_state`、`ignore_lock`、`strain_override`、`collapse_mode`（`quiet` / `kneel_after_cross`）、`channel_s` |
+| `on_emp` | 被干扰的对象 | 生效后执行的 effects，如 `[{"type":"set_object_state","object":"gate_main_street_soda","state":"open"},{"type":"set_flag","flag":"flag_soda_sign_fixed"}]` |
+| `opens_gate` | `power_on` 的设备 | 点亮时顺带把这个红光点设为 open（汽水招牌可以用它代替 `on_emp`） |
+| `auto_cross` | `gate` | 被干扰点亮后自动穿越。带 `emp.collapse_mode: kneel_after_cross` 的也会自动穿越 |
+| `on_cross` | `gate_river_signal` | 自动穿越结束后执行的 effects（如 `flag_ch2_bridge_revealed`、`flag_gate_river_signal_open`） |
+| `door_pry` 的 `variant`、`pry_s`、`noise_radius`、`sync`、`on_pry`、`text` | `door_pry` | `text` 是非玛琳调查时的文字，缺省"撬不开。也许玛琳有办法。" |
+| `rate_mul` | `rest` / `rest_spot` | 暗房行军床写 1.5 |
+| `device_type: enlarger` + `state: lamp_dead` | 放大机 | 状态 `lamp_dead → lamp_weak → lamp_burnt`，`loaded` 进存档；装底片 = 带 `item_negative_registered` 按 E |
+| `peek_ghost`：`follow`、`seen_flag`（缺省 `flag_ch2_follower_seen`）、`on_seen` | 追踪叠影 | |
+| `radio_ok`、`radio_label`、`on_hit` | `noise_target` / `lamp_faulty` / `switch` | 对讲机"叫菲利克斯：打 <radio_label>" |
+| `shovable: false` | `monster` | 不能被推开（桥叠影） |
+| `requires_flag` / `skip_if_flag` | 任何对象 | 见上 |
+| 地图属性 `support_spawn`、`dark_unplayable` | 地图 | |
+| 触发区 `peek_blocked` | 触发区 | |
+
+**effect 补充**：`{"type":"set_member","char":"char_wren","switchable":false,"grey_text":"雷恩在暗房休息"}`（第 2 段）；`{"type":"join_roster","char":"char_wren"}`（第 1 段末入队）；`{"type":"set_member","char":"char_wren","switchable":true}` 恢复。
+
+**确认对白**（剧情，`src/data/dialogue/ch2/`）：程序读 `dialogues[consent]` 的第一个节点：`by_speaker`（每个问话人一句）、`warn_line`（同结构，预计 ≥ 100 时放在问话前）、`choices[].text` 与 `action: "cast" | "cancel"`。没有数据时用占位句。
+
+**剧情需要登记的线索**：`clue_microfilm_seven_staff`、`clue_microfilm_wednesday_tests`、`clue_halloween_calendar`、`clue_dark_booth_call`、`clue_fenn_card`、`clue_1982_accident`（`clues.json` 文本归剧情，程序没加占位条目）。`ensure_clue` 的 `variant` 是一个 flag 名，补线索时设上它，`clues.json` 的 `variants` 用这个 flag 写保底文本（如 `flag_ch2_default`）。
+
+### 待主会话裁决（都已按推荐先实现）
+1. **范围内没有电器时按 R**：文档 §1.1 一处写"不进入瞄准"，一处写"对讲机伪目标在没有别的目标时是默认项"。现在：进入瞄准、只有对讲机一项，同时头顶气泡"附近没有电器"（或最近的 `invalid_bark`）。取消不耗头痛、不进冷却。推荐保持。
+2. **能力锁期间**：`ignore_lock: true` 的目标仍可瞄准，其余目标和对讲机都不列；窥视仍被锁。
+3. **汽水快捷键 Z**：默认键不允许重复（已有单测），Z 已是"特写放大"（只在特写弹窗里用），所以汽水直接读同一个按键动作，不另设 `quick_item` 绑定；换绑"特写放大"会一起改。手柄 LB 长按没做（LB 是换上一个人）。推荐：手柄另定键位。
+4. **确认对白用选项菜单**（标题是问话、选项"……可以。/ 等一下。"），不走对白框；对白记录里记一行。要做成完整对白框需要剧情给的格式落进 DialogueRunner。
+5. **推开教学的 flag**：任何时候在暗面第一次推开都设 `flag_ch2_dark_shove_done`（不要求在教学段）。
+6. **跟随者被分队面板留下**时设为"待命"，可用对讲机"回来"/技能指令。
+
+---
+
+## 2026-12-09 PST 第二章整合（分支 `claude/ch2-integrate`，从 `claude/ch2-build` 9f60a6d 切出）
+
+主会话已裁决：我的 6 条全按推荐；关卡 #27 木板只在暗面、叠影 ID `afterimage_bridge_1/2/3`、`inspect_tier.test.ts` 那一行保留；剧情保底读 `ch2_ensure.json`、`ch2_pending.json` 本次并入、只留 `item_negative_registered`、`flag_soda_transformer_fixed` 并入 `_fitted`、`obj_ch2_*` 保留。
+
+### 做了什么
+- **清理**：删 `art/ch2/work/*.png` 中间大图（94 张，约 150 MB，只留提示词和脚本）；头像覆盖测试把第二章非角色说话人（`radio_chorus`、两位父亲的电话声、琼的母亲）和确认对白占位 `asker` 明确列为无头像。
+- **字段对齐**（`world.ts`、`ch2/decor.ts`、`ch2/objects.ts`、`ch2/npc_dialogue.ts`）：
+  - `blocker` 矩形（triggers 层）存在时矩形内不可走；普通触发区的 `requires_flag` / `skip_if_flag` 改为存在门控（不满足静默跳过，不再弹"现在还不能去那里"；出口、检查点保留第一章语义）；`blocker` / `env` / `call_zone` 不当进入触发。
+  - 状态图按对象 ID 映射（`ch2Decor`）：信号灯 broken/flicker/lit（spent 复用 broken）、汽水招牌 open、路障 present/gone（左上角锚 (1.5,16)）、椅子、暗房休息点、桥上大团（暗面，中心 (31.6,12.5)，idle/turn 动画）；`env_hanging_film` 三张晾挂底片。
+  - `text_ch2` / `text_ch2_fixed`、`time_of_day_ch2` / `_seg4` / `_prologue`、`open_when_flag`（汽水招牌）、`tier_if`（目标进行中按 K：电话亭、阅读器；运行时 + 校验 + 测试）。
+  - NPC 按 flag 换第二章对白：哈维（照片 → 底片 → 透支变体一次 → 柜子）、玛琳（入队前：回店两版 → 初见）、莉迪亚（软 → 硬）。表在 `ch2/npc_dialogue.ts`。
+  - 剧情 `ch2_inspect_text.json`（专属句 / 翻页 / 看过之后 / 占用）、`microfilm.json`、`ch2_ensure.json` 进 `DATA`；`ensure_clue` 补发的卡显示保底文字，`when` flag 设上时自动补发。
+  - 确认对白读 `start` 节点，选完播雷恩的回答（选项 `next`）。
+  - 地图里的对白暂名改正式 ID（`dlg_ch2_fenn_arrive`、`dlg_ch2_station_sheriff`、`dlg_ch2_station_ruth`，改在 `src/tools/levels/maps/*.mjs` 后重新生成）；注册 7 个关卡 flag + `flag_river_chorus_done`。
+  - 信号灯按机制 §4.6.2 补默认（地图没写）：`auto_cross`、`emp.collapse_mode: kneel_after_cross`、`on_cross` 设 `flag_ch2_bridge_revealed` / `flag_gate_river_signal_open`（`ch2PropDefaults`，地图写了以地图为准）。
+- **并入 `ch2_pending.json`**：10 个目标进 `objectives.json`、6 条自言自语进 `barks.json`（按文本追加，原格式不动），删除该文件。顺带：暗房地图脚本加 `peek_ghost_follower`（目标 `obj_ch2_see_follower` 的落点），`obj_ch2_burn_negative` 指向 `device_enlarger`（原写 `inspect_photo_enlarger`，地图里没有），电话亭加 `tier_if: obj_ch2_bridge_lead,obj_ch2_call_dad`。
+- **`check_guides.mjs` 接第二章**：13 例，可达性按状态算 `blocker` / `requires_flag` / `skip_if_flag`；结果无 ✗，△ 两例（暗面主街→电话亭 51°、图书馆门口→阅读器 49°）。
+- **场景运行时 `src/scenes/ch2_live.ts`**（GameScene 通过 `Ch2Host` 接入）：
+  - `call_zone` 合唱：暗面进区且 `enabled_flag` 满足即开始；叫名 5/11/17/23 s（对讲机 `radio_ch2_chorus_*`），23 s 播 `dlg_ch2_bridge_wren_near_answer`，30 s 结束 → `on_finish`（头痛 100）+ 显式透支 + `dlg_ch2_bridge_collapse` → `_chase_start`；期间雷恩头痛 +2.5/s、对讲机菜单锁定；区内对话 / 互动 / 对讲机指令 = 应答 → 96 px 声波 + `on_response` + `dlg_ch2_bridge_responded`。
+  - 暗面电话亭来电：`flag_ch2_dark_shove_done` 后暗面 8 格内响，每 2 s 一圈 64 px，20 s 超时、3 次后算没接（仍设 flag、给线索，记 `ch2_booth_missed`）；接听播 `dlg_ch2_booth_call`。
+  - 费恩搜查（B 线）：`startFenn()` 起算；18 s 后随行依次到 `search_node_1..4` 查对应躲藏点，扫完判暴露（`var_ch2_fenn_exposed`）；30 s 暗语（字幕，不弹对白框，以免暂停 QTE），雷恩 3 s 走向椅子，菲利克斯在她身边按 E = 握住；40 s 结束 → `_held` / `_unheld` → `dlg_ch2_fenn_b_check`。
+  - 缩微胶片 `MicrofilmModal`（`src/ui/microfilm.ts`）：←/→ 转格（按住连转）、E 阅读、目标帧亮点、20 s 空转琼耳语；两帧读完设 `flag_library_microfilm_read`，关闭后播 `dlg_ch2_microfilm_f04/f09`。
+  - 追踪叠影改用 `spr_afterimage_follower`（idle/walk 按西奥朝向），没有图时才画旧的灰椭圆。
+  - 头痛表现：边缘雪花 10% / 25%、透支闪满、重度镜头 1 px / 8 Hz 抖动、升级时一声耳鸣（轻度低频、重度高频）。
+- **调试面板"第二章"**：`ch2_init` + 各段 flag / 队伍 / 头痛，跳到 1、3、4、5、5（断口）、6、7B（自动开始费恩搜查）、8 段；另有"开始费恩搜查"按钮。
+
+### 实机走图（`?debug`，第二章跳段）
+- **河湾桥暗面**：合唱 5/11/17/23 准时，30 s 结束 → 头痛 100、三只叠影剧本追逐；应答路线 7 s 时互动 → 应答成立、头痛 +40、追逐；信号灯：读条期间暗面 flicker 图 → open（lit）→ 自动穿越到现实层 → 跪 4 s → 头痛 70 → 3 s 后 spent（broken 图）。雪花和抖动可见。
+- **主街暗面**：暗面电话亭响铃、K 级"!"、接听给线索；现实层路障图 + 碰撞正确（暗面不挡）；第一章状态下河湾路口和汽水后巷被 blocker 封住；汽水招牌 open 图（暗面版）；时段第 4 段为 afternoon。
+- **后屋**：费恩搜查全流程（扫 4 点、2 人暴露、暗语、没人握住 → 雷恩坐下、椅子 occupied、后续对白）。
+- **暗房 / 图书馆**：追踪叠影 sprite、休息点图；阅读器 K 级、两条线索、读帧反应对白。
+- 控制台无报错。
+
+### 实机发现的问题（没修，列给主会话）
+1. **导演不认识第二章**：进主街会播第一章的 `dlg_ch1_main_street_van` 等过场；第二章各段的剧情串联（开场、段落推进、哪里调 `startFenn`、序章）还没有，现在只能靠调试跳段。这是下一块大活。
+2. **跳段直接进暗面时 5 人都在暗面**（调试跳段绕过了分队面板）；`support_spawn`（菲利克斯留在现实桥头）只在穿红光点时生效。正式流程从主街暗面走出口过来时要再确认。
+3. **河湾桥入口出生点 (5,2) 在地图左上角**，队伍列表 HUD 正好盖住角色。建议关卡把 `spawn_from_main_street` 往下 / 往右挪，或 HUD 在角色被盖住时自动变淡。
+4. 后台标签页（预览面板隐藏）时 `requestAnimationFrame` 几乎不跑，资源加载卡在 90%；不影响玩家，只影响自动化测试。另外无用户手势时 `GameAudio` 的 `HumLoop` 会因 AudioContext 为 null 报错（第一章就有，测试时绕过了）。
+5. 合唱的 `window` / `grace`（叫名后几秒内才算应答）没用：现在合唱期间区内任何算数的动作都算应答，和机制"整个合唱期间都不能应答"一致；如果要只在叫名窗口内算，需要机制确认。
+6. 读完两帧后连续关对白时，第二段反应对白（f09）可能被一起关掉（测试里用 `closeAll` 关的，正常按键应该没问题，待复验）。
+
+### 没做
+- ~~第二章导演串联（见上 1）~~、~~雷恩 / 玛琳动作帧~~：第二轮已做第一版，见下。
+- 暗面电话亭没有专属响铃图（美术说可复用现实亭的 `_ring_*_dark`，但那是现实对象的暗面布景；现在暗面亭只靠"!"和铃声）。
+- 音效会话的 `ui_microfilm_step/read`、合唱声音：现在只有对讲机字幕和合成音。

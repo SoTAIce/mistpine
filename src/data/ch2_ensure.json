@@ -1,0 +1,11 @@
+{
+  "_note": "可选线索保底（机制 ch2_mechanics §6.4 的 ensure_clue）。第一章跳过可选内容的玩家，在指定时机补发同 ID 的卡，文字用这里的 detail。不改第一章已有的 clues.json 条目。",
+  "clue_red_bulbs": {
+    "when": "flag_marlene_joined",
+    "detail": "玛琳说：“周三，一整箱。上周是两箱。你们还问我红灯泡干什么？……我也想知道。”"
+  },
+  "clue_lydia_warning": {
+    "when": "flag_library_microfilm_read",
+    "detail": "琼回忆：莉迪亚在松林说过，别靠近水塔。……她当时在发抖。"
+  }
+}

@@ -22,8 +22,11 @@ import inspectVariantsJson from './inspect_variants.json';
 import recapJson from './recap.json';
 import barksJson from './barks.json';
 import phoneJson from './phone_numbers.json';
+import ch2EnsureJson from './ch2_ensure.json';
+import ch2InspectTextJson from './ch2_inspect_text.json';
+import microfilmJson from './microfilm.json';
 import { parsePhoneBook } from '../game/phone';
-import { TIERS, type BarkDef } from '../game/inspect_hint';
+import { TIERS, tierIfIds, type BarkDef } from '../game/inspect_hint';
 import type { InspectVariant } from '../story/inspect_variants';
 import type { RecapDef } from '../ui/recap';
 import { parseTiledMap } from '../world/tiled';
@@ -117,6 +120,12 @@ export const DATA = {
   barks: strip<BarkDef>(barksJson),
   /** 电话亭号码簿（GDD #64 D2、D8） */
   phone: parsePhoneBook(phoneJson as Record<string, unknown>),
+  /** 第二章：ensure_clue 保底文字（剧情 ch2_ensure.json，主会话裁决直接读这个文件） */
+  ch2_ensure: strip<{ when?: string; detail: string }>(ch2EnsureJson),
+  /** 第二章调查点文字（剧情 ch2_inspect_text.json），以物件 ID 为键 */
+  ch2_inspect_text: strip<import('../game/ch2/objects').Ch2InspectText>(ch2InspectTextJson),
+  /** 缩微胶片卷（ch2_mechanics §9.3） */
+  microfilm: strip<import('../game/ch2/scenes').MicrofilmReel>(microfilmJson),
   dialogues,
   speakers,
   maps,
@@ -218,6 +227,7 @@ export function validateData(data: GameData = DATA): string[] {
   }
   // 调查点分级（GDD #64）：第一章地图里每个 inspect 都要写 tier；bang_until 的 flag、bang_when 的目标要存在
   const inspectTier = new Map<string, string>();
+  const tierIf = new Set<string>();
   for (const e of data.map_entries) {
     if (!e.folder.startsWith('ch1')) continue;
     try {
@@ -225,6 +235,8 @@ export function validateData(data: GameData = DATA): string[] {
         if (o.type !== 'inspect') continue;
         const t = o.props.tier;
         inspectTier.set(o.id, String(t));
+        // tier_if：所列目标进行中时按 K，这些目标指向它不算违规
+        for (const ob of tierIfIds(o.props)) { if (!data.objectives[ob]) warnings.push(`调查点 ${o.id} 的 tier_if 目标不存在：${ob}`); tierIf.add(`${ob}|${o.id}`); }
         if (typeof t !== 'string' || !(TIERS as readonly string[]).includes(t)) warnings.push(`调查点 ${o.id}（${e.id}）的 tier 缺失或不合法：${String(t)}`);
         if (o.props.bang_until) flagOk(String(o.props.bang_until), `${o.id}.bang_until`);
         if (o.props.bang_when && !data.objectives[String(o.props.bang_when)]) warnings.push(`调查点 ${o.id} 的 bang_when 目标不存在：${String(o.props.bang_when)}`);
@@ -234,7 +246,7 @@ export function validateData(data: GameData = DATA): string[] {
   // 目标指向的调查点必须是 K（interactions_design §2.4 校验规则 1）
   for (const [id, o] of Object.entries(data.objectives)) {
     for (const ob of [o.target?.object, ...(o.steps ?? []).map((st) => st.object)]) {
-      if (ob && inspectTier.has(ob) && inspectTier.get(ob) !== 'key') warnings.push(`目标 ${id} 指向的调查点 ${ob} 不是关键级（tier = ${inspectTier.get(ob)}）`);
+      if (ob && inspectTier.has(ob) && inspectTier.get(ob) !== 'key' && !tierIf.has(`${id}|${ob}`)) warnings.push(`目标 ${id} 指向的调查点 ${ob} 不是关键级（tier = ${inspectTier.get(ob)}）`);
     }
   }
   // 电话（GDD #64）：录音 ID 要在 radio 里，flag 要注册

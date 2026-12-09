@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "speakers": {
+    "radio_host": {
+      "name": "电台主持人",
+      "portrait": null
+    }
+  },
+  "dialogues": {}
+}

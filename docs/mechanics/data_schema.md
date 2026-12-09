@@ -848,3 +848,59 @@ localStorage（不进存档）：`mistpine_hints`（`guided` / `all` / `minimal`
 
 注：`dial_<号码>` 与 `dial_fb`（§14.4、拨号用）和收音机的 `dial_<收音机>_…_i` 前缀相近但不冲突，收音机的键一定含设备名。
 
+---
+
+## 15. 第二章起新增（2026-12-09，详见 `ch2_mechanics.md`）
+
+> 全部是**建议格式**；程序按它写，字段有改动由机制会话同步。
+
+### 15.1 `tuning.json`（加到 §2 的 JSON 里）
+
+见 `ch2_mechanics.md` §9.1：`party.max_size` 改 5、`party.roster_max`、`party.layer_cap`；`strain.chorus_per_sec` 等；`emp`、`crowbar_extra`、`call`、`booth_dark`、`fenn_search`、`enlarger`、`microfilm`。
+
+### 15.2 角色、能力、道具
+
+- `char_wren`：`playable_from`、`switchable`、`map`（运行时）。`char_marlene` 是**新条目**（`characters.json` 目前没有）：见 ch2 §9.2。
+- `ability_emp` 加 `aim_cycle`、`consent_memory_s`；`ability_crowbar` 加 `shove_knockback_px`、`shove_noise`、`shove_range_px`、`pry_mark_mul`。
+- `items.json` 新增：`item_transformer`、`item_crowbar_marlene`、`item_negative_registered`、`item_daniel_plates`、`item_daniel_badge`、`item_daniel_badge_active`、`item_wren_camera_roll`；`item_soda` 加 `quick_key`、`needs_layer_match`。
+
+### 15.3 地图对象与属性（§10 的补充）
+
+| 类型 / 属性 | 说明 |
+|---|---|
+| `emp`（任何对象的属性，JSON 字符串） | `class`、`effect`、`to_state`、`requires_flag`、`requires_state`、`consent`、`consent_decline`、`ignore_lock`、`strain_override`、`collapse_mode`、`invalid_bark` |
+| `door_pry` | `variant`：`door` / `board` / `bars`；`on_pry`（effects）；`sync: shared` |
+| `rest_spot` | `rate_mul`（默认 1.0；红灯 1.5） |
+| `call_zone` | 只允许 `map_river_bridge`；`calls`、`window`、`grace`、`response_noise`、`radio_lock`、`on_finish` |
+| `peek_ghost` | `follow`（跟随的角色 ID）、`visible_to: "wren_peek"` |
+| `device` | 新 `device_type`：`neon_sign`、`enlarger`；新属性 `repair_requires_item`、`loaded`、`dose` |
+| `noise_target` / `lamp_faulty` / `switch_target` | `radio_ok`、`radio_label`（对讲机指令的目标列表） |
+| 地图属性 | `support_spawn`（现实层出生点 ID） |
+| 触发区属性 | `peek_blocked`（bool，可选） |
+| `inspect` | `present: "play:microfilm"` |
+| `gate` | `state` 新值 `spent`（等同 `closed`，不算可用红光点） |
+
+### 15.4 `checks.json` 新字段（§7 的补充）
+
+`bonus_vars`（变量值 → 加值，**计入 +5 上限**）、`penalties`（条件 → 固定减值，**不占上限**）。新增检定 `check_marlene`、`check_fenn`，完整条目见 ch2 §5。
+
+### 15.5 `phone_incoming.json` 新字段（§14.3 的补充）
+
+`layer`（`real` 缺省 / `dark`）、`ring_seconds`（real 90 / dark 20）、`ring_noise`（px，real 0 / dark 64）、`ring_interval`、`trigger_radius_tiles`、`once`、`give`（线索数组）。
+
+### 15.6 新 `microfilm.json`、`effect`、存档
+
+- `microfilm.json`：见 ch2 §9.3。
+- 新 effect：`set_strain`、`ensure_item`、`ensure_clue`、`force_active`、`force_roster`、`ch2_init`、`relocate_member`（ch2 §9.4）；`effects.type` 全集同步增加。
+- 存档：`party[]` 加 `ability_lock`（剩余秒，缺省 0）、`map`（缺省 = 当前图）、`switchable`（缺省 true）；`vars` 加 `var_ch2_*`、`var_bridge_responses`。**全部有默认值，不需要 bump `save_version`**。
+- `flags.json` 要登记的新 flag / 变量 / 目标：见 ch2 §8。
+
+### 15.7 2026-12-09 同步补充（关卡 / 美术裁决合并）
+
+- `door_pry` 属性 `pry_s`（缺省 2）、`noise_radius`（缺省 64）、`sync`、`open`、`variant`、`on_pry`。
+- 地图属性 **`dark_unplayable: true`**（`map_police_station`、`map_library`、`map_photo_darkroom`）：数据层保留暗面克隆，无红光点、无叠影、不可进入暗面；暗面背景 = 现实图 + 程序滤镜；雷恩窥视显示滤镜后的现实图。
+- 任何对象支持 `requires_flag`（满足才出现）和 `skip_if_flag`（满足就隐藏 / 跳过）；`emp.requires_flags_all`（数组）。
+- `emp.channel_s`（large 缺省 2.0 / small 0）；`call_zone` 字段改为 `chorus_end_at`、`counts_as_response`、`response_strain`、`on_finish`、`on_response`（见 ch2 §9.3）。
+- `gate` 状态 `spent`；信号灯状态与美术图的对应见 ch2 §4.6.2（`broken` / `flicker` / `lit`）。
+- `tuning.call`：`intro_s`、`first_call_at`、`interval`（6）、`chorus_end_at`（30）、`wren_event_at`（23）、`response_strain`（40）；`tuning.fenn_search`：`scan_dwell`、`scan_count`、`scan_transit_s`、`codeword_at_s`、`wren_walk_s`、`end_at_s`。
+- 新 effect `set_strain` 的 `mode` 取 `set | add | at_least | at_most`。

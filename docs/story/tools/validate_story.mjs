@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 剧情数据校验（剧情会话维护）。
 // 用法：node docs/story/tools/validate_story.mjs [--list-flags]
-// 检查：src/data/dialogue/ch1/*.json 的跳转、说话人、表情、flag、道具/线索 ID、effect 引用、mark_target；
+// 检查：src/data/dialogue/ch1/*.json 和 ch2/*.json 的跳转、说话人、表情、flag、道具/线索 ID、effect 引用、mark_target；
 //       clues / deductions / objectives / radio / photos / symbols 的交叉引用；
 //       地图物件上的 dialogue / radio / photo_id / on_interact 引用；
 //       docs/story/ch1_hooks.json 的挂接点是否存在于地图；
@@ -32,6 +32,12 @@ const deductions = load('deductions');
 const objectives = load('objectives');
 const radio = load('radio');
 const photos = load('photos');
+// 隐藏拍摄点（photo_secret_*）的 photo_id 由 src/game/extras2.ts 的映射表接到 photo_secrets.json，不在 photos.json 里
+const secretPhotoIds = new Set();
+try {
+  const src = fs.readFileSync(path.join(ROOT, 'src/game/extras2.ts'), 'utf8');
+  for (const m of src.matchAll(/^\s*(photo_secret_[a-z0-9_]+)\s*:/gm)) secretPhotoIds.add(m[1]);
+} catch { /* 没有该文件就当没有隐藏拍摄点 */ }
 const symbols = load('symbols');
 const characters = load('characters');
 
@@ -67,12 +73,12 @@ for (const f of fs.readdirSync(mapDir).filter((f) => f.endsWith('.json'))) {
 const allObjIds = new Set(Object.values(maps).flatMap((o) => Object.keys(o)));
 
 // ── 对白 ──
-const dlgDir = path.join(DATA, 'dialogue/ch1');
+const dlgDirs = ['ch1', 'ch2'].map((d) => path.join(DATA, 'dialogue', d)).filter((d) => fs.existsSync(d));
 const dialogues = {};
 const speakersAll = {};
 const EMOTIONS = new Set(['neutral', 'happy', 'worried', 'scared', 'angry']);
-for (const f of fs.readdirSync(dlgDir).filter((f) => f.endsWith('.json')).sort()) {
-  const p = path.join(dlgDir, f);
+for (const p of dlgDirs.flatMap((dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => path.join(dir, f)))) {
+  const f = path.basename(p);
   let file;
   try { file = readJson(p); } catch (e) { err(`${rel(p)}：JSON 解析失败：${e.message}`); continue; }
   if (file.version !== 1) err(`${f}：version 应为 1`);
@@ -208,7 +214,7 @@ for (const [mid, objs] of Object.entries(maps)) {
     const w = `${mid}/${oid}`;
     if (o.dialogue && !dialogues[o.dialogue]) err(`${w}：地图引用的对白不存在：${o.dialogue}`);
     if (o.radio && !radio[o.radio]) err(`${w}：地图引用的对讲机消息不存在：${o.radio}`);
-    if (o.photo_id && !photos[o.photo_id]) err(`${w}：地图引用的照片不存在：${o.photo_id}`);
+    if (o.photo_id && !photos[o.photo_id] && !secretPhotoIds.has(o.photo_id)) err(`${w}：地图引用的照片不存在：${o.photo_id}`);
     if (o.requires_flag) read(o.requires_flag, w);
     for (const k of ['on_interact', 'on_enter', 'on_correct', 'on_wrong']) {
       if (!o[k]) continue;

@@ -1,0 +1,116 @@
+{
+  "_note": "第二章调查点文字（剧情会话）。key = 地图物件 ID（docs/levels/ch2_levels.md）。text = 调查文字（没有特写时的兜底，也是特写之后接的文字）。pages = 翻页类物件每页的文字。char_lines = 某个角色专属的第一次调查文字（只用 char_theo / char_june / char_felix / char_wren / char_marlene）。图里不放可读文字，所有“字”都写在这里。",
+  "inspect_police_desk_folder": {
+    "text": "办公桌上放着一份卷宗。警长说：“先坐。”",
+    "text_after": "卷宗的副本，已经交给你们了。"
+  },
+  "inspect_police_evidence_hook": {
+    "text": "证物室尽头的一只空挂钩。地上有一圈水渍，还没干。"
+  },
+  "inspect_police_evidence_tag": {
+    "text": "证物架上的一张标签，字迹工整：“相机一台。已发还。”"
+  },
+  "inspect_police_bulletin": {
+    "text": "布告栏上新贴了一张寻人启事。以斯拉的照片，边角卷了起来，有人用手指反复按过。"
+  },
+  "inspect_police_cell": {
+    "text": "拘留室里，一张叠得很整齐的毯子，和一杯没喝的热可可。杯子还有一点温。"
+  },
+  "inspect_police_desk_bell": {
+    "text": "“叮。”办公室里传来警长的声音：“我听见了。”"
+  },
+  "inspect_police_radio": {
+    "text": "警用无线电沙沙响。夹在杂音里的一句：“……河湾路……两辆货车……封路……”"
+  },
+  "inspect_police_map": {
+    "text": "墙上的镇地图，红图钉最多的是两个地方：河湾路，和北岭路。"
+  },
+  "inspect_river_signal_box": {
+    "text": "信号灯的控制箱。箱门敞着，里面没有一根线。"
+  },
+  "inspect_river_film_main": {
+    "text": "一串晾着的底片。",
+    "pages": [
+      "第一格：七个穿白大褂的人，扛着一卷粗粗的电缆，走上桥。",
+      "第二格：桥身，慢慢升了起来。",
+      "第三格：他们没有再下来。",
+      "第四格：一个背着相机的男人，从桥的另一头走下去。他回头看了一眼。"
+    ]
+  },
+  "inspect_river_film_b": {
+    "text": "另一串底片。每一格里，都只有一串灯和一层雾。"
+  },
+  "inspect_river_film_c": {
+    "text": "又一串底片。每一格里，都是脚。无数双脚，朝着同一个方向。"
+  },
+  "inspect_river_pier_marks": {
+    "text": "桥栏上刻着一串缩写，字很浅。最新的两个是：E.G.，和 M.H.。",
+    "char_lines": {
+      "char_marlene": "……M.H.。这个，不会是我吧。",
+      "char_theo": "E.G.。……以斯拉，你什么时候来过。"
+    }
+  },
+  "inspect_river_real_rail_gap": {
+    "text": "东侧护栏的缺口，补过的铁丝已经生锈。地上有一道很旧的刹车痕。"
+  },
+  "inspect_river_real_tracks": {
+    "text": "铁轨上有一圈白色的轮印。北岭的货车，刚刚过去。"
+  },
+  "inspect_river_real_tunnel": {
+    "text": "东岸的隧道口，铁栅栏上挂着一把新锁。"
+  },
+  "inspect_library_film_cabinet": {
+    "text": "胶片柜。抽屉按年份贴着标签，1982 那一格是空的。管理员已经把它拿出来了。"
+  },
+  "inspect_library_catalog": {
+    "text": "卡片目录。翻到某一张，借阅人那一栏被划成了一道线。",
+    "pages": [
+      "卡片一：《雾松镇河湾志》。借阅人：空白。",
+      "卡片二：《铁路与桥》。借阅人：空白。",
+      "卡片三：《1982 年北岭记事》。借阅人那一栏，被一道很粗的线划掉。"
+    ]
+  },
+  "inspect_library_kids_corner": {
+    "text": "儿童角的地毯上，有一张小朋友的铅笔画：一排小人，手拉着手。落款是去年。"
+  },
+  "inspect_photo_trays": {
+    "text": "显影盘里的药水，红灯下是深色的，一点波纹也没有。"
+  },
+  "inspect_photo_print_line": {
+    "text": "晾着的相纸，全是雾。只有最左边的一张，有一个模糊的人形。"
+  },
+  "inspect_photo_cabinet": {
+    "text": "一只旧铁盒，盖子上落着一层薄灰。哈维说他没打开过。"
+  },
+  "inspect_hardware_bulbs": {
+    "text": "红灯泡的架子旁，多了一张取货单：“周三。照旧。一箱。”"
+  },
+  "inspect_forest_ch2_ashtray": {
+    "text": "岗亭旁的铁罐烟灰缸。烟蒂的牌子，不是莉迪亚抽的那种。"
+  },
+  "inspect_main_street_soda_sign": {
+    "text": "现在亮得很稳。红光落在人行道上，像一块暖和的地毯。"
+  },
+  "inspect_main_street_dark_booth": {
+    "text": "暗面里的电话亭。听筒悬在半空，没有人碰它。"
+  },
+  "pickup_backroom_soda_cooler": {
+    "text": "古斯在后屋添了一台汽水冷柜。冷柜上贴着一张纸条：“限量。别问。”"
+  },
+  "pickup_photo_soda_fridge": {
+    "text": "暗房里的小冰箱，每次打开，都有汽水。"
+  },
+  "pickup_bridge_soda": {
+    "text": "暗面的石缝里，卡着一瓶汽水。瓶盖，是新的。"
+  },
+  "pickup_main_dark_soda": {
+    "text": "暗面主街的长椅下，滚着一瓶汽水。"
+  },
+  "pickup_daniel_badge_garage": {
+    "text": "铁皮工具箱里，压着一块旧工作证。照片里的人，眼睛和以斯拉一样。"
+  },
+  "prop_backroom_chair_wren": {
+    "text": "台球桌旁，一把空椅子。",
+    "text_occupied": "雷恩坐在那把椅子上，手里转着一枚瓶盖。"
+  }
+}

@@ -271,7 +271,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -544,7 +544,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -817,7 +817,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -1091,7 +1091,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -1418,7 +1418,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -1746,7 +1746,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -2007,7 +2007,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -2269,7 +2269,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -2530,7 +2530,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -2792,7 +2792,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -3104,7 +3104,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 9,
@@ -3462,7 +3462,7 @@
    ],
    "origin": [
     0.5,
-    0.0
+    0
    ]
   },
   {
@@ -3924,7 +3924,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ]
   },
   {
@@ -3966,7 +3966,7 @@
    },
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "note": "动词文字由程序用字体画在气泡右侧"
   },
@@ -5258,7 +5258,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -5391,7 +5391,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -5514,7 +5514,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -5647,7 +5647,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -5770,7 +5770,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -5903,7 +5903,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -6026,7 +6026,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -6149,7 +6149,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 7,
@@ -6469,7 +6469,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "note": "6.3 节雾中缓慢转身的守卫剪影，只出现一次；半透明，叠在雾层下"
   },
@@ -6523,7 +6523,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ]
   },
   {
@@ -7397,7 +7397,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -7659,7 +7659,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -7922,7 +7922,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -8184,7 +8184,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -8447,7 +8447,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -8709,7 +8709,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -8972,7 +8972,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -9234,7 +9234,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -9497,7 +9497,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -9759,7 +9759,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -10028,7 +10028,7 @@
    "source": "concept",
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 36,
@@ -10542,7 +10542,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -10653,7 +10653,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -10764,7 +10764,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -10875,7 +10875,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -10986,7 +10986,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -11097,7 +11097,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -11208,7 +11208,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -11319,7 +11319,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "body": {
     "x": 28,
@@ -11388,7 +11388,7 @@
    },
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -11451,7 +11451,7 @@
    },
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -11513,7 +11513,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -11574,7 +11574,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -11636,7 +11636,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -11697,7 +11697,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -11759,7 +11759,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -11820,7 +11820,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -11882,7 +11882,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -11943,7 +11943,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -12005,7 +12005,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -12066,7 +12066,7 @@
    ],
    "origin": [
     0.5,
-    1.0
+    1
    ],
    "display": {
     "w": 32,
@@ -13657,6 +13657,1770 @@
    "height": 128,
    "layer": "ui",
    "note": "小雾团贴纸图标补图，红灯（暗房红色安全灯下，通体泛红，眼睛放松半闭），128×128 透明底，风格尺寸同 icon_sticker_smile 等；对应剧情第 6 张"
+  },
+  {
+   "key": "bg_map_river_bridge_real",
+   "type": "image",
+   "file": "backgrounds/map_river_bridge_real.png",
+   "width": 4096,
+   "height": 1664,
+   "layer": "real",
+   "display": {
+    "w": 1024,
+    "h": 416
+   },
+   "note": "第二章河湾桥（64×26 格，4096×1664）。img-gen 左右两半图生图拼接+接缝统一。背景里没有信号灯和铁路铃（由状态图负责）。现实层桥完整。"
+  },
+  {
+   "key": "bg_map_river_bridge_dark",
+   "type": "image",
+   "file": "backgrounds/map_river_bridge_dark.png",
+   "width": 4096,
+   "height": 1664,
+   "layer": "dark",
+   "display": {
+    "w": 1024,
+    "h": 416
+   },
+   "note": "第二章河湾桥（64×26 格，4096×1664）。img-gen 左右两半图生图拼接+接缝统一。背景里没有信号灯和铁路铃（由状态图负责）。暗面：河=胶片，桥面断口约 x28.8–34.4（略偏东于关卡 x28–33，由 monster_bridge_mass 覆盖），断口留空等'桥'叠影盖上。",
+   "dark_of": "bg_map_river_bridge_real"
+  },
+  {
+   "key": "monster_bridge_mass",
+   "type": "spritesheet",
+   "file": "sprites/monster_bridge_mass.png",
+   "frame_width": 448,
+   "frame_height": 384,
+   "frame_count": 3,
+   "columns": 3,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "monster_bridge_mass_idle",
+     "name": "idle",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "monster_bridge_mass_turn",
+     "name": "turn",
+     "frames": [
+      2
+     ],
+     "frame_rate": 4,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "display": {
+    "w": 112,
+    "h": 96
+   },
+   "note": "第二章'桥'叠影（状态图，不可战斗）。3 帧 448×384（display 112×96，origin 中心）：0/1=起伏，2=转向对焦。中心放在暗面断口中心 ≈ 格(31.6, 12.5)。关卡文档碰撞 x28–33,y9–15，本图覆盖 x≈28–35,y≈9.5–15.5。眼睛为柔和抹开的浅灰斑（第 3 帧个别脸偏深，已确认无骷髅/张嘴）。"
+  },
+  {
+   "key": "spr_wren_c_headache",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_headache.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_headache_headache",
+     "name": "headache",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩头痛循环（头痛≥60%）。朝下，静电噪点每帧位置不同。"
+  },
+  {
+   "key": "spr_wren_c_headache_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_headache_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_headache_dark_headache",
+     "name": "headache",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩头痛循环（头痛≥60%）。朝下，静电噪点每帧位置不同。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_headache"
+  },
+  {
+   "key": "spr_wren_c_overload",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_overload.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_overload_overload_in",
+     "name": "overload_in",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_overload_overload_loop",
+     "name": "overload_loop",
+     "frames": [
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩透支：0–2 站立→抱头→蹲下（播一次），3–5 蹲着发抖循环（透支 4 s）。"
+  },
+  {
+   "key": "spr_wren_c_overload_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_overload_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_overload_dark_overload_in",
+     "name": "overload_in",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_overload_dark_overload_loop",
+     "name": "overload_loop",
+     "frames": [
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩透支：0–2 站立→抱头→蹲下（播一次），3–5 蹲着发抖循环（透支 4 s）。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_overload"
+  },
+  {
+   "key": "spr_wren_c_static_hair",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_static_hair.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_static_hair_static_hair",
+     "name": "static_hair",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩静电竖发循环（头痛≥80%）。兜帽后掀，头发竖起，发梢蓝白火花。"
+  },
+  {
+   "key": "spr_wren_c_static_hair_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_static_hair_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_static_hair_dark_static_hair",
+     "name": "static_hair",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩静电竖发循环（头痛≥80%）。兜帽后掀，头发竖起，发梢蓝白火花。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_static_hair"
+  },
+  {
+   "key": "spr_marlene_c_pry",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene_c_pry.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_marlene_c_pry_pry_right",
+     "name": "pry_right",
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "玛琳撬棍，朝右一行；朝左由程序 flipX。帧：起势/卡入/后仰/更用力/撬开/收势；整根撬棍在帧内。"
+  },
+  {
+   "key": "spr_marlene_c_pry_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene_c_pry_dark.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_marlene_c_pry_dark_pry_right",
+     "name": "pry_right",
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "玛琳撬棍，朝右一行；朝左由程序 flipX。帧：起势/卡入/后仰/更用力/撬开/收势；整根撬棍在帧内。 暗面版：整体×0.78。",
+   "dark_of": "spr_marlene_c_pry"
+  },
+  {
+   "key": "spr_marlene_c_shove",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene_c_shove.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 5,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_marlene_c_shove_shove_right",
+     "name": "shove_right",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_marlene_c_shove_shove_down",
+     "name": "shove_down",
+     "frames": [
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "玛琳推开（R）：0–3 朝右（站稳/推/推到顶/后坐），4 朝下单帧；朝左由程序 flipX。"
+  },
+  {
+   "key": "spr_marlene_c_shove_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene_c_shove_dark.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 5,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_marlene_c_shove_dark_shove_right",
+     "name": "shove_right",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_marlene_c_shove_dark_shove_down",
+     "name": "shove_down",
+     "frames": [
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "玛琳推开（R）：0–3 朝右（站稳/推/推到顶/后坐），4 朝下单帧；朝左由程序 flipX。 暗面版：整体×0.78。",
+   "dark_of": "spr_marlene_c_shove"
+  },
+  {
+   "key": "st_gate_river_signal_broken",
+   "type": "image",
+   "file": "states/st_gate_river_signal_broken.png",
+   "width": 64,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_gate_river_signal_lit",
+   "type": "image",
+   "file": "states/st_gate_river_signal_lit.png",
+   "width": 64,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_gate_river_signal_broken_dark",
+   "type": "image",
+   "file": "states/st_gate_river_signal_broken_dark.png",
+   "width": 64,
+   "height": 192,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。",
+   "origin": [
+    0.5,
+    1
+   ],
+   "dark_of": "st_gate_river_signal_broken"
+  },
+  {
+   "key": "st_gate_river_signal_lit_dark",
+   "type": "image",
+   "file": "states/st_gate_river_signal_lit_dark.png",
+   "width": 64,
+   "height": 192,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。",
+   "origin": [
+    0.5,
+    1
+   ],
+   "dark_of": "st_gate_river_signal_lit"
+  },
+  {
+   "key": "st_gate_river_signal_flicker_dark",
+   "type": "spritesheet",
+   "file": "states/st_gate_river_signal_flicker_dark.png",
+   "frame_width": 64,
+   "frame_height": 192,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "st_gate_river_signal_flicker_dark_flicker",
+     "name": "flicker",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 16,
+    "h": 48
+   },
+   "note": "信号灯闪烁（雷恩干扰进行中），只有暗面版，2 帧循环。河湾桥信号灯 gate_river_signal，64×192（display 16×48），origin 底边中点，放在格 (12,9) 的下沿中点；背景里没有信号灯，平时也盖着本图。状态 broken→open(lit)→spent(复用 broken)。"
+  },
+  {
+   "key": "spr_afterimage_follower",
+   "type": "spritesheet",
+   "file": "sprites/spr_afterimage_follower.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_afterimage_follower_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_wander_down",
+     "name": "wander_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_chase_down",
+     "name": "chase_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_listen_down",
+     "name": "listen_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_wander_left",
+     "name": "wander_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_chase_left",
+     "name": "chase_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_listen_left",
+     "name": "listen_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_wander_right",
+     "name": "wander_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_chase_right",
+     "name": "chase_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_listen_right",
+     "name": "listen_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_wander_up",
+     "name": "wander_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_chase_up",
+     "name": "chase_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_follower_listen_up",
+     "name": "listen_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "追踪叠影（第 1/7/8 段，仅暗面/窥视，不出 _dark）：矮、瘦、无脸灰影。96×144×20（5×4，行 down/left/right/up，第 0 列站立、1–4 列走路），display 24×36。动画含 idle/walk 以及与 spr_afterimage_c 同名的 wander/chase/listen。",
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_afterimage_small",
+   "type": "spritesheet",
+   "file": "sprites/spr_afterimage_small.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_afterimage_small_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_wander_down",
+     "name": "wander_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_chase_down",
+     "name": "chase_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_listen_down",
+     "name": "listen_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_wander_left",
+     "name": "wander_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_chase_left",
+     "name": "chase_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_listen_left",
+     "name": "listen_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_wander_right",
+     "name": "wander_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_chase_right",
+     "name": "chase_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_listen_right",
+     "name": "listen_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_wander_up",
+     "name": "wander_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 5,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_chase_up",
+     "name": "chase_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 10,
+     "repeat": -1
+    },
+    {
+     "key": "spr_afterimage_small_listen_up",
+     "name": "listen_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "过桥的小叠影（第 5 段，'桥'背上走的人）：比 spr_afterimage_c 和追踪叠影更矮、更模糊、无脸。96×144×20（5×4），display 24×36（人影约 24 px 高），仅暗面。",
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "bg_map_police_station_real",
+   "type": "image",
+   "file": "backgrounds/map_police_station_real.png",
+   "width": 1792,
+   "height": 1024,
+   "layer": "real",
+   "display": {
+    "w": 448,
+    "h": 256
+   },
+   "note": "第二章室内图，仅现实层（dark_unplayable：不出暗面背景，程序加滤镜）。img-gen 以关卡布局色块图图生图，裁掉外圈后缩放到格数×64。物件位置与关卡布局基本对应，出口门在底边中央，偏差见 art_handover。警局 28×16。"
+  },
+  {
+   "key": "bg_map_library_real",
+   "type": "image",
+   "file": "backgrounds/map_library_real.png",
+   "width": 1280,
+   "height": 768,
+   "layer": "real",
+   "display": {
+    "w": 320,
+    "h": 192
+   },
+   "note": "第二章室内图，仅现实层（dark_unplayable：不出暗面背景，程序加滤镜）。img-gen 以关卡布局色块图图生图，裁掉外圈后缩放到格数×64。物件位置与关卡布局基本对应，出口门在底边中央，偏差见 art_handover。图书馆 20×12。"
+  },
+  {
+   "key": "bg_map_photo_darkroom_real",
+   "type": "image",
+   "file": "backgrounds/map_photo_darkroom_real.png",
+   "width": 768,
+   "height": 512,
+   "layer": "real",
+   "display": {
+    "w": 192,
+    "h": 128
+   },
+   "note": "第二章室内图，仅现实层（dark_unplayable：不出暗面背景，程序加滤镜）。img-gen 以关卡布局色块图图生图，裁掉外圈后缩放到格数×64。物件位置与关卡布局基本对应，出口门在底边中央，偏差见 art_handover。暗房 12×8，红色安全灯。"
+  },
+  {
+   "key": "st_main_street_roadblock_present",
+   "type": "image",
+   "file": "states/st_main_street_roadblock_present.png",
+   "width": 480,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 120,
+    "h": 48
+   },
+   "note": "主街西南角封路状态图，480×192（display 120×48），不透明方块贴图，左上角锚点放在主街格坐标 (1.5,16)，即世界像素 (96,1024)/4。比关卡文档的 (2–7,16–18) 左右各宽出半格，因为两辆货车实际占 x≈1.9–8.7 格，裁到 6 格会截掉右车尾。背景里已烘进土路（x4–5,y14–19 与南缘树墙开口，同 gone 状态），present 盖在上面。present：两辆白色无字面包车 + 红白条纹路障，flag_dark_main_street_done 之前显示。",
+   "origin": [
+    0,
+    0
+   ]
+  },
+  {
+   "key": "st_main_street_roadblock_gone",
+   "type": "image",
+   "file": "states/st_main_street_roadblock_gone.png",
+   "width": 480,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 120,
+    "h": 48
+   },
+   "note": "主街西南角封路状态图，480×192（display 120×48），不透明方块贴图，左上角锚点放在主街格坐标 (1.5,16)，即世界像素 (96,1024)/4。比关卡文档的 (2–7,16–18) 左右各宽出半格，因为两辆货车实际占 x≈1.9–8.7 格，裁到 6 格会截掉右车尾。背景里已烘进土路（x4–5,y14–19 与南缘树墙开口，同 gone 状态），present 盖在上面。gone：空土路，有车辙。",
+   "origin": [
+    0,
+    0
+   ]
+  },
+  {
+   "key": "st_gate_main_street_soda_open",
+   "type": "image",
+   "file": "states/st_gate_main_street_soda_open.png",
+   "width": 256,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 64,
+    "h": 48
+   },
+   "note": "汽水招牌修好后稳定亮起（第 3 段后）。256×192（display 64×48），不透明方块贴图，左上角锚点放在主街世界像素 (1664,40)/4 = 格 (26,0.625)，盖住背景里原招牌和屋顶。现实：红色霓虹管全亮、屋顶溢红光。",
+   "origin": [
+    0,
+    0
+   ]
+  },
+  {
+   "key": "st_gate_main_street_soda_open_dark",
+   "type": "image",
+   "file": "states/st_gate_main_street_soda_open_dark.png",
+   "width": 256,
+   "height": 192,
+   "layer": "dark",
+   "display": {
+    "w": 64,
+    "h": 48
+   },
+   "note": "汽水招牌修好后稳定亮起（第 3 段后）。256×192（display 64×48），不透明方块贴图，左上角锚点放在主街世界像素 (1664,40)/4 = 格 (26,0.625)，盖住背景里原招牌和屋顶。暗面：稳定深红，是画面里唯一的暖色（红光点）。",
+   "dark_of": "st_gate_main_street_soda_open",
+   "origin": [
+    0,
+    0
+   ]
+  },
+  {
+   "key": "st_noise_river_rail_bell_idle",
+   "type": "image",
+   "file": "states/st_noise_river_rail_bell_idle.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "河湾桥头铁路铃 noise_river_rail_bell，64×64（display 16×16），origin 底边中点，放在格 (11,5)（关卡：铁路信号杆旁），sync: shared，现实/暗面各一套。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_noise_river_rail_bell_ring",
+   "type": "image",
+   "file": "states/st_noise_river_rail_bell_ring.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "河湾桥头铁路铃 noise_river_rail_bell，64×64（display 16×16），origin 底边中点，放在格 (11,5)（关卡：铁路信号杆旁），sync: shared，现实/暗面各一套。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_noise_river_rail_bell_idle_dark",
+   "type": "image",
+   "file": "states/st_noise_river_rail_bell_idle_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "河湾桥头铁路铃 noise_river_rail_bell，64×64（display 16×16），origin 底边中点，放在格 (11,5)（关卡：铁路信号杆旁），sync: shared，现实/暗面各一套。",
+   "origin": [
+    0.5,
+    1
+   ],
+   "dark_of": "st_noise_river_rail_bell_idle"
+  },
+  {
+   "key": "st_noise_river_rail_bell_ring_dark",
+   "type": "image",
+   "file": "states/st_noise_river_rail_bell_ring_dark.png",
+   "width": 64,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "河湾桥头铁路铃 noise_river_rail_bell，64×64（display 16×16），origin 底边中点，放在格 (11,5)（关卡：铁路信号杆旁），sync: shared，现实/暗面各一套。",
+   "origin": [
+    0.5,
+    1
+   ],
+   "dark_of": "st_noise_river_rail_bell_ring"
+  },
+  {
+   "key": "st_sign_library",
+   "type": "image",
+   "file": "states/st_sign_library.png",
+   "width": 192,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 16
+   },
+   "note": "主街北侧图书馆入口招牌 192×64（display 48×16），挂在图书馆入口 (62,4)(62,5) 上方，无字（牌面留空，程序/背景不叠字）。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_env_hanging_film_a",
+   "type": "image",
+   "file": "states/st_env_hanging_film_a.png",
+   "width": 64,
+   "height": 128,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "note": "桥墩晾挂底片（暗面）款 a 四条底片（clue_1982_bridge_film 主串）。64×128（display 16×32），对应 inspect_river_film_main/b/c (20,17)(22,17)(24,17)；晾绳在上沿，origin 中心偏下，位置按关卡格中心放。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_env_hanging_film_b",
+   "type": "image",
+   "file": "states/st_env_hanging_film_b.png",
+   "width": 64,
+   "height": 128,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "note": "桥墩晾挂底片（暗面）款 b 只有灯串和雾。64×128（display 16×32），对应 inspect_river_film_main/b/c (20,17)(22,17)(24,17)；晾绳在上沿，origin 中心偏下，位置按关卡格中心放。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_env_hanging_film_c",
+   "type": "image",
+   "file": "states/st_env_hanging_film_c.png",
+   "width": 64,
+   "height": 128,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "note": "桥墩晾挂底片（暗面）款 c 全是朝同一方向的脚。64×128（display 16×32），对应 inspect_river_film_main/b/c (20,17)(22,17)(24,17)；晾绳在上沿，origin 中心偏下，位置按关卡格中心放。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "cu_ezra_photo_marlene",
+   "type": "image",
+   "file": "closeups/cu_ezra_photo_marlene.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cu_library_microfilm",
+   "type": "image",
+   "file": "closeups/cu_library_microfilm.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cu_hanging_negatives_bridge",
+   "type": "image",
+   "file": "closeups/cu_hanging_negatives_bridge.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。暗面色调。"
+  },
+  {
+   "key": "cu_wren_character_card",
+   "type": "image",
+   "file": "closeups/cu_wren_character_card.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cg_prologue_wren_ezra_film",
+   "type": "image",
+   "file": "closeups/cg_prologue_wren_ezra_film.webp",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。暗面色调。"
+  },
+  {
+   "key": "cg_monster_bridge_mass_faces",
+   "type": "image",
+   "file": "closeups/cg_monster_bridge_mass_faces.webp",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。暗面色调。"
+  },
+  {
+   "key": "cu_fenn_business_card",
+   "type": "image",
+   "file": "closeups/cu_fenn_business_card.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cu_darkroom_hanging_negatives",
+   "type": "image",
+   "file": "closeups/cu_darkroom_hanging_negatives.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "cu_police_evidence_door",
+   "type": "image",
+   "file": "closeups/cu_police_evidence_door.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "photo_marlene_ezra",
+   "type": "image",
+   "file": "closeups/photo_marlene_ezra.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "photo_bridge_1982_seven",
+   "type": "image",
+   "file": "closeups/photo_bridge_1982_seven.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "photo_bridge_1982_daniel",
+   "type": "image",
+   "file": "closeups/photo_bridge_1982_daniel.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第二章特写/插图/线索照片（img-gen 出图，256 色量化，WebP + PNG 后备；图里无可读文字）。"
+  },
+  {
+   "key": "spr_wren_c_peek",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_peek.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_peek_peek",
+     "name": "peek",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩窥视循环：站定、睁大眼，头周围一圈灰色静电晕闪动。"
+  },
+  {
+   "key": "spr_wren_c_peek_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_peek_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_peek_dark_peek",
+     "name": "peek",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩窥视循环：站定、睁大眼，头周围一圈灰色静电晕闪动。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_peek"
+  },
+  {
+   "key": "spr_wren_c_rest",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_rest.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 3,
+   "columns": 3,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_rest_rest",
+     "name": "rest",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 3,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩休息（按住互动）：靠墙坐在红色安全灯下，静电点逐帧消退（3 帧播一次，末帧停住）。画面含一小段墙和灯。"
+  },
+  {
+   "key": "spr_wren_c_rest_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_rest_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 3,
+   "columns": 3,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_rest_dark_rest",
+     "name": "rest",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 3,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩休息（按住互动）：靠墙坐在红色安全灯下，静电点逐帧消退（3 帧播一次，末帧停住）。画面含一小段墙和灯。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_rest"
+  },
+  {
+   "key": "st_darkroom_rest_point",
+   "type": "image",
+   "file": "states/st_darkroom_rest_point.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "雷恩休息点（照相馆暗房）：行军床+灰毯+红安全灯+白胶靴。64×64（display 16×16）。暗房休息点格 (3,5)。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_backroom_empty_chair_a",
+   "type": "image",
+   "file": "states/st_backroom_empty_chair_a.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "尾声空椅子 A：木折叠椅在台球室牌桌前，桌上角色卡（无字）和 d20。64×64。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_backroom_empty_chair_b",
+   "type": "image",
+   "file": "states/st_backroom_empty_chair_b.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "尾声空椅子 B：椅子拉开，角色卡空白。64×64。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_police_door_evidence_closed",
+   "type": "image",
+   "file": "states/st_police_door_evidence_closed.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "警局证物室门（A 线）关闭：灰色重钢门，小栏窗，大插销，无字标签。64×64。位置 (15,12)。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_police_door_evidence_open",
+   "type": "image",
+   "file": "states/st_police_door_evidence_open.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "证物室门敞开。64×64。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_door_frame_dark",
+   "type": "image",
+   "file": "states/st_door_frame_dark.png",
+   "width": 64,
+   "height": 128,
+   "layer": "dark",
+   "display": {
+    "w": 16,
+    "h": 32
+   },
+   "note": "暗面主街门框 door_frame_dark，64×128（display 16×32），左上角对齐格 (4,17) 左上，世界像素 (256,1088)；只有一格宽、冷蓝灰木门框带胶片划痕，门内空。仅暗面。",
+   "origin": [
+    0,
+    0
+   ]
+  },
+  {
+   "key": "st_door_pry_main_dark_boards_nailed",
+   "type": "image",
+   "file": "states/st_door_pry_main_dark_boards_nailed.png",
+   "width": 96,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 24,
+    "h": 16
+   },
+   "note": "暗面主街木板 door_pry_main_dark_boards 钉死状态，96×64（display 24×16），以格 (4,19) 中心 (4.5,19.5)=世界像素 (288,1248) 为画布中心；木板本体约 64 宽，画布两侧留给 pried 的散落板。撬开前显示。仅暗面。",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_door_pry_main_dark_boards_pried",
+   "type": "image",
+   "file": "states/st_door_pry_main_dark_boards_pried.png",
+   "width": 96,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 24,
+    "h": 16
+   },
+   "note": "暗面主街木板撬开后状态：板条散落两侧，中间留空，画布和锚点与 nailed 相同。撬棍撬开（door_pry 完成）后替换 nailed。仅暗面。",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "spr_fenn_aide",
+   "type": "spritesheet",
+   "file": "sprites/spr_fenn_aide.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_fenn_aide_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_fenn_aide_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "body": {
+    "x": 28,
+    "y": 150,
+    "w": 40,
+    "h": 24
+   },
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "费恩的随行人员 npc_fenn_aide（a/b 两个实例共用）。炭灰西装、白衬衫黑领带、胸前挂白色工作证、右手黑色公文包，表情克制。96×176 帧（display 24×44），脚底在帧内 (48,174)，帧号 = 方向行×5+列，行顺序 down/left/right/up，第 0 列站立，1–4 列行走。NPC 只有现实层，不出暗面版（同其他成年 NPC）。"
   }
  ],
  "named_frames": {

@@ -8,6 +8,7 @@ import type { LayerId } from '../types/data';
 import { DATA, isPlaceholderDialogue } from '../data';
 import { HALF_TILE, TILE, px } from '../core/units';
 import { garageEnlarger, garageTray } from '../game/puzzles';
+import { Ch2Director, ch2Active } from './ch2_director';
 
 const T = (x: number, y: number) => ({ x: x * TILE + HALF_TILE, y: y * TILE + HALF_TILE });
 
@@ -26,7 +27,13 @@ export class Director {
   private stunHintShown = false;
   private hideDemo: { phase: 'wait_hide' | 'walk' | 'done'; t: number } | null = null;
 
-  constructor(private s: GameScene) {}
+  /** 第二章导演（第二章状态下接管地图进入 / 触发区 / 出口 / 互动 / flag） */
+  readonly ch2: Ch2Director;
+  constructor(private s: GameScene) {
+    this.ch2 = new Ch2Director({ s, once: (k) => this.once(k), cut: (fn) => this.cut(fn), dlg: (...ids) => this.dlg(...ids), later: (fn) => this.pending.push(() => this.cut(fn)) });
+  }
+  /** 第二章状态（含序章） */
+  get inCh2(): boolean { return ch2Active((f) => this.flag(f)); }
 
   private get st() { return this.s.state; }
   private flag(f: string): boolean { return this.st.hasFlag(f); }
@@ -159,6 +166,7 @@ export class Director {
   // ═════════════════════════════ 地图事件 ═════════════════════════════
   onMapLoaded(mapId: string, isTransition: boolean): void {
     const s = this.s;
+    if (this.inCh2) { this.ch2.onMapLoaded(mapId); return; }
     // 冲洗：交胶卷后下一次换场景即洗好
     const film = this.st.d.film;
     if (isTransition && film.state === 'developing' && Number(this.st.getVar('var_map_transitions')) > (film.requested_at_transition ?? 0)) film.state = 'ready';
@@ -216,6 +224,7 @@ export class Director {
   beforeExit(id: string): boolean {
     const s = this.s;
     if (this.busy > 0) return false;
+    if (this.inCh2) return this.ch2.beforeExit(id);
     if (id === 'exit_backroom_to_main_street' && !this.flag('flag_backroom_door_open')) return false;
     if (id === 'exit_gray_house_to_main_street') {
       const miss: string[] = [];
@@ -253,6 +262,7 @@ export class Director {
 
   onTrigger(id: string, _type: string): void {
     const s = this.s;
+    if (this.inCh2) { this.ch2.onTrigger(id); return; }
     switch (id) {
       case 'trg_gray_garage':
         // P2：第一次进车库（露丝同意孩子们随便看之后）
@@ -374,6 +384,7 @@ export class Director {
 
   onInteract(o: WObj): boolean {
     const s = this.s, id = o.def.id;
+    if (this.inCh2) return this.ch2.onInteract(o);
     if (this.inPrologue()) return this.prologueInteract(o);
     if (id === 'inspect_gray_garage_enlarger' || id === 'inspect_gray_garage_tray') { this.garageInteract(id); return true; }
     // P5 电线：关卡物件没写 dialogue 时补上，第一次播对白，之后按物件 text 显示
@@ -616,6 +627,7 @@ export class Director {
 
   onFlag(id: string, value: boolean): void {
     if (!value) return;
+    if (this.inCh2) { this.ch2.onFlag(id); return; }
     const s = this.s;
     switch (id) {
       case 'flag_otis_let_in': this.otisStepAside(); break;
@@ -639,6 +651,8 @@ export class Director {
 
   // ═════════════════════════════ 4.1 奥蒂斯（人类看守） ═════════════════════════════
   watcherEnabled(_id: string): boolean {
+    // 第二章：只有 B 线格雷家的邻居看守用视野（费恩随行只做扫视，ch2_mechanics §4.3.1）
+    if (this.inCh2) return _id === 'npc_neighbor_watcher' && this.s.active.layer === 'layer_real' && this.busy === 0;
     return this.mapId === 'map_school' && !this.inPrologue() && !this.flag('flag_otis_let_in') && !this.flag('flag_entered_school') && this.s.active.layer === 'layer_real' && this.busy === 0;
   }
 
@@ -939,6 +953,7 @@ export class Director {
       const fn = this.pending.shift()!;
       void fn();
     }
+    if (this.inCh2) return; // 以下全是第一章的逐帧事件
     // 4.3c 躲柜子示范
     if (this.hideDemo && this.busy === 0) {
       const h = this.hideDemo;

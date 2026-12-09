@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_ezra": {
+      "name": "以斯拉",
+      "portrait": "portrait_ezra"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_dark_enter": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "红雾里，主街翻了一个面。橱窗是一块块黑镜，路面长满感光苔。汽水招牌的霓虹是唯一的光。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "……这什么鬼东西。",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "你说得很准确。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "暗面。别出声，别跑。……按规矩来。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "（对讲机）我守着招牌。有事叫我。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_dark_peek_teach": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "请问，我可以在这里看一眼前面的街吗？",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "雷恩站在路口，闭上一只眼。雪花悄悄爬上了她的视野边缘。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "公园那边有一只，在草地上绕圈。它走到长椅旁边，会停三秒。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "指针在涨。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "抱歉。只看了一小会儿。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_booth_call": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "暗面里，只有一部电话亭在响。铃声拖得很长，像从很深的水里传来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "听筒里很吵。有很多人的呼吸声，轻轻的，像一排人在听。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "……西奥？是你们吗？",
+          "emotion": "worried",
+          "cg": null,
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_ezra",
+          "text": "……桥上的……别回答。他们会叫你们的名字。",
+          "emotion": "scared",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_ezra",
+          "text": "……别回答。……我数过了。他们是……",
+          "emotion": "scared",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "线路里咔哒一声，断了。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_wren",
+          "text": "……我认识这个背景声。",
+          "emotion": "scared",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "请给我一点时间。我现在说不出来。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_booth_call"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_dark_frame": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "门框。现实里是墙，暗面里是洞。显影不完全。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "绕开货车，从这儿过。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_dark_pry_teach": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "一排木板，把巷子封死了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "让开。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "撬棍咬进木板缝里。咯。咯。咯。三声钝响，一圈声波慢慢荡了出去。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "……玛琳，声音。",
+          "emotion": "angry",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "木板不会自己开。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_dark_shove_demo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "叠影逼近了。它的重影一层层对焦，像一张正在变清楚的照片。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "……后面的，别动。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "玛琳一步冲上去，肩膀顶住它的胸口，用力一推。叠影僵直了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "……它是软的。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_dark_shove_done"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_dark_exit": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "（对讲机）货车走了。傍晚换班。河湾路现在通了。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "好。去河湾。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_dark_main_street_done"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

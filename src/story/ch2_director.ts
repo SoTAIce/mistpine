@@ -1,0 +1,175 @@
+// 第二章剧情导演（第一版）：第二章状态下接管 Director 的地图进入 / 触发区 / 出口 / 互动 / flag 事件，
+// 第一章的过场一律不再播。挂接表依据剧情 docs/story/ch2_handover.md §5、关卡 README §3 的"按 ID 挂事件的触发区"。
+// 对白自己会设的 flag 不在这里重复设；这里只决定"什么时候播哪段"、加目标、少量状态（大团转向、推开教学叠影）。
+import type { GameScene } from '../scenes/GameScene';
+import type { WObj } from '../game/world';
+import { DATA } from '../data';
+
+export interface Ch2DirectorCtx {
+  s: GameScene;
+  once(key: string): boolean;
+  cut(fn: () => Promise<void>): void;
+  dlg(...ids: string[]): Promise<boolean>;
+  /** 等当前对白 / 过场结束再跑（flag 常在对白中途被设，不能叠在上面） */
+  later(fn: () => Promise<void>): void;
+}
+
+/** 第二章状态：开始了第二章（含序章） */
+export function ch2Active(hasFlag: (f: string) => boolean): boolean {
+  return hasFlag('flag_ch2_start') || hasFlag('flag_ch2_prologue_active') || hasFlag('flag_ch2_prologue_done');
+}
+
+/** 按顺序挑第一个存在且 require_flags 满足的对白（剧情"pick"） */
+export function pickDialogue(ids: string[], ok: (id: string) => boolean): string | null {
+  return ids.find((id) => !!DATA.dialogues[id] && ok(id)) ?? null;
+}
+
+export class Ch2Director {
+  constructor(private c: Ch2DirectorCtx) {}
+  private get s() { return this.c.s; }
+  private get st() { return this.c.s.state; }
+  private flag(f: string): boolean { return this.st.hasFlag(f); }
+  private get route(): 'A' | 'B' { return this.flag('flag_ch1_keep_secret') ? 'B' : 'A'; }
+  /** 一串对白依次播（缺的、条件不满足的跳过） */
+  private chain(...ids: string[]): Promise<void> {
+    return (async () => { for (const id of ids) await this.c.dlg(id); })();
+  }
+  private play(key: string, ...ids: string[]): void {
+    if (this.c.once(key)) this.c.cut(() => this.chain(...ids));
+  }
+  /** flag 触发的对白：排队到当前对白结束后；已经看过的跳过（对白自己设的 flag 不会让它重播） */
+  private playAfter(key: string, ...ids: string[]): void {
+    if (!this.c.once(key)) return;
+    this.c.later(() => this.chain(...ids.filter((id) => !this.st.getVar(`seen_${id}`))));
+  }
+  private objective(id: string): void { if (DATA.objectives[id]) this.st.addObjective(id); }
+
+  onMapLoaded(mapId: string): void {
+    const s = this.s, dark = s.active.layer === 'layer_dark';
+    s.todOverride = null;
+    switch (mapId) {
+      case 'map_backroom': {
+        // 费恩和两名随行只在第 7 段出现（地图 requires_flag 只是 flag_ch2_start 占位，关卡 README 注明"实际条件由导演设"）
+        const seg7 = this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited');
+        if (!seg7) for (const id of ['npc_dr_fenn', 'npc_fenn_aide_a', 'npc_fenn_aide_b']) s.world?.removeObject(id);
+        if (!seg7) s.watchers = s.watchers.filter((wt) => !wt.o.def.id.startsWith('npc_fenn_aide'));
+        // 第 1 段开场（剧情 §5：一场接一场）
+        if (!this.flag('flag_ch2_wren_terms')) {
+          this.play('ch2_backroom_open', 'dlg_ch2_backroom_arrival', 'dlg_ch2_wren_cannot_say', 'dlg_ch2_wren_device', 'dlg_ch2_backroom_terms');
+          this.objective('obj_ch2_wren');
+        } else if (this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited') && this.c.once('ch2_fenn')) {
+          // 第 7 段：A 线警长上门（无潜行）；B 线搜查 + check_fenn
+          this.c.cut(async () => {
+            await this.c.dlg('dlg_ch2_fenn_arrive');
+            if (this.route === 'A') { await this.chain('dlg_ch2_fenn_a_sheriff', 'dlg_ch2_fenn_a_codeword_light'); await this.endFenn(); }
+            else { await this.c.dlg('dlg_ch2_fenn_b_intro'); s.ch2live.startFenn(); }
+          });
+        } else if (this.flag('flag_ch2_lydia_ally') && !this.flag('flag_ch2_complete')) {
+          this.play('ch2_epilogue', 'dlg_ch2_epilogue_chips', 'dlg_ch2_epilogue_card', 'dlg_ch2_epilogue_radio', 'dlg_ch2_epilogue_a', 'dlg_ch2_epilogue_b');
+        }
+        break;
+      }
+      case 'map_photo_darkroom':
+        if (!this.flag('flag_ch2_darkroom_rest_taught')) this.play('ch2_darkroom_arrive', 'dlg_ch2_darkroom_arrive');
+        else if (this.flag('flag_ch2_fenn_visited') && !this.flag('flag_ch2_follower_seen')) this.objective('obj_ch2_see_follower');
+        break;
+      case 'map_main_street':
+        if (dark && this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_dark_main_street_done')) this.play('ch2_dark_enter', 'dlg_ch2_dark_enter');
+        if (!dark && this.flag('flag_ch2_wren_terms') && !this.flag('flag_ch2_sunday_a') && !this.flag('flag_ch2_sunday_b')) {
+          this.play('ch2_sunday', ...(this.route === 'A' ? ['dlg_ch2_sunday_plan_a'] : ['dlg_ch2_sunday_plan_b']));
+          this.objective(this.route === 'A' ? 'obj_ch2_sheriff' : 'obj_ch2_bridge_lead');
+        }
+        break;
+      case 'map_river_bridge':
+        if (dark) { this.play('ch2_bridge_arrive', 'dlg_ch2_bridge_arrive'); this.objective('obj_ch2_bridge'); }
+        break;
+      case 'map_library':
+        this.objective('obj_ch2_read_microfilm');
+        break;
+      case 'map_forest_edge':
+        if (this.flag('flag_negative_burned') && !this.flag('flag_ch2_lydia_ally')) { this.play('ch2_forest_wait', 'dlg_ch2_forest_wait'); this.objective('obj_ch2_lydia'); }
+        break;
+    }
+  }
+
+  onTrigger(id: string): void {
+    switch (id) {
+      case 'trg_main_dark_peek_teach': this.play('ch2_peek_teach', 'dlg_ch2_dark_peek_teach'); break;
+      case 'trg_bridge_gap_view':
+        this.st.setFlag('flag_ch2_bridge_gap_view');
+        this.play('ch2_gap_reveal', 'dlg_ch2_bridge_gap_reveal');
+        break;
+      case 'trg_river_signal_hint':
+        if (this.c.once('ch2_signal_hint')) this.s.hud.toast('桥头有一盏信号灯。坏的……但灯罩是红的。');
+        break;
+      case 'trg_hardware_marlene_check':
+        if (!this.flag('flag_check_marlene_pass') && !this.flag('flag_check_marlene_fail')) this.play('ch2_marlene_check', 'dlg_ch2_hardware_marlene');
+        break;
+      case 'trg_forest_lydia_talk':
+        if (this.c.once('ch2_lydia')) this.c.cut(async () => {
+          const first = pickDialogue(['dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard'], (d) => this.s.canStartDialogue(d));
+          if (first) await this.c.dlg(first);
+          await this.chain('dlg_ch2_lydia_truth', 'dlg_ch2_lydia_trade', 'dlg_ch2_lydia_badge');
+        });
+        break;
+    }
+  }
+
+  /** 出口：暗面主街走出口时先播"出口"对白（设 flag_dark_main_street_done，货车撤走） */
+  beforeExit(id: string): boolean {
+    const s = this.s;
+    if (id === 'exit_main_street_to_river' && s.active.layer === 'layer_dark' && !this.flag('flag_dark_main_street_done') && this.c.once('ch2_dark_exit')) {
+      const t = s.world?.parsed.triggers.find((z) => z.id === id), layer = s.active.layer;
+      this.c.cut(async () => { await this.c.dlg('dlg_ch2_dark_exit'); if (t) await s.transitionTo(String(t.props.to_map), String(t.props.to_spawn), layer); });
+      return false;
+    }
+    return true;
+  }
+
+  onInteract(o: WObj): boolean {
+    const id = o.def.id;
+    // 第 4 段：第一次碰木板先播撬棍教学，再按一次才撬
+    if (id === 'door_pry_main_dark_boards' && this.c.once('ch2_pry_teach')) { this.c.cut(() => this.chain('dlg_ch2_dark_pry_teach')); return true; }
+    if (id === 'inspect_river_pier_marks' && this.c.once('ch2_pier_marks')) { this.c.cut(() => this.chain('dlg_ch2_bridge_real_marks')); return true; }
+    if (id === 'inspect_library_calendar' && this.c.once('ch2_calendar')) {
+      this.st.setFlag('flag_library_calendar_seen');
+      this.c.cut(() => this.chain('dlg_ch2_library_calendar'));
+      return true;
+    }
+    return false;
+  }
+
+  onFlag(id: string): void {
+    switch (id) {
+      // 修招牌各步（剧情 §5 第 3 段）
+      case 'flag_soda_box_open': this.playAfter('ch2_box_pried', 'dlg_ch2_sign_box_pried'); break;
+      case 'flag_soda_transformer_fitted': this.playAfter('ch2_transformer_fixed', 'dlg_ch2_sign_transformer_fixed'); break;
+      case 'flag_ch2_gate_soda_open': this.playAfter('ch2_sign_lit', 'dlg_ch2_sign_lit'); break;
+      // 第 4 段：撬开木板 → 推开教学（导演生成教学叠影）
+      case 'flag_ch2_dark_boards_pried':
+        this.st.setFlag('flag_ch2_dark_pushdemo');
+        this.playAfter('ch2_shove_demo', 'dlg_ch2_dark_shove_demo');
+        break;
+      case 'flag_ch2_dark_shove_done': this.objective('obj_ch2_answer_booth'); break;
+      // 第 5 段：信号灯穿越后
+      case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); break;
+      case 'flag_river_film_seen': break;
+      // 第 8 段
+      case 'flag_ch2_follower_seen': this.playAfter('ch2_follower', 'dlg_ch2_darkroom_follower'); this.objective('obj_ch2_burn_negative'); break;
+      case 'flag_ch2_enlarger_fixed': this.playAfter('ch2_enlarger_fixed', 'dlg_ch2_enlarger_fixed'); break;
+      case 'flag_negative_burned': this.playAfter('ch2_burned', 'dlg_ch2_enlarger_burned'); break;
+      // 第 7 段 B：check_fenn 结束
+      case 'flag_check_fenn_pass': case 'flag_check_fenn_fail': void this.endFenn(); break;
+    }
+  }
+
+  /** 第 7 段共同结尾：名片 → 西奥的手（guilt 版在前） */
+  private async endFenn(): Promise<void> {
+    if (!this.c.once('ch2_fenn_end')) return;
+    this.c.later(async () => {
+      await this.c.dlg('dlg_ch2_fenn_card');
+      const f = pickDialogue(['dlg_ch2_theo_fingers_guilt', 'dlg_ch2_theo_fingers'], (d) => this.s.canStartDialogue(d));
+      if (f) await this.c.dlg(f);
+    });
+  }
+}

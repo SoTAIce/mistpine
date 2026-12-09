@@ -1,0 +1,108 @@
+// 第二章调试跳段（整合验收用）：ch2_init（无存档默认）+ 各段开头需要的 flag / 队伍，传送到段落入口。
+// 导演的第二章剧情串联还没做（director 只有第一章），这里只摆好状态，方便实机走图。
+import type { GameScene } from '../scenes/GameScene';
+import type { LayerId } from '../types/data';
+
+interface Ch2Preset {
+  label: string;
+  map: string;
+  spawn: string;
+  layer?: LayerId;
+  flags: string[];
+  roster: string[];
+  active?: string;
+  strain?: number;
+  route?: 'A' | 'B';
+  /** 跳段后设为进行中的目标 */
+  objectives?: string[];
+  /** 留在现实层的人（第 4、5 段菲利克斯留守，ch2_levels §5）：角色 → 出生点（support_spawn = 地图属性） */
+  stay?: Record<string, string>;
+  after?: (s: GameScene) => void;
+}
+
+const TEAM = ['char_theo', 'char_june', 'char_felix', 'char_wren'];
+const TEAM5 = [...TEAM, 'char_marlene'];
+// 第 2 段走完（周日计划 A、警局、桥的线索）——否则跳到第 3 段会先播第 2 段开场
+const SEG3 = ['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch2_electroscope_built', 'flag_ch2_chair_placed', 'flag_ch2_darkroom_rest_taught', 'flag_wren_joined', 'flag_ch2_sunday_a', 'flag_ch2_sheriff_met', 'flag_ch2_bridge_lead'];
+const SEG4 = [...SEG3, 'flag_marlene_joined', 'flag_soda_box_open', 'flag_soda_transformer_fitted', 'flag_soda_sign_fixed', 'flag_ch2_gate_soda_open'];
+const SEG5 = [...SEG4, 'flag_ch2_dark_shove_done', 'flag_ch2_dark_boards_pried', 'flag_ch2_booth_call', 'flag_dark_main_street_done', 'flag_ch2_bridge_lead'];
+
+export const CH2_PRESETS: Record<string, Ch2Preset> = {
+  ch2_seg1: { label: '第 1 段 后屋', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: ['flag_ch2_start'], roster: TEAM },
+  ch2_seg3: { label: '第 3 段 主街（修招牌）', map: 'map_main_street', spawn: 'spawn_from_hardware', flags: SEG3, roster: TEAM5, objectives: ['obj_ch2_fix_sign'] },
+  ch2_seg4: { label: '第 4 段 主街暗面', map: 'map_main_street', spawn: 'gate_main_street_soda', layer: 'layer_dark', flags: SEG4, roster: TEAM5, strain: 30, stay: { char_felix: 'gate_main_street_soda' } },
+  ch2_seg5: { label: '第 5 段 河湾桥（暗面）', map: 'map_river_bridge', spawn: 'spawn_from_main_street', layer: 'layer_dark', flags: [...SEG5, 'flag_river_film_seen'], roster: TEAM5, strain: 40, stay: { char_felix: 'support_spawn' } },
+  ch2_seg5_gap: { label: '第 5 段 桥上断口（合唱前）', map: 'map_river_bridge', spawn: 'spawn_cp_bridge_chase', layer: 'layer_dark', flags: [...SEG5, 'flag_river_film_seen', 'flag_ch2_bridge_gap_view'], roster: TEAM5, strain: 40, stay: { char_felix: 'support_spawn' } },
+  ch2_seg6: { label: '第 6 段 图书馆', map: 'map_library', spawn: 'spawn_from_main_street', flags: [...SEG5, 'flag_ch2_bridge_revealed', 'flag_river_chorus_done'], roster: TEAM5 },
+  ch2_seg7b: {
+    label: '第 7 段 B 后屋（费恩搜查）', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: [...SEG5, 'flag_ch2_bridge_revealed', 'flag_library_microfilm_read'], roster: TEAM5, route: 'B', strain: 82,
+    after: (s) => s.ch2live.startFenn(),
+  },
+  ch2_seg8: { label: '第 8 段 暗房', map: 'map_photo_darkroom', spawn: 'spawn_from_photo_shop', flags: [...SEG5, 'flag_ch2_bridge_revealed', 'flag_library_microfilm_read', 'flag_ch2_fenn_visited', 'flag_check_fenn_pass', 'flag_ch2_darkroom_rest_taught'], roster: TEAM5, strain: 70 },
+};
+
+export function jumpToCh2(s: GameScene, key: string): void {
+  const p = CH2_PRESETS[key];
+  if (!p) return;
+  s.modals.closeAll();
+  s.hud.setVisible(true);
+  s.director.reset();
+  s.resetState();
+  const st = s.state;
+  if (p.route === 'B') st.setFlag('flag_ch1_keep_secret');
+  st.applyEffect({ type: 'ch2_init', fresh: true });
+  for (const f of p.flags) if (s.state.d.flags[f] === undefined) st.d.flags[f] = true;
+  if (p.flags.includes('flag_marlene_joined')) st.giveItem('item_crowbar_marlene');
+  st.giveItem('item_soda', 3);
+  for (const m of ['map_main_street', 'map_river_bridge', 'map_library', 'map_police_station', 'map_photo_darkroom']) st.unlockMap(m);
+  st.d.vars.var_map_transitions = 1;
+  s.setRoster(p.roster, p.active ?? (p.layer === 'layer_dark' ? 'char_wren' : 'char_theo'));
+  s.loadMap(p.map, p.spawn, p.layer ?? 'layer_real');
+  // 留守现实层的人：放到支援出生点，待命
+  for (const [char, sp] of Object.entries(p.stay ?? {})) s.placeMember(char, sp === 'support_spawn' ? String(s.world?.parsed.props.support_spawn ?? '') : sp, 'wait', 'layer_real');
+  const w = s.memberById('char_wren');
+  if (w && p.strain !== undefined) w.strain = p.strain;
+  for (const o of p.objectives ?? []) st.addObjective(o);
+  s.hud.clearTransient(); // ch2_init 发道具的一串"获得…"不留到画面上
+  p.after?.(s);
+}
+
+/**
+ * 实机走查工具（只在 ?testkit 时由控制台手动 import 使用）：预览面板在后台时 rAF 几乎不跑，
+ * 所以手动推帧；无用户手势时音频没有 AudioContext，关掉 GameAudio 的逐帧回调。
+ */
+export function installPlaytestKit(s: GameScene): Record<string, unknown> {
+  const g = s.game;
+  let t = performance.now();
+  const STEP = async (n: number) => { for (let i = 0; i < n; i++) { t += 16.7; g.step(t, 16.7); if (i % 60 === 59) await new Promise((r) => setTimeout(r, 0)); } };
+  const ev = s.sys.events as unknown as { eventNames(): string[]; _events: Record<string, unknown>; off(n: string, fn: unknown, ctx: unknown): void };
+  for (const name of ev.eventNames()) {
+    const ls = ev._events[name];
+    for (const l of (Array.isArray(ls) ? ls : [ls]) as { fn: unknown; context?: { constructor?: { name?: string } } }[]) if (l?.context?.constructor?.name === 'GameAudio') ev.off(name, l.fn, l.context);
+  }
+  s.audio = null;
+  const PRESS = async (code: string, keyCode: number) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: code, code, keyCode, bubbles: true } as KeyboardEventInit));
+    await STEP(3);
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: code, code, keyCode, bubbles: true } as KeyboardEventInit));
+    await STEP(3);
+  };
+  /** 按 E 推进对白直到没有对白、导演空闲；返回出现过的对白 ID */
+  const PLAY = async (max = 200) => {
+    const seen: string[] = [];
+    for (let i = 0; i < max; i++) {
+      await STEP(10);
+      if (!s.modals.open) { if (!s.director.isBusy) { await STEP(30); if (!s.modals.open && !s.director.isBusy) break; } continue; }
+      const top = s.modals.top as unknown as { runner?: { id: string }; constructor: { name: string } };
+      const id = top?.runner?.id ?? top?.constructor.name;
+      if (seen[seen.length - 1] !== id) seen.push(id);
+      await PRESS('KeyE', 69);
+    }
+    return seen;
+  };
+  const errs: string[] = [];
+  window.addEventListener('error', (e) => errs.push(String(e.message)));
+  const kit = { s, STEP, PRESS, PLAY, errs, J: async (k: string) => { jumpToCh2(s, k); return PLAY(); } };
+  (window as unknown as { K: unknown }).K = kit;
+  return kit;
+}

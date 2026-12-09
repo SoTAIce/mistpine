@@ -40,19 +40,45 @@ const objects = [
   { type: 'lamp', id: 'lamp_backroom_ceiling', state: 'on', radius: 64, circuit: 'circuit_backroom', x: 10, y: 4 },
 ];
 
+const paths = [];
 const triggers = [
   { type: 'exit', id: 'exit_backroom_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_backroom', x: 3, y: 11, w: 1, h: 1 },
   { type: 'checkpoint', cp_id: 'cp_backroom', id: 'cp_backroom', x: 1, y: 2, w: 18, h: 9 },
   { type: 'trigger', id: 'trg_backroom_return', x: 2, y: 9, w: 3, h: 2, note: '第 5 段回到后屋：照片冲洗好、漏拍提醒；尾声入口' },
 ];
 
+// ───── 第二章（所有新对象带 requires_flag: flag_ch2_start，第一章行为不变；设计 docs/levels/ch2_levels.md §5.3）─────
+const C2 = { requires_flag: 'flag_ch2_start' };
+objects.push(
+  { type: 'spawn', spawn_id: 'spawn_backroom_wren_arrive', x: 3, y: 10, note: '第 1 段雷恩后门进来，湿透；古斯站 (18,5)' },
+  { type: 'spawn', spawn_id: 'spawn_backroom_seat_wren', layer: 'real', x: 12, y: 8, note: '尾声雷恩入座点（= chair_backroom_seat）' },
+  { type: 'prop', id: 'chair_backroom_seat', layer: 'real', sync: 'layer_only', states: 'absent,empty,occupied', state: 'absent', ...C2, x: 12, y: 8,
+    note: '雷恩的椅子：第 1 段末古斯拉出一把（empty）；第 7 段 B 暗语让雷恩走向它；尾声雷恩坐上（occupied）。不和 (9,6) 的主持人空位冲突' },
+  { type: 'rest_spot', id: 'rest_spot_backroom', layer: 'real', sync: 'layer_only', rate_mul: 1.0, ...C2, x: 15, y: 7, note: '站 (15,8)。台球桌东侧一条长椅，15/s（需要长椅瓦片，美术）' },
+  { type: 'pickup', id: 'pickup_backroom_soda_cooler', tier: 'key', item: 'item_soda', count: 3, refill_to: 3, text: '红色的汽水冷柜，盖子一推就开。', ...C2, x: 16, y: 2, note: '站 (16,3)。补满到 3 瓶；第 1 段菲利克斯递汽水的来源' },
+  { type: 'hide_spot', id: 'hide_spot_fenn_cabinet', layer: 'real', sync: 'layer_only', capacity: 2, label: '工具柜', ...C2, x: 5, y: 2, note: '北墙边新增的工具柜（美术）；aide_a 第一个检查' },
+  { type: 'hide_spot', id: 'hide_spot_fenn_pool', layer: 'real', sync: 'layer_only', capacity: 1, label: '台球桌下', ...C2, x: 10, y: 7, note: 'aide_b 第一个检查；第 1 段雷恩躲台球桌下也用它' },
+  { type: 'hide_spot', id: 'hide_spot_fenn_vent', layer: 'real', sync: 'layer_only', capacity: 1, label: '通风口', ...C2, x: 14, y: 2, note: '通风口栅格；aide_a 第二个检查' },
+  { type: 'hide_spot', id: 'hide_spot_fenn_bar', layer: 'real', sync: 'layer_only', capacity: 1, label: '纸箱后', ...C2, x: 17, y: 10, note: '后屋没有吧台，ID 沿用机制，放在纸箱后；aide_b 第二个检查' },
+  { type: 'npc', id: 'npc_dr_fenn', npc: 'npc_dr_fenn', dialogue: 'dlg_ch2_fenn_arrive', body: 'adult', ...C2, x: 17, y: 5, note: '和古斯 (18,5) 在前门口说话，不动（第 7 段）；requires_flag 对程序是"第 7 段才出现"的占位，实际条件由导演设' },
+  { type: 'npc', id: 'npc_fenn_aide_a', npc: 'npc_fenn_aide', body: 'adult', watcher: true, fov_deg: 60, ...C2, x: 18, y: 3, note: '随行 A：搜查点 1（柜子）→ 3（通风口）' },
+  { type: 'npc', id: 'npc_fenn_aide_b', npc: 'npc_fenn_aide', body: 'adult', watcher: true, fov_deg: 60, ...C2, x: 18, y: 7, note: '随行 B：搜查点 2（台球桌下）→ 4（纸箱后）' },
+);
+paths.push(
+  { id: 'search_node_1', pts: [[6, 3]], note: '查柜子（aide_a），停 4 s' },
+  { id: 'search_node_2', pts: [[10, 8]], note: '查台球桌下（aide_b），停 4 s' },
+  { id: 'search_node_3', pts: [[14, 3]], note: '查通风口（aide_a），停 4 s' },
+  { id: 'search_node_4', pts: [[16, 10]], note: '查纸箱后（aide_b），停 4 s' },
+);
+
 export default {
   id: 'map_backroom', w: W, h: H,
   props: { outdoor: false, time_of_day: 'morning', display_name: '火箭街机厅·后屋', music_real: 'bgm_backroom' },
-  real, dark, objects, paths: [], triggers,
+  real, dark, objects, paths, triggers,
   check: {
     played: ['real'],
     starts: { real: ['spawn_backroom_start'] },
-    spawnCheck: { real: ['spawn_from_main_street', 'spawn_backroom_epilogue'] },
+    spawnCheck: { real: ['spawn_from_main_street', 'spawn_backroom_epilogue', 'spawn_backroom_wren_arrive', 'spawn_backroom_seat_wren'] },
+    variants: [{ name: '第一章', flags: [] }, { name: '第二章', flags: ['flag_ch2_start'] }],
   },
 };

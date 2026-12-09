@@ -1,0 +1,530 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "npc_gus_albright": {
+      "name": "古斯",
+      "portrait": "portrait_gus"
+    },
+    "npc_harvey_pike": {
+      "name": "哈维·派克",
+      "portrait": "portrait_harvey_pike"
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_backroom_arrival": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "周六，深夜十一点半。后屋的灯没有关。门口的女孩还站着，雨衣的下摆往下滴水，在地板上积成一小摊。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "……呃，嗨？要不要先让她进来？她在滴水。我们的地板不是海绵。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "西奥。她手里拿的是以斯拉的相机。",
+          "emotion": "scared",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "……请进。先进来。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "谢谢您的配合。打扰了，非常抱歉。",
+          "emotion": "neutral",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "古斯端来一盘薯条，放在台球桌上，什么也没问。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "npc_gus_albright",
+          "text": "……桌子够大。",
+          "emotion": "neutral",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "请问，这是给我的吗？……谢谢您。我还没有吃过薯条。",
+          "emotion": "happy",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_wren",
+          "text": "这个，请还给他。是学校的相机。里面还剩三格没有冲洗。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_start"
+          ],
+          "give": [
+            "item_wren_camera_roll"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_wren_cannot_say": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "你说，他画给我们的那座桥，\"不是桥\"。是什么意思？",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "我可以说明。北岭的……那里有……",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "雷恩皱起眉，把手按在太阳穴上。她的话停在半句，像一盘卡住的磁带。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "……抱歉。这一部分我暂时说不了。有些词，说到一半，头会很痛。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "说不了？谁规定的？",
+          "emotion": "angry",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "……请不要生气。我可以带你们去看。\"看\"，不算\"说\"。",
+          "emotion": "worried",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_felix",
+          "text": "漏洞！很好。我喜欢漏洞。",
+          "emotion": "happy",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_theo",
+          "text": "好。……先听她的。清单：一，不逼她说。二，她带路。三，明天。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_wren_device": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "请把我当作设备使用。我可以让灯亮、让灯灭、让门禁失效。我会尽量高效。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "……你说什么？",
+          "emotion": "angry",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "按照说明书，设备不需要询问，也不需要……",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "人不是设备。",
+          "emotion": "angry",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "……请问，\"人\"的使用说明在哪里？",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "没人回答。台球桌上的灯轻轻晃了一下。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_felix",
+          "text": "第一条：喝这个。第二条：别问，喝。",
+          "emotion": "happy",
+          "give": [
+            "item_soda"
+          ],
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "……有气泡。它在我的嘴里说话。",
+          "emotion": "happy",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_felix",
+          "text": "它是汽水。汽水爱说话。",
+          "emotion": "happy",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_june",
+          "text": "……过来。把手放这儿。",
+          "emotion": "neutral",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "narrator",
+          "text": "琼用一只旧验电器和一根铜线，做了一个小小的指针。指针轻轻晃着，贴在雷恩的手背上。",
+          "next": "n12"
+        },
+        "n12": {
+          "speaker": "char_june",
+          "text": "指针往上走，就是你在头痛。走到头之前，告诉我。",
+          "emotion": "neutral",
+          "next": "n13"
+        },
+        "n13": {
+          "speaker": "char_wren",
+          "text": "……好的。谢谢您。……请问，我也可以告诉你，什么时候指针是错的吗？",
+          "emotion": "worried",
+          "next": "n14"
+        },
+        "n14": {
+          "speaker": "char_june",
+          "text": "……可以。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_electroscope_built"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_backroom_terms": {
+      "start": "terms_q",
+      "nodes": {
+        "terms_q": {
+          "speaker": "char_theo",
+          "text": "我们得有规矩。她不是设备，也不是证物。",
+          "emotion": "neutral",
+          "choices": [
+            {
+              "text": "\"你不是设备，你是玩家。\"",
+              "next": "terms_a"
+            },
+            {
+              "text": "\"用能力之前，先问你。你说行才用。\"",
+              "next": "terms_b"
+            }
+          ]
+        },
+        "terms_a": {
+          "speaker": "char_wren",
+          "text": "……玩家。请问，玩家要做什么？",
+          "emotion": "worried",
+          "next": "terms_a2"
+        },
+        "terms_a2": {
+          "speaker": "char_felix",
+          "text": "掷骰子，抢薯条，不许偷看主持人的笔记。",
+          "emotion": "happy",
+          "next": "terms_a3"
+        },
+        "terms_a3": {
+          "speaker": "char_june",
+          "text": "还有，用能力之前先问你。你说行，才用。",
+          "emotion": "neutral",
+          "next": "terms_end"
+        },
+        "terms_b": {
+          "speaker": "char_wren",
+          "text": "……先问我。请问，我可以回答\"不行\"吗？",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_terms_june"
+          ],
+          "next": "terms_b2"
+        },
+        "terms_b2": {
+          "speaker": "char_june",
+          "text": "当然可以。",
+          "emotion": "neutral",
+          "next": "terms_b3"
+        },
+        "terms_b3": {
+          "speaker": "char_wren",
+          "text": "好的。我会……练习。",
+          "emotion": "worried",
+          "next": "terms_end"
+        },
+        "terms_end": {
+          "speaker": "char_theo",
+          "text": "那就这么定。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_wren_terms"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_car": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "窗外，一辆白色的轿车慢慢开过，没有开灯。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "……请不要出声。",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "雷恩钻到了台球桌下面，手指攥着雨衣的下摆。头顶的吊灯闪了两下，灭了，又亮起来。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "我不会用。我不会用。我不会用。",
+          "emotion": "scared",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_gus_albright",
+          "text": "……走了。",
+          "emotion": "neutral",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "抱歉……刚才，我差点。……对不起，灯。",
+          "emotion": "worried",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_june",
+          "text": "它自己闪的。",
+          "emotion": "neutral",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "不是。是我。我每次用，那边的仪器会跳一下。他们会知道。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_gus_chair": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "古斯一声不吭，从墙边拉出一把椅子，放在台球桌旁。空着。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "后屋不安全。那辆车每晚过一趟。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "我睡不着。……只有红色的灯底下，才睡得着。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "红灯……哈维先生的暗房。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_gus_albright",
+          "text": "派克那老头，口风紧。",
+          "emotion": "neutral",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "请问，这把椅子是给谁的？",
+          "emotion": "neutral",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "npc_gus_albright",
+          "text": "……桌子少一个人。",
+          "emotion": "neutral",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "narrator",
+          "text": "她没有坐。只是看了它很久。",
+          "set_flags": [
+            "flag_ch2_chair_placed"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_wren_lamp_teach": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "请问，那盏灯……我可以试一下吗？",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "后屋角落里的旧落地灯，灯泡早就烧了，插头却一直插着。雷恩抬起手。灯，亮了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……好了。",
+          "emotion": "happy",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "system",
+          "text": "【干扰】按 R 进入瞄准，对准目标再按一次。小型目标头痛 +20，大型 +35。按住 X 可以窥视另一层，窥视时头痛持续升高。在安全的地方按住互动键可以休息。",
+          "set_flags": [
+            "flag_ch2_wren_switched"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_darkroom_arrive": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "派克照相馆的后门开了一条缝。哈维披着一件旧大衣，眯着眼睛，看了看门外的人，又看了看雷恩。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "……红灯。这间屋子，上一次有人在红灯底下睡着，是个叫丹尼尔的小子。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_harvey_pike",
+          "text": "底片怕光，红灯不怕。想睡就睡，我不问。",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "谢谢您。……请问，我可以睡在这里吗？",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_harvey_pike",
+          "text": "冰箱里有汽水。别告诉别人。",
+          "emotion": "neutral",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "system",
+          "text": "【休息】在安全的地方按住互动键，雷恩的头痛会慢慢下降。",
+          "set_flags": [
+            "flag_ch2_darkroom_rest_taught"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_wren_soda_sign": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "请问……明天，你们可以先去看汽水招牌吗？",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "汽水招牌？",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "那是我出来的地方。它一直在闪。……再坏下去，就没有人进得去了。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "招牌。红灯。门。……好，我记下了。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "清单：一，汽水招牌。二，警长。三，别让任何人看见她。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_wren_joined"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

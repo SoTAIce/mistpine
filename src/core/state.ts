@@ -1,6 +1,7 @@
 // 全局游戏状态（flag、变量、背包、线索、目标、地图解锁、世界对象差量）。纯逻辑，不依赖 Phaser。
 import type { ClueDef, Effect, ItemDef, ObjectiveDef } from '../types/data';
 import { Emitter } from './emitter';
+import { ch2Init, ensureClue, ensureItem } from '../game/ch2/init';
 
 export type StateEvents = {
   flag: { id: string; value: boolean };
@@ -35,6 +36,8 @@ export interface StateDefs {
   items: Record<string, ItemDef>;
   clues: Record<string, ClueDef>;
   objectives: Record<string, ObjectiveDef>;
+  /** 第二章 ensure_clue 的保底文字（ch2_ensure.json）：补发的线索卡显示这里的 detail */
+  ensure?: Record<string, { when?: string; detail: string }>;
 }
 
 /** 需要场景配合的 effect 交给宿主（GameScene）处理。 */
@@ -46,6 +49,13 @@ export interface EffectHost {
   scriptedChase?(monsters: string[], checkpoint?: string): void;
   checkpointEffect?(id: string): void;
   sayEffect?(text: string, speaker?: string): void;
+  // 第二章
+  setStrain?(char: string, value: number, mode: 'set' | 'add' | 'at_least' | 'at_most'): void;
+  forceActive?(char: string): void;
+  forceRoster?(dark: string[] | undefined, stay: string[] | undefined): void;
+  relocateMember?(char: string, map: string, spawn?: string): void;
+  setMember?(char: string, patch: { switchable?: boolean; map?: string | null; grey_text?: string | null }): void;
+  rosterChanged?(): void;
 }
 
 export const emptyStateData = (): StateData => ({
@@ -130,6 +140,7 @@ export class GameState {
     if (!c) return { title: id, summary: '', detail: '' };
     let detail = c.detail ?? '';
     let summary = c.summary;
+    if (this.getVar(`ensured_${id}`) && this.defs.ensure?.[id]) return { title: c.title, summary, detail: this.defs.ensure[id].detail };
     for (const [flag, v] of Object.entries(c.variants ?? {})) {
       if (this.hasFlag(flag)) { detail = v.detail ?? detail; summary = v.summary ?? summary; break; }
     }
@@ -202,6 +213,15 @@ export class GameState {
       case 'scripted_chase': this.host.scriptedChase?.(e.monsters, e.checkpoint); break;
       case 'checkpoint': this.host.checkpointEffect?.(e.id); break;
       case 'say': this.host.sayEffect?.(e.text, e.speaker); break;
+      case 'set_strain': this.host.setStrain?.(e.char ?? 'char_wren', e.value, e.mode ?? 'set'); break;
+      case 'ensure_item': ensureItem(this, e.item, e.count ?? 1); break;
+      case 'ensure_clue': ensureClue(this, e.clue, e.variant); break;
+      case 'force_active': this.host.forceActive?.(e.char); break;
+      case 'force_roster': this.host.forceRoster?.(e.dark, e.stay); break;
+      case 'ch2_init': ch2Init(this, e.fresh ?? false, (id) => !!this.defs.items[id]); this.host.rosterChanged?.(); break;
+      case 'relocate_member': this.host.relocateMember?.(e.char, e.map, e.spawn); break;
+      case 'set_member': this.host.setMember?.(e.char, { switchable: e.switchable, map: e.map, grey_text: e.grey_text }); break;
+      case 'join_roster': if (!this.d.roster.includes(e.char)) { this.d.roster = [...this.d.roster, e.char]; this.host.rosterChanged?.(); } break;
       default: console.warn('[state] 未知 effect', e);
     }
   }

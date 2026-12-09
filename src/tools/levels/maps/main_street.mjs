@@ -57,7 +57,17 @@ real.put(44, 14, gid(MS, 'mailbox'), true);
 real.rect(0, 19, 63, 19, 'Y');
 real.rect(30, 15, 33, 18, ';');
 
+// ───── 第二章地形（设计 docs/levels/ch2_levels.md §5.1；第一章里靠 blocker 封住，行为不变）─────
+shop(60, 63, 'S', 62);                 // 图书馆立面（原来是四棵树）；门格 (62,4)(62,5)；招牌 sign_library 待美术（missing_tiles）
+real.set(3, 16, '.').unput(3, 15);     // 河湾路：把 (3,16) 的松树挪走
+real.rect(4, 14, 5, 19, ':');          // 河湾路土路 x4–5，南缘 (4–5,19) 开口（需要新瓦片 dirt_path，现用 dirt_a 占位）
+real.rect(32, 2, 32, 5, ':');          // 汽水后巷：1 格宽、4 格深的死胡同，北端 (32,2) 是配电箱
+
 const dark = real.clone();
+// 暗面西南角：门框走廊只留 (4,17)(4,18) 一格宽，(3,·)(5,·) 实心
+for (const [x, y] of [[3, 17], [3, 18], [5, 17], [5, 18]]) dark.set(x, y, 'y');
+dark.set(16, 15, '.').unput(16, 14);   // 公园巡逻线 y15 上原来有一棵松树（16,15）：暗面里不存在
+dark.rect(19, 6, 21, 7, 'M');          // 感光苔 moss_main_dark_a：x19–21,y6–7，手电照开（绕马路 y8–11 也行）
 dark.put(27, 7, chalkGid('sym_arrow_down')); // 汽水招牌下地面上的"向下箭头"（photo_soda_sign 冲洗后看到）
 
 const objects = [
@@ -70,20 +80,71 @@ const objects = [
   { type: 'spawn', spawn_id: 'spawn_from_forest', x: 58, y: 7 },
   { type: 'spawn', spawn_id: 'spawn_main_street_van', x: 51, y: 9, note: '第 2.1 段白色货车停的位置（演出，开走）' },
   // NPC / 检定
-  { type: 'npc', id: 'npc_sheriff_caldwell', npc: 'npc_sheriff_caldwell', dialogue: 'dlg_ch1_sheriff_check', body: 'adult', x: 49, y: 6 },
-  { type: 'inspect', id: 'obj_sheriff_folder', tier: 'key', mark_bonus: true, text: '警长一直攥着一个牛皮纸文件夹。', x: 50, y: 6, note: 'check_sheriff 的 mark_target' },
+  { type: 'npc', id: 'npc_sheriff_caldwell', npc: 'npc_sheriff_caldwell', dialogue: 'dlg_ch1_sheriff_check', body: 'adult', skip_if_flag: 'flag_ch1_complete', x: 49, y: 6 },
+  { type: 'inspect', id: 'obj_sheriff_folder', tier: 'key', mark_bonus: true, skip_if_flag: 'flag_ch1_complete', text: '警长一直攥着一个牛皮纸文件夹。', x: 50, y: 6, note: 'check_sheriff 的 mark_target' },
   // 汽水招牌：不稳定红光点（只能窥视 / 拍照）
-  { type: 'gate', id: 'gate_main_street_soda', state: 'unstable', x: 27, y: 6 },
-  { type: 'photo_spot', id: 'photo_spot_soda_sign', photo_id: 'photo_soda_sign', requires_flag: 'flag_has_camera', highlight_flag: 'flag_knows_soda_spot', x: 27, y: 7 },
+  { type: 'gate', id: 'gate_main_street_soda', state: 'unstable', open_when_flag: 'flag_ch2_gate_soda_open', x: 27, y: 6, note: '第二章：unstable → open，由 flag_ch2_gate_soda_open 驱动（三步修复见 device_soda_*）' },
+  { type: 'photo_spot', id: 'photo_spot_soda_sign', photo_id: 'photo_soda_sign', skip_if_flag: 'flag_ch1_complete', requires_flag: 'flag_has_camera', highlight_flag: 'flag_knows_soda_spot', x: 27, y: 7 },
   { type: 'photo_secret', id: 'photo_secret_main_window', photo_id: 'photo_secret_window_reflection', requires_flag: 'flag_has_camera', x: 46, y: 6, note: 'D4 橱窗倒影里的人影；人行道上，离主线出口都远' },
-  { type: 'echo_spot', id: 'echo_main_street_soda', layer: 'real', sync: 'layer_only', requires_tune: true, radio: 'radio_ezra_echo_soda', once: true, set_flags: ['flag_knows_soda_spot'], x: 27, y: 8,
+  { type: 'echo_spot', id: 'echo_main_street_soda', skip_if_flag: 'flag_ch1_complete', layer: 'real', sync: 'layer_only', requires_tune: true, radio: 'radio_ezra_echo_soda', once: true, set_flags: ['flag_knows_soda_spot'], x: 27, y: 8,
     note: 'P3 路线 B：琼调频标亮后走近触发。马路上，不挡路' },
-  { type: 'inspect', id: 'inspect_main_street_soda_sign', tier: 'optional', text: '红色霓虹的"汽水"招牌，一半的灯管坏了，一闪一闪。', x: 28, y: 5 },
-  { type: 'inspect', id: 'inspect_main_street_phone_booth', tier: 'play', game: 'phone', text: '公用电话亭。听筒里只有沙沙声。……沙沙声底下，好像有人在很远的地方慢慢数数。', x: 13, y: 5 },
+  { type: 'inspect', id: 'inspect_main_street_soda_sign', tier: 'optional', skip_if_flag: 'flag_ch2_start', text: '红色霓虹的"汽水"招牌，一半的灯管坏了，一闪一闪。', text_ch2_fixed: '现在亮得很稳。', x: 28, y: 5 },
+  { type: 'inspect', id: 'inspect_main_street_phone_booth', tier: 'play', tier_if: 'obj_ch2_bridge_lead,obj_ch2_call_dad', game: 'phone', text: '公用电话亭。听筒里只有沙沙声。……沙沙声底下，好像有人在很远的地方慢慢数数。', x: 13, y: 5 },
   { type: 'inspect', id: 'inspect_main_street_police', tier: 'optional', text: '雾松镇警局。门口的告示板上，寻狗启事比通缉令还多。', x: 46, y: 5 },
 ];
 
+// ───── 第二章对象（所有新对象带 requires_flag: flag_ch2_start / flag_ch1_*；ID 见 ch2_levels.md §5.1.4）─────
+const C2 = { requires_flag: 'flag_ch2_start' };
+objects.push(
+  { type: 'spawn', spawn_id: 'spawn_from_police', x: 48, y: 7 },
+  { type: 'spawn', spawn_id: 'spawn_from_library', x: 62, y: 7 },
+  { type: 'spawn', spawn_id: 'spawn_from_river', x: 4, y: 18, note: '河湾路出来；现实层要在货车撤走后才站得到（暗面里是 door_frame_dark 的位置）' },
+  { type: 'spawn', spawn_id: 'spawn_main_street_sheriff_b', layer: 'real', x: 19, y: 7, note: 'B 线：警长从警局方向（东）进画面，走到 (11,7) 停下拦人，路线 path_main_sheriff_b' },
+  { type: 'spawn', spawn_id: 'spawn_main_dark_pushdemo', layer: 'dark', x: 10, y: 18, note: '推开教学：afterimage_main_dark_pushdemo 的出生位置' },
+  // 汽水招牌三步（顺序固定：箱 → 变压器 → 干扰）
+  { type: 'door_pry', id: 'door_pry_soda_box', layer: 'real', sync: 'layer_only', variant: 'bars', pry_s: 2, noise_radius: 64, open: false, tier: 'key', ...C2, x: 32, y: 2,
+    on_pry: [{ type: 'set_flag', flag: 'flag_soda_box_open' }], text: '配电箱，被人用铁条焊死了。', note: '站 (32,3)。玛琳 door_pry 2 s（目标 obj_ch2_fix_sign 第 1 步）' },
+  { type: 'device', id: 'device_soda_transformer', device_type: 'transformer', layer: 'real', state: 'burnt', repair_requires_item: 'item_transformer', repair_s: 3, tier: 'key', requires_flag: 'flag_soda_box_open', x: 32, y: 2,
+    note: '站 (32,3)。琼修理 3 s（标记 1.5 s），消耗 1 个 item_transformer（对白给，保底 ensure_item）。箱开后才显示' },
+  { type: 'device', id: 'device_soda_neon', device_type: 'neon_sign', layer: 'real', state: 'half_dead', mark_bonus: true, tier: 'key', ...C2,
+    emp: { class: 'large', effect: 'power_on', to_state: 'lit', requires_flags_all: ['flag_soda_box_open', 'flag_soda_transformer_fitted'], consent: 'dlg_ch2_wren_consent_soda', consent_decline: true, ignore_lock: false, invalid_bark: '没有电，点不亮' },
+    on_success: [{ type: 'set_flag', flag: 'flag_ch2_gate_soda_open' }], x: 28, y: 5, text: '红色霓虹的"汽水"招牌，氖管一半是死的。',
+    note: '取代第一章 inspect_main_street_soda_sign 的位置；雷恩站 (27,8)（离 gate 32 px，80 px 射程内）；前两步没做完不画圈' },
+  // 暗面：河湾路门框 / 木板 / 电话亭来电 / 汽水
+  { type: 'door_frame_dark', id: 'door_frame_dark_a', layer: 'dark', sync: 'layer_only', ...C2, x: 4, y: 17, note: '"显影不完全"的门框，只留 1 格宽；现实里这格是路障栏' },
+  { type: 'door_frame_dark', id: 'door_frame_dark_b', layer: 'dark', sync: 'layer_only', ...C2, x: 4, y: 18 },
+  { type: 'door_pry', id: 'door_pry_main_dark_boards', layer: 'dark', sync: 'layer_only', variant: 'board', pry_s: 2, noise_radius: 64, open: false, tier: 'key', ...C2,
+    on_pry: [{ type: 'set_flag', flag: 'flag_ch2_dark_boards_pried' }], text: '一摞钉死的木板，堵住了出口缝隙。', x: 4, y: 19,
+    note: '只在暗面。撬开后导演生成 afterimage_main_dark_pushdemo，强制玛琳教学推开，推开后设 flag_ch2_dark_shove_done' },
+  { type: 'inspect', id: 'inspect_main_street_dark_booth', tier: 'key', layer: 'dark', sync: 'layer_only', phone_incoming: 'incoming_dark_booth', requires_flag: 'flag_ch2_dark_shove_done', text: '电话亭。听筒是湿的。', x: 13, y: 5,
+    note: '站 (13,6)。机制 §4.2：flag_ch2_dark_shove_done 后、暗面且 ≤ 8 格时响铃（20 s，最多 3 次，每 2 s 一圈 64 px）。公园巡逻线离电话亭 10 格，铃声不会引到叠影' },
+  { type: 'pickup', id: 'pickup_main_dark_soda', layer: 'dark', item: 'item_soda', count: 1, ...C2, x: 16, y: 6, note: '暗面散落汽水之一（另一瓶在河湾桥西岸 (2,6)）' },
+  { type: 'monster', id: 'afterimage_main_dark_park', monster: 'monster_afterimage', patrol_path: 'path_main_dark_park', start_state: 'PATROL', ...C2, x: 9, y: 15, note: '公园巡逻线 (9,15)↔(21,15)，单程 12 格 6 s，两端各停 2 s；离门框 87 px，不进玩家路线' },
+  { type: 'monster', id: 'afterimage_main_dark_pushdemo', monster: 'monster_afterimage', patrol_path: 'path_main_ref_pushdemo', start_state: 'CHASE', requires_flag: 'flag_ch2_dark_pushdemo', x: 10, y: 18, note: '剧本叠影：撬开木板后由导演 spawnMapMonster（置 flag_ch2_dark_pushdemo），CHASE 冲向队伍，强制教学推开' },
+  // 货车封路（现实，flag_dark_main_street_done 之前封死）
+  { type: 'prop', id: 'blocker_main_van_a', layer: 'real', sync: 'layer_only', span: '2,16,3,18', requires_flag: 'flag_ch2_start', skip_if_flag: 'flag_dark_main_street_done', x: 3, y: 17, note: '白色货车 A（2–3,16–18）；碰撞见 triggers 里 col_main_van_a' },
+  { type: 'prop', id: 'blocker_main_van_b', layer: 'real', sync: 'layer_only', span: '6,16,7,18', requires_flag: 'flag_ch2_start', skip_if_flag: 'flag_dark_main_street_done', x: 7, y: 17, note: '白色货车 B（6–7,16–18）' },
+  // B 线：警长拦人；A 线：警局 / 图书馆 / 河湾路出口见 triggers
+);
+const paths = [
+  { id: 'path_main_dark_park', pts: [[9, 15], [21, 15]], note: '第 4 段暗面公园巡逻线（和 afterimage_main_dark_park 对应）' },
+  { id: 'path_main_sheriff_b', loop: false, pts: [[19, 7], [11, 7]], note: 'B 线警长走位：从东边进画面走到拦人点（剧本，3 秒内走完）' },
+  { id: 'path_main_ref_pushdemo', loop: false, pts: [[10, 18], [6, 16], [5, 16]], note: '参考：推开教学叠影的冲刺路线（剧本）' },
+];
 const triggers = [
+  { type: 'exit', id: 'exit_main_street_to_police', to_map: 'map_police_station', to_spawn: 'spawn_from_main_street', requires_flag: 'flag_ch1_trust_adults', x: 48, y: 5, w: 1, h: 1, note: 'A 线进警局；B 线整章锁（门上文本"警长说周一之前不知道你们在哪"）' },
+  { type: 'exit', id: 'exit_main_street_to_library', to_map: 'map_library', to_spawn: 'spawn_from_main_street', ...C2, x: 62, y: 5, w: 1, h: 1 },
+  { type: 'exit', id: 'exit_main_street_to_river', to_map: 'map_river_bridge', to_spawn: 'spawn_from_main_street', ...C2, x: 4, y: 19, w: 2, h: 1, note: '现实层货车撤走后通；暗面是第 4 段的出口（木板撬开后）' },
+  { type: 'blocker', id: 'col_main_van_a', layer: 'real', requires_flag: 'flag_ch2_start', skip_if_flag: 'flag_dark_main_street_done', x: 2, y: 16, w: 2, h: 3, note: '货车 A 碰撞（hide_if_flag flag_dark_main_street_done：货车撤走）' },
+  { type: 'blocker', id: 'col_main_van_b', layer: 'real', requires_flag: 'flag_ch2_start', skip_if_flag: 'flag_dark_main_street_done', x: 6, y: 16, w: 2, h: 3, note: '货车 B 碰撞' },
+  { type: 'blocker', id: 'col_main_barrier', layer: 'real', requires_flag: 'flag_ch2_start', skip_if_flag: 'flag_dark_main_street_done', x: 4, y: 17, w: 2, h: 2, note: '两辆货车中间的路障栏（现实）' },
+  { type: 'blocker', id: 'col_main_river_closed', layer: 'real', skip_if_flag: 'flag_ch2_start', x: 4, y: 19, w: 2, h: 1, note: '第一章里河湾路出口缝隙是封死的（第二章开始后才开）' },
+  { type: 'blocker', id: 'col_main_alley_closed', layer: 'both', skip_if_flag: 'flag_ch2_start', x: 32, y: 2, w: 1, h: 4, note: '第一章里汽水后巷是封死的（原来是一棵树）' },
+  { type: 'trigger', id: 'trg_street_sheriff_stop', layer: 'real', requires_flag: 'flag_ch1_keep_secret', skip_if_flag: 'flag_ch2_sheriff_cold', x: 8, y: 6, w: 2, h: 2, note: 'B 线第 2 段：玩家第一次从街机厅门口 (6,5) 上主街、往警局方向（东）走约 3 格 (x8–9,y6–7) 触发；警长从 spawn_main_street_sheriff_b (19,7) 沿 path_main_sheriff_b 走到 (11,7) 拦人。条件：flag_ch1_keep_secret（requires）+ 没设过 flag_ch2_sheriff_cold（skip，拦截结局设它）；导演还需判断 flag_ch2_start（第一章没有 ch2 flag 时不要响应）' },
+  { type: 'trigger', id: 'trg_main_dark_frame', layer: 'dark', ...C2, x: 3, y: 16, w: 3, h: 3, note: '暗面门框 door_frame_dark_a/b (4,17)(4,18) 附近，播 dlg_ch2_dark_frame（一次）' },
+  { type: 'checkpoint', cp_id: 'cp_main_street_dark', id: 'cp_main_street_dark', layer: 'dark', ...C2, x: 24, y: 6, w: 7, h: 2 },
+  { type: 'trigger', id: 'trg_main_dark_peek_teach', layer: 'dark', ...C2, x: 26, y: 10, w: 3, h: 3, note: '雷恩窥视教学站点：从这里窥视能看到公园方向 (9–21,15) 的叠影巡逻线（V，无需红光点）' },
+  { type: 'trigger', id: 'trg_main_dark_booth', layer: 'dark', ...C2, x: 10, y: 5, w: 7, h: 4, note: '暗面电话亭来电触发区（响铃判定按机制 §4.2：≤ 8 格）' },
   { type: 'exit', id: 'exit_main_street_to_backroom', to_map: 'map_backroom', to_spawn: 'spawn_from_main_street', x: 6, y: 5, w: 1, h: 1, note: '街机厅正门：直接进后屋（大堂不做成场景）' },
   { type: 'exit', id: 'exit_main_street_to_photo_shop', to_map: 'map_photo_shop', to_spawn: 'spawn_from_main_street', x: 18, y: 5, w: 1, h: 1 },
   { type: 'exit', id: 'exit_main_street_to_hardware', to_map: 'map_hardware_store', to_spawn: 'spawn_from_main_street', x: 37, y: 5, w: 1, h: 1 },
@@ -97,11 +158,19 @@ const triggers = [
 
 export default {
   id: 'map_main_street', w: W, h: H,
-  props: { outdoor: true, time_of_day: 'morning', display_name: '主街', music_real: 'bgm_main_street', music_dark: 'bgm_dark_street' },
-  real, dark, objects, paths: [], triggers,
+  props: { outdoor: true, time_of_day: 'morning', time_of_day_ch2: 'noon', time_of_day_ch2_seg4: 'afternoon', display_name: '主街', music_real: 'bgm_main_street', music_dark: 'bgm_dark_street' },
+  real, dark, objects, paths, triggers,
   check: {
     played: ['real'],
     starts: { real: ['spawn_from_backroom'] },
     spawnCheck: { real: ['spawn_from_photo_shop', 'spawn_from_hardware', 'spawn_from_gray_house', 'spawn_from_school', 'spawn_from_forest'] },
+    variants: [
+      { name: '第一章', flags: [] },
+      // 第二章货车在：河湾路现实层封死，暗面从汽水招牌红光点开始可走到出口
+      { name: '第二章·货车在', flags: ['flag_ch2_start', 'flag_ch1_trust_adults', 'flag_ch1_keep_secret', 'flag_soda_box_open'], played: ['real', 'dark'],
+        exitLayers: { exit_main_street_to_river: ['dark'] }, spawnCheck: { real: ['spawn_from_photo_shop', 'spawn_from_hardware', 'spawn_from_police', 'spawn_from_library', 'spawn_main_street_sheriff_b'], dark: ['spawn_from_river', 'spawn_main_dark_pushdemo'] } },
+      { name: '第二章·货车撤走', flags: ['flag_ch2_start', 'flag_dark_main_street_done', 'flag_ch1_trust_adults', 'flag_ch1_keep_secret', 'flag_soda_box_open'], played: ['real'],
+        spawnCheck: { real: ['spawn_from_river', 'spawn_from_police', 'spawn_from_library'] } },
+    ],
   },
 };

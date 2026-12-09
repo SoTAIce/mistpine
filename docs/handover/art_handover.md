@@ -283,3 +283,89 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 - **做法**：`art/portraits/scripts/gen_p.py`（img-gen，参考图 = 新精灵正面帧 + 风格 C1，提示词英文写具体长相 / 衣服，多表情同一张图出 2×2 / 1×2 排版）、`process_p.py`（严格品红距离抠图 → 连通域切帧 → 统一缩放 → 拼表 → 改 manifest）。原图 `art/portraits/work/*_raw.png`，参考帧 `work/ref/`。
 - **出图次数 13**（每人 1 次，全部一次通过；孩子的多表情在同一张图里）。长相 / 发型 / 衣服与精灵一致：西奥红帽浅蓝夹克、琼双辫圆眼镜橙毛衣背带裤带对讲机、菲利克斯黑色乱发牛仔夹克、以斯拉卷发灰开衫红相机带、雨衣女孩灰发黄雨衣帽、等等。
 - ⚠ **没做**：用程序分支生产构建在对白框里截图核对（本分支没有程序分支的代码，只用 `.dlg .portrait` 的 CSS 规则在静态合成图里核对了 128 px 和 64 px 的显示效果 `art/portraits/work/check.png`）。**请程序分支合并后在对白框里目视一遍**，尤其头像框 `background-size: cover` 与 `frames*100% 100%` 对 128 方帧的显示。
+
+## 2026-12-09 PST 第二章美术需求整理 + P0 概念图（分支 `claude/art-ch2-985c06`）
+**做了什么**
+1. 出图清单：`docs/art/ch2_asset_list.md`，按 P0/P1/P2，每条含 ID、尺寸帧数、英文出图描述、用途段落。覆盖：雷恩 / 玛琳新动作与表情、桥叠影和追踪叠影、汽水招牌 / `gate_river_signal` / 断口 / 晾挂底片等状态图、特写与插图（无可读文字）、警局 / 河湾桥（现实 + 暗面）/ 图书馆背景、可选符号。
+2. 概念图 5 张，`art/ch2/concepts/`（用 `img-gen` 图生图，参考第一章已有素材；仅供确认画风，没入 `public/assets`、没改 manifest）：
+   - `c2_wren_states_concept.png`：雷恩 站立 / 头痛雪花 / 透支蹲下 / 静电竖发；
+   - `c2_marlene_actions_concept.png`：玛琳 站立 / 撬棍 / 撬棍收尾 / 推开；
+   - `c2_river_bridge_dark_concept.png`：暗面河湾桥（河 = 流动的底片，桥墩挂底片，信号灯暗红）+ "桥"叠影躺在断口上；
+   - `c2_bridge_mass_detail_concept.png`：断口"桥"叠影的特写版，几十个半透明叠体、面目模糊、无张嘴；
+   - `c2_police_station_concept.png`：警局内部（柜台、调度台、证物室铁门）。
+3. 生成命令 `art/ch2/work/gen_p0.sh`，不含任何端点和 key。
+
+**核对到的现状（对清单有影响）**
+- `spr_wren_c`（96×144）和 `spr_marlene_c`（96×176）已有四向站立 + 走路，"可操作四向"不用重画，第二章只新增动作帧和表情；头像也已是新画风。
+- 雷恩 `_ride` 已有；暗面版沿用 ×0.78 规则。
+
+**概念图要点 / 自查**
+- 风格和第一章一致（3/4 俯视、深色描边、中等细节）。雷恩没有光头 / 粉裙 / 流鼻血，静电是头发 + 蓝白火花；桥叠影没有张嘴、触手、血腥；追踪叠影按"矮的、无脸灰影"写进了清单，尚未出图。
+- 已知问题：① 桥叠影特写里有几张脸眼窝偏黑，略像骷髅，正式出图时提示词加 "soft smudged eyes, no dark sockets"；② 暗面桥图里过桥的小人是参考叠影的"发光头"造型，应换成更矮更糊的无脸灰影；③ 玛琳撬棍动作图撬棍末端有裁切；④ 警局图是整图概念，不是瓦片，尺寸要等关卡定。
+- 桥叠影特写的提示词：`... enormous heap lying across the broken gap ... dozens of overlapping translucent pale human bodies ... smooth blurred oval face with faint dark smudges for eyes and no mouth ... No gore, no open mouths, no tentacles, no text.`（完整句见本次命令历史，以清单 §2 `monster_bridge_mass` 英文描述为准）。
+
+**待主会话裁决**（每条附推荐）
+1. **雷恩 / 玛琳"可操作四向"是否直接复用 `spr_*_c`？** 推荐：复用，只补动作帧（省约 40 张帧图）。
+2. **新动作帧格式**：推荐每个动作一张独立 spritesheet（`spr_wren_c_headache` 等，同第一章骑车帧做法），程序在对应状态 `play` 即可，不改主表。
+3. **追踪叠影尺寸**：推荐 24×36（比孩子略矮，和 32×48 的巡逻叠影明显区分）；不出暗面版（只在窥视里出现）。
+4. **"桥"叠影做成地图状态图还是背景一部分？** 推荐状态图（768×256，3 帧）盖在断口上，因为它要转头 / 对焦；背景里断口留空。断口宽度待关卡会话。
+5. **河湾桥 / 警局 / 图书馆是整图背景还是瓦片？** 推荐沿用第一章做法：整图背景（64 px/格）+ 状态图，不另做瓦片图集，除非关卡会话明确要瓦片（届时在《关卡 → 美术》需求里列，冲突以关卡为准）。
+6. **新符号 `sym_people` / `sym_bridge_whole`** 要不要做？推荐：做，P2，成本极低，且能给线索板加分。
+7. **主街傍晚 / 夜景背景变体**（大纲 §8.3 可选）：推荐不做，用程序给背景加色调滤镜表示时间。
+8. **信号灯三状态（`broken / flicker / lit`）是否在暗面也要？** 推荐：现实、暗面各一套，`flicker` 只出暗面（只在暗面里点亮过程中出现）。
+9. 关卡会话如果提出具体瓦片需求，与本清单 §5 冲突时以谁为准——推荐以关卡为准，美术按需求出，清单随之更新。
+
+## 2026-12-09 PST 第二章清单按裁决更新（只改文档，没出正式图）
+**已裁决（2026-12-09，用户：全部照推荐）**：上一节美术 9 条待裁决全部采纳；机制、关卡的待裁决同样照推荐。清单 `docs/art/ch2_asset_list.md` 已据此更新：
+- 尺寸改按关卡分支 `claude/level-ch2-9c0b8d` 的 `docs/levels/ch2_levels.md`：警局 28×16、河湾桥 64×26、图书馆 20×12、暗房 12×8（冲突时听关卡）。
+- **新增**：`map_photo_darkroom_real`（红安全灯、放大机）、`st_phone_booth_dark_ringing`（1–2 帧；第一章已有 `_ring_a_dark/_ring_b_dark`，先核对能否复用）、`st_main_street_roadblock_present/_gone`（货车在场 / 离开）、`st_sign_library`、`st_noise_river_rail_bell_idle/_ring`（现实暗面共用，各一套 `_dark`）。
+- **不画**警局、图书馆、暗房的暗面背景，标 `dark_unplayable`，程序加滤镜。
+- **信号灯**：数据 `broken → open → spent`；画 broken / flicker（只暗面）/ lit，`spent` 复用 broken。
+- **正式出图三处修正已写进英文描述**：桥叠影眼睛柔和抹开、无黑眼窝；过桥小人换成更矮更糊的无脸灰影；玛琳撬棍整根留在画内、不裁切。
+下一步：用户确认后按 P0 顺序出正式图（桥叠影、雷恩 / 玛琳新动作帧、追踪叠影、信号灯和断口状态图、三张新地图背景）。
+
+## 2026-12-09 PST 第二章正式出图（分支 `claude/art-ch2-prod-89552c`，基于 `claude/ch2-design` 559d2eb）
+出图只用全局 `img-gen`（图生图），脚本在 `art/ch2/scripts/`（`ig.sh` 包装 img-gen；`stitch_bridge.py` / `patch_seam.py` 拼桥图；`export_chars.py` / `export_ch2b.py` 抠品红、切帧、导出、写 manifest；`mf.py` 是 manifest 追加工具）。中间图在 `art/ch2/work/`（png 已 gitignore；提示词 txt 入库）。manifest 新增 56 条，`assets_load` 测试通过。
+> ⚠ 提交 `b5cee5c` 误把 `art/ch2/work/*.png` 中间图提交了（约 100 MB），下一提交已移除并加忽略；历史里还在。合并前建议 squash 或重写该分支历史（我没有 force-push 权限）。
+
+**P0 已完成**
+| 项 | 文件 / key | 说明 |
+|---|---|---|
+| 河湾桥背景两层 | `bg_map_river_bridge_real/dark`，4096×1664 | 左右两半图生图拼接 + 接缝统一图生图。**背景里没有信号灯和铁路铃**（状态图负责）。暗面断口实际在 x≈28.8–34.4（关卡 28–33，偏东约 0.8 格），断口留空给 mass 盖。东岸 / 隧道口在现实层有画 |
+| `monster_bridge_mass` | 3 帧 448×384，display 112×96，origin 中心 | 0/1 起伏（`idle`），2 转向（`turn`）。**尺寸偏离清单**：清单 768×256（12×4），关卡文档碰撞 x28–33,y9–15（6×7）→ 按关卡做成 ≈7×6。中心放格 (31.6,12.5)。眼睛是柔和浅灰斑，第 3 帧个别脸偏深，无骷髅/张嘴/触手 |
+| 雷恩动作帧 | `spr_wren_c_headache`(4) / `_overload`(6：`overload_in` 0–2 + `overload_loop` 3–5) / `_static_hair`(4) | 96×144，display 24×36，底边对齐；另出 `_dark` 版（×0.78，带 `dark_of`） |
+| 玛琳动作帧 | `spr_marlene_c_pry`(6，朝右，左行 flipX) / `_shove`(5：0–3 朝右 + 4 朝下) | 96×176，display 24×44；整根撬棍在帧内；同样有 `_dark` |
+| 追踪叠影 | `spr_afterimage_follower`，96×144×20（5×4），display 24×36 | 无脸矮灰影，动画 idle/walk + 与 `spr_afterimage_c` 同名的 wander/chase/listen；不出 `_dark` |
+| 过桥小叠影 | `spr_afterimage_small`，同格式 | 更矮、模糊、无脸，半透明，仅暗面 |
+| 信号灯 | `st_gate_river_signal_broken/_lit`（现实）、`_broken_dark/_lit_dark`、`_flicker_dark`（2 帧） | 64×192，display 16×48，origin 底边中点放在格 (12,9) 下沿。`spent` 复用 broken。红光晕只在帧内，更大的光由程序叠 |
+| 警局 / 图书馆 / 暗房 | `bg_map_police_station_real`(1792×1024) / `bg_map_library_real`(1280×768) / `bg_map_photo_darkroom_real`(768×512) | 只画现实层（`dark_unplayable`，没有 `_dark`）。以关卡 ASCII 布局色块图图生图，裁掉外圈后缩放；物件位置大致对应，出口门在底边中央被裁掉一部分（出口触发区不受影响） |
+| 主街西南角 | `bg_map_main_street_real/dark` 局部改动 + `st_main_street_roadblock_present/_gone` | x4–5,y14–19 加土路并在南缘树墙开口，(3,16) 松树移除（两层）。状态图 480×192（比关卡 384×192 宽，因为两辆车实际占 x1.9–8.7 格），左上角锚点 (1.5,16)，origin [0,0] |
+| 汽水招牌 | `st_gate_main_street_soda_open` / `_open_dark` | 256×192 不透明方块，左上角锚点 = 世界像素 (1664,40)，盖住背景原招牌；暗面是画面唯一暖色 |
+| 铁路铃 | `st_noise_river_rail_bell_idle/_ring` + 各 `_dark` | 64×64，格 (11,5) |
+| 图书馆招牌 | `st_sign_library` | 192×64，无字 |
+| 晾挂底片 | `st_env_hanging_film_a/b/c`（暗面） | 64×128，对应 (20,17)(22,17)(24,17) |
+| 特写 | `cu_ezra_photo_marlene` `cu_library_microfilm` `cu_hanging_negatives_bridge` `cu_wren_character_card` `cg_prologue_wren_ezra_film` | 1536×1024 / 1536×864，256 色，PNG + WebP，manifest 指向 .webp。无可读文字。序章那张第一次把雷恩画成棕色短发，已用 `spr_wren_c` 做参考重出 |
+
+**P1 已完成**：`cg_monster_bridge_mass_faces`、`cu_fenn_business_card`、`cu_darkroom_hanging_negatives`、`cu_police_evidence_door`、`photo_marlene_ezra`、`photo_bridge_1982_seven`、`photo_bridge_1982_daniel`；`spr_wren_c_rest`(3) / `_peek`(4)；`st_darkroom_rest_point`、`st_backroom_empty_chair_a/_b`、`st_police_door_evidence_closed/_open`。
+
+**核对 / 没做**
+- 第一章已有 `st_inspect_main_street_phone_booth_ring_a_dark/_ring_b_dark`（128×192，同锚点 origin [0.617,0.75]），**可直接复用**，不补 `st_phone_booth_dark_ringing`。
+- `st_bridge_gap`（断口状态图）**不单独出**：关卡写明现实层桥完整，暗面断口已画进 `bg_map_river_bridge_dark`，再出一张等于重复背景。
+- P1 没做：`spr_afterimage_follower_stand`、`card_clue_*`（等剧情给 ID）、`tiles_*`、`fx_river_film_flow`、暗面 `rest`/`peek` 版（雷恩 `_dark` 的 rest/peek 没出）；`st_main_street_soda_dusk/night` 按裁决不做。
+- P2 列表（不做）：`spr_wren_c_seat`、`obj_marlene_pickup`、`obj_fenn_white_sedan`、`sym_people`、`sym_bridge_whole`、`cu_fenn_white_sedan_window`、`cu_dark_phone_receiver`。
+- **头像表情**（`portrait_wren/marlene` 新增表情）没做：本分支头像仍是 48×48 的旧版，清单说的 128×128 新画风在别的分支，且任务范围没列头像。
+- 暗面主街的**门框 `door_frame_dark`、木板 `door_pry_main_dark_boards`** 没出状态图（关卡里是对象，清单没列）；暗面土路已画进背景。
+
+**待主会话裁决**
+1. 暗面断口比关卡偏东约 0.8 格（背景已拼好）：接受，还是把整个暗面桥图左移 ~50 px？
+2. `monster_bridge_mass` 按关卡碰撞（≈7×6 格）而非清单 768×256 出图，程序放置中心 (31.6,12.5)，是否认可？
+3. 室内三图出口门被裁掉一半：要不要补画门洞（局部图生图）？
+4. 图书馆 / 警局内部是否需要真正的瓦片版（`tiles_*`）？目前只有整图背景。
+5. 分支历史里有 ~100 MB 误提交的中间图，要不要 squash 后重推？
+6. 头像表情（128×128 新画风）要不要另开一轮，基于哪个分支？
+
+## 2026-12-09 PST 第二章修补（分支 claude/art-ch2-fix）
+
+- 警局 / 图书馆 / 暗房出口门：用 img-gen 图生图重画整扇门（`art/ch2/scripts/patch_door.py` 出图，`paste_door.py` 抠出新门贴到出口格底边，旧缺口用左邻墙面镜像补平；原图备份在 `art/ch2/work/orig_*.png`，被 gitignore）。三张背景尺寸不变。暗房出口格按关卡 (6,7) 放，原来的门缺口偏左约 1 格，已盖掉。
+- 新增暗面主街状态图（`art/ch2/scripts/export_msd.py`）：`st_door_frame_dark`（64×128，左上锚点世界像素 (256,1088)）、`st_door_pry_main_dark_boards_nailed` / `_pried`（96×64，中心 (288,1248)）。
+- 待定：`st_door_frame_dark` 目前是干净的冷色门框，没做"显影不完全"的渐隐（渐隐会被抠图吃掉）；若要加，可在程序里用 alpha 渐变。

@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "npc_lydia_chen": {
+      "name": "莉迪亚",
+      "portrait": "portrait_lydia"
+    }
+  },
+  "dialogues": {
+    "dlg_ch2_forest_wait": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "莉迪亚小姐给过我饼干。她还教我认钟。……请问，可以让我先说吗？",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "好。我们在这里等。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_lydia_soft": {
+      "start": "n1",
+      "require_flags": [
+        "flag_lydia_badge_shown"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_lydia_chen",
+          "text": "……你们。我就知道你们会回来。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "莉迪亚站在岗亭南侧，烟在手指间烧到一半。她看见了雷恩，烟掉在地上。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_lydia_chen",
+          "text": "……雷恩？",
+          "emotion": "scared",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "晚上好，莉迪亚小姐。我回来了。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_lydia_chen",
+          "text": "你不该回来。他们到处都在找你。……你冷不冷？",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "不冷。有汽水。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_lydia_hard": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_lydia_chen",
+          "text": "……你们还敢来。我说过了，别靠近。",
+          "emotion": "angry",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "莉迪亚转身想走。雷恩从人群后面走出来，站在路灯下。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_lydia_chen",
+          "text": "……雷恩？",
+          "emotion": "scared",
+          "next": "lh_q"
+        },
+        "lh_q": {
+          "speaker": "char_wren",
+          "text": "晚上好，莉迪亚小姐。您的左边口袋里，一直装着一块薄荷糖。每次我头痛，您就给我一颗。",
+          "emotion": "neutral",
+          "choices": [
+            {
+              "text": "让雷恩继续说。",
+              "next": "lh_go"
+            },
+            {
+              "text": "出示丹尼尔的工作证。",
+              "next": "lh_badge",
+              "require_flags": [
+                "flag_ch2_has_badge"
+              ]
+            }
+          ]
+        },
+        "lh_go": {
+          "speaker": "npc_lydia_chen",
+          "text": "……你记得。",
+          "emotion": "worried",
+          "next": "lh_end"
+        },
+        "lh_badge": {
+          "speaker": "npc_lydia_chen",
+          "text": "……这块证。你们从哪里拿到的？",
+          "emotion": "worried",
+          "next": "lh_end"
+        },
+        "lh_end": {
+          "speaker": "npc_lydia_chen",
+          "text": "……进来说。别站在灯下。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_lydia_truth": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_lydia_chen",
+          "text": "他们要把\"窗口\"换掉。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_lydia_chen",
+          "text": "以斯拉能留下，所以他们要留他。你……是用完就要被回收的。",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "\"回收\"？",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_lydia_chen",
+          "text": "周三夜里，池子满开。要有一个人，站在池子里，当整座镇子的底片。……以前是她。以后是他。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_lydia_trade": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "……请问，我回去换他，可以吗？",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "我是设备。设备，可以被替换。……这样，他可以回家。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "没有人立刻说话。雷恩的手指，攥着雨衣的下摆。",
+          "next": "lt_q"
+        },
+        "lt_q": {
+          "speaker": "char_june",
+          "text": "这不是交易。这是跑团。主持人不在，我们投票，你也有一票。",
+          "emotion": "angry",
+          "choices": [
+            {
+              "text": "\"我们不换。\"",
+              "next": "lt_no1"
+            },
+            {
+              "text": "\"掷骰子。结果，由我们说了算。\"",
+              "next": "lt_no2"
+            }
+          ]
+        },
+        "lt_no1": {
+          "speaker": "char_theo",
+          "text": "我们不换。……谁都不换。",
+          "emotion": "angry",
+          "next": "lt_end"
+        },
+        "lt_no2": {
+          "speaker": "char_felix",
+          "text": "掷骰子。结果，由我们说了算。……不是由他们。",
+          "emotion": "angry",
+          "next": "lt_end"
+        },
+        "lt_end": {
+          "speaker": "char_wren",
+          "text": "……我有一票。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_wren_refused_trade"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_lydia_badge": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "莉迪亚接过丹尼尔的工作证，用门禁卡在手里的读卡器上擦了一下。红灯闪了一下，绿了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_lydia_chen",
+          "text": "……权限，重新写回去了。只有周三晚上的，只能用一次。",
+          "emotion": "neutral",
+          "give": [
+            "item_daniel_badge_active"
+          ],
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_lydia_chen",
+          "text": "周三，二十一点到二十一点十分，货车交接。我在东门值班。就这十分钟。",
+          "emotion": "worried",
+          "give": [
+            "clue_wednesday_window"
+          ],
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_lydia_chen",
+          "text": "他们要的，是能留下的那个。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_lydia_ally"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

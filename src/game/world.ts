@@ -11,9 +11,11 @@ import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
 import { npcPose, propFacing } from './facing';
 import { darkScenery, inspectMarks, inspectStateName } from './inspect_hint';
 import type { Facing } from '../types/data';
+import { ch2PropDefaults, ch2TimeOfDay, npcTexCandidates, objectPresent } from './ch2/objects';
+import { ch2Decor, envDecor } from './ch2/decor';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
-const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned', 'off_at'];
+const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned', 'off_at', 'loaded'];
 
 export interface WObj {
   def: MapObject;
@@ -73,6 +75,7 @@ export class WorldMap {
     this.buildTilemap();
     this.buildBackgrounds();
     for (const def of parsed.objects) this.addObject(def);
+    this.applyFlagStates();
     // 开关没写 on：按电路上的灯推断默认值（车库开关和开着的顶灯一致），存档差量也按这个默认算
     for (const o of this.objects.values()) {
       if (o.def.type !== 'switch' || 'on' in o.def.props || !o.def.props.circuit) continue;
@@ -81,10 +84,30 @@ export class WorldMap {
       if (!('on' in o.s)) o.s.on = lit;
     }
     parsed.tiles.dark_moss?.forEach((v, i) => { if (v >= 0) this.moss.set(i, { lit: 0, open: 0, regrow: 0 }); });
+    this.blockers = parsed.triggers.filter((t) => t.type === 'blocker');
+    // env 布景（暗面晾挂底片）：纯图，无碰撞，setView 按层显示
+    for (const t of parsed.triggers) {
+      if (t.type !== 'env') continue;
+      for (const d of envDecor(t.id, (k) => this.scene.textures.exists(k))) {
+        const img = this.scene.add.image((d.tx + 0.5) * TILE, (d.ty + 1) * TILE, d.key).setOrigin(0.5, 1).setScale(texScale(d.key));
+        img.setDepth(img.y - px(8));
+        this.envImgs.push({ img, layer: t.layer });
+      }
+    }
   }
+  private envImgs: { img: Phaser.GameObjects.Image; layer: string }[] = [];
+  private blockers: MapObject[] = [];
 
   get outdoor(): boolean { return !!this.parsed.props.outdoor; }
-  get timeOfDay(): string { return String(this.parsed.props.time_of_day ?? 'noon'); }
+  get timeOfDay(): string { return ch2TimeOfDay(this.parsed.props, (f) => this.state.hasFlag(f)); }
+
+  /** open_when_flag：flag 满足时对象状态变 open（汽水招牌 gate_main_street_soda） */
+  applyFlagStates(view?: LayerId): void {
+    for (const o of this.objects.values()) {
+      const f = o.def.props.open_when_flag;
+      if (f && this.state.hasFlag(String(f)) && o.s.state !== 'open') this.setObj(o.def.id, { state: 'open' }, view);
+    }
+  }
   get displayName(): string { return String(this.parsed.props.display_name ?? this.id); }
 
   // ───────── 瓦片渲染 ─────────
@@ -181,11 +204,13 @@ export class WorldMap {
       else b.setVisible(false);
     }
     for (const o of this.objects.values()) this.refreshSprite(o, view);
+    for (const e of this.envImgs) e.img.setVisible(e.layer === 'both' || e.layer === layerKey(view));
   }
 
   // ───────── 对象 ─────────
   private addObject(def: MapObject): void {
     const p = def.props;
+    ch2PropDefaults(def.id, p);
     const defaults: Record<string, unknown> = {};
     if ('open' in p) defaults.open = !!p.open;
     if ('state' in p) defaults.state = p.state;
@@ -194,12 +219,15 @@ export class WorldMap {
     if (p.hidden) defaults.revealed = false;
     const diff = this.state.objectDiff(this.id, def.id) ?? {};
     const o: WObj = { def, s: { ...defaults, ...diff }, defaults, flicker: 0, flickerPulse: 0, justLit: false, markedUntil: 0, occupants: [] };
-    if (!['spawn', 'monster', 'npc'].includes(def.type)) {
+    if (def.type === 'prop') {
+      // 第二章状态物件（货车、桥上的大团、椅子）：可能要播动画，用 Sprite
+      o.sprite = this.scene.add.sprite(def.x, def.y, 'obj_inspect').setVisible(false);
+    } else if (!['spawn', 'monster', 'npc'].includes(def.type)) {
       o.sprite = this.scene.add.image(def.x, def.y, 'obj_inspect').setOrigin(0.5, 0.5).setScale(texScale('obj_inspect'));
     }
     if (def.type === 'npc') {
       const npcId = String(p.npc ?? def.id);
-      const cand = [`spr_${npcId}`, DATA.characters[npcId]?.sprite, `spr_${npcId.replace(/^(npc|char)_/, '')}`].filter(Boolean) as string[];
+      const cand = npcTexCandidates(npcId, DATA.characters[npcId]?.sprite); // npc_fenn_aide → spr_fenn_aide（美术出图后直接生效，没图时灰块）
       const tex = pickTex(this.scene, cand.find((k) => this.scene.textures.exists(k)) ?? 'spr_npc_generic');
       o.sprite = this.scene.add.sprite(def.x, def.y + px(8), tex).setOrigin(0.5, 1).setScale(texScale(tex));
       o.facing = propFacing(p);
@@ -238,7 +266,19 @@ export class WorldMap {
     if (view) this.refreshSprite(o, view);
   }
 
+  /** 只看 requires_flag / skip_if_flag（不看层） */
+  flagPresent(o: WObj): boolean {
+    return !(o.def.props.requires_flag || o.def.props.skip_if_flag) || objectPresent(o.def.type, o.def.props, (f) => this.state.hasFlag(f));
+  }
+
+  /** 触发区层对象（blocker / env / call_zone / trigger）是否按 flag 存在 */
+  triggerPresent(t: MapObject): boolean {
+    return objectPresent(t.type, t.props, (f) => this.state.hasFlag(f));
+  }
+
   existsIn(o: WObj, layer: LayerId): boolean {
+    // 第二章：requires_flag / skip_if_flag 门控（ch2 §9.3，关卡 #11）
+    if ((o.def.props.requires_flag || o.def.props.skip_if_flag) && !objectPresent(o.def.type, o.def.props, (f) => this.state.hasFlag(f))) return false;
     const l = o.def.layer;
     return l === 'both' || l === layerKey(layer);
   }
@@ -262,6 +302,29 @@ export class WorldMap {
     const base = visible;
     const scenery = t === 'inspect' && this.isRevealed(o) && darkScenery(this.existsIn(o, view), view, !!this.inspectStateTex(o, view)?.endsWith('_dark'));
     let bangWant = false;
+    // 第二章物件状态图（信号灯、汽水招牌、路障、椅子、休息点、桥上的大团）
+    const deco = ch2Decor({
+      id: o.def.id, type: t, state: t === 'door_pry' ? (o.s.open ? 'open' : 'closed') : o.s.state, present: this.flagPresent(o), dark: view === 'layer_dark',
+      hasFlag: (f) => this.state.hasFlag(f), hasTex: (k) => this.scene.textures.exists(k), transition: (o.s.transition as string | undefined) ?? null,
+    });
+    if (deco) {
+      if (sp.texture.key !== deco.key) sp.setTexture(deco.key).setScale(texScale(deco.key));
+      if (deco.anchor === 'bottom') sp.setOrigin(0.5, 1).setPosition(o.def.x, o.def.y + px(8));
+      else if (deco.anchor === 'tl') sp.setOrigin(0, 0).setPosition(deco.at![0] * TILE, deco.at![1] * TILE);
+      else sp.setOrigin(0.5, 0.5).setPosition(deco.at![0] * TILE, deco.at![1] * TILE);
+      if (sp instanceof Phaser.GameObjects.Sprite) {
+        if (deco.anim && this.scene.anims.exists(deco.anim)) { if (sp.anims.currentAnim?.key !== deco.anim) sp.play(deco.anim, true); }
+        else if (sp.anims.isPlaying) sp.stop();
+      }
+      // 路障 _gone 图在对象"不存在"（车撤走）后仍要画；其余跟随对象可见性
+      const show = o.def.id === 'blocker_main_van_a' ? view === 'layer_real' : base;
+      sp.setVisible(show).setDepth(deco.anchor === 'tl' ? sp.y + sp.displayHeight - px(8) : sp.y - px(8));
+      // 桥上大团是布景级的庞然大物：画在暗面遮罩（10000）之上、半透明，不靠手电也看得见轮廓
+      if (o.def.id === 'monster_bridge_mass') sp.setDepth(10000.5).setAlpha(0.6);
+      o.bang?.setVisible(false);
+      return;
+    }
+    if (t === 'prop') { sp.setVisible(false); return; }
     switch (t) {
       case 'gate': tex = view === 'layer_dark' ? 'obj_gate_dark' : o.s.state === 'open' || o.s.state === 'unstable' ? 'obj_gate' : 'obj_gate_broken'; break;
       case 'lamp': case 'lamp_faulty': {
@@ -399,7 +462,19 @@ export class WorldMap {
   }
 
   solid(layer: LayerId, tx: number, ty: number): boolean {
-    return this.tileSolid(layer, tx, ty) || this.objectSolid(layer, tx, ty);
+    return this.tileSolid(layer, tx, ty) || this.objectSolid(layer, tx, ty) || this.blockerAt(layer, tx, ty);
+  }
+
+  /** 第二章 blocker 矩形（triggers 层）：存在时矩形内每格不可走；layer 缺省两层（关卡 README §3） */
+  blockerAt(layer: LayerId, tx: number, ty: number): boolean {
+    if (!this.blockers.length) return false;
+    const cx = (tx + 0.5) * TILE, cy = (ty + 0.5) * TILE;
+    for (const b of this.blockers) {
+      if (b.layer !== 'both' && b.layer !== layerKey(layer)) continue;
+      if (cx < b.left || cx >= b.left + b.w || cy < b.top || cy >= b.top + b.h) continue;
+      if (this.triggerPresent(b)) return true;
+    }
+    return false;
   }
 
   /** 角色脚下碰撞盒（中心 x,y，半宽 hw，半高 hh）是否被挡 */
@@ -535,6 +610,7 @@ export class WorldMap {
   destroy(): void {
     for (const o of this.objects.values()) { o.sprite?.destroy(); o.bang?.destroy(); }
     this.bg.real?.destroy(); this.bg.dark?.destroy();
+    for (const e of this.envImgs) e.img.destroy();
     this.tilemap.destroy();
     this.tilemapDark.destroy();
   }
