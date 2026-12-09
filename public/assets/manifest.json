@@ -13452,6 +13452,383 @@
     "h": 96
    },
    "note": "第二章'桥'叠影（状态图，不可战斗）。3 帧 448×384（display 112×96，origin 中心）：0/1=起伏，2=转向对焦。中心放在暗面断口中心 ≈ 格(31.6, 12.5)。关卡文档碰撞 x28–33,y9–15，本图覆盖 x≈28–35,y≈9.5–15.5。眼睛为柔和抹开的浅灰斑（第 3 帧个别脸偏深，已确认无骷髅/张嘴）。"
+  },
+  {
+   "key": "spr_wren_c_headache",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_headache.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_headache_headache",
+     "name": "headache",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩头痛循环（头痛≥60%）。朝下，静电噪点每帧位置不同。"
+  },
+  {
+   "key": "spr_wren_c_headache_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_headache_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_headache_dark_headache",
+     "name": "headache",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩头痛循环（头痛≥60%）。朝下，静电噪点每帧位置不同。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_headache"
+  },
+  {
+   "key": "spr_wren_c_overload",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_overload.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_overload_overload_in",
+     "name": "overload_in",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_overload_overload_loop",
+     "name": "overload_loop",
+     "frames": [
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩透支：0–2 站立→抱头→蹲下（播一次），3–5 蹲着发抖循环（透支 4 s）。"
+  },
+  {
+   "key": "spr_wren_c_overload_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_overload_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_overload_dark_overload_in",
+     "name": "overload_in",
+     "frames": [
+      0,
+      1,
+      2
+     ],
+     "frame_rate": 6,
+     "repeat": 0
+    },
+    {
+     "key": "spr_wren_c_overload_dark_overload_loop",
+     "name": "overload_loop",
+     "frames": [
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩透支：0–2 站立→抱头→蹲下（播一次），3–5 蹲着发抖循环（透支 4 s）。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_overload"
+  },
+  {
+   "key": "spr_wren_c_static_hair",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_static_hair.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_wren_c_static_hair_static_hair",
+     "name": "static_hair",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩静电竖发循环（头痛≥80%）。兜帽后掀，头发竖起，发梢蓝白火花。"
+  },
+  {
+   "key": "spr_wren_c_static_hair_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_wren_c_static_hair_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 4,
+   "columns": 4,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_wren_c_static_hair_dark_static_hair",
+     "name": "static_hair",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "雷恩静电竖发循环（头痛≥80%）。兜帽后掀，头发竖起，发梢蓝白火花。 暗面版：整体×0.78。",
+   "dark_of": "spr_wren_c_static_hair"
+  },
+  {
+   "key": "spr_marlene_c_pry",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene_c_pry.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_marlene_c_pry_pry_right",
+     "name": "pry_right",
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "玛琳撬棍，朝右一行；朝左由程序 flipX。帧：起势/卡入/后仰/更用力/撬开/收势；整根撬棍在帧内。"
+  },
+  {
+   "key": "spr_marlene_c_pry_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene_c_pry_dark.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 6,
+   "columns": 6,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_marlene_c_pry_dark_pry_right",
+     "name": "pry_right",
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "玛琳撬棍，朝右一行；朝左由程序 flipX。帧：起势/卡入/后仰/更用力/撬开/收势；整根撬棍在帧内。 暗面版：整体×0.78。",
+   "dark_of": "spr_marlene_c_pry"
+  },
+  {
+   "key": "spr_marlene_c_shove",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene_c_shove.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 5,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_marlene_c_shove_shove_right",
+     "name": "shove_right",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_marlene_c_shove_shove_down",
+     "name": "shove_down",
+     "frames": [
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "玛琳推开（R）：0–3 朝右（站稳/推/推到顶/后坐），4 朝下单帧；朝左由程序 flipX。"
+  },
+  {
+   "key": "spr_marlene_c_shove_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene_c_shove_dark.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 5,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_marlene_c_shove_dark_shove_right",
+     "name": "shove_right",
+     "frames": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    },
+    {
+     "key": "spr_marlene_c_shove_dark_shove_down",
+     "name": "shove_down",
+     "frames": [
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": 0
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "玛琳推开（R）：0–3 朝右（站稳/推/推到顶/后坐），4 朝下单帧；朝左由程序 flipX。 暗面版：整体×0.78。",
+   "dark_of": "spr_marlene_c_shove"
   }
  ],
  "named_frames": {
