@@ -93,3 +93,9 @@
 5. **flag 注册**：`flags.json` 我追加了 62 个第二章 flag（`owner` 为 `story` 或 `code`）。其中 `flag_soda_transformer_fixed` 和关卡的 `flag_soda_transformer_fitted` 含义重复，**请程序合并成一个**，另一个删。
 6. **`mark_target: npc_dr_fenn`**：地图上还没有这个 NPC，校验脚本会报 ERROR。**请关卡在 `map_backroom` 加费恩（或随行站位）。**
 7. **新目标 ID**：`obj_ch2_wren`、`obj_ch2_sheriff`、`obj_ch2_bridge_lead`、`obj_ch2_bridge`、`obj_ch2_lydia` 是我为"每段有目标箭头"新增的（机制只列了 5 个）。**不要可以删。**
+
+## 8. 目标补充（2026-12-10，分支 `claude/story-ch2-objectives`）
+
+- `obj_ch2_bridge` 改成 5 步：去桥 → 看晾着的底片 → 走到断口 → 合唱（不要应答）→ 信号灯逃生。`until` 依次是 `flag_ch2_river_arrived`（新，`dlg_ch2_bridge_arrive` 末句设置）、`flag_river_film_seen`、`flag_ch2_bridge_gap_view`、`flag_ch2_bridge_chase`、`flag_ch2_bridge_revealed`；第 1 步指向主街出口，其余在桥图上。合唱那一步没有指向物件。
+- 新增 `obj_ch2_fenn`（第 7 段，三步，A、B 用 `skip_if` 分开）：回后屋 → A「别让费恩进后屋」/ B「躲好，留一个人出面」，`complete_when: flag_ch2_fenn_visited`。**添加方式**：只能走数据，所以挂在 `deduce_bridge_is_people` 和 `deduce_wednesday_full_develop` 两条推论的 `add_objective` 上。玩家读完胶片、没做推论就直接回后屋时不会有这个目标；**建议程序在 `ch2_director.ts` 的第 7 段分支里再补一行 `this.objective('obj_ch2_fenn')`**。
+- 没有用调试面板截图验证（只跑了数据校验和 273 项测试）。

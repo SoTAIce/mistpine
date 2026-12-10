@@ -372,9 +372,41 @@
       "flag": "flag_ch2_bridge_revealed"
     },
     "hints": [
-      "“桥”是真的有一座桥：河湾铁路桥。",
-      "从暗面走：主街西南角，土路到河边。",
-      "到了桥上，别回答任何叫你名字的声音。"
+      "“桥”是真的有一座桥：河湾铁路桥。从暗面走，主街西南角的土路通到河边。",
+      "桥墩上挂着晾着的底片，按 [E] 一页一页翻。",
+      "断口在桥中间。走过去，看一眼，别靠太近。",
+      "对讲机里会有声音叫你们的名字。别对话、别按 [E]、别用对讲机回话。琼说过：别出声。",
+      "追兵在后面。玛琳拽着雷恩跑，菲利克斯在现实层打铃引开一只。信号灯只有雷恩能点亮：她说“可以”之后，等两秒。"
+    ],
+    "steps": [
+      {
+        "until": "flag_ch2_river_arrived",
+        "text": "去河湾铁路桥：从暗面主街西南角的土路过去",
+        "map": "map_main_street",
+        "object": "exit_main_street_to_river"
+      },
+      {
+        "until": "flag_river_film_seen",
+        "text": "桥墩上晾着一串底片：先去看看",
+        "map": "map_river_bridge",
+        "object": "inspect_river_film_main"
+      },
+      {
+        "until": "flag_ch2_bridge_gap_view",
+        "text": "沿着桥面走到断口，看看那边有什么",
+        "map": "map_river_bridge",
+        "object": "trg_bridge_gap_view"
+      },
+      {
+        "until": "flag_ch2_bridge_chase",
+        "text": "合唱在叫名字：不要出声，不要回答，一个字都别说"
+      },
+      {
+        "until": "flag_ch2_bridge_revealed",
+        "text": "跑！到桥头的信号灯，让雷恩点亮它",
+        "map": "map_river_bridge",
+        "object": "gate_river_signal"
+      }
     ]
   },
   "obj_ch2_read_microfilm": {
@@ -446,6 +478,43 @@
       "莉迪亚给过雷恩饼干。",
       "岗亭后面，她每晚在那里抽烟。",
       "让雷恩先说话。"
+    ]
+  },
+  "obj_ch2_fenn": {
+    "text": "傍晚，后屋有客人",
+    "target": {
+      "map": "map_backroom",
+      "object": "npc_gus_albright"
+    },
+    "steps": [
+      {
+        "until": "flag_ch2_gus_blocks_door",
+        "text": "回后屋：费恩傍晚要来，古斯会挡在门口",
+        "map": "map_backroom",
+        "object": "npc_gus_albright"
+      },
+      {
+        "skip_if": "flag_ch1_keep_secret",
+        "until": "flag_ch2_fenn_visited",
+        "text": "别让费恩进后屋：站在古斯身后，听警长怎么说",
+        "map": "map_backroom",
+        "object": "npc_gus_albright"
+      },
+      {
+        "skip_if": "flag_ch1_trust_adults",
+        "until": "flag_ch2_fenn_visited",
+        "text": "躲好：分头藏进柜子、台球桌下、通风口，留一个人出面打掩护",
+        "map": "map_backroom",
+        "object": "npc_gus_albright"
+      }
+    ],
+    "complete_when": {
+      "flag": "flag_ch2_fenn_visited"
+    },
+    "hints": [
+      "傍晚，费恩要来后屋。别让他看见雷恩。",
+      "警长会来，把他请到前厅。你们只要别出声。",
+      "五个人，五个躲藏点，至少留一个人不躲。头痛高的人先喝汽水。选谁出面，谁走出来。"
     ]
   }
 }

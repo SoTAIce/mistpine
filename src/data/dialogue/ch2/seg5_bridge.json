@@ -62,7 +62,10 @@
           "speaker": "char_wren",
           "text": "请小心脚下。……这里的声音，会走得很远。",
           "emotion": "worried",
-          "next": null
+          "next": null,
+          "set_flags": [
+            "flag_ch2_river_arrived"
+          ]
         }
       }
     },

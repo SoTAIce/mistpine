@@ -54,6 +54,10 @@
       {
         "type": "start_dialogue",
         "id": "dlg_ch2_library_deduce_bridge"
+      },
+      {
+        "type": "add_objective",
+        "id": "obj_ch2_fenn"
       }
     ],
     "hints": [
@@ -78,6 +82,10 @@
       {
         "type": "start_dialogue",
         "id": "dlg_ch2_library_deduce_wednesday"
+      },
+      {
+        "type": "add_objective",
+        "id": "obj_ch2_fenn"
       }
     ],
     "hints": [

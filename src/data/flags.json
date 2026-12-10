@@ -649,5 +649,6 @@
   "flag_river_chorus_done": {
     "desc": "桥上合唱结束（唱完或有人应答），call_bridge 不再启动",
     "owner": "code"
-  }
+  },
+  "flag_ch2_river_arrived": {"desc":"第二章：到了河湾铁路桥（暗面，桥头对白后）","owner":"story"}
 }
