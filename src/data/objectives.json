@@ -144,7 +144,7 @@
     "text": "把胶卷交给哈维冲洗",
     "target": { "map": "map_photo_shop", "object": "npc_harvey_pike" },
     "steps": [
-      { "until": "ev_left_school_after_dark", "text": "把胶卷交给哈维冲洗：先出学校", "map": "map_school", "object": "door_school_front" },
+      { "until": "ev_left_school_after_dark", "skip_if": "ev_film_handed", "text": "把胶卷交给哈维冲洗：先出学校", "map": "map_school", "object": "door_school_front" },
       { "until": "ev_film_handed", "text": "把胶卷交给哈维冲洗", "map": "map_photo_shop", "object": "npc_harvey_pike" },
       { "until": "flag_photos_collected", "text": "照片在洗了：去后屋等", "map": "map_backroom", "object": "inspect_backroom_pool_table" }
     ],

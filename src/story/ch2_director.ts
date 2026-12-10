@@ -74,7 +74,7 @@ export class Ch2Director {
         else if (this.flag('flag_ch2_fenn_visited') && !this.flag('flag_ch2_follower_seen')) this.objective('obj_ch2_see_follower');
         break;
       case 'map_main_street':
-        if (dark && this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_dark_main_street_done')) this.play('ch2_dark_enter', 'dlg_ch2_dark_enter');
+        if (dark && this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_dark_main_street_done')) { this.play('ch2_dark_enter', 'dlg_ch2_dark_enter'); this.objective('obj_ch2_bridge'); }
         if (!dark && this.flag('flag_ch2_wren_terms') && !this.flag('flag_ch2_sunday_a') && !this.flag('flag_ch2_sunday_b')) {
           this.play('ch2_sunday', ...(this.route === 'A' ? ['dlg_ch2_sunday_plan_a'] : ['dlg_ch2_sunday_plan_b']));
           this.objective(this.route === 'A' ? 'obj_ch2_sheriff' : 'obj_ch2_bridge_lead');

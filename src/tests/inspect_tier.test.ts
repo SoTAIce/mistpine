@@ -21,9 +21,11 @@ describe('"!"显示规则', () => {
     expect(showBang('guide', 'key', ctx({ untilMet: true }))).toBe(false);
     expect(showBang('guide', 'key', ctx({ whenActive: false }))).toBe(false);
   });
-  it('全部：都画；极简：都不画', () => {
+  it('全部：没调查过的都画、调查过就熄灭（当前目标除外）；极简：都不画', () => {
     for (const t of ['key', 'optional', 'play', 'secret'] as const) {
-      expect(showBang('all', t, ctx({ done: true }))).toBe(true);
+      expect(showBang('all', t, ctx({ done: false }))).toBe(true);
+      expect(showBang('all', t, ctx({ done: true }))).toBe(false);
+      expect(showBang('all', t, ctx({ done: true, isTarget: true }))).toBe(true);
       expect(showBang('minimal', t, ctx({ isTarget: true }))).toBe(false);
     }
   });

@@ -19,11 +19,12 @@ function roundTrip(st: GameState): GameState {
 }
 
 describe('分步目标不回退', () => {
-  it('当前步 = 最后一个已完成步的下一步', () => {
-    const steps = [{ until: 'a' }, { until: 'b' }, { until: 'c' }];
+  it('当前步 = 第一个没完成、也没被 skip_if 跳过的步', () => {
+    const steps = [{ until: 'a', skip_if: 'b' }, { until: 'b' }, { until: 'c' }];
     expect(currentStepIndex(steps, () => false)).toBe(0);
     expect(currentStepIndex(steps, (k) => k === 'a')).toBe(1);
-    expect(currentStepIndex(steps, (k) => k === 'b')).toBe(2); // a 没触发但 b 做完了：不回到 a
+    expect(currentStepIndex(steps, (k) => k === 'b')).toBe(2); // a 是指路步，b 做完就跳过
+    expect(currentStepIndex([{ until: 'a' }, { until: 'b' }], (k) => k === 'b')).toBe(0); // 没写 skip_if 的照旧按顺序
     expect(currentStepIndex(steps, () => true)).toBe(-1);
   });
 
@@ -37,10 +38,13 @@ describe('分步目标不回退', () => {
     expect(a.target?.object).toBe('inspect_backroom_pool_table');
   });
 
-  it('obj_visit_gray_house：相纸冲好了（第 3 步）就指向露丝拿相机，不退回前两步', () => {
+  it('obj_visit_gray_house：先冲了相纸、还没找露丝看卧室 → 仍指第 2 步（不跳到"修相机"）；都做完 → 第 4 步', () => {
     const st = newState();
     st.addObjective('obj_visit_gray_house');
+    st.setFlag('flag_met_ruth');
     st.setFlag('flag_contact_sheet_developed');
+    expect(activeObjective(st.d.objectives.active, doneOf(st))!.target?.object).toBe('inspect_ezra_desk');
+    st.setFlag('flag_ruth_camera_offered');
     const a = activeObjective(st.d.objectives.active, doneOf(st))!;
     expect(a.target?.object).toBe('npc_ruth_gray');
     expect(a.text).not.toContain('相纸');

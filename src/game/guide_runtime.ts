@@ -35,14 +35,13 @@ export interface ActiveObjective { obj: string; text: string; target: { map: str
  * done(key)：flag 已设或变量非 0。
  */
 /**
- * 分步目标的当前步（2026-12-10 用户反馈：冲洗好了还让重新去冲洗）：步骤是按顺序推进的，
- * 后面某步已经做完，前面的步就算跳过了（比如没经过学校院子的触发区、但胶卷已经交了）——
- * 取"最后一个已完成步"的下一步，而不是"第一个没完成的步"。全做完返回 -1。
+ * 分步目标的当前步：第一个没完成的步。步骤可以写 skip_if（flag 或 ev_ 变量）：满足时这一步算跳过——
+ * 给"只是指路"的步用，比如"先出学校"在胶卷已经交给哈维后就不该再出现（2026-12-10 用户反馈：冲洗好了还让重新去冲洗；
+ * 以前只靠院子里的触发区设 ev_left_school_after_dark，读档在院子里、从别的路走都会漏）。
+ * 注意不能简单取"最后完成步的下一步"：格雷家车库的相纸（第 3 步）可以在找露丝（第 2 步）之前做。全做完返回 -1。
  */
-export function currentStepIndex(steps: { until: string }[], done: (key: string) => boolean): number {
-  let last = -1;
-  steps.forEach((s, i) => { if (done(s.until)) last = i; });
-  return last + 1 < steps.length ? last + 1 : -1;
+export function currentStepIndex(steps: { until: string; skip_if?: string }[], done: (key: string) => boolean): number {
+  return steps.findIndex((s) => !done(s.until) && !(s.skip_if && done(s.skip_if)));
 }
 
 export function activeObjective(active: string[], done: (key: string) => boolean): ActiveObjective | null {

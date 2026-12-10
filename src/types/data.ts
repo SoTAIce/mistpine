@@ -179,7 +179,8 @@ export interface ObjectiveDef {
    * until 是 flag 名或变量名（变量非 0 即满足）；object 在 map 上（不写 map 就是 target.map）。
    * 有 steps 时 hints 按步骤一一对应（第 i 步给第 i 条），不再按时间升级。
    */
-  steps?: { until: string; text?: string; object?: string; map?: string }[];
+  /** skip_if：满足（flag 或 ev_ 变量）时这一步算跳过，给"只是指路"的步用 */
+  steps?: { until: string; skip_if?: string; text?: string; object?: string; map?: string }[];
   /** 附属目标（GDD #60 可选谜题）：任务栏灰色小字；指路和求提示都排在主目标之后 */
   optional?: boolean;
 }

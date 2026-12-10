@@ -12,7 +12,7 @@ export const HINT_MODES: readonly HintMode[] = ['guide', 'all', 'minimal'];
 export const HINT_LABEL: Record<HintMode, string> = { guide: '引导', all: '全部', minimal: '极简' };
 export const HINT_DESC: Record<HintMode, string> = {
   guide: '关键调查点有"!"（看过就熄灭）；其他可看的东西走近才有淡光点',
-  all: '所有调查点都画"!"（旧版体验）',
+  all: '所有调查点都画"!"，调查过就熄灭',
   minimal: '不画"!"也没有光点，只留目标箭头和 E 提示',
 };
 
@@ -44,7 +44,9 @@ export interface BangCtx {
 /** 这个调查点现在要不要画"!" */
 export function showBang(mode: HintMode, tier: Tier, c: BangCtx): boolean {
   if (mode === 'minimal') return false;
-  if (mode === 'all') return true;
+  // "全部"档（有旧存档的玩家默认是它）：所有调查点都画"!"，但调查过就熄灭（当前目标除外）——
+  // 以前一直亮着，玩家以为做过的事还要再做（2026-12-10 用户反馈：进学校后又被要求冲洗相纸）
+  if (mode === 'all') return c.isTarget || !c.done;
   if (tier !== 'key' || c.untilMet || !c.whenActive) return false;
   return c.isTarget || !c.done;
 }
