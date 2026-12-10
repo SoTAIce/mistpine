@@ -315,3 +315,6 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .microfilm .mf-knob { width: calc(var(--z) * 16px); height: calc(var(--z) * 16px); border-radius: 50%; background: #2a2a24; border: 1px solid #77705c; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: calc(var(--z) * 6px); }
 .microfilm .mf-dot { color: #ffb040; margin-left: calc(var(--z) * 2px); font-size: calc(var(--z) * 4px); vertical-align: super; }
 .microfilm .mf-line { position: relative; min-height: calc(var(--z) * 8px); color: #ffe0a0; font-size: calc(var(--z) * 6.5px); }
+/* 选择章节：触屏上列表可以上下滑、每项更好点（用户主要在手机上分段测试） */
+body.touch-ui .menu .list { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+body.touch-ui .menu.chapter-select .item { padding-top: calc(var(--z) * 2px); padding-bottom: calc(var(--z) * 2px); }

@@ -7,6 +7,9 @@ import { DialogueRunner } from '../core/dialogue';
 import { eligibleSpeakers, previewCheck, rollCheck, type CheckContext } from '../core/d20';
 import { rngFromUrl, type Rng } from '../core/rng';
 import { readSave, SAVE_SLOTS, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
+import { CH2_START_SEGMENT, CHAPTERS, readSegmentToggle, segmentEntries, writeSegmentToggle, type ChapterEntry } from '../story/chapter_select';
+import { jumpToSegment } from '../story/segments';
+import { jumpToCh2 } from '../story/ch2_segments';
 import { NoiseField, ringAlpha } from '../systems/noise';
 import type { BrainEnv } from '../systems/afterimage';
 import { findPath, nearestPassable, type Pt } from '../world/pathfinding';
@@ -2275,7 +2278,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   showTitle(): void {
     this.hud.setVisible(false);
     const m = new ListMenu(this.modals, () => {
-      const items: MenuItem[] = [{ label: '新游戏', action: () => this.newGame() }];
+      const items: MenuItem[] = [{ label: '新游戏', action: () => this.newGame() }, { label: '选择章节', right: '分章 / 分段测试', action: () => this.openChapterSelect() }];
       for (const slot of SAVE_SLOTS) {
         const s = this.safeRead(slot);
         items.push({ label: slot === 'auto' ? '继续（自动存档）' : `读档 ${slot}`, right: s ? `${s.map} · ${new Date(s.saved_at).toLocaleTimeString()}` : '空', disabled: !s, action: () => { this.hud.setVisible(true); this.applySave(s!); } });
@@ -2284,6 +2287,36 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }, { title: '', cls: 'title', foot: '↑↓ 选择　E 确定', cancelable: false });
     m.el.querySelector('h2')!.replaceWith(Object.assign(document.createElement('h1'), { textContent: '雾 松 镇' }), Object.assign(document.createElement('div'), { className: 'sub', textContent: '第一章：没有主持人的周六' }));
     this.modals.push(m);
+  }
+
+  /** 选择章节：两章开头；"按段开始（测试用）"打开时再列出每章的段落。选中后和新游戏一样从头玩，并写入自动存档 */
+  openChapterSelect(): void {
+    let segs = readSegmentToggle();
+    const go = (fn: () => void) => {
+      this.modals.closeAll();
+      this.hud.setVisible(true);
+      fn();
+      // 沿用新游戏的存档逻辑：进图后写一次自动存档（检查点快照）
+      this.time.delayedCall(0, () => { try { writeSave('auto', this.buildSave(this.checkpoint?.id ?? null)); } catch (e) { console.warn('[save] 自动存档失败', e); } });
+    };
+    const start = (e: ChapterEntry) => go(() => {
+      if (e.kind === 'chapter') { if (e.chapter === 1) this.director.startNewGame(); else jumpToCh2(this, CH2_START_SEGMENT); }
+      else if (e.chapter === 1) jumpToSegment(this, e.key);
+      else jumpToCh2(this, e.key);
+    });
+    const menu: ListMenu = new ListMenu(this.modals, () => {
+      const items: MenuItem[] = CHAPTERS.map((c) => ({ label: c.label, desc: c.chapter === 2 ? '从第 1 段（后屋）开始；没有第一章存档时的默认：第一章结局按"相信大人"。' : '从序章开始。', action: () => start(c) }));
+      items.push({ label: `按段开始（测试用）：${segs ? '开' : '关'}`, desc: '在下面列出每章的段落，可以从任意一段开始。', action: () => { segs = !segs; writeSegmentToggle(segs); } });
+      if (segs) {
+        for (const ch of [1, 2] as const) {
+          items.push({ label: ch === 1 ? '— 第一章 —' : '— 第二章 —', disabled: true, action: () => {} });
+          for (const e of segmentEntries().filter((x) => x.chapter === ch)) items.push({ label: `　${e.label}`, action: () => start(e) });
+        }
+      }
+      items.push({ label: '返回', action: () => menu.close() });
+      return items;
+    }, { title: '选择章节', cls: 'chapter-select', foot: '↑↓ 选择　E 确定　Esc 返回', cancelable: true });
+    this.modals.push(menu);
   }
 
   safeRead(slot: SaveSlot): SaveData | null {
