@@ -6,6 +6,7 @@ import { InputMap } from '../core/input';
 import { DialogueRunner } from '../core/dialogue';
 import { eligibleSpeakers, previewCheck, rollCheck, type CheckContext } from '../core/d20';
 import { rngFromUrl, type Rng } from '../core/rng';
+import { restoreViewport } from '../ui/no_zoom';
 import { readSave, SAVE_SLOTS, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
 import { CH2_START_SEGMENT, CHAPTERS, readSegmentToggle, segmentEntries, writeSegmentToggle, type ChapterEntry } from '../story/chapter_select';
 import { jumpToSegment } from '../story/segments';
@@ -548,7 +549,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     // ── 菜单类按键 ──
     const ctl = this.cutscene <= 0;
     // 举相机/瞄准时 Esc 是"取消"，不是暂停
-    if (ctl && this.inp.justDown('pause') && (this.cameraUp || this.aim)) { this.cameraUp = false; this.aim = null; return; }
+    if (ctl && this.inp.justDown('pause') && (this.cameraUp || this.aim)) { if (this.cameraUp) this.putCameraDown(); this.aim = null; return; }
     if (ctl && this.inp.justDown('pause')) { this.openPause(); return; }
     if (ctl && this.inp.justDown('clue_board')) { this.openClueBoard(); return; }
     if (ctl && this.inp.justDown('inventory')) { this.openInventory(); return; }
@@ -2891,7 +2892,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   // ═════════════════════════════ 拍照与冲洗（systems §8.1） ═════════════════════════════
   private toggleCamera(): void {
-    if (this.cameraUp) { this.cameraUp = false; return; }
+    if (this.cameraUp) { this.putCameraDown(); return; }
     if (this.state.itemCount('item_dad_camera') <= 0) return;
     if (this.active.layer !== 'layer_real') { this.hud.toast('这边拍不了照'); return; }
     if (this.aim || this.active.hidden || this.active.onBike) return;
@@ -2906,8 +2907,15 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   private updateCamera(): void {
-    if (this.inp.justDown('cancel') || this.inp.justDown('pause') || this.active.layer !== 'layer_real') { this.cameraUp = false; return; }
+    if (this.inp.justDown('cancel') || this.inp.justDown('pause') || this.active.layer !== 'layer_real') { this.putCameraDown(); return; }
     if (this.inp.justDown('interact')) this.shoot();
+  }
+
+  /** 放下相机：同时保证画面缩放复位（手机浏览器被双击放大过就复位，镜头缩放回到 ZOOM） */
+  private putCameraDown(): void {
+    this.cameraUp = false;
+    if (this.cameras.main.zoom !== ZOOM) this.cameras.main.setZoom(ZOOM);
+    restoreViewport();
   }
 
   /** D4：取景框里能看见、还没拍过的隐藏拍摄点 */
