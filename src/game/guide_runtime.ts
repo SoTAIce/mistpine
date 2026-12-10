@@ -51,8 +51,10 @@ export function activeObjective(active: string[], done: (key: string) => boolean
     if (!d) continue;
     const si = d.steps ? currentStepIndex(d.steps, done) : -1;
     const step = si >= 0 ? d.steps![si] : undefined;
+    // 步骤没写 map / object（例如桥上合唱"不要出声"）：这一步不指路，不能退回目标的默认对象（会指回别的地图）
+    const noAim = !!step && !step.map && !step.object;
     const map = step?.map ?? d.target?.map;
-    const t = d.target && map && allParsed().has(map) ? { map, object: step?.object ?? d.target.object } : null;
+    const t = !noAim && d.target && map && allParsed().has(map) ? { map, object: step?.object ?? d.target.object } : null;
     return { obj: id, text: step?.text ?? d.text, target: t };
   }
   return null;

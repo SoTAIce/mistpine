@@ -31,8 +31,8 @@ export const CH2_PRESETS: Record<string, Ch2Preset> = {
   ch2_seg1: { label: '第 1 段 后屋', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: ['flag_ch2_start'], roster: TEAM },
   ch2_seg3: { label: '第 3 段 主街（修招牌）', map: 'map_main_street', spawn: 'spawn_from_hardware', flags: SEG3, roster: TEAM5, objectives: ['obj_ch2_fix_sign'] },
   ch2_seg4: { label: '第 4 段 主街暗面', map: 'map_main_street', spawn: 'gate_main_street_soda', layer: 'layer_dark', flags: SEG4, roster: TEAM5, strain: 30, objectives: ['obj_ch2_bridge'], stay: { char_felix: 'gate_main_street_soda' } },
-  ch2_seg5: { label: '第 5 段 河湾桥（暗面）', map: 'map_river_bridge', spawn: 'spawn_from_main_street', layer: 'layer_dark', flags: [...SEG5, 'flag_river_film_seen'], roster: TEAM5, strain: 40, stay: { char_felix: 'support_spawn' } },
-  ch2_seg5_gap: { label: '第 5 段 桥上断口（合唱前）', map: 'map_river_bridge', spawn: 'spawn_cp_bridge_chase', layer: 'layer_dark', flags: [...SEG5, 'flag_river_film_seen', 'flag_ch2_bridge_gap_view'], roster: TEAM5, strain: 40, stay: { char_felix: 'support_spawn' } },
+  ch2_seg5: { label: '第 5 段 河湾桥（暗面）', map: 'map_river_bridge', spawn: 'spawn_from_main_street', layer: 'layer_dark', flags: SEG5, objectives: ['obj_ch2_bridge'], roster: TEAM5, strain: 40, stay: { char_felix: 'support_spawn' } },
+  ch2_seg5_gap: { label: '第 5 段 桥上断口（合唱前）', map: 'map_river_bridge', spawn: 'spawn_cp_bridge_chase', layer: 'layer_dark', flags: [...SEG5, 'flag_ch2_river_arrived', 'flag_river_film_seen', 'flag_ch2_bridge_gap_view'], roster: TEAM5, strain: 40, objectives: ['obj_ch2_bridge'], stay: { char_felix: 'support_spawn' } },
   ch2_seg6: { label: '第 6 段 图书馆', map: 'map_library', spawn: 'spawn_from_main_street', flags: [...SEG5, 'flag_ch2_bridge_revealed', 'flag_river_chorus_done'], roster: TEAM5 },
   ch2_seg7b: {
     label: '第 7 段 B 后屋（费恩搜查）', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: [...SEG5, 'flag_ch2_bridge_revealed', 'flag_library_microfilm_read'], roster: TEAM5, route: 'B', strain: 82,

@@ -85,6 +85,34 @@ describe('分步目标不回退', () => {
   });
 });
 
+describe('第二章第 5、7 段目标（剧情 919a2dc）', () => {
+  it('桥上五步逐步切换；"不要出声"那步不指路（不退回主街出口）', () => {
+    const st = newState();
+    st.addObjective('obj_ch2_bridge');
+    const cur = () => activeObjective(st.d.objectives.active, doneOf(st))!;
+    expect(cur().target).toEqual({ map: 'map_main_street', object: 'exit_main_street_to_river' });
+    st.setFlag('flag_ch2_river_arrived');
+    expect(cur().target?.object).toBe('inspect_river_film_main');
+    st.setFlag('flag_river_film_seen');
+    expect(cur().target?.object).toBe('trg_bridge_gap_view');
+    st.setFlag('flag_ch2_bridge_gap_view');
+    expect(cur().text).toContain('不要回答');
+    expect(cur().target).toBeNull();
+    st.setFlag('flag_ch2_bridge_chase');
+    expect(cur().target?.object).toBe('gate_river_signal');
+  });
+  it('obj_ch2_fenn：A 线跳过躲藏步、B 线跳过警长步', () => {
+    for (const [route, other] of [['flag_ch1_trust_adults', '躲好'], ['flag_ch1_keep_secret', '警长']] as const) {
+      const st = newState();
+      st.setFlag(route);
+      st.addObjective('obj_ch2_fenn');
+      st.setFlag('flag_ch2_gus_blocks_door');
+      const a = activeObjective(st.d.objectives.active, doneOf(st))!;
+      expect(a.text).not.toContain(other);
+    }
+  });
+});
+
 describe('跳段预设（选择章节 / 调试面板）带齐已完成的东西', () => {
   it('第 4 段起：车库相纸已冲好、线索在；序章暗房和车库的调查点算看过', () => {
     for (const k of ['seg4', 'seg4d', 'seg5', 'seg6']) {

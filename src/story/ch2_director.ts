@@ -57,7 +57,8 @@ export class Ch2Director {
         if (!this.flag('flag_ch2_wren_terms')) {
           this.play('ch2_backroom_open', 'dlg_ch2_backroom_arrival', 'dlg_ch2_wren_cannot_say', 'dlg_ch2_wren_device', 'dlg_ch2_backroom_terms');
           this.objective('obj_ch2_wren');
-        } else if (this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited') && this.c.once('ch2_fenn')) {
+        } else if (this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited') && (this.objective('obj_ch2_fenn'), this.c.once('ch2_fenn'))) {
+          // ↑ 第 7 段目标：推论里的 add_objective 之外再保底加一次（没做推论直接回后屋也有）
           // 第 7 段：A 线警长上门（无潜行）；B 线搜查 + check_fenn
           this.c.cut(async () => {
             await this.c.dlg('dlg_ch2_fenn_arrive');
@@ -153,7 +154,7 @@ export class Ch2Director {
       case 'flag_ch2_dark_shove_done': this.objective('obj_ch2_answer_booth'); break;
       // 第 5 段：信号灯穿越后
       case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); break;
-      case 'flag_river_film_seen': break;
+      case 'flag_river_film_seen': this.playAfter('ch2_film_after', 'dlg_ch2_bridge_film_after'); break;
       // 第 8 段
       case 'flag_ch2_follower_seen': this.playAfter('ch2_follower', 'dlg_ch2_darkroom_follower'); this.objective('obj_ch2_burn_negative'); break;
       case 'flag_ch2_enlarger_fixed': this.playAfter('ch2_enlarger_fixed', 'dlg_ch2_enlarger_fixed'); break;
