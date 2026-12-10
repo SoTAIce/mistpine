@@ -315,3 +315,6 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 .microfilm .mf-knob { width: calc(var(--z) * 16px); height: calc(var(--z) * 16px); border-radius: 50%; background: #2a2a24; border: 1px solid #77705c; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: calc(var(--z) * 6px); }
 .microfilm .mf-dot { color: #ffb040; margin-left: calc(var(--z) * 2px); font-size: calc(var(--z) * 4px); vertical-align: super; }
 .microfilm .mf-line { position: relative; min-height: calc(var(--z) * 8px); color: #ffe0a0; font-size: calc(var(--z) * 6.5px); }
+/* 手机：禁止浏览器双击 / 捏合放大页面（iOS 会忽略 user-scalable=no；见 ui/no_zoom.ts） */
+html, body { touch-action: manipulation; overscroll-behavior: none; }
+#stage, #game, #game canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

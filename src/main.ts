@@ -6,6 +6,7 @@ import { DATA, validateData } from './data';
 import { debugAllowed } from './ui/debug';
 import { addCreatorTips, hideLoading, setLoadLabel } from './ui/loading';
 import extrasText from './data/extras_text.json';
+import { fitScale, installNoZoom } from './ui/no_zoom';
 
 import { CANVAS_H, CANVAS_W, VIEW_H, VIEW_W } from './core/units';
 export { VIEW_W, VIEW_H };
@@ -15,8 +16,9 @@ export { VIEW_W, VIEW_H };
  * DOM UI 用 --z 同步缩放：1 个世界单位（视野 320×180）= --z 屏幕像素，可以是小数。
  */
 function applyZoom(game: Phaser.Game): void {
-  const k = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H);
+  const k = fitScale(window.innerWidth, window.innerHeight, CANVAS_W, CANVAS_H);
   game.scale.setZoom(k);
+  game.scale.refresh();
   const stage = document.getElementById('stage')!;
   stage.style.setProperty('--z', String((CANVAS_W * k) / VIEW_W));
   stage.style.width = `${CANVAS_W * k}px`;
@@ -55,6 +57,8 @@ async function start(): Promise<void> {
   if (debugAllowed()) void import('./dev/testkit').then((m) => m.installTestkit(game));
   applyZoom(game);
   window.addEventListener('resize', () => applyZoom(game));
+  // 手机：拦双击 / 捏合放大，页面万一被放大就复位；转屏后延迟再适配（用户反馈拍照时画面突然放大）
+  installNoZoom(() => applyZoom(game));
 }
 
 void start();
