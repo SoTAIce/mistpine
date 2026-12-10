@@ -240,6 +240,8 @@ export class Director {
         return false;
       }
     }
+    // 目标分步：4.4 之后从任何出口离开学校都算"出了学校"（只靠院子触发区会漏：读档在院子里、骑车绕开等）
+    if (id.startsWith('exit_school') && this.flag('flag_school_dark_done')) this.st.setVar('ev_left_school_after_dark', 1);
     // 小俏皮（GDD #61）：从学校出来，奥蒂斯在门口损你们两句
     if (id === 'exit_school_to_main_street' && this.flag('flag_school_dark_done') && this.once('otis_taunt')) {
       const t = s.world?.parsed.triggers.find((z) => z.id === id);

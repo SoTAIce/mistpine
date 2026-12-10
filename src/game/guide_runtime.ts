@@ -34,12 +34,24 @@ export interface ActiveObjective { obj: string; text: string; target: { map: str
  * 取最早加入、还没完成的目标（同时有两个时先做先加的，比如先拍卧室照片再去学校），有分步就取第一个没完成的步骤。
  * done(key)：flag 已设或变量非 0。
  */
+/**
+ * 分步目标的当前步（2026-12-10 用户反馈：冲洗好了还让重新去冲洗）：步骤是按顺序推进的，
+ * 后面某步已经做完，前面的步就算跳过了（比如没经过学校院子的触发区、但胶卷已经交了）——
+ * 取"最后一个已完成步"的下一步，而不是"第一个没完成的步"。全做完返回 -1。
+ */
+export function currentStepIndex(steps: { until: string }[], done: (key: string) => boolean): number {
+  let last = -1;
+  steps.forEach((s, i) => { if (done(s.until)) last = i; });
+  return last + 1 < steps.length ? last + 1 : -1;
+}
+
 export function activeObjective(active: string[], done: (key: string) => boolean): ActiveObjective | null {
   // 附属目标（optional，GDD #60）排在所有主目标之后：主目标做完了才轮到它指路
   for (const id of mainFirst(active)) {
     const d = DATA.objectives[id];
     if (!d) continue;
-    const step = d.steps?.find((s) => !done(s.until));
+    const si = d.steps ? currentStepIndex(d.steps, done) : -1;
+    const step = si >= 0 ? d.steps![si] : undefined;
     const map = step?.map ?? d.target?.map;
     const t = d.target && map && allParsed().has(map) ? { map, object: step?.object ?? d.target.object } : null;
     return { obj: id, text: step?.text ?? d.text, target: t };
@@ -58,7 +70,8 @@ export function sideObjectives(active: string[], done: (key: string) => boolean)
   const cur = activeObjective(active, done)?.obj;
   return active.filter((id) => DATA.objectives[id]?.optional && id !== cur).map((id) => {
     const d = DATA.objectives[id];
-    return d.steps?.find((st) => !done(st.until))?.text ?? d.text;
+    const si = d.steps ? currentStepIndex(d.steps, done) : -1;
+    return (si >= 0 ? d.steps![si].text : undefined) ?? d.text;
   });
 }
 

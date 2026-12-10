@@ -56,7 +56,7 @@ import { LogModal, type PortraitLook } from '../ui/log_view';
 import { SketchMapModal } from '../ui/sketch_map';
 import { Minimap } from '../ui/minimap';
 import { TouchControls, type TouchMode } from '../ui/touch';
-import { activeObjective, allEdges, allParsed, currentTarget, displayName, guidePoint, mainFirst, overviewLayout, sideObjectives } from '../game/guide_runtime';
+import { activeObjective, allEdges, allParsed, currentStepIndex, currentTarget, displayName, guidePoint, mainFirst, overviewLayout, sideObjectives } from '../game/guide_runtime';
 import { arrowPlacement } from '../world/guide';
 import * as S from '../game/ch2/strain';
 import type { StrainTuning } from '../game/ch2/strain';
@@ -3190,7 +3190,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     // 分步目标：提示直接对应当前这一步（不按时间升级），免得人已经在显影盘了还在说放大机
     const steps = DATA.objectives[obj].steps;
     if (steps && hints.length >= steps.length) {
-      const i = steps.findIndex((s) => !this.objDone(s.until));
+      const i = currentStepIndex(steps, (k) => this.objDone(k));
       this.speakHint(hints[i < 0 ? hints.length - 1 : i]);
       return;
     }
