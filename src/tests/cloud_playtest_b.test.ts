@@ -198,3 +198,11 @@ describe('第 5 段跳段 / 旧存档：桥上不再指回汽水红光点', () =
     expect(steps[currentStepIndex(steps, done)].until).toBe('flag_river_film_seen');
   });
 });
+
+describe('第 5 → 6 段衔接', () => {
+  it('桥上逃出来就给图书馆缩微胶片的目标', () => {
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onFlag('flag_ch2_bridge_revealed');
+    expect(t.objectives).toContain('obj_ch2_read_microfilm');
+  });
+});
