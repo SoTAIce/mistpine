@@ -382,6 +382,8 @@
     },
     "hints": [
       "汽水招牌亮了，是第三个红光点。现实里去河边的路被货车堵着，只能从暗面走。",
+      "西南角的巷子被木板封住了。换成玛琳，按住 [E] 撬开；撬的声音会传出去。",
+      "电话亭在暗面主街西边。走近，按 [E] 接起来。",
       "“桥”是真的有一座桥：河湾铁路桥。从暗面走，主街西南角的土路通到河边。",
       "桥墩上挂着晾着的底片，按 [E] 一页一页翻。",
       "断口在桥中间。走过去，看一眼，别靠太近。",
@@ -394,6 +396,18 @@
         "text": "去河湾铁路桥：现实里路被货车堵了。穿过汽水招牌的红光点，从暗面走",
         "map": "map_main_street",
         "object": "gate_main_street_soda"
+      },
+      {
+        "until": "flag_ch2_dark_shove_done",
+        "text": "去河湾铁路桥：沿主街往西南，巷口被木板封死了，玛琳的撬棍能撬开",
+        "map": "map_main_street",
+        "object": "door_pry_main_dark_boards"
+      },
+      {
+        "until": "flag_ch2_booth_call",
+        "text": "暗面里有一部电话在响：去接",
+        "map": "map_main_street",
+        "object": "inspect_main_street_dark_booth"
       },
       {
         "until": "flag_ch2_river_arrived",
