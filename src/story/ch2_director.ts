@@ -125,6 +125,10 @@ export class Ch2Director {
         this.st.setFlag('flag_ch2_bridge_gap_view');
         this.play('ch2_gap_reveal', 'dlg_ch2_bridge_gap_reveal');
         break;
+      // 图书馆推论提示（关卡触发区，之前没挂）：读完胶片、还没推出"桥是人"时提示一次
+      case 'trg_library_deduce':
+        if (this.flag('flag_library_microfilm_read') && !this.flag('flag_deduced_bridge_people') && this.c.once('ch2_deduce_hint')) this.s.hud.toast('线索够了：按 C 打开线索板，把车祸、底片和七名职员连起来。');
+        break;
       case 'trg_river_signal_hint':
         if (this.c.once('ch2_signal_hint')) this.s.hud.toast('桥头有一盏信号灯。坏的……但灯罩是红的。');
         break;
@@ -196,6 +200,8 @@ export class Ch2Director {
       // 第 5 段：信号灯穿越后
       // 桥上逃出来 → 第 6 段目标（以前要进了图书馆才加，桥头之后目标栏空着）
       case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); this.objective('obj_ch2_read_microfilm'); break;
+      // 第 6 段读完缩微胶片 → 第 7 段目标（以前只靠线索板推论加，没人提示推论，目标栏空着）
+      case 'flag_library_microfilm_read': this.objective('obj_ch2_fenn'); break;
       case 'flag_river_film_seen': this.playAfter('ch2_film_after', 'dlg_ch2_bridge_film_after'); break;
       // 第 8 段
       case 'flag_ch2_follower_seen': this.playAfter('ch2_follower', 'dlg_ch2_darkroom_follower'); this.objective('obj_ch2_burn_negative'); break;

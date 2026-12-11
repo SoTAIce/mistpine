@@ -206,3 +206,15 @@ describe('第 5 → 6 段衔接', () => {
     expect(t.objectives).toContain('obj_ch2_read_microfilm');
   });
 });
+
+describe('第 6 → 7 段衔接', () => {
+  it('读完缩微胶片给第 7 段目标；图书馆推论触发区提示一次', () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_library_microfilm_read']);
+    t.d.onFlag('flag_library_microfilm_read');
+    expect(t.objectives).toEqual(['obj_ch2_fenn']);
+    const toasts: string[] = [];
+    (t.s.hud as { toast: (x: string) => void }).toast = (x) => toasts.push(x);
+    t.d.onTrigger('trg_library_deduce'); t.d.onTrigger('trg_library_deduce');
+    expect(toasts.length).toBe(1);
+  });
+});
