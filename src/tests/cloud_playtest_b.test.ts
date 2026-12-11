@@ -132,3 +132,16 @@ describe('第 3 段：回五金店玛琳的对白', () => {
     expect(ch2NpcDialogueAny(['char_marlene', 'npc_marlene'], c)).toBe('dlg_ch2_hardware_return_fail');
   });
 });
+
+describe('第 3 → 4 段衔接', () => {
+  it('招牌修好就给去河湾桥的目标；第一步指向汽水红光点，进暗面后设 flag_ch2_dark_entered', async () => {
+    const { DATA } = await import('../data');
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onFlag('flag_ch2_gate_soda_open');
+    expect(t.objectives).toContain('obj_ch2_bridge');
+    expect(DATA.objectives.obj_ch2_bridge.steps![0]).toMatchObject({ until: 'flag_ch2_dark_entered', object: 'gate_main_street_soda' });
+    const d = fakeCh2(['flag_ch2_start', 'flag_ch2_gate_soda_open'], { layer: 'layer_dark' });
+    d.d.onMapLoaded('map_main_street');
+    expect(d.f.has('flag_ch2_dark_entered')).toBe(true);
+  });
+});

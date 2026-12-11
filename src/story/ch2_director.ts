@@ -80,7 +80,7 @@ export class Ch2Director {
         else if (this.flag('flag_ch2_fenn_visited') && !this.flag('flag_ch2_follower_seen')) this.objective('obj_ch2_see_follower');
         break;
       case 'map_main_street':
-        if (dark && this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_dark_main_street_done')) { this.play('ch2_dark_enter', 'dlg_ch2_dark_enter'); this.objective('obj_ch2_bridge'); }
+        if (dark && this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_dark_main_street_done')) { this.st.setFlag('flag_ch2_dark_entered'); this.play('ch2_dark_enter', 'dlg_ch2_dark_enter'); this.objective('obj_ch2_bridge'); }
         // 第 2 段开场（周日）要等第 1 段走完（暗房、汽水招牌）；以前一出后屋就播，还说"雷恩留在哈维那边"
         if (!dark && this.flag('flag_wren_joined') && !this.flag('flag_ch2_sunday_a') && !this.flag('flag_ch2_sunday_b')) {
           this.play('ch2_sunday', ...(this.route === 'A' ? ['dlg_ch2_sunday_plan_a'] : ['dlg_ch2_sunday_plan_b']));
@@ -171,7 +171,8 @@ export class Ch2Director {
       // 修招牌各步（剧情 §5 第 3 段）
       case 'flag_soda_box_open': this.playAfter('ch2_box_pried', 'dlg_ch2_sign_box_pried'); break;
       case 'flag_soda_transformer_fitted': this.playAfter('ch2_transformer_fixed', 'dlg_ch2_sign_transformer_fixed'); break;
-      case 'flag_ch2_gate_soda_open': this.playAfter('ch2_sign_lit', 'dlg_ch2_sign_lit'); break;
+      // 招牌修好 → 第 4 段目标（以前要进了暗面才加，修好后目标栏空着、没有箭头）
+      case 'flag_ch2_gate_soda_open': this.playAfter('ch2_sign_lit', 'dlg_ch2_sign_lit'); this.objective('obj_ch2_bridge'); break;
       // 第 4 段：撬开木板 → 推开教学（导演生成教学叠影）
       case 'flag_ch2_dark_boards_pried':
         this.st.setFlag('flag_ch2_dark_pushdemo');
