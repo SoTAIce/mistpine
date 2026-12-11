@@ -158,3 +158,14 @@ describe('第 4、5 段分队默认菲利克斯留守', () => {
     expect(r.s.forced).toBeNull();
   });
 });
+
+describe('第 4 段开场：穿过汽水红光点', () => {
+  it('同一张图换层进暗面主街也播 dlg_ch2_dark_enter、加目标', async () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_ch2_gate_soda_open']);
+    t.d.onGateCrossed('map_main_street', 'layer_dark');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(t.played).toEqual(['dlg_ch2_dark_enter']);
+    expect(t.objectives).toContain('obj_ch2_bridge');
+    expect(t.f.has('flag_ch2_dark_entered')).toBe(true);
+  });
+});

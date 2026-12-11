@@ -82,7 +82,7 @@ export class Ch2Director {
         else if (this.flag('flag_ch2_fenn_visited') && !this.flag('flag_ch2_follower_seen')) this.objective('obj_ch2_see_follower');
         break;
       case 'map_main_street':
-        if (dark && this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_dark_main_street_done')) { this.st.setFlag('flag_ch2_dark_entered'); this.play('ch2_dark_enter', 'dlg_ch2_dark_enter'); this.objective('obj_ch2_bridge'); }
+        if (dark) this.darkStreetEnter();
         // 第 2 段开场（周日）要等第 1 段走完（暗房、汽水招牌）；以前一出后屋就播，还说"雷恩留在哈维那边"
         if (!dark && this.flag('flag_wren_joined') && !this.flag('flag_ch2_sunday_a') && !this.flag('flag_ch2_sunday_b')) {
           this.play('ch2_sunday', ...(this.route === 'A' ? ['dlg_ch2_sunday_plan_a'] : ['dlg_ch2_sunday_plan_b']));
@@ -104,6 +104,16 @@ export class Ch2Director {
   /** 每帧（没有对白 / 过场时）：第 1 段第一次切到雷恩 → 落地灯教学（剧情 §5 dlg_ch2_wren_lamp_teach，之前没挂） */
   update(mapId: string | null): void {
     if (mapId === 'map_backroom' && this.s.active?.id === 'char_wren' && this.flag('flag_ch2_wren_terms') && !this.flag('flag_ch2_wren_switched')) this.play('ch2_lamp_teach', 'dlg_ch2_wren_lamp_teach');
+  }
+
+  /** 第 4 段开场：进暗面主街（换图进来，或者——正常流程——穿过汽水红光点） */
+  private darkStreetEnter(): void {
+    if (this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_dark_main_street_done')) { this.st.setFlag('flag_ch2_dark_entered'); this.play('ch2_dark_enter', 'dlg_ch2_dark_enter'); this.objective('obj_ch2_bridge'); }
+  }
+
+  /** 穿过红光点（同一张图换层，不走 onMapLoaded）：以前从汽水招牌进暗面不播第 4 段开场 */
+  onGateCrossed(mapId: string, to: string): void {
+    if (mapId === 'map_main_street' && to === 'layer_dark') this.darkStreetEnter();
   }
 
   onTrigger(id: string): void {

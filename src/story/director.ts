@@ -508,6 +508,7 @@ export class Director {
 
   onGateCrossed(o: WObj, to: LayerId): void {
     const s = this.s;
+    if (this.inCh2) { this.ch2.onGateCrossed(this.mapId, to); return; }
     if (o.def.id === 'gate_school_darkroom') {
       if (to === 'layer_dark') {
         s.todOverride = null;
