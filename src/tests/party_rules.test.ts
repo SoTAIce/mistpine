@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canSwitchAcross, crossGoers, followsAcrossLayer, followTarget, spreadRank, strandedMembers, type PartyRuleMember } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followsAcrossLayer, followTarget, onExitTile, spreadRank, strandedMembers, type PartyRuleMember } from '../game/party_rules';
 
 const mk = (id: string, layer: PartyRuleMember['layer'], mode: PartyRuleMember['mode'], hidden = false, autoHidden = false): PartyRuleMember => ({ id, layer, mode, hidden, autoHidden });
 
@@ -59,5 +59,14 @@ describe('跟随者不跨层瞬移 followsAcrossLayer', () => {
   it('只跟同一层的当前角色', () => {
     expect(followsAcrossLayer('layer_dark', 'layer_real')).toBe(false);
     expect(followsAcrossLayer('layer_real', 'layer_real')).toBe(true);
+  });
+});
+
+describe('出口格判断 onExitTile（第 8 段雷恩散到暗房出口格上）', () => {
+  it('落在出口矩形里为真，其他触发区不算', () => {
+    const tr = [{ type: 'exit', left: 96, top: 112, w: 16, h: 16 }, { type: 'trigger', left: 0, top: 0, w: 16, h: 16 }];
+    expect(onExitTile(tr, { x: 104, y: 120 })).toBe(true);
+    expect(onExitTile(tr, { x: 8, y: 8 })).toBe(false);
+    expect(onExitTile(tr, { x: 104, y: 104 })).toBe(false);
   });
 });

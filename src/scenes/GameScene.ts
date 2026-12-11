@@ -24,7 +24,7 @@ import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { dirToFacing } from '../game/facing';
-import { canSwitchAcross, crossGoers, followsAcrossLayer, followTarget, spreadRank, strandedMembers } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followsAcrossLayer, followTarget, onExitTile, spreadRank, strandedMembers } from '../game/party_rules';
 import { autoOffDue, echoArmed, lampPull, photoHighlighted, pickHintObjective, roomDarkAlpha } from '../game/puzzles';
 import { Director } from '../story/director';
 import { LayerTransition } from '../game/layer_fx';
@@ -453,7 +453,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         // 跟随者散开站在出生点周围的相邻格（同一格会叠成一个人）
         // 按跟随顺序取偏移（当前角色不是 1 号时，以前 1 号和当前角色都取 [0,0]，叠在一格）
         const off = SPAWN_SPREAD[Math.min(spreadRank(this.members, this.active, m), SPAWN_SPREAD.length - 1)];
-        const q = w.nearestFree(layer, m === this.active ? p : { x: p.x + off[0] * TILE, y: p.y + off[1] * TILE }, 2);
+        let q = w.nearestFree(layer, m === this.active ? p : { x: p.x + off[0] * TILE, y: p.y + off[1] * TILE }, 2);
+        // 跟随者别散到出口格上（切过去就会立刻出图）：换别的散开位
+        if (m !== this.active && onExitTile(parsed.triggers, q)) {
+          for (const o2 of SPAWN_SPREAD.slice(1)) { const q2 = w.nearestFree(layer, { x: p.x + o2[0] * TILE, y: p.y + o2[1] * TILE }, 2); if (!onExitTile(parsed.triggers, q2)) { q = q2; break; } }
+        }
         m.x = q.x; m.y = q.y;
         if (m.mode === 'wait' || m.mode === 'guard') m.mode = 'follow';
       });
@@ -794,6 +798,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.activeIdx = i;
     this.lastSwitchedAway = prev.id;
     this.trail = [{ x: next.x, y: next.y }];
+    // 换过去的人本来就站在触发区里（例如进图时散开站到了门口出口格上）：算"已在里面"，不当成刚走进去
+    // 以前第 8 段一换成雷恩就从暗房出口被送回照相馆（云端测试 B）
+    if (this.world) this.insideTriggers = new Set(this.world.parsed.triggers.filter((t) => this.inRect(next, t)).map((t) => t.id));
     this.switchCooldown = TU.party.switch_cooldown;
     this.follow(next, 0.12);
     this.state.incVar('var_switch_count');

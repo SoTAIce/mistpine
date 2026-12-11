@@ -52,3 +52,8 @@ export function spreadRank<T>(members: T[], active: T, m: T): number {
 export function followsAcrossLayer(followerLayer: LayerId, activeLayer: LayerId): boolean {
   return followerLayer === activeLayer;
 }
+
+/** 点是否落在某个出口触发区里 */
+export function onExitTile(triggers: { type: string; left: number; top: number; w: number; h: number }[], p: { x: number; y: number }): boolean {
+  return triggers.some((t) => t.type === 'exit' && p.x >= t.left && p.x < t.left + t.w && p.y >= t.top && p.y < t.top + t.h);
+}
