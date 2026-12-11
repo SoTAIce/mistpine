@@ -479,6 +479,8 @@
       "object": "device_enlarger"
     },
     "steps": [
+      { "until": "seen_dlg_ch2_pike_negative", "text": "烧掉底片：先去前面店里找哈维先生，那卷底片在他那儿", "map": "map_photo_shop", "object": "npc_harvey_pike" },
+      { "until": "seen_dlg_ch2_enlarger_loaded", "text": "烧掉底片：把底片装进放大机", "map": "map_photo_darkroom", "object": "device_enlarger" },
       {
         "until": "flag_ch2_enlarger_fixed",
         "text": "烧掉底片：修好放大机的灯座",
@@ -494,6 +496,8 @@
       "flag": "flag_negative_burned"
     },
     "hints": [
+      "照相馆的哈维先生懂底片。去前面店里问他。",
+      "拿着底片，对放大机按 [E] 装上。",
       "哈维说：用最亮的光，整卷烧掉。先把底片装上放大机，琼修灯座。",
       "灯座修好后，让雷恩把灯烧到最亮。喝一口汽水，会好受一点。"
     ]

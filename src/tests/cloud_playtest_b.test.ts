@@ -237,3 +237,19 @@ describe('第 7 → 8 段衔接', () => {
     expect(t.objectives).toContain('obj_ch2_see_follower');
   });
 });
+
+describe('第 8 段烧底片目标：先找哈维拿底片、装进放大机', () => {
+  it('分步顺序：哈维 → 装底片 → 修灯座 → 烧', async () => {
+    const { DATA } = await import('../data');
+    const { currentStepIndex } = await import('../game/guide_runtime');
+    const steps = DATA.objectives.obj_ch2_burn_negative.steps!;
+    const done = new Set<string>();
+    const cur = () => steps[currentStepIndex(steps, (k) => done.has(k))];
+    expect(cur().object).toBe('npc_harvey_pike');
+    done.add('seen_dlg_ch2_pike_negative');
+    expect(cur().until).toBe('seen_dlg_ch2_enlarger_loaded');
+    done.add('seen_dlg_ch2_enlarger_loaded');
+    expect(cur().until).toBe('flag_ch2_enlarger_fixed');
+    expect(DATA.objectives.obj_ch2_burn_negative.hints!.length).toBe(steps.length);
+  });
+});

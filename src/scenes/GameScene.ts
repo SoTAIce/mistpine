@@ -3677,7 +3677,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 放大机交互：有底片就装；灯座坏了琼修；其余只看 */
   private useEnlarger(o: WObj): void {
     const e = this.enlargerOf(o);
-    if (!e.loaded && this.state.itemCount('item_negative_registered') > 0) { this.world!.setObj(o.def.id, { loaded: true, state: e.state }, this.viewLayer); this.hud.toast('把底片装进了放大机'); return; }
+    if (!e.loaded && this.state.itemCount('item_negative_registered') > 0) {
+      this.world!.setObj(o.def.id, { loaded: true, state: e.state }, this.viewLayer);
+      // 剧情 dlg_ch2_enlarger_loaded（之前没挂，只有 toast）；它的 seen_ 变量也是烧底片目标的一步
+      if (!this.startDialogue('dlg_ch2_enlarger_loaded')) this.hud.toast('把底片装进了放大机');
+      return;
+    }
     if (e.state === 'lamp_dead') {
       if (!this.active.def.can_repair) { this.say(String(o.def.props.text ?? '灯座是坏的。也许琼能修好。')); return; }
       const marked = o.markedUntil > this.now;
