@@ -892,8 +892,10 @@ export class Director {
         this.st.setFlag('flag_reply_key_sent');
         if (this.st.d.objectives.active.includes('obj_floodlight')) this.st.completeObjective('obj_floodlight');
         this.st.addObjective('obj_find_ezra');
+        // 先标记回声再存检查点：反过来的话读这个档会再播一遍以斯拉的回声（云端测试 A-12）
+        const echo = this.once('echo_forest');
         s.setCheckpoint('cp_dark_forest_wall');
-        if (this.once('echo_forest')) s.radio('radio_ezra_echo_forest');
+        if (echo) s.radio('radio_ezra_echo_forest');
       } else await this.dlg('dlg_ch1_burn_wrong');
     });
     return true; // 剧情对白接管，不再执行地图里的 on_wrong 'say'

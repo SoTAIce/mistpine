@@ -225,3 +225,19 @@ describe('A-11 小屋红光门做好后，吊钩不再亮"!"', () => {
     expect(o.props.bang_until).toBe('flag_made_red_gate');
   });
 });
+
+describe('A-12 烧印成功的检查点里带着"回声已播"', () => {
+  it('setCheckpoint 时 ev_echo_forest 已经是 1', async () => {
+    const st = newState();
+    st.d.roster = ['char_theo', 'char_felix'];
+    let atCp: unknown = 'not called';
+    const s = Object.assign(fakeScene(st, 'map_forest_edge'), {
+      playDialogue: async () => true, active: { layer: 'layer_dark' },
+      setCheckpoint: () => { atCp = st.getVar('ev_echo_forest'); },
+    });
+    const d = new Director(s as unknown as GameScene);
+    d.onBurn({} as never, 'sym_key', true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(atCp).toBe(1);
+  });
+});

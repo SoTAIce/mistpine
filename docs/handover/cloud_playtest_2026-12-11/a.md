@@ -84,6 +84,13 @@
 - **修了没有**：修了（关卡数据）。`forest_edge.mjs` 给吊钩加 `bang_until: 'flag_made_red_gate'`，重新生成只改了 `map_forest_edge.json`。单测 `cloud_playtest_a.test.ts`「obj_cabin_hook 带 bang_until」。**交关卡会话知悉**。
 - **截图**：—
 
+### A-12（小）烧印成功后的检查点读档：以斯拉的对讲机回声会再播一次
+- **现象**：6.2 烧"钥匙"成功后读自动存档（`cp_dark_forest_wall`），以斯拉的回声 `radio_ezra_echo_forest` 再播一遍；读档前后 dump 差 `ev_echo_forest: 1 → undefined`。
+- **复现步骤**：第 6 段暗面松林烧印成功 → P → 读取 自动存档。
+- **原因**：`onBurn` 里先 `setCheckpoint`，后 `once('echo_forest')`，一次性标记没进快照。
+- **修了没有**：修了，先标记再存检查点。单测 `cloud_playtest_a.test.ts`「setCheckpoint 时 ev_echo_forest 已经是 1」。
+- **截图**：—
+
 ## 通过的检查
 
 ## 没测到的
