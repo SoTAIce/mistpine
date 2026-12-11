@@ -201,6 +201,9 @@ export class Ch2Director {
         this.playAfter('ch2_shove_demo', 'dlg_ch2_dark_shove_demo');
         break;
       case 'flag_ch2_dark_shove_done': this.objective('obj_ch2_answer_booth'); break;
+      // 第 5 段：追逐一开始切到雷恩——信号灯只有她能点，追逐中"正被追着"不能换人；
+      // 以前合唱时当前角色不是雷恩就卡死（三只叠影贴身不抓，也回不了检查点）
+      case 'flag_ch2_bridge_chase': this.s.forceActive?.('char_wren'); break;
       // 第 5 段：信号灯穿越后
       // 桥上逃出来 → 第 6 段目标（以前要进了图书馆才加，桥头之后目标栏空着）
       case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); this.objective('obj_ch2_read_microfilm'); break;

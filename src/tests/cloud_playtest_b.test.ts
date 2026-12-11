@@ -291,3 +291,11 @@ describe('第二章结束', () => {
     expect(calls).toEqual(['recap:ch2', '第二章　完', 'title']);
   });
 });
+
+describe('第 5 段追逐开始切到雷恩', () => {
+  it('flag_ch2_bridge_chase → forceActive(char_wren)', () => {
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onFlag('flag_ch2_bridge_chase');
+    expect((t.s.active as unknown as { id: string }).id).toBe('char_wren');
+  });
+});
