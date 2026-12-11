@@ -167,3 +167,10 @@ export class Minimap {
     ctx.closePath(); ctx.fill();
   }
 }
+
+/** 触屏布局：小地图的 top（像素，相对 HUD）= 目标框底边 + 4；放不下时上移，但不高于 4（A-15） */
+export function touchMinimapTop(objBottom: number, hudH: number, mmH: number): number {
+  const want = Math.round(objBottom + 4);
+  const maxTop = Math.round(hudH * 0.62 - mmH); // 下面是右侧按钮区（相机 / 手电），留出来
+  return Math.max(4, Math.min(want, Math.max(4, maxTop)));
+}

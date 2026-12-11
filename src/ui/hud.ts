@@ -32,6 +32,8 @@ export function batteryDash(battery: number, r: number): string {
 export class Hud {
   private party = h('div', { class: 'hud-party' });
   private top = h('div', { class: 'hud-top' });
+  /** 右上角目标框（触屏时小地图要排在它下面，A-15） */
+  get topEl(): HTMLElement { return this.top; }
   private prompt = h('div', { class: 'hud-prompt hidden' });
   private toasts = h('div', { class: 'hud-toasts' });
   private sub = h('div', { class: 'hud-sub hidden' });

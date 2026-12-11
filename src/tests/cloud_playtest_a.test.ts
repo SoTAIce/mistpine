@@ -249,3 +249,12 @@ describe('A-13 跳段预设：红光门做好之后不再带红玻璃纸', () =>
     for (const k of ['seg6d', 'seg6o', 'epilogue']) expect(PRESETS[k].items?.item_red_cellophane ?? 0).toBe(0);
   });
 });
+
+describe('A-15 触屏横屏：小地图排在目标框下面', () => {
+  it('touchMinimapTop：目标框底边 + 4；太低时让出右下按钮区，但不高于 4', async () => {
+    const { touchMinimapTop } = await import('../ui/minimap');
+    expect(touchMinimapTop(92, 390, 120)).toBe(96);
+    expect(touchMinimapTop(200, 390, 120)).toBe(Math.round(390 * 0.62 - 120));
+    expect(touchMinimapTop(10, 200, 300)).toBe(4);
+  });
+});

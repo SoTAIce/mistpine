@@ -54,7 +54,7 @@ import { IDLE_AFTER, IDLE_GAP, IDLE_QUIPS, pick, wrongLinkQuip } from '../story/
 import { DialogueLog } from '../core/dialogue_log';
 import { LogModal, type PortraitLook } from '../ui/log_view';
 import { SketchMapModal } from '../ui/sketch_map';
-import { Minimap } from '../ui/minimap';
+import { Minimap, touchMinimapTop } from '../ui/minimap';
 import { TouchControls, type TouchMode } from '../ui/touch';
 import { activeObjective, allEdges, allParsed, currentStepIndex, currentTarget, displayName, guidePoint, mainFirst, overviewLayout, sideObjectives } from '../game/guide_runtime';
 import { arrowPlacement } from '../world/guide';
@@ -2662,6 +2662,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const objective = cur ? `${DATA.objectives[cur.obj]?.optional ? '（可选）' : ''}${cur.text}` : '';
     // 拍照/烧印的取景提示由 render 覆盖
     this.hud.setTop(this.viewLayer === 'layer_dark', this.world!.displayName, objective, this.peek ? '窥视中' : '', sideObjectives(this.state.d.objectives.active, this.objDone));
+    this.placeTouchMinimap();
   }
 
   private updateHud(): void {
@@ -2894,6 +2895,22 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     for (let i = 0; i < n; i += 2) g.lineBetween(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, x0 + ((x1 - x0) * (i + 1)) / n, y0 + ((y1 - y0) * (i + 1)) / n);
   }
 
+
+  /** 触屏时小地图在右上角：排在目标框下面（目标两三行时以前会被小地图压住，云端测试 A-15） */
+  private mmTopKey = '';
+  private placeTouchMinimap(): void {
+    const el = this.minimap.el;
+    const badge = this.hud.clueBadge;
+    if (!this.touch.active) { if (this.mmTopKey) { el.style.top = ''; badge.style.top = ''; this.mmTopKey = ''; } return; }
+    const parent = el.offsetParent as HTMLElement | null;
+    if (!parent) return;
+    const top = this.hud.topEl.getBoundingClientRect(), pr = parent.getBoundingClientRect();
+    const y = touchMinimapTop(top.bottom - pr.top, pr.height, el.offsetHeight);
+    // "线索能连起来了"标签接在小地图（关掉时接在目标框）下面
+    const by = Math.round((this.minimap.on ? y + el.offsetHeight : top.bottom - pr.top) + 4);
+    const key = `${y}|${by}`;
+    if (key !== this.mmTopKey) { el.style.top = `${y}px`; badge.style.top = `${by}px`; this.mmTopKey = key; }
+  }
 
   // ═════════════════════════════ 拍照与冲洗（systems §8.1） ═════════════════════════════
   private toggleCamera(): void {
