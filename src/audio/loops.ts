@@ -46,6 +46,10 @@ abstract class LoopBase {
   }
 }
 
+/** 没有 AudioContext（还没有用户手势：只用手柄、或者读档后还没点过屏幕；或者浏览器建不了）时返回 null。
+ *  以前直接 new，在每帧的 update 里抛异常，整个游戏循环就停了（云端测试 A-7） */
+export function makeHum(eng: AudioEngine): HumLoop | null { return eng.ctx ? new HumLoop(eng) : null; }
+
 /** 叠影低鸣：像底片放映机空转、磁带拉长的低频嗡声 + 拖着走的摩擦声（audio.md §3.1） */
 export class HumLoop extends LoopBase {
   private o1: OscillatorNode;

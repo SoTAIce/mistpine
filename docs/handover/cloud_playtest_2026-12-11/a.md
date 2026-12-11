@@ -49,6 +49,13 @@
 - **修了没有**：修了，三处：①`updateTriggers` 在导演还有排队过场时先不处理（`Director.hasPending`），通用地堵住"once 标记写了、效果还没生效"时存检查点；②`obj_school_dark` 在穿过去的那一刻同步加上，不放在对白之后；③读档进学校时：有到达标记、暗面没走完 → 补 `obj_school_dark`（修旧存档）；人在暗面时不套序章时段。单测 `cloud_playtest_a.test.ts`「穿到暗面那一刻目标就加上……读档落在暗面不套序章时段；旧存档进图补目标」「导演有排队的过场时 hasPending 为真」。实机复验：旧的坏自动存档读进来目标恢复、时段 null；重新走一遍后自动存档里有 `obj_school_dark`，读档前后 diff 为空（只差提示计时器的懒创建，见"通过的检查"）。
 - **截图**：—
 
+### A-7 还没有声音上下文时读档进暗面（有叠影），游戏循环抛异常、整个画面卡死
+- **现象**：刷新页面后，标题里不经过真实的点按 / 按键就"继续"（例如只用手柄操作：手柄输入不算浏览器的"用户手势"，AudioContext 建不起来），读到的档在有叠影的暗面：控制台每帧报 `TypeError: Cannot read properties of null (reading 'createGain')`（`new LoopBase` ← `new HumLoop` ← `GameAudio.monsters`），画面停住不动。浏览器建不了 AudioContext 时（隐私模式 / 被禁用）也一样。
+- **复现步骤**：暗面学校的自动存档 → 刷新 → 用脚本 / 手柄选"继续（自动存档）"→ 看控制台和画面。
+- **原因**：别的循环声都经过 `GameAudio.loop()`，里面判断了 `this.eng.ctx`；叠影低鸣 `HumLoop` 是直接 `new` 的，`LoopBase` 构造时 `eng.ctx!.createGain()` 抛异常。异常抛在场景的 update 事件里，Phaser 的 rAF 是"先回调、再排下一帧"，于是循环永久停止。（`code_handover.md` 记过"无用户手势时 HumLoop 报错"，当时以为不影响玩家。）
+- **修了没有**：修了。`makeHum(eng)`：没有 ctx 返回 null，`GameAudio.monsters` 这一帧跳过低鸣，等有了 ctx 再建。单测 `cloud_playtest_a.test.ts`「makeHum：引擎没有 ctx → null」。实机复验：同样的读档方式，3 s 内帧数和游戏时间持续增长，控制台无报错。
+- **截图**：—
+
 ## 通过的检查
 
 ## 没测到的

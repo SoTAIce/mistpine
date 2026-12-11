@@ -9,7 +9,7 @@ import { DATA } from '../data';
 import { CheckModal, DialogueModal, ListMenu } from '../ui/modals';
 import { getEngine, type AudioEngine, type PlayOpts } from './engine';
 import { SOUND_BANK } from './synth';
-import { AmbiencePlayer, HumLoop, ToneLoop } from './loops';
+import { AmbiencePlayer, HumLoop, ToneLoop, makeHum } from './loops';
 import { MusicPlayer } from './music';
 import { breathGain, dbToGain, heartbeat, monsterGain, panFor as mixPanFor, pickVoicedMonsters, worldGain as mixWorldGain } from './mix';
 import { PX, px } from '../core/units';
@@ -358,7 +358,7 @@ export class GameAudio {
     for (const [id, h] of this.hums) if (!keep.has(id)) { h.stop(); this.hums.delete(id); }
     for (const v of voiced) {
       let h = this.hums.get(v.id);
-      if (!h) { h = new HumLoop(this.eng); this.hums.set(v.id, h); this.eng.mark('af_hum'); }
+      if (!h) { const nh = makeHum(this.eng); if (!nh) continue; h = nh; this.hums.set(v.id, h); this.eng.mark('af_hum'); }
       const p = humParams(v.state, (this.mon.get(v.id)?.still ?? 0) > 0.4);
       h.set(monsterGain(v.state, v.d), panFor(v.m.x - a.x), p.pitch, p.scrape, p.wobble, this.eng.rate);
     }

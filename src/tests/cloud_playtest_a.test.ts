@@ -164,3 +164,10 @@ describe('A-6 暗面学校入口的检查点：目标不能丢', () => {
     expect(d.hasPending).toBe(true);
   });
 });
+
+describe('A-7 没有 AudioContext 时，暗面有叠影的地图不能让游戏循环抛异常', () => {
+  it('makeHum：引擎没有 ctx → null（不 new HumLoop）', async () => {
+    const { makeHum } = await import('../audio/loops');
+    expect(makeHum({ ctx: null } as never)).toBeNull();
+  });
+});
