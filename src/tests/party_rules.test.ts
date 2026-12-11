@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canSwitchAcross, crossGoers, followTarget, strandedMembers, type PartyRuleMember } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followTarget, spreadRank, strandedMembers, type PartyRuleMember } from '../game/party_rules';
 
 const mk = (id: string, layer: PartyRuleMember['layer'], mode: PartyRuleMember['mode'], hidden = false, autoHidden = false): PartyRuleMember => ({ id, layer, mode, hidden, autoHidden });
 
@@ -44,5 +44,13 @@ describe('跟随者目标点 followTarget（云端测试 B：进图后队友挤�
   it('轨迹够长时沿轨迹往回量', () => {
     const p = followTarget([{ x: 0, y: 0 }, { x: 30, y: 0 }], { x: 40, y: 0 }, 20);
     expect(p).toEqual({ x: 20, y: 0 });
+  });
+});
+
+describe('进图散开序号 spreadRank', () => {
+  it('当前角色是 4 号时，1 号不再和当前角色同取 0', () => {
+    const ms = ['theo', 'june', 'felix', 'wren'];
+    expect(ms.map((m) => spreadRank(ms, 'wren', m))).toEqual([1, 2, 3, 0]);
+    expect(ms.map((m) => spreadRank(ms, 'theo', m))).toEqual([0, 1, 2, 3]);
   });
 });

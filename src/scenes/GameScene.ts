@@ -24,7 +24,7 @@ import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { dirToFacing } from '../game/facing';
-import { canSwitchAcross, crossGoers, followTarget, strandedMembers } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followTarget, spreadRank, strandedMembers } from '../game/party_rules';
 import { autoOffDue, echoArmed, lampPull, photoHighlighted, pickHintObjective, roomDarkAlpha } from '../game/puzzles';
 import { Director } from '../story/director';
 import { LayerTransition } from '../game/layer_fx';
@@ -451,7 +451,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         if (m.supportAt) { const q = w.nearestFree('layer_real', m.supportAt, 3); m.layer = 'layer_real'; m.x = q.x; m.y = q.y; m.mode = 'wait'; m.hidden = false; m.hide_spot_id = null; m.supportAt = null; return; }
         m.layer = layer; m.hidden = false; m.hide_spot_id = null; m.onBike = false; m.orderPath = [];
         // 跟随者散开站在出生点周围的相邻格（同一格会叠成一个人）
-        const off = SPAWN_SPREAD[Math.min(i, SPAWN_SPREAD.length - 1)];
+        // 按跟随顺序取偏移（当前角色不是 1 号时，以前 1 号和当前角色都取 [0,0]，叠在一格）
+        const off = SPAWN_SPREAD[Math.min(spreadRank(this.members, this.active, m), SPAWN_SPREAD.length - 1)];
         const q = w.nearestFree(layer, m === this.active ? p : { x: p.x + off[0] * TILE, y: p.y + off[1] * TILE }, 2);
         m.x = q.x; m.y = q.y;
         if (m.mode === 'wait' || m.mode === 'guard') m.mode = 'follow';

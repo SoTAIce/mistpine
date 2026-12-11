@@ -41,3 +41,9 @@ export function followTarget(trail: TrailPt[], active: TrailPt, dist: number): T
   }
   return null;
 }
+
+/** 进图散开站位的序号：当前角色 0，其余按队伍顺序 1、2、3…（当前角色不是 1 号时也不重号） */
+export function spreadRank<T>(members: T[], active: T, m: T): number {
+  if (m === active) return 0;
+  return members.filter((x) => x !== active).indexOf(m) + 1;
+}
