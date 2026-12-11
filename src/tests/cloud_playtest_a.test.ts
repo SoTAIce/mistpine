@@ -77,3 +77,18 @@ describe('A-3 格雷家：卧室三样都看过，箭头改指露丝（不再指
     expect(st.getVar('ev_gray_bedroom_done')).toBe(1);
   });
 });
+
+describe('A-4 修好相机后，主目标是"在卧室拍照"，"第四个在哪"是附属目标', () => {
+  const doneOf = (st: GameState) => (k: string) => st.hasFlag(k) || !!st.getVar(k);
+  it('先冲相纸（加了 obj_find_fourth_spot）再修相机：指路指卧室拍照点，"第四个"排在灰色附属目标里', async () => {
+    const { activeObjective, sideObjectives } = await import('../game/guide_runtime');
+    expect(DATA.objectives.obj_find_fourth_spot.optional).toBe(true); // slice_flow 3.2：附属目标
+    const st = newState();
+    st.addObjective('obj_find_fourth_spot'); // 车库显影时加
+    st.addObjective('obj_photo_ezra_room'); st.addObjective('obj_enter_school'); // 相机修好时加
+    const a = activeObjective(st.d.objectives.active, doneOf(st))!;
+    expect(a.obj).toBe('obj_photo_ezra_room');
+    expect(a.target?.object).toBe('photo_spot_ezra_room');
+    expect(sideObjectives(st.d.objectives.active, doneOf(st)).join()).toContain('第四个');
+  });
+});
