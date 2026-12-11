@@ -103,3 +103,15 @@ export function saveToState(save: SaveData): StateData {
     roster: save.party.map((m) => m.id),
   }));
 }
+
+/**
+ * 被抓回检查点用的快照：flag 并集、变量取当前（var_gate_power 取快照）——和 restoreCheckpoint 载入后补回的一致，
+ * 只是提前放进快照，让进图时导演判断"播过没有"（ev_* 变量）读到的是当前值。
+ * 以前快照里没有 ev_*，进图对白（第二章暗面主街开场等）每被抓一次重播一遍。
+ */
+export function checkpointRestoreSnap(snap: SaveData, curFlags: SaveData['flags'], curVars: SaveData['vars']): SaveData {
+  const vars = { ...curVars };
+  if (snap.vars.var_gate_power !== undefined) vars.var_gate_power = snap.vars.var_gate_power;
+  else delete vars.var_gate_power;
+  return { ...snap, flags: { ...snap.flags, ...curFlags }, vars };
+}

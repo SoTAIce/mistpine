@@ -169,3 +169,13 @@ describe('第 4 段开场：穿过汽水红光点', () => {
     expect(t.f.has('flag_ch2_dark_entered')).toBe(true);
   });
 });
+
+describe('被抓回检查点不重播进图对白', () => {
+  it('快照的 flag 取并集、变量取当前（含 ev_*），var_gate_power 取快照', async () => {
+    const { checkpointRestoreSnap } = await import('../core/save');
+    const snap = { flags: { a: true }, vars: { var_gate_power: 3, x: 1 } } as never;
+    const r = checkpointRestoreSnap(snap, { b: true }, { ev_ch2_dark_enter: 1, var_gate_power: 9, x: 2 });
+    expect(r.flags).toEqual({ a: true, b: true });
+    expect(r.vars).toEqual({ ev_ch2_dark_enter: 1, var_gate_power: 3, x: 2 });
+  });
+});

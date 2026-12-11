@@ -7,7 +7,7 @@ import { DialogueRunner } from '../core/dialogue';
 import { eligibleSpeakers, previewCheck, rollCheck, type CheckContext } from '../core/d20';
 import { rngFromUrl, type Rng } from '../core/rng';
 import { restoreViewport } from '../ui/no_zoom';
-import { readSave, SAVE_SLOTS, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
+import { checkpointRestoreSnap, readSave, SAVE_SLOTS, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
 import { CH2_START_SEGMENT, CHAPTERS, readSegmentToggle, segmentEntries, writeSegmentToggle, type ChapterEntry } from '../story/chapter_select';
 import { jumpToSegment } from '../story/segments';
 import { jumpToCh2 } from '../story/ch2_segments';
@@ -1069,7 +1069,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const snap = this.checkpoint.snap;
     const playTime = this.playTime;
     const logKeep = this.dlog.toSave(), visitedKeep = [...this.visitedMaps];
-    this.applySave(snap);
+    this.applySave(checkpointRestoreSnap(snap, cur.flags, cur.vars));
+    this.checkpoint = { id: this.checkpoint.id, snap };
     this.dlog.load(logKeep); visitedKeep.forEach((m) => this.visitedMaps.add(m));
     this.playTime = playTime; // 游戏时间不回滚（尾声显示的"游戏时间"要算上被抓后重来的时间）
     const d = this.state.d;
