@@ -169,3 +169,9 @@ export class MicrofilmReader {
   /** 空转计时，返回 true 时该给耳语提示 */
   tickIdle(dt: number, limit: number): boolean { this.idle += dt; if (this.idle >= limit) { this.idle = 0; return true; } return false; }
 }
+
+/** 修好灯座以后调查放大机的文字（地图 text 只写坏的时候） */
+export function enlargerLookText(state: EnlargerState['state'], loaded: boolean): string {
+  if (state === 'lamp_burnt') return '灯泡已经烧黑了。';
+  return loaded ? '底片装好了，灯也能亮。剩下的，要雷恩来。' : '灯能亮了。放大机里还没有底片。';
+}

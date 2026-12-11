@@ -618,6 +618,10 @@
     "desc": "第二章（见 docs/story/chapter2.md §9.1）",
     "owner": "story"
   },
+  "flag_ch2_dark_entered": {
+    "desc": "第 4 段：第一次进暗面主街（导演设；obj_ch2_bridge 第一步）",
+    "owner": "code"
+  },
   "flag_ch2_dark_boards_pried": {
     "desc": "暗面主街木板已撬开（door_pry_main_dark_boards.on_pry）",
     "owner": "level"

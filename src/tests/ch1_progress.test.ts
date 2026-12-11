@@ -90,6 +90,13 @@ describe('第二章第 5、7 段目标（剧情 919a2dc）', () => {
     const st = newState();
     st.addObjective('obj_ch2_bridge');
     const cur = () => activeObjective(st.d.objectives.active, doneOf(st))!;
+    // 云端测试 B：前面加了一步"穿过汽水红光点进暗面"
+    expect(cur().target).toEqual({ map: 'map_main_street', object: 'gate_main_street_soda' });
+    st.setFlag('flag_ch2_dark_entered');
+    expect(cur().target?.object).toBe('door_pry_main_dark_boards');
+    st.setFlag('flag_ch2_dark_shove_done');
+    expect(cur().target?.object).toBe('inspect_main_street_dark_booth');
+    st.setFlag('flag_ch2_booth_call');
     expect(cur().target).toEqual({ map: 'map_main_street', object: 'exit_main_street_to_river' });
     st.setFlag('flag_ch2_river_arrived');
     expect(cur().target?.object).toBe('inspect_river_film_main');

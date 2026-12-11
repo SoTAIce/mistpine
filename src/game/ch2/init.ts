@@ -1,7 +1,9 @@
 // 第二章启动默认值 ch2_init（ch2_mechanics §6.1、§6.4）与保底 effect。幂等，只补缺。
 import type { GameState } from '../../core/state';
 
-export const CH2_DEFAULT_FLAGS = ['flag_ch1_complete', 'flag_has_camera', 'flag_clueboard_unlocked', 'flag_met_wren', 'flag_found_ezra'];
+// 第一章走完必定有的门控 flag 也补上（云端测试 B）：主街去松林边缘的出口要 flag_deduced_tower、去格雷家要 flag_gray_house_unlocked；
+// flag_forest_arrived 让第一章的电话亭来电（requires flag_deduced_tower）不在第二章响
+export const CH2_DEFAULT_FLAGS = ['flag_ch1_complete', 'flag_has_camera', 'flag_clueboard_unlocked', 'flag_met_wren', 'flag_found_ezra', 'flag_deduced_tower', 'flag_gray_house_unlocked', 'flag_forest_arrived'];
 export const CH2_DEFAULT_ITEMS: [string, number][] = [
   ['item_dad_camera', 1], ['item_gm_notebook', 1], ['item_walkie_talkie', 1], ['item_clipboard', 1], ['item_spell_cards', 1],
   ['item_battery', 2], ['item_pebble', 15],

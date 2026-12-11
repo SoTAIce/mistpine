@@ -47,15 +47,20 @@ export class Ch2Director {
   onMapLoaded(mapId: string): void {
     const s = this.s, dark = s.active.layer === 'layer_dark';
     s.todOverride = null;
+    // 第 4、5 段分队默认：菲利克斯留守现实层（ch2_levels §5），玛琳进暗面撬木板、推开（以前默认勾前 4 个，玛琳被留下）
+    s.forceRoster?.(undefined, this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_ch2_bridge_revealed') ? ['char_felix'] : undefined);
     switch (mapId) {
       case 'map_backroom': {
+        // 后门：第一章第 1 段琼拉开插销后一直开着；第二章导演接管后没人再开它，第 1 段出不了后屋（云端测试 B）
+        s.world?.setObj('door_backroom_back', { open: true });
         // 费恩和两名随行只在第 7 段出现（地图 requires_flag 只是 flag_ch2_start 占位，关卡 README 注明"实际条件由导演设"）
         const seg7 = this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited');
         if (!seg7) for (const id of ['npc_dr_fenn', 'npc_fenn_aide_a', 'npc_fenn_aide_b']) s.world?.removeObject(id);
         if (!seg7) s.watchers = s.watchers.filter((wt) => !wt.o.def.id.startsWith('npc_fenn_aide'));
         // 第 1 段开场（剧情 §5：一场接一场）
         if (!this.flag('flag_ch2_wren_terms')) {
-          this.play('ch2_backroom_open', 'dlg_ch2_backroom_arrival', 'dlg_ch2_wren_cannot_say', 'dlg_ch2_wren_device', 'dlg_ch2_backroom_terms');
+          // 约定之后窗外白车经过（剧情 §5 第 1 段 dlg_ch2_fenn_car，之前没挂）
+          this.play('ch2_backroom_open', 'dlg_ch2_backroom_arrival', 'dlg_ch2_wren_cannot_say', 'dlg_ch2_wren_device', 'dlg_ch2_backroom_terms', 'dlg_ch2_fenn_car');
           this.objective('obj_ch2_wren');
         } else if (this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited') && (this.objective('obj_ch2_fenn'), this.c.once('ch2_fenn'))) {
           // ↑ 第 7 段目标：推论里的 add_objective 之外再保底加一次（没做推论直接回后屋也有）
@@ -66,17 +71,24 @@ export class Ch2Director {
             else { await this.c.dlg('dlg_ch2_fenn_b_intro'); s.ch2live.startFenn(); }
           });
         } else if (this.flag('flag_ch2_lydia_ally') && !this.flag('flag_ch2_complete')) {
-          this.play('ch2_epilogue', 'dlg_ch2_epilogue_chips', 'dlg_ch2_epilogue_card', 'dlg_ch2_epilogue_radio', 'dlg_ch2_epilogue_a', 'dlg_ch2_epilogue_b');
+          // 尾声之后：章末回顾（recap.json 的 ch2）→"第二章 完"→ 回标题（同第一章；以前播完尾声就停在后屋）
+          if (this.c.once('ch2_epilogue')) this.c.cut(async () => {
+            await this.chain('dlg_ch2_epilogue_chips', 'dlg_ch2_epilogue_card', 'dlg_ch2_epilogue_radio', 'dlg_ch2_epilogue_a', 'dlg_ch2_epilogue_b');
+            await this.chapterEnd();
+          });
         }
         break;
       }
       case 'map_photo_darkroom':
-        if (!this.flag('flag_ch2_darkroom_rest_taught')) this.play('ch2_darkroom_arrive', 'dlg_ch2_darkroom_arrive');
+        // 第 1 段段末：到暗房 → 雷恩说汽水招牌（设 flag_wren_joined，obj_ch2_wren 完成；之前没挂，第 1 段目标永远完不成）
+        if (!this.flag('flag_ch2_darkroom_rest_taught')) this.play('ch2_darkroom_arrive', 'dlg_ch2_darkroom_arrive', 'dlg_ch2_wren_soda_sign');
+        else if (!this.flag('flag_wren_joined')) this.play('ch2_soda_sign', 'dlg_ch2_wren_soda_sign');
         else if (this.flag('flag_ch2_fenn_visited') && !this.flag('flag_ch2_follower_seen')) this.objective('obj_ch2_see_follower');
         break;
       case 'map_main_street':
-        if (dark && this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_dark_main_street_done')) { this.play('ch2_dark_enter', 'dlg_ch2_dark_enter'); this.objective('obj_ch2_bridge'); }
-        if (!dark && this.flag('flag_ch2_wren_terms') && !this.flag('flag_ch2_sunday_a') && !this.flag('flag_ch2_sunday_b')) {
+        if (dark) this.darkStreetEnter();
+        // 第 2 段开场（周日）要等第 1 段走完（暗房、汽水招牌）；以前一出后屋就播，还说"雷恩留在哈维那边"
+        if (!dark && this.flag('flag_wren_joined') && !this.flag('flag_ch2_sunday_a') && !this.flag('flag_ch2_sunday_b')) {
           this.play('ch2_sunday', ...(this.route === 'A' ? ['dlg_ch2_sunday_plan_a'] : ['dlg_ch2_sunday_plan_b']));
           this.objective(this.route === 'A' ? 'obj_ch2_sheriff' : 'obj_ch2_bridge_lead');
         }
@@ -93,12 +105,33 @@ export class Ch2Director {
     }
   }
 
+  /** 每帧（没有对白 / 过场时）：第 1 段第一次切到雷恩 → 落地灯教学（剧情 §5 dlg_ch2_wren_lamp_teach，之前没挂） */
+  update(mapId: string | null): void {
+    if (mapId === 'map_backroom' && this.s.active?.id === 'char_wren' && this.flag('flag_ch2_wren_terms') && !this.flag('flag_wren_joined') && !this.flag('flag_ch2_wren_switched')) this.play('ch2_lamp_teach', 'dlg_ch2_wren_lamp_teach');
+  }
+
+  /** 第 4 段开场：进暗面主街（换图进来，或者——正常流程——穿过汽水红光点） */
+  private darkStreetEnter(): void {
+    if (this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_dark_main_street_done')) { this.st.setFlag('flag_ch2_dark_entered'); this.play('ch2_dark_enter', 'dlg_ch2_dark_enter'); this.objective('obj_ch2_bridge'); }
+  }
+
+  /** 穿过红光点（同一张图换层，不走 onMapLoaded）：以前从汽水招牌进暗面不播第 4 段开场 */
+  onGateCrossed(mapId: string, to: string): void {
+    if (mapId === 'map_main_street' && to === 'layer_dark') this.darkStreetEnter();
+  }
+
   onTrigger(id: string): void {
     switch (id) {
       case 'trg_main_dark_peek_teach': this.play('ch2_peek_teach', 'dlg_ch2_dark_peek_teach'); break;
+      // 第 4 段：门框（关卡只在 note 里写了"播 dlg_ch2_dark_frame（一次）"，之前没挂）
+      case 'trg_main_dark_frame': if (this.flag('flag_ch2_gate_soda_open')) this.play('ch2_dark_frame', 'dlg_ch2_dark_frame'); break;
       case 'trg_bridge_gap_view':
         this.st.setFlag('flag_ch2_bridge_gap_view');
         this.play('ch2_gap_reveal', 'dlg_ch2_bridge_gap_reveal');
+        break;
+      // 图书馆推论提示（关卡触发区，之前没挂）：读完胶片、还没推出"桥是人"时提示一次
+      case 'trg_library_deduce':
+        if (this.flag('flag_library_microfilm_read') && !this.flag('flag_deduced_bridge_people') && this.c.once('ch2_deduce_hint')) this.s.hud.toast('线索够了：按 C 打开线索板，把车祸、底片和七名职员连起来。');
         break;
       case 'trg_river_signal_hint':
         if (this.c.once('ch2_signal_hint')) this.s.hud.toast('桥头有一盏信号灯。坏的……但灯罩是红的。');
@@ -131,6 +164,9 @@ export class Ch2Director {
     const id = o.def.id;
     // 第 4 段：第一次碰木板先播撬棍教学，再按一次才撬
     if (id === 'door_pry_main_dark_boards' && this.c.once('ch2_pry_teach')) { this.c.cut(() => this.chain('dlg_ch2_dark_pry_teach')); return true; }
+    // 第 3 段：第一次碰后巷三件套先播勘察（剧情 §5 dlg_ch2_sign_survey，之前没挂）；没变压器时琼说缺变压器
+    if ((id === 'door_pry_soda_box' || id === 'device_soda_transformer' || id === 'device_soda_neon') && !this.flag('flag_soda_box_open') && this.c.once('ch2_sign_survey')) { this.c.cut(() => this.chain('dlg_ch2_sign_survey')); return true; }
+    if (id === 'device_soda_transformer' && !this.flag('flag_soda_transformer_fitted') && this.st.itemCount('item_transformer') <= 0 && this.c.once('ch2_transformer_missing')) { this.c.cut(() => this.chain('dlg_ch2_sign_transformer_missing')); return true; }
     if (id === 'inspect_river_pier_marks' && this.c.once('ch2_pier_marks')) { this.c.cut(() => this.chain('dlg_ch2_bridge_real_marks')); return true; }
     if (id === 'inspect_library_calendar' && this.c.once('ch2_calendar')) {
       this.st.setFlag('flag_library_calendar_seen');
@@ -142,26 +178,76 @@ export class Ch2Director {
 
   onFlag(id: string): void {
     switch (id) {
+      // 第 1 段走完：给第 2 段的目标（周日计划在下次进主街时播），不然段末没有目标、箭头
+      case 'flag_wren_joined': if (!this.flag('flag_ch2_sunday_a') && !this.flag('flag_ch2_sunday_b')) this.objective(this.route === 'A' ? 'obj_ch2_sheriff' : 'obj_ch2_bridge_lead'); break;
+      // 第 2 段 A：警长坦白后露丝进门 → 周二八点 → 出门（剧情挂接表"脚本"，之前只挂了警长）
+      case 'flag_ch2_sheriff_met':
+        if (this.route === 'A') { this.st.setFlag('flag_ch2_ruth_enters'); this.playAfter('ch2_station_rest', 'dlg_ch2_station_ruth', 'dlg_ch2_station_tuesday', 'dlg_ch2_station_leave'); }
+        break;
+      // 第 2 段走完（A 警长、B 爸爸的电话都会给"桥"的线索）→ 第 3 段修招牌（之前没人加这个目标）
+      case 'flag_ch2_bridge_lead': this.objective('obj_ch2_fix_sign'); break;
+      // 第 2 段：雷恩留在暗房休息（周日计划台词"雷恩留在哈维先生那边休息"），第 3 段在照相馆拿到玛琳照片后出来入队
+      case 'flag_ch2_sunday_a': case 'flag_ch2_sunday_b': this.wrenStays(); break;
+      case 'flag_has_marlene_photo': this.playAfter('ch2_wren_joins', 'dlg_ch2_wren_joins_team'); break;
+      case 'flag_wren_in_party': this.wrenRejoins(); break;
       // 修招牌各步（剧情 §5 第 3 段）
       case 'flag_soda_box_open': this.playAfter('ch2_box_pried', 'dlg_ch2_sign_box_pried'); break;
       case 'flag_soda_transformer_fitted': this.playAfter('ch2_transformer_fixed', 'dlg_ch2_sign_transformer_fixed'); break;
-      case 'flag_ch2_gate_soda_open': this.playAfter('ch2_sign_lit', 'dlg_ch2_sign_lit'); break;
+      // 招牌修好 → 第 4 段目标（以前要进了暗面才加，修好后目标栏空着、没有箭头）
+      case 'flag_ch2_gate_soda_open': this.playAfter('ch2_sign_lit', 'dlg_ch2_sign_lit'); this.objective('obj_ch2_bridge'); this.s.forceRoster?.(undefined, ['char_felix']); break;
       // 第 4 段：撬开木板 → 推开教学（导演生成教学叠影）
       case 'flag_ch2_dark_boards_pried':
         this.st.setFlag('flag_ch2_dark_pushdemo');
         this.playAfter('ch2_shove_demo', 'dlg_ch2_dark_shove_demo');
         break;
       case 'flag_ch2_dark_shove_done': this.objective('obj_ch2_answer_booth'); break;
+      // 第 5 段：追逐一开始切到雷恩——信号灯只有她能点，追逐中"正被追着"不能换人；
+      // 以前合唱时当前角色不是雷恩就卡死（三只叠影贴身不抓，也回不了检查点）
+      case 'flag_ch2_bridge_chase': this.s.forceActive?.('char_wren'); break;
       // 第 5 段：信号灯穿越后
-      case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); break;
+      // 桥上逃出来 → 第 6 段目标（以前要进了图书馆才加，桥头之后目标栏空着）
+      case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); this.objective('obj_ch2_read_microfilm'); break;
+      // 第 6 段读完缩微胶片 → 第 7 段目标（以前只靠线索板推论加，没人提示推论，目标栏空着）
+      case 'flag_library_microfilm_read': this.objective('obj_ch2_fenn'); break;
       case 'flag_river_film_seen': this.playAfter('ch2_film_after', 'dlg_ch2_bridge_film_after'); break;
       // 第 8 段
       case 'flag_ch2_follower_seen': this.playAfter('ch2_follower', 'dlg_ch2_darkroom_follower'); this.objective('obj_ch2_burn_negative'); break;
       case 'flag_ch2_enlarger_fixed': this.playAfter('ch2_enlarger_fixed', 'dlg_ch2_enlarger_fixed'); break;
-      case 'flag_negative_burned': this.playAfter('ch2_burned', 'dlg_ch2_enlarger_burned'); break;
+      // 第 9 段走完 → 回后屋看尾声（以前莉迪亚之后没有目标）
+      case 'flag_ch2_lydia_ally': this.objective('obj_ch2_return'); break;
+      // 第 8 段走完 → 第 9 段目标（以前要进了松林边缘才加）
+      case 'flag_negative_burned': this.playAfter('ch2_burned', 'dlg_ch2_enlarger_burned'); this.objective('obj_ch2_lydia'); break;
       // 第 7 段 B：check_fenn 结束
       case 'flag_check_fenn_pass': case 'flag_check_fenn_fail': void this.endFenn(); break;
     }
+  }
+
+  /** 第二章结束：回顾 → 完 → 标题 */
+  private async chapterEnd(): Promise<void> {
+    const s = this.s;
+    await s.playRecap?.('ch2');
+    const mins = Math.floor(s.playTime / 60), secs = Math.floor(s.playTime % 60);
+    const caught = Number(this.st.getVar('var_catch_count') ?? 0);
+    await s.titleCard?.(`第二章　完\n\n游戏时间 ${mins} 分 ${secs} 秒　·　被抓 ${caught} 次\n\n感谢游玩`, 6);
+    s.modals?.closeAll();
+    s.showTitle?.();
+  }
+
+  /** 第 2 段：雷恩留在暗房（跨图成员，进暗房时站在那里待命；不能切换到她） */
+  private wrenStays(): void {
+    const s = this.s, w = s.memberById?.('char_wren');
+    if (!w || this.flag('flag_wren_in_party')) return;
+    if (s.active === w) s.forceActive('char_theo');
+    s.relocateMember('char_wren', 'map_photo_darkroom', 'spawn_from_photo_shop');
+  }
+
+  /** 第 3 段：雷恩从暗房出来，站到当前角色身边跟上 */
+  private wrenRejoins(): void {
+    const s = this.s, w = s.memberById?.('char_wren');
+    if (!w || !w.map || !s.world) return;
+    s.setMember('char_wren', { map: null });
+    const q = s.world.nearestFree(s.active.layer, { x: s.active.x, y: s.active.y + 8 }, 3);
+    w.layer = s.active.layer; w.x = q.x; w.y = q.y; w.mode = 'follow';
   }
 
   /** 第 7 段共同结尾：名片 → 西奥的手（guilt 版在前） */
@@ -171,6 +257,10 @@ export class Ch2Director {
       await this.c.dlg('dlg_ch2_fenn_card');
       const f = pickDialogue(['dlg_ch2_theo_fingers_guilt', 'dlg_ch2_theo_fingers'], (d) => this.s.canStartDialogue(d));
       if (f) await this.c.dlg(f);
+      // B 线：警长从后门塞进文件夹（剧情 seg7 dlg_ch2_sheriff_b_folder，之前没挂）
+      if (this.route === 'B') await this.c.dlg('dlg_ch2_sheriff_b_folder');
+      // 第 8 段目标（以前要进暗房才加，第 7 段结束后目标栏空着）
+      this.objective('obj_ch2_see_follower');
     });
   }
 }

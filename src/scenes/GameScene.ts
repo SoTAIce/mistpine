@@ -7,7 +7,7 @@ import { DialogueRunner } from '../core/dialogue';
 import { eligibleSpeakers, previewCheck, rollCheck, type CheckContext } from '../core/d20';
 import { rngFromUrl, type Rng } from '../core/rng';
 import { restoreViewport } from '../ui/no_zoom';
-import { readSave, SAVE_SLOTS, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
+import { checkpointRestoreSnap, readSave, SAVE_SLOTS, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
 import { CH2_START_SEGMENT, CHAPTERS, readSegmentToggle, segmentEntries, writeSegmentToggle, type ChapterEntry } from '../story/chapter_select';
 import { jumpToSegment } from '../story/segments';
 import { jumpToCh2 } from '../story/ch2_segments';
@@ -24,7 +24,7 @@ import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { dirToFacing } from '../game/facing';
-import { canSwitchAcross, crossGoers, strandedMembers } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followsAcrossLayer, followTarget, onExitTile, spreadRank, strandedMembers } from '../game/party_rules';
 import { autoOffDue, echoArmed, lampPull, photoHighlighted, pickHintObjective, roomDarkAlpha } from '../game/puzzles';
 import { Director } from '../story/director';
 import { LayerTransition } from '../game/layer_fx';
@@ -64,9 +64,9 @@ import * as E from '../game/ch2/emp';
 import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../game/ch2/marlene';
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
 import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
-import { enlargerEmpReady, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
+import { enlargerEmpReady, enlargerLookText, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
-import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
+import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
 import { ensureClue } from '../game/ch2/init';
 import { Ch2Live } from './ch2_live';
 export { mapCheckpointId };
@@ -452,8 +452,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         if (m.supportAt) { const q = w.nearestFree('layer_real', m.supportAt, 3); m.layer = 'layer_real'; m.x = q.x; m.y = q.y; m.mode = 'wait'; m.hidden = false; m.hide_spot_id = null; m.supportAt = null; return; }
         m.layer = layer; m.hidden = false; m.hide_spot_id = null; m.onBike = false; m.orderPath = [];
         // 跟随者散开站在出生点周围的相邻格（同一格会叠成一个人）
-        const off = SPAWN_SPREAD[Math.min(i, SPAWN_SPREAD.length - 1)];
-        const q = w.nearestFree(layer, m === this.active ? p : { x: p.x + off[0] * TILE, y: p.y + off[1] * TILE }, 2);
+        // 按跟随顺序取偏移（当前角色不是 1 号时，以前 1 号和当前角色都取 [0,0]，叠在一格）
+        const off = SPAWN_SPREAD[Math.min(spreadRank(this.members, this.active, m), SPAWN_SPREAD.length - 1)];
+        let q = w.nearestFree(layer, m === this.active ? p : { x: p.x + off[0] * TILE, y: p.y + off[1] * TILE }, 2);
+        // 跟随者别散到出口格上（切过去就会立刻出图）：换别的散开位
+        if (m !== this.active && onExitTile(parsed.triggers, q)) {
+          for (const o2 of SPAWN_SPREAD.slice(1)) { const q2 = w.nearestFree(layer, { x: p.x + o2[0] * TILE, y: p.y + o2[1] * TILE }, 2); if (!onExitTile(parsed.triggers, q2)) { q = q2; break; } }
+        }
         m.x = q.x; m.y = q.y;
         if (m.mode === 'wait' || m.mode === 'guard') m.mode = 'follow';
       });
@@ -691,16 +696,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.cameras.main.startFollow(m.sprite, false, lerp, lerp, 0, Math.round(m.height / 2));
   }
 
-  private trailPoint(dist: number): Pt {
-    let acc = 0;
-    let prev = { x: this.active.x, y: this.active.y };
-    for (let i = this.trail.length - 1; i >= 0; i--) {
-      const p = this.trail[i];
-      const d = Math.hypot(p.x - prev.x, p.y - prev.y);
-      if (acc + d >= dist) { const t = (dist - acc) / d; return { x: prev.x + (p.x - prev.x) * t, y: prev.y + (p.y - prev.y) * t }; }
-      acc += d; prev = p;
-    }
-    return prev;
+  /** 轨迹上往回 dist 的点；轨迹不够长时返回 null（跟随者原地站着，见 followTarget） */
+  private trailPoint(dist: number): Pt | null {
+    return followTarget(this.trail, this.active, dist);
   }
 
   private updateFollowers(dt: number): void {
@@ -720,12 +718,18 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         continue;
       }
       if (m.mode !== 'follow' || m.hidden) { m.onBike = false; continue; }
+      // 另一层的跟随者原地等（跟着另一层的领队）：以前会被瞬移到当前角色这一层，
+      // 例如暗面里换人换到留守现实层的菲利克斯，暗面的整队都被拉回现实层（云端测试 B）
+      if (!followsAcrossLayer(m.layer, a.layer)) { m.moving = false; continue; }
       k++;
       m.onBike = a.onBike;
-      const target = this.trailPoint(k * M.follow_gap);
-      const dist = Math.hypot(target.x - m.x, target.y - m.y);
+      const tp = this.trailPoint(k * M.follow_gap);
       const far = Math.hypot(a.x - m.x, a.y - m.y);
-      if (m.layer !== a.layer || far > M.follow_teleport_tiles * TILE || (m.stuckTimer > 1.5 && far > px(48))) {
+      // 轨迹还不够长：同层、离得不远就原地站着（进图散开的站位保留，不挤到领队脚下）
+      if (!tp && m.layer === a.layer && far <= k * M.follow_gap + px(24)) { m.stuckTimer = 0; continue; }
+      const target = tp ?? this.trail[0] ?? { x: a.x, y: a.y };
+      const dist = Math.hypot(target.x - m.x, target.y - m.y);
+      if (far > M.follow_teleport_tiles * TILE || (m.stuckTimer > 1.5 && far > px(48))) {
         const q = w.nearestFree(a.layer, target, 3);
         m.layer = a.layer; m.x = q.x; m.y = q.y; m.stuckTimer = 0;
         continue;
@@ -795,6 +799,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.activeIdx = i;
     this.lastSwitchedAway = prev.id;
     this.trail = [{ x: next.x, y: next.y }];
+    // 换过去的人本来就站在触发区里（例如进图时散开站到了门口出口格上）：算"已在里面"，不当成刚走进去
+    // 以前第 8 段一换成雷恩就从暗房出口被送回照相馆（云端测试 B）
+    if (this.world) this.insideTriggers = new Set(this.world.parsed.triggers.filter((t) => this.inRect(next, t)).map((t) => t.id));
     this.switchCooldown = TU.party.switch_cooldown;
     this.follow(next, 0.12);
     this.state.incVar('var_switch_count');
@@ -1073,7 +1080,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const snap = this.checkpoint.snap;
     const playTime = this.playTime;
     const logKeep = this.dlog.toSave(), visitedKeep = [...this.visitedMaps];
-    this.applySave(snap);
+    this.applySave(checkpointRestoreSnap(snap, cur.flags, cur.vars));
+    this.checkpoint = { id: this.checkpoint.id, snap };
     this.dlog.load(logKeep); visitedKeep.forEach((m) => this.visitedMaps.add(m));
     this.playTime = playTime; // 游戏时间不回滚（尾声显示的"游戏时间"要算上被抓后重来的时间）
     const d = this.state.d;
@@ -1530,7 +1538,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         this.ch2live.respond('dialogue');
         this.setBike(false);
         // 第二章：按 flag 换对白（ch2/npc_dialogue.ts）
-        const id = ch2NpcDialogue(String(p.npc ?? o.def.id), {
+        // 规则表按 NPC 对象 ID 写（npc_marlene），地图的 npc 属性可能是角色 ID（玛琳是 char_marlene）：两个都查
+        const id = ch2NpcDialogueAny([String(p.npc ?? ''), o.def.id], {
           hasFlag: (f) => this.state.hasFlag(f), getVar: (k) => Number(this.state.getVar(k) ?? 0), seen: (d) => !!this.state.getVar(`seen_${d}`),
           canStart: (d) => !!DATA.dialogues[d] && DialogueRunner.canStart(DATA.dialogues[d], this.state),
         }) ?? String(p.dialogue ?? '');
@@ -3690,14 +3699,20 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 放大机交互：有底片就装；灯座坏了琼修；其余只看 */
   private useEnlarger(o: WObj): void {
     const e = this.enlargerOf(o);
-    if (!e.loaded && this.state.itemCount('item_negative_registered') > 0) { this.world!.setObj(o.def.id, { loaded: true, state: e.state }, this.viewLayer); this.hud.toast('把底片装进了放大机'); return; }
+    if (!e.loaded && this.state.itemCount('item_negative_registered') > 0) {
+      this.world!.setObj(o.def.id, { loaded: true, state: e.state }, this.viewLayer);
+      // 剧情 dlg_ch2_enlarger_loaded（之前没挂，只有 toast）；它的 seen_ 变量也是烧底片目标的一步
+      if (!this.startDialogue('dlg_ch2_enlarger_loaded')) this.hud.toast('把底片装进了放大机');
+      return;
+    }
     if (e.state === 'lamp_dead') {
       if (!this.active.def.can_repair) { this.say(String(o.def.props.text ?? '灯座是坏的。也许琼能修好。')); return; }
       const marked = o.markedUntil > this.now;
       this.hold = { id: o.def.id, t: 0, need: DATA.abilities.ability_tune.repair.hold_time * (marked ? DATA.abilities.ability_mark.repair_time_mul : 1), noiseT: 999, kind: 'enlarger' };
       return;
     }
-    this.say(String(o.def.props.text ?? (e.state === 'lamp_burnt' ? '灯泡已经烧黑了。' : e.loaded ? '底片装好了，灯也能亮。' : '放大机里没有底片。')));
+    // 地图 text（"灯座裂了"）只描述坏的时候；修好以后按状态说（以前修好了还说灯座裂了）
+    this.say(enlargerLookText(e.state, e.loaded));
   }
 
   // ── 队伍（§3） ──

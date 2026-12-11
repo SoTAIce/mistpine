@@ -261,26 +261,42 @@
   "obj_photo_soda": {"text": "去汽水招牌下面拍一张", "optional": true, "target": {"map": "map_main_street", "object": "photo_spot_soda_sign"}, "complete_when": {"flag": "flag_photo_soda_sign"}, "hints": ["汽水招牌在主街中段，冷饮店门口。", "站到招牌下面，按 [Q] 举起相机。", "招牌下面按 [Q]，让取景框中间对准发亮的点，再按 [E]。"]},
   "obj_floodlight": {"text": "修好小屋里的旧电闸", "optional": true, "target": {"map": "map_forest_edge", "object": "switch_forest_cabin_breaker"}, "complete_when": {"flag": "flag_breaker_repaired"}, "hints": ["那根电线通到铁丝网外的探照灯。现实里亮着的灯，在暗面会变成一块能站的亮处。", "电闸锈住了，琼大概能修。修好以后，到了墙下就叫她开灯。", "切到琼，按住 [E] 修电闸 → 进暗面走到墙下 → 按 [V] 打开对讲机，选“叫琼：开灯” → 趁灯亮，在亮处烧印。"], "_note": "P5 文字：剧情会话已审读润色（docs/story/review_p5_quips.md）"},
 
+  "obj_ch2_return": {
+    "text": "回后屋，大家都在等",
+    "target": {
+      "map": "map_backroom",
+      "object": "npc_gus_albright"
+    },
+    "complete_when": {
+      "flag": "flag_ch2_complete"
+    },
+    "hints": [
+      "莉迪亚答应帮忙了。回火箭街机厅的后屋。"
+    ]
+  },
   "obj_ch2_wren": {
     "text": "听雷恩把话说完（说不了的，她可以带你们去看）",
     "target": {
       "map": "map_backroom",
       "object": "npc_gus_albright"
     },
+    "steps": [
+      { "until": "flag_ch2_chair_placed", "text": "听雷恩把话说完：古斯好像有话要说", "map": "map_backroom", "object": "npc_gus_albright" },
+      { "until": "flag_wren_joined", "text": "送雷恩去派克照相馆的暗房：红灯底下她才睡得着", "map": "map_photo_darkroom", "object": "rest_spot_darkroom" }
+    ],
     "complete_when": {
       "flag": "flag_wren_joined"
     },
     "hints": [
-      "昨晚的客人还在后屋。",
-      "她说有些词说不出口。别逼她。",
-      "把规矩定下来，再决定她睡哪儿。"
+      "她说有些词说不出口，别逼她。规矩定好了，古斯好像还有话要说。",
+      "红灯底下她才睡得着：派克照相馆的暗房。从主街进照相馆，暗房在店后面。"
     ]
   },
   "obj_ch2_sheriff": {
     "text": "去警局，把照片交给警长",
     "target": {
-      "map": "map_main_street",
-      "object": "exit_main_street_to_police"
+      "map": "map_police_station",
+      "object": "npc_sheriff_caldwell"
     },
     "complete_when": {
       "flag": "flag_ch2_sheriff_met"
@@ -313,6 +329,9 @@
       "object": "gate_main_street_soda"
     },
     "steps": [
+      { "until": "flag_check_marlene_pass", "skip_if": "flag_check_marlene_fail", "text": "修好汽水招牌：先去五金店请玛琳帮忙（撬棍、变压器）", "map": "map_hardware_store", "object": "npc_marlene" },
+      { "until": "flag_has_marlene_photo", "text": "修好汽水招牌：哈维先生好像有东西要交给玛琳", "map": "map_photo_shop", "object": "npc_harvey_pike" },
+      { "until": "flag_marlene_joined", "text": "修好汽水招牌：把照片带给玛琳", "map": "map_hardware_store", "object": "npc_marlene" },
       {
         "until": "flag_soda_box_open",
         "text": "修好汽水招牌：撬开后巷的配电箱",
@@ -333,6 +352,9 @@
       "flag": "flag_ch2_gate_soda_open"
     },
     "hints": [
+      "雷恩说，招牌是她出来的地方。可后巷的配电箱被焊死了，得有人会撬：五金店的玛琳。",
+      "照相馆的哈维先生说过，以斯拉给玛琳拍过一张照片，一直没取。",
+      "照片里的玛琳在笑。拿给她看。",
       "雷恩说，招牌是她出来的地方。",
       "三件事：撬开后巷的配电箱，换上变压器，点亮灯管。前两件顺序不限，灯管放最后。",
       "玛琳撬配电箱，琼换变压器，最后才轮到雷恩。别忘了先问她可以吗。"
@@ -378,6 +400,9 @@
       "flag": "flag_ch2_bridge_revealed"
     },
     "hints": [
+      "汽水招牌亮了，是第三个红光点。现实里去河边的路被货车堵着，只能从暗面走。",
+      "西南角的巷子被木板封住了。换成玛琳，按住 [E] 撬开；撬的声音会传出去。",
+      "电话亭在暗面主街西边。走近，按 [E] 接起来。",
       "“桥”是真的有一座桥：河湾铁路桥。从暗面走，主街西南角的土路通到河边。",
       "桥墩上挂着晾着的底片，按 [E] 一页一页翻。",
       "断口在桥中间。走过去，看一眼，别靠太近。",
@@ -385,6 +410,27 @@
       "追兵在后面。玛琳拽着雷恩跑，菲利克斯在现实层打铃引开一只。信号灯只有雷恩能点亮：她说“可以”之后，等两秒。"
     ],
     "steps": [
+      {
+        "until": "flag_ch2_dark_entered",
+        "skip_if": "flag_ch2_river_arrived",
+        "text": "去河湾铁路桥：现实里路被货车堵了。穿过汽水招牌的红光点，从暗面走",
+        "map": "map_main_street",
+        "object": "gate_main_street_soda"
+      },
+      {
+        "until": "flag_ch2_dark_shove_done",
+        "skip_if": "flag_ch2_river_arrived",
+        "text": "去河湾铁路桥：沿主街往西南，巷口被木板封死了，玛琳的撬棍能撬开",
+        "map": "map_main_street",
+        "object": "door_pry_main_dark_boards"
+      },
+      {
+        "until": "flag_ch2_booth_call",
+        "skip_if": "flag_ch2_river_arrived",
+        "text": "暗面里有一部电话在响：去接",
+        "map": "map_main_street",
+        "object": "inspect_main_street_dark_booth"
+      },
       {
         "until": "flag_ch2_river_arrived",
         "text": "去河湾铁路桥：从暗面主街西南角的土路过去",
@@ -452,6 +498,8 @@
       "object": "device_enlarger"
     },
     "steps": [
+      { "until": "seen_dlg_ch2_pike_negative", "text": "烧掉底片：先去前面店里找哈维先生，那卷底片在他那儿", "map": "map_photo_shop", "object": "npc_harvey_pike" },
+      { "until": "seen_dlg_ch2_enlarger_loaded", "text": "烧掉底片：把底片装进放大机", "map": "map_photo_darkroom", "object": "device_enlarger" },
       {
         "until": "flag_ch2_enlarger_fixed",
         "text": "烧掉底片：修好放大机的灯座",
@@ -467,6 +515,8 @@
       "flag": "flag_negative_burned"
     },
     "hints": [
+      "照相馆的哈维先生懂底片。去前面店里问他。",
+      "拿着底片，对放大机按 [E] 装上。",
       "哈维说：用最亮的光，整卷烧掉。先把底片装上放大机，琼修灯座。",
       "灯座修好后，让雷恩把灯烧到最亮。喝一口汽水，会好受一点。"
     ]
