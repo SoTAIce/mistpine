@@ -41,6 +41,8 @@ export class Director {
   private flag(f: string): boolean { return this.st.hasFlag(f); }
   private get mapId(): string { return this.s.world?.id ?? ''; }
   get isBusy(): boolean { return this.busy > 0; }
+  /** 有排队等着播的过场（它们的 once 标记已经写了，效果还没生效）：这时不能处理触发区 / 存检查点（云端测试 A-6） */
+  get hasPending(): boolean { return this.pending.length > 0; }
   /** 每次 reset 加 1：旧过场的 Promise 续上时据此判断已经作废 */
   private epoch = 0;
 
@@ -187,7 +189,8 @@ export class Director {
       s.todOverride = null;
       if (mapId === 'map_main_street') s.todOverride = night ? 'night' : this.flag('flag_school_dark_done') ? 'dusk' : null;
       if (mapId === 'map_backroom' && (night || this.flag('flag_school_dark_done'))) s.todOverride = 'dusk';
-      if (mapId === 'map_school' && this.flag('flag_school_blackout') && !this.flag('flag_school_dark_done')) s.todOverride = 'prologue';
+      // 停电只在现实层的学校：读档落在暗面时不能套序章时段（穿越过去时 onGateCrossed 设的是 null）
+      if (mapId === 'map_school' && this.flag('flag_school_blackout') && !this.flag('flag_school_dark_done') && s.active?.layer !== 'layer_dark') s.todOverride = 'prologue';
     }
 
     switch (mapId) {
@@ -212,6 +215,8 @@ export class Director {
       case 'map_school':
         if (this.flag('flag_otis_let_in')) this.otisStepAside();
         this.schoolDarkroomObjective(); // 旧存档：进了门厅、还没进暗房时没有目标
+        // 旧存档：暗面入口的检查点存在"到达对白已标记、目标还没加"的那一帧（A-6）
+        if (this.seen('school_dark_arrival') && !this.flag('flag_school_dark_done')) this.st.addObjective('obj_school_dark');
         break;
       case 'map_forest_edge':
         if (this.flag('flag_made_red_gate') && !this.flag('flag_ch1_escape_done')) this.setupCabinGuard();
@@ -529,7 +534,7 @@ export class Director {
     if (o.def.id === 'gate_school_darkroom') {
       if (to === 'layer_dark') {
         s.todOverride = null;
-        if (this.once('school_dark_arrival')) this.cut(async () => { await this.dlg('dlg_ch1_school_dark_arrive', 'dlg_ch1_dark_arrival'); this.st.addObjective('obj_school_dark'); });
+        if (this.once('school_dark_arrival')) { this.st.addObjective('obj_school_dark'); this.cut(async () => { await this.dlg('dlg_ch1_school_dark_arrive', 'dlg_ch1_dark_arrival'); }); }
       } else if (this.flag('flag_school_chase_started') && !this.flag('flag_school_dark_done')) {
         s.monsters.forEach((m) => m.brain.enter('PATROL'));
         s.world!.setObj('gate_school_darkroom', { state: 'closed' }, s.viewLayer); // 红灯熄灭

@@ -1149,7 +1149,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   updateTriggers(): void {
     const w = this.world!;
-    if (this.cutscene > 0) return;
+    // 过场在跑、或者还有排队的过场（once 标记写了、效果没生效）：先不处理，免得在这一帧存出缺目标的检查点（云端测试 A-6）
+    if (this.cutscene > 0 || this.director.hasPending) return;
     for (const t of w.parsed.triggers) {
       // 第二章：blocker / env / call_zone 不是进入触发；普通触发区按 requires_flag / skip_if_flag 存在（不满足时静默）
       if (t.type === 'blocker' || t.type === 'env' || t.type === 'call_zone') continue;

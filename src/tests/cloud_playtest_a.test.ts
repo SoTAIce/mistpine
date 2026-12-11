@@ -126,3 +126,41 @@ describe('A-5 学校：进了门厅到推开暗房门之间也有目标', () => 
     expect(late.d.objectives.active).not.toContain('obj_school_darkroom');
   });
 });
+
+describe('A-6 暗面学校入口的检查点：目标不能丢', () => {
+  it('穿到暗面那一刻目标就加上（对白还没播完时存的检查点也有）；读档落在暗面不套序章时段；旧存档进图补目标', () => {
+    const st = newState();
+    st.d.roster = ['char_theo', 'char_june', 'char_felix'];
+    ['flag_entered_school', 'flag_school_blackout', 'flag_school_gate_repaired', 'flag_first_cross'].forEach((f) => st.setFlag(f));
+    const s = Object.assign(fakeScene(st, 'map_school'), { playDialogue: () => new Promise<boolean>(() => {}), active: { layer: 'layer_dark' } });
+    const d = new Director(s as unknown as GameScene);
+    d.onGateCrossed({ def: { id: 'gate_school_darkroom' } } as never, 'layer_dark');
+    expect(st.d.objectives.active).toContain('obj_school_dark'); // 对白（永远不结束）还在播
+    expect(st.getVar('ev_school_dark_arrival')).toBe(1);
+
+    // 旧存档：有 ev_school_dark_arrival、没有目标，读档落在暗面
+    const old = newState(); old.d.roster = ['char_theo', 'char_june', 'char_felix'];
+    ['flag_entered_school', 'flag_school_blackout', 'flag_first_cross'].forEach((f) => old.setFlag(f));
+    old.setVar('ev_school_dark_arrival', 1);
+    const s2 = Object.assign(fakeScene(old, 'map_school'), { active: { layer: 'layer_dark' }, todOverride: 'prologue' as string | null });
+    new Director(s2 as unknown as GameScene).onMapLoaded('map_school', false);
+    expect(old.d.objectives.active).toContain('obj_school_dark');
+    expect(s2.todOverride).toBe(null);
+    // 同样的进度但人在现实层（停电的暗房）：仍是序章时段
+    const s3 = Object.assign(fakeScene(old, 'map_school'), { active: { layer: 'layer_real' } });
+    new Director(s3 as unknown as GameScene).onMapLoaded('map_school', false);
+    expect(s3.todOverride).toBe('prologue');
+  });
+
+  it('导演有排队的过场时 hasPending 为真（GameScene 这时不处理触发区、不存检查点）', () => {
+    const st = newState();
+    st.d.roster = ['char_theo', 'char_june', 'char_felix'];
+    const s = Object.assign(fakeScene(st, 'map_gray_house'), { playDialogue: () => new Promise<boolean>(() => {}), sayAsync: () => new Promise<void>(() => {}), active: { layer: 'layer_real' } });
+    const d = new Director(s as unknown as GameScene);
+    st.setFlag('flag_met_ruth');
+    d.onTrigger('trg_gray_garage', 'trigger'); // 第一个过场开始跑（永远不结束）
+    expect(d.hasPending).toBe(false);
+    d.onTrigger('trg_gray_bedroom', 'trigger'); // 第二个排队
+    expect(d.hasPending).toBe(true);
+  });
+});
