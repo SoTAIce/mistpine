@@ -117,3 +117,11 @@ export interface BarkDef { text: string; char?: string; /** 隔 follow_delay_ms 
 export const BARK_RADIUS = 32;
 export const BARK_COOLDOWN = 20;
 export const barkVar = (id: string): string => `bark_${id}`;
+
+/** 西奥标记的检定加值（mark_bonus）：标记过（ev_marked_<id>）且还没在检定里用掉（ev_mark_used_<id>）。
+ *  以前只放在内存里，读档就没了，而目标分步看的 ev_marked_ 还在：目标说"说服警长"，加值却没了（云端测试 A-8） */
+export function markedFromVars(vars: Record<string, unknown>): Set<string> {
+  const out = new Set<string>();
+  for (const k of Object.keys(vars)) if (k.startsWith('ev_marked_') && vars[k]) { const id = k.slice('ev_marked_'.length); if (!vars[`ev_mark_used_${id}`]) out.add(id); }
+  return out;
+}

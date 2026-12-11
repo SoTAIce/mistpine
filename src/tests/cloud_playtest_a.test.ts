@@ -186,3 +186,17 @@ describe('A-9 警长检定结束后文件夹不再亮"!"（没标记就直接说
     expect(showBang('all', 'key', { ...ctx, untilMet: true, done: true })).toBe(false);
   });
 });
+
+describe('A-8 西奥标记的检定加值读档后还在', () => {
+  it('标记过、没用掉 → 读档后在 markedTargets 里；检定用掉后不再补回', async () => {
+    const { markedFromVars } = await import('../game/inspect_hint');
+    const { saveToState, stateToSave } = await import('../core/save');
+    const st = newState();
+    st.setVar('ev_marked_obj_sheriff_folder', 1);
+    const save = JSON.parse(JSON.stringify({ ...stateToSave(st.d), party: [{ id: 'char_theo' }] }));
+    const back = newState(); back.load(saveToState(save));
+    expect([...markedFromVars(back.d.vars)]).toEqual(['obj_sheriff_folder']);
+    back.setVar('ev_mark_used_obj_sheriff_folder', 1);
+    expect(markedFromVars(back.d.vars).size).toBe(0);
+  });
+});

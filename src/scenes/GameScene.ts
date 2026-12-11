@@ -38,7 +38,7 @@ import { ArcadeModal } from '../ui/arcade';
 import { DialModal, ringBell } from '../ui/dial';
 import { BOOTH_CALL, boothCallActive, boothRingAudible, radioDeferred, resolveCall } from '../game/phone';
 import { canKnock, classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
-import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
+import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, markedFromVars, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { KeybindMenu } from '../ui/keybind_menu';
 import { RadioModal } from '../ui/radio_modal';
@@ -1085,6 +1085,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     d.vars = { ...cur.vars };
     if (gp !== undefined) d.vars.var_gate_power = gp;
     d.film = cur.film;
+    this.markedTargets = markedFromVars(d.vars); // 回滚后保留检查点之后做的标记（和线索一样不回滚）
     for (const [id, n] of Object.entries(cur.inventory.items)) if (DATA.items[id]?.category !== 'consumable') d.inventory.items[id] = n;
     if (caughtId) {
       this.active.battery = Math.max(this.active.battery, TU.catch.battery_floor);
@@ -1123,7 +1124,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.activeIdx = Math.max(0, this.members.findIndex((m) => m.id === s.active_char));
     this.easyStealth = !!s.settings?.easy_stealth;
     this.playTime = s.play_time_sec ?? 0;
-    this.markedTargets.clear(); this.marks = [];
+    this.markedTargets = markedFromVars(this.state.d.vars); this.marks = [];
     this.dlog.load(s.dialogue_log ?? []);
     this.visitedMaps = new Set(s.visited_maps ?? []);
     this.loadMap(s.map, null, s.party[0]?.layer ?? 'layer_real', s.party, s.monsters);
@@ -2083,7 +2084,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       onDone: (r) => {
         const cid = check.id ?? 'check_unnamed';
         this.state.setVar(`${cid}_result`, r.result);
-        if (check.mark_target && r.bonuses.some((b) => b.label.startsWith('mark:'))) this.markedTargets.delete(check.mark_target); // 用掉即消失
+        if (check.mark_target && r.bonuses.some((b) => b.label.startsWith('mark:'))) { this.markedTargets.delete(check.mark_target); this.state.setVar(`ev_mark_used_${check.mark_target}`, 1); } // 用掉即消失（记进存档，读档时不再补回）
         done(r.result);
       },
     }));
