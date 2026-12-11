@@ -271,3 +271,11 @@ describe('第 8 → 9 段：没有第一章存档也能去松林边缘', () => {
     expect(t.objectives).toContain('obj_ch2_lydia');
   });
 });
+
+describe('第 9 段 → 尾声', () => {
+  it('莉迪亚入伙后给"回后屋"目标', () => {
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onFlag('flag_ch2_lydia_ally');
+    expect(t.objectives).toEqual(['obj_ch2_return']);
+  });
+});

@@ -206,6 +206,8 @@ export class Ch2Director {
       // 第 8 段
       case 'flag_ch2_follower_seen': this.playAfter('ch2_follower', 'dlg_ch2_darkroom_follower'); this.objective('obj_ch2_burn_negative'); break;
       case 'flag_ch2_enlarger_fixed': this.playAfter('ch2_enlarger_fixed', 'dlg_ch2_enlarger_fixed'); break;
+      // 第 9 段走完 → 回后屋看尾声（以前莉迪亚之后没有目标）
+      case 'flag_ch2_lydia_ally': this.objective('obj_ch2_return'); break;
       // 第 8 段走完 → 第 9 段目标（以前要进了松林边缘才加）
       case 'flag_negative_burned': this.playAfter('ch2_burned', 'dlg_ch2_enlarger_burned'); this.objective('obj_ch2_lydia'); break;
       // 第 7 段 B：check_fenn 结束

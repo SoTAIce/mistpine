@@ -255,6 +255,19 @@
   "obj_photo_soda": {"text": "去汽水招牌下面拍一张", "optional": true, "target": {"map": "map_main_street", "object": "photo_spot_soda_sign"}, "complete_when": {"flag": "flag_photo_soda_sign"}, "hints": ["汽水招牌在主街中段，冷饮店门口。", "站到招牌下面，按 [Q] 举起相机。", "招牌下面按 [Q]，让取景框中间对准发亮的点，再按 [E]。"]},
   "obj_floodlight": {"text": "修好小屋里的旧电闸", "optional": true, "target": {"map": "map_forest_edge", "object": "switch_forest_cabin_breaker"}, "complete_when": {"flag": "flag_breaker_repaired"}, "hints": ["那根电线通到铁丝网外的探照灯。现实里亮着的灯，在暗面会变成一块能站的亮处。", "电闸锈住了，琼大概能修。修好以后，到了墙下就叫她开灯。", "切到琼，按住 [E] 修电闸 → 进暗面走到墙下 → 按 [V] 打开对讲机，选“叫琼：开灯” → 趁灯亮，在亮处烧印。"], "_note": "P5 文字：剧情会话已审读润色（docs/story/review_p5_quips.md）"},
 
+  "obj_ch2_return": {
+    "text": "回后屋，大家都在等",
+    "target": {
+      "map": "map_backroom",
+      "object": "npc_gus_albright"
+    },
+    "complete_when": {
+      "flag": "flag_ch2_complete"
+    },
+    "hints": [
+      "莉迪亚答应帮忙了。回火箭街机厅的后屋。"
+    ]
+  },
   "obj_ch2_wren": {
     "text": "听雷恩把话说完（说不了的，她可以带你们去看）",
     "target": {
