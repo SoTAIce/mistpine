@@ -20,7 +20,14 @@ export function fakeCh2(flags: string[], opts: { layer?: string; mapObjs?: strin
     hud: { toast: () => {} },
     canStartDialogue: () => true,
     ch2live: { startFenn: () => {} },
+    wren: { id: 'char_wren', map: null as string | null, layer: 'layer_real', x: 0, y: 0, mode: 'follow' },
+    relocated: [] as string[],
+    memberById(id: string) { return id === 'char_wren' ? this.wren : undefined; },
+    forceActive(id: string) { this.active = { layer: 'layer_real', id } as never; },
+    relocateMember(c: string, m: string) { this.relocated.push(`${c}@${m}`); this.wren.map = m; this.wren.mode = 'wait'; },
+    setMember(_c: string, p: { map?: string | null }) { if (p.map !== undefined) this.wren.map = p.map; },
   };
+  (s.world as Record<string, unknown>).nearestFree = (_l: string, p: { x: number; y: number }) => p;
   const ctx: Ch2DirectorCtx = {
     s: s as unknown as GameScene,
     once: (k) => (onceKeys.has(k) ? false : (onceKeys.add(k), true)),
@@ -72,5 +79,24 @@ describe('第 1 段剧情串联', () => {
     (t.s.active as unknown as { id: string }).id = 'char_wren';
     t.d.update('map_backroom');
     expect(t.played).toEqual(['dlg_ch2_wren_lamp_teach']);
+  });
+});
+
+describe('第 2 段雷恩留在暗房，第 3 段拿到照片后入队', () => {
+  it('周日计划之后雷恩搬到暗房待命；当前是雷恩时先切回西奥', () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_wren_joined']);
+    (t.s as unknown as { active: unknown }).active = t.s.wren;
+    t.d.onFlag('flag_ch2_sunday_a');
+    expect(t.s.relocated).toEqual(['char_wren@map_photo_darkroom']);
+    expect((t.s.active as unknown as { id: string }).id).toBe('char_theo');
+  });
+  it('拿到玛琳照片 → 播雷恩入队；flag_wren_in_party → 回到队伍跟随', async () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_ch2_sunday_a']);
+    t.s.wren.map = 'map_photo_darkroom'; t.s.wren.mode = 'wait';
+    t.d.onFlag('flag_has_marlene_photo');
+    await t.flush();
+    expect(t.played).toEqual(['dlg_ch2_wren_joins_team']);
+    t.d.onFlag('flag_wren_in_party');
+    expect(t.s.wren).toMatchObject({ map: null, mode: 'follow' });
   });
 });

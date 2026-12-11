@@ -155,6 +155,10 @@ export class Ch2Director {
     switch (id) {
       // 第 1 段走完：给第 2 段的目标（周日计划在下次进主街时播），不然段末没有目标、箭头
       case 'flag_wren_joined': if (!this.flag('flag_ch2_sunday_a') && !this.flag('flag_ch2_sunday_b')) this.objective(this.route === 'A' ? 'obj_ch2_sheriff' : 'obj_ch2_bridge_lead'); break;
+      // 第 2 段：雷恩留在暗房休息（周日计划台词"雷恩留在哈维先生那边休息"），第 3 段在照相馆拿到玛琳照片后出来入队
+      case 'flag_ch2_sunday_a': case 'flag_ch2_sunday_b': this.wrenStays(); break;
+      case 'flag_has_marlene_photo': this.playAfter('ch2_wren_joins', 'dlg_ch2_wren_joins_team'); break;
+      case 'flag_wren_in_party': this.wrenRejoins(); break;
       // 修招牌各步（剧情 §5 第 3 段）
       case 'flag_soda_box_open': this.playAfter('ch2_box_pried', 'dlg_ch2_sign_box_pried'); break;
       case 'flag_soda_transformer_fitted': this.playAfter('ch2_transformer_fixed', 'dlg_ch2_sign_transformer_fixed'); break;
@@ -175,6 +179,23 @@ export class Ch2Director {
       // 第 7 段 B：check_fenn 结束
       case 'flag_check_fenn_pass': case 'flag_check_fenn_fail': void this.endFenn(); break;
     }
+  }
+
+  /** 第 2 段：雷恩留在暗房（跨图成员，进暗房时站在那里待命；不能切换到她） */
+  private wrenStays(): void {
+    const s = this.s, w = s.memberById?.('char_wren');
+    if (!w || this.flag('flag_wren_in_party')) return;
+    if (s.active === w) s.forceActive('char_theo');
+    s.relocateMember('char_wren', 'map_photo_darkroom', 'spawn_from_photo_shop');
+  }
+
+  /** 第 3 段：雷恩从暗房出来，站到当前角色身边跟上 */
+  private wrenRejoins(): void {
+    const s = this.s, w = s.memberById?.('char_wren');
+    if (!w || !w.map || !s.world) return;
+    s.setMember('char_wren', { map: null });
+    const q = s.world.nearestFree(s.active.layer, { x: s.active.x, y: s.active.y + 8 }, 3);
+    w.layer = s.active.layer; w.x = q.x; w.y = q.y; w.mode = 'follow';
   }
 
   /** 第 7 段共同结尾：名片 → 西奥的手（guilt 版在前） */
