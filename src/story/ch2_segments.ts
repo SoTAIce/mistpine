@@ -53,7 +53,8 @@ export function jumpToCh2(s: GameScene, key: string): void {
   st.applyEffect({ type: 'ch2_init', fresh: true });
   for (const f of p.flags) if (s.state.d.flags[f] === undefined) st.d.flags[f] = true;
   if (p.flags.includes('flag_marlene_joined')) st.giveItem('item_crowbar_marlene');
-  st.giveItem('item_soda', 3);
+  // 第 1 段（= 第二章开头）不预发汽水：开场对白会给一瓶，预发 3 瓶会弹"汽水：装不下了"
+  if (key !== 'ch2_seg1') st.giveItem('item_soda', 3);
   for (const m of ['map_main_street', 'map_river_bridge', 'map_library', 'map_police_station', 'map_photo_darkroom']) st.unlockMap(m);
   st.d.vars.var_map_transitions = 1;
   s.setRoster(p.roster, p.active ?? (p.layer === 'layer_dark' ? 'char_wren' : 'char_theo'));

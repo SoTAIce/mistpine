@@ -261,3 +261,13 @@ describe('修好灯座后调查放大机', () => {
     expect(enlargerLookText('lamp_burnt', true)).toContain('烧黑');
   });
 });
+
+describe('第 8 → 9 段：没有第一章存档也能去松林边缘', () => {
+  it('ch2_init 补主街出口门控 flag；烧完底片给莉迪亚目标', async () => {
+    const { CH2_DEFAULT_FLAGS } = await import('../game/ch2/init');
+    expect(CH2_DEFAULT_FLAGS).toEqual(expect.arrayContaining(['flag_deduced_tower', 'flag_gray_house_unlocked', 'flag_forest_arrived']));
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onFlag('flag_negative_burned');
+    expect(t.objectives).toContain('obj_ch2_lydia');
+  });
+});
