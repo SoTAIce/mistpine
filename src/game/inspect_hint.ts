@@ -77,8 +77,9 @@ export function readHintMode(storage: Storage | null = safeStorage()): HintMode 
   try {
     const v = storage.getItem(HINT_KEY);
     if (v && (HINT_MODES as readonly string[]).includes(v)) return v as HintMode;
+    // 只认存档：加载画面的提示（mistpine_tip_seen）等在 GameScene 之前就会写键，新玩家也会有
     let old = false;
-    for (let i = 0; i < storage.length; i++) if (storage.key(i)?.startsWith('mistpine_')) { old = true; break; }
+    for (let i = 0; i < storage.length; i++) if (storage.key(i)?.startsWith('mistpine_save_')) { old = true; break; }
     const m: HintMode = old ? 'all' : 'guide';
     storage.setItem(HINT_KEY, m);
     return m;

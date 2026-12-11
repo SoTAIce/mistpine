@@ -49,13 +49,16 @@ describe('"!"显示规则', () => {
 });
 
 describe('互动提示设置', () => {
-  it('新玩家默认"引导"，有任何 mistpine_ 键的老玩家默认"全部"，决定后写回', () => {
+  it('新玩家默认"引导"，有存档（mistpine_save_*）的老玩家默认"全部"，决定后写回', () => {
     const fresh = memStorage();
     expect(readHintMode(fresh)).toBe('guide');
     expect(fresh.getItem(HINT_KEY)).toBe('guide');
     const old = memStorage({ mistpine_save_auto: '{}' });
     expect(readHintMode(old)).toBe('all');
     expect(readHintMode(memStorage({ [HINT_KEY]: 'minimal', mistpine_save_1: 'x' }))).toBe('minimal');
+    // 云端测试 A-1：加载画面先写了 mistpine_tip_seen，新玩家不能因此被当成老玩家
+    expect(readHintMode(memStorage({ mistpine_tip_seen: '1' }))).toBe('guide');
+    expect(readHintMode(memStorage({ mistpine_tip_seen: '1', mistpine_keybinds: '{}' }))).toBe('guide');
     expect(nextHintMode('guide')).toBe('all');
     expect(nextHintMode('minimal')).toBe('guide');
   });
