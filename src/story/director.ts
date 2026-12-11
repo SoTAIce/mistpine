@@ -211,6 +211,7 @@ export class Director {
         break;
       case 'map_school':
         if (this.flag('flag_otis_let_in')) this.otisStepAside();
+        this.schoolDarkroomObjective(); // 旧存档：进了门厅、还没进暗房时没有目标
         break;
       case 'map_forest_edge':
         if (this.flag('flag_made_red_gate') && !this.flag('flag_ch1_escape_done')) this.setupCabinGuard();
@@ -310,6 +311,7 @@ export class Director {
         break;
       case 'cp_school_hall':
         this.st.setFlag('flag_entered_school');
+        this.schoolDarkroomObjective();
         break;
       case 'trg_school_darkroom_enter':
         if (this.once('darkroom_enter')) this.cut(async () => {
@@ -714,6 +716,11 @@ export class Director {
   }
 
   // ═════════════════════════════ 4.2–4.4 学校暗房 / 暗面 ═════════════════════════════
+  /** 进了门厅就给"查看暗房"（第一步指警戒线那扇门）；以前要推开暗房门才有，门厅到暗房之间没有目标（云端测试 A-5） */
+  private schoolDarkroomObjective(): void {
+    if (this.flag('flag_entered_school') && !this.flag('flag_first_cross')) this.st.addObjective('obj_school_darkroom');
+  }
+
   allowEcho(o: WObj): boolean {
     if (o.def.id === 'echo_school_darkroom') return this.flag('flag_school_blackout') && this.busy === 0;
     return this.busy === 0;

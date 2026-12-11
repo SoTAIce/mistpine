@@ -92,3 +92,37 @@ describe('A-4 修好相机后，主目标是"在卧室拍照"，"第四个在哪
     expect(sideObjectives(st.d.objectives.active, doneOf(st)).join()).toContain('第四个');
   });
 });
+
+describe('A-5 学校：进了门厅到推开暗房门之间也有目标', () => {
+  const doneOf = (st: GameState) => (k: string) => st.hasFlag(k) || !!st.getVar(k);
+  it('经过 cp_school_hall → "查看暗房"指向暗房门；进暗房后指红色安全灯；存档往返 / 旧存档进图都补上', async () => {
+    const { activeObjective } = await import('../game/guide_runtime');
+    const { saveToState, stateToSave } = await import('../core/save');
+    const st = newState();
+    st.d.roster = ['char_theo', 'char_june', 'char_felix'];
+    st.addObjective('obj_enter_school');
+    st.setFlag('flag_otis_let_in');
+    const s = fakeScene(st, 'map_school');
+    const d = new Director(s as unknown as GameScene);
+    d.onTrigger('cp_school_hall', 'checkpoint');
+    let a = activeObjective(st.d.objectives.active, doneOf(st))!;
+    expect(a.obj).toBe('obj_school_darkroom');
+    expect(a.target?.object).toBe('door_school_darkroom');
+    st.setVar('ev_darkroom_enter', 1);
+    a = activeObjective(st.d.objectives.active, doneOf(st))!;
+    expect(a.target?.object).toBe('gate_school_darkroom');
+    const save = JSON.parse(JSON.stringify({ ...stateToSave(st.d), party: st.d.roster.map((id) => ({ id })) }));
+    const back = newState(); back.load(saveToState(save));
+    expect(activeObjective(back.d.objectives.active, doneOf(back))!.target?.object).toBe('gate_school_darkroom');
+    // 旧存档：进了门厅但没有这个目标
+    const old = newState(); old.d.roster = ['char_theo', 'char_june', 'char_felix'];
+    old.setFlag('flag_entered_school');
+    new Director(fakeScene(old, 'map_school') as unknown as GameScene).onMapLoaded('map_school', false);
+    expect(old.d.objectives.active).toContain('obj_school_darkroom');
+    // 已经穿越过的不补
+    const late = newState(); late.d.roster = ['char_theo', 'char_june', 'char_felix'];
+    late.setFlag('flag_entered_school'); late.setFlag('flag_first_cross');
+    new Director(fakeScene(late, 'map_school') as unknown as GameScene).onMapLoaded('map_school', false);
+    expect(late.d.objectives.active).not.toContain('obj_school_darkroom');
+  });
+});

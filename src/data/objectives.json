@@ -111,6 +111,11 @@
   "obj_school_darkroom": {
     "text": "查看暗房",
     "target": { "map": "map_school", "object": "gate_school_darkroom" },
+    "steps": [
+      { "until": "ev_darkroom_enter", "text": "查看暗房：走廊对面拉着警戒线的那扇门", "object": "door_school_darkroom" },
+      { "until": "flag_school_gate_repaired", "text": "查看暗房：停电了，让琼修好水槽上方的红色安全灯", "object": "gate_school_darkroom" },
+      { "until": "flag_first_cross", "text": "查看暗房", "object": "gate_school_darkroom" }
+    ],
     "complete_when": {
       "flag": "flag_first_cross"
     },
