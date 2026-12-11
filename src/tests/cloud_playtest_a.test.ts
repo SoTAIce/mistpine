@@ -200,3 +200,19 @@ describe('A-8 西奥标记的检定加值读档后还在', () => {
     expect(markedFromVars(back.d.vars).size).toBe(0);
   });
 });
+
+describe('A-10 后屋线索板：用 C 键开过板，"!"只在它是当前目标时亮', () => {
+  it('seenOtherwise + showBang', async () => {
+    const { seenOtherwise, showBang, CLUEBOARD_OPENED } = await import('../game/inspect_hint');
+    const vars: Record<string, unknown> = {};
+    const g = (k: string) => vars[k];
+    expect(seenOtherwise('inspect_backroom_clue_board', g)).toBe(false);
+    vars[CLUEBOARD_OPENED] = 1;
+    const done = seenOtherwise('inspect_backroom_clue_board', g);
+    expect(done).toBe(true);
+    expect(seenOtherwise('inspect_backroom_boxes', g)).toBe(false);
+    const ctx = { done, untilMet: false, whenActive: true };
+    expect(showBang('guide', 'key', { ...ctx, isTarget: false })).toBe(false);
+    expect(showBang('guide', 'key', { ...ctx, isTarget: true })).toBe(true); // 第 5 段"读懂符号"时仍指过去
+  });
+});

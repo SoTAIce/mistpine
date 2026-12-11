@@ -38,7 +38,7 @@ import { ArcadeModal } from '../ui/arcade';
 import { DialModal, ringBell } from '../ui/dial';
 import { BOOTH_CALL, boothCallActive, boothRingAudible, radioDeferred, resolveCall } from '../game/phone';
 import { canKnock, classifyKnock, HOLD_INSPECT_S, inspectAction, KNOCK_DECIDE, KNOCK_END, rollDice } from '../game/minigames';
-import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, markedFromVars, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
+import { BARK_COOLDOWN, BARK_RADIUS, GLOW_RADIUS, barkVar, glowAlpha, inspectVerb, markedFromVars, seenOtherwise, CLUEBOARD_OPENED, nextHintMode, readHintMode, showBang, showGlow, tierOf, writeHintMode, HINT_DESC, HINT_LABEL, type HintMode } from '../game/inspect_hint';
 import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { KeybindMenu } from '../ui/keybind_menu';
 import { RadioModal } from '../ui/radio_modal';
@@ -1213,7 +1213,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const isTarget = !!t && t.object === o.def.id;
     return showBang(this.hintMode, tierOf(p, this.state.d.objectives.active), {
       // 看过 = 调查过，或（标记类目标步骤）被西奥标记过
-      done: !!o.s.done || Number(this.state.getVar(inspectCountVar(o.def.id)) ?? 0) >= 1 || this.objDone(`ev_marked_${o.def.id}`),
+      done: !!o.s.done || Number(this.state.getVar(inspectCountVar(o.def.id)) ?? 0) >= 1 || this.objDone(`ev_marked_${o.def.id}`) || seenOtherwise(o.def.id, (k) => this.state.getVar(k)),
       isTarget,
       untilMet: !!p.bang_until && this.state.hasFlag(String(p.bang_until)),
       whenActive: !p.bang_when || this.state.d.objectives.active.includes(String(p.bang_when)),
@@ -2515,6 +2515,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   openClueBoard(): void {
     if (!this.state.hasFlag('flag_clueboard_unlocked')) { this.hud.toast('线索板还没解锁'); return; }
+    // 用 C 键 / 暂停菜单打开也算看过后屋那块板：它的"!"只在它是当前目标时才亮（云端测试 A-10）
+    if (!this.state.getVar(CLUEBOARD_OPENED)) this.state.setVar(CLUEBOARD_OPENED, 1);
     // 选中顺序有意义（红线按顺序连），所以用数组
     const picked: string[] = [];
     const NUM = ['①', '②', '③', '④'];

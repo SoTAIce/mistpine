@@ -125,3 +125,11 @@ export function markedFromVars(vars: Record<string, unknown>): Set<string> {
   for (const k of Object.keys(vars)) if (k.startsWith('ev_marked_') && vars[k]) { const id = k.slice('ev_marked_'.length); if (!vars[`ev_mark_used_${id}`]) out.add(id); }
   return out;
 }
+
+/** 打开过线索板（C 键、暂停菜单、第 1 段强制教学都算） */
+export const CLUEBOARD_OPENED = 'ev_clueboard_opened';
+/** 不靠按 E 也算"看过"的调查点：后屋线索板（用 C 键开过板就算），它的"!"只在它是当前目标时才亮。
+ *  以前从第 1 段一直亮到章末（云端测试 A-10） */
+export function seenOtherwise(id: string, getVar: (k: string) => unknown): boolean {
+  return id === 'inspect_backroom_clue_board' && !!getVar(CLUEBOARD_OPENED);
+}
