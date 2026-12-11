@@ -16,7 +16,7 @@ export function fakeCh2(flags: string[], opts: { layer?: string; mapObjs?: strin
     todOverride: null,
     watchers: [],
     world: { setObj: (id: string, p: Record<string, unknown>) => setObj.push([id, p]), removeObject: () => {}, obj: (id: string) => (opts.mapObjs ?? []).includes(id) ? { def: { id } } : undefined, parsed: { triggers: [] } },
-    state: { hasFlag: (x: string) => f.has(x), setFlag: (x: string) => f.add(x), addObjective: (o: string) => objectives.push(o), getVar: () => 0 },
+    state: { hasFlag: (x: string) => f.has(x), setFlag: (x: string) => f.add(x), addObjective: (o: string) => objectives.push(o), getVar: () => 0, itemCount: (i: string) => (f.has(`item:${i}`) ? 1 : 0) },
     hud: { toast: () => {} },
     canStartDialogue: () => true,
     ch2live: { startFenn: () => {} },
@@ -98,5 +98,28 @@ describe('第 2 段雷恩留在暗房，第 3 段拿到照片后入队', () => {
     expect(t.played).toEqual(['dlg_ch2_wren_joins_team']);
     t.d.onFlag('flag_wren_in_party');
     expect(t.s.wren).toMatchObject({ map: null, mode: 'follow' });
+  });
+});
+
+describe('第 2 段 A 警局、第 3 段修招牌的串联', () => {
+  it('警长坦白后露丝进门 → 周二八点 → 出门', async () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_ch1_trust_adults']);
+    t.d.onFlag('flag_ch2_sheriff_met');
+    await t.flush();
+    expect(t.f.has('flag_ch2_ruth_enters')).toBe(true);
+    expect(t.played).toEqual(['dlg_ch2_station_ruth', 'dlg_ch2_station_tuesday', 'dlg_ch2_station_leave']);
+  });
+  it('拿到"桥"的线索 → 修招牌目标', () => {
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onFlag('flag_ch2_bridge_lead');
+    expect(t.objectives).toEqual(['obj_ch2_fix_sign']);
+  });
+  it('第一次碰配电箱先播勘察；没有变压器时琼说缺变压器', () => {
+    const t = fakeCh2(['flag_ch2_start']);
+    const o = (id: string) => ({ def: { id } }) as never;
+    expect(t.d.onInteract(o('door_pry_soda_box'))).toBe(true);
+    expect(t.d.onInteract(o('door_pry_soda_box'))).toBe(false);
+    expect(t.d.onInteract(o('device_soda_transformer'))).toBe(true);
+    expect(t.played).toEqual(['dlg_ch2_sign_survey', 'dlg_ch2_sign_transformer_missing']);
   });
 });

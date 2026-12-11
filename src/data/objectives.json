@@ -276,8 +276,8 @@
   "obj_ch2_sheriff": {
     "text": "去警局，把照片交给警长",
     "target": {
-      "map": "map_main_street",
-      "object": "exit_main_street_to_police"
+      "map": "map_police_station",
+      "object": "npc_sheriff_caldwell"
     },
     "complete_when": {
       "flag": "flag_ch2_sheriff_met"
@@ -310,6 +310,9 @@
       "object": "gate_main_street_soda"
     },
     "steps": [
+      { "until": "flag_check_marlene_pass", "skip_if": "flag_check_marlene_fail", "text": "修好汽水招牌：先去五金店请玛琳帮忙（撬棍、变压器）", "map": "map_hardware_store", "object": "npc_marlene" },
+      { "until": "flag_has_marlene_photo", "text": "修好汽水招牌：哈维先生好像有东西要交给玛琳", "map": "map_photo_shop", "object": "npc_harvey_pike" },
+      { "until": "flag_marlene_joined", "text": "修好汽水招牌：把照片带给玛琳", "map": "map_hardware_store", "object": "npc_marlene" },
       {
         "until": "flag_soda_box_open",
         "text": "修好汽水招牌：撬开后巷的配电箱",
@@ -330,6 +333,9 @@
       "flag": "flag_ch2_gate_soda_open"
     },
     "hints": [
+      "雷恩说，招牌是她出来的地方。可后巷的配电箱被焊死了，得有人会撬：五金店的玛琳。",
+      "照相馆的哈维先生说过，以斯拉给玛琳拍过一张照片，一直没取。",
+      "照片里的玛琳在笑。拿给她看。",
       "雷恩说，招牌是她出来的地方。",
       "三件事：撬开后巷的配电箱，换上变压器，点亮灯管。前两件顺序不限，灯管放最后。",
       "玛琳撬配电箱，琼换变压器，最后才轮到雷恩。别忘了先问她可以吗。"

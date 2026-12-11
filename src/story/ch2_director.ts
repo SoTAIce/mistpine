@@ -142,6 +142,9 @@ export class Ch2Director {
     const id = o.def.id;
     // 第 4 段：第一次碰木板先播撬棍教学，再按一次才撬
     if (id === 'door_pry_main_dark_boards' && this.c.once('ch2_pry_teach')) { this.c.cut(() => this.chain('dlg_ch2_dark_pry_teach')); return true; }
+    // 第 3 段：第一次碰后巷三件套先播勘察（剧情 §5 dlg_ch2_sign_survey，之前没挂）；没变压器时琼说缺变压器
+    if ((id === 'door_pry_soda_box' || id === 'device_soda_transformer' || id === 'device_soda_neon') && !this.flag('flag_soda_box_open') && this.c.once('ch2_sign_survey')) { this.c.cut(() => this.chain('dlg_ch2_sign_survey')); return true; }
+    if (id === 'device_soda_transformer' && !this.flag('flag_soda_transformer_fitted') && this.st.itemCount('item_transformer') <= 0 && this.c.once('ch2_transformer_missing')) { this.c.cut(() => this.chain('dlg_ch2_sign_transformer_missing')); return true; }
     if (id === 'inspect_river_pier_marks' && this.c.once('ch2_pier_marks')) { this.c.cut(() => this.chain('dlg_ch2_bridge_real_marks')); return true; }
     if (id === 'inspect_library_calendar' && this.c.once('ch2_calendar')) {
       this.st.setFlag('flag_library_calendar_seen');
@@ -155,6 +158,12 @@ export class Ch2Director {
     switch (id) {
       // 第 1 段走完：给第 2 段的目标（周日计划在下次进主街时播），不然段末没有目标、箭头
       case 'flag_wren_joined': if (!this.flag('flag_ch2_sunday_a') && !this.flag('flag_ch2_sunday_b')) this.objective(this.route === 'A' ? 'obj_ch2_sheriff' : 'obj_ch2_bridge_lead'); break;
+      // 第 2 段 A：警长坦白后露丝进门 → 周二八点 → 出门（剧情挂接表"脚本"，之前只挂了警长）
+      case 'flag_ch2_sheriff_met':
+        if (this.route === 'A') { this.st.setFlag('flag_ch2_ruth_enters'); this.playAfter('ch2_station_rest', 'dlg_ch2_station_ruth', 'dlg_ch2_station_tuesday', 'dlg_ch2_station_leave'); }
+        break;
+      // 第 2 段走完（A 警长、B 爸爸的电话都会给"桥"的线索）→ 第 3 段修招牌（之前没人加这个目标）
+      case 'flag_ch2_bridge_lead': this.objective('obj_ch2_fix_sign'); break;
       // 第 2 段：雷恩留在暗房休息（周日计划台词"雷恩留在哈维先生那边休息"），第 3 段在照相馆拿到玛琳照片后出来入队
       case 'flag_ch2_sunday_a': case 'flag_ch2_sunday_b': this.wrenStays(); break;
       case 'flag_has_marlene_photo': this.playAfter('ch2_wren_joins', 'dlg_ch2_wren_joins_team'); break;
