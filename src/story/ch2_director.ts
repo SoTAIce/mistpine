@@ -119,6 +119,8 @@ export class Ch2Director {
   onTrigger(id: string): void {
     switch (id) {
       case 'trg_main_dark_peek_teach': this.play('ch2_peek_teach', 'dlg_ch2_dark_peek_teach'); break;
+      // 第 4 段：门框（关卡只在 note 里写了"播 dlg_ch2_dark_frame（一次）"，之前没挂）
+      case 'trg_main_dark_frame': if (this.flag('flag_ch2_gate_soda_open')) this.play('ch2_dark_frame', 'dlg_ch2_dark_frame'); break;
       case 'trg_bridge_gap_view':
         this.st.setFlag('flag_ch2_bridge_gap_view');
         this.play('ch2_gap_reveal', 'dlg_ch2_bridge_gap_reveal');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canSwitchAcross, crossGoers, followTarget, spreadRank, strandedMembers, type PartyRuleMember } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followsAcrossLayer, followTarget, spreadRank, strandedMembers, type PartyRuleMember } from '../game/party_rules';
 
 const mk = (id: string, layer: PartyRuleMember['layer'], mode: PartyRuleMember['mode'], hidden = false, autoHidden = false): PartyRuleMember => ({ id, layer, mode, hidden, autoHidden });
 
@@ -52,5 +52,12 @@ describe('进图散开序号 spreadRank', () => {
     const ms = ['theo', 'june', 'felix', 'wren'];
     expect(ms.map((m) => spreadRank(ms, 'wren', m))).toEqual([1, 2, 3, 0]);
     expect(ms.map((m) => spreadRank(ms, 'theo', m))).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('跟随者不跨层瞬移 followsAcrossLayer', () => {
+  it('只跟同一层的当前角色', () => {
+    expect(followsAcrossLayer('layer_dark', 'layer_real')).toBe(false);
+    expect(followsAcrossLayer('layer_real', 'layer_real')).toBe(true);
   });
 });

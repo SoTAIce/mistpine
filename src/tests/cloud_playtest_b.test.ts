@@ -179,3 +179,12 @@ describe('被抓回检查点不重播进图对白', () => {
     expect(r.vars).toEqual({ ev_ch2_dark_enter: 1, var_gate_power: 3, x: 2 });
   });
 });
+
+describe('第 4 段门框对白', () => {
+  it('走进 trg_main_dark_frame 播 dlg_ch2_dark_frame 一次', async () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_ch2_gate_soda_open'], { layer: 'layer_dark' });
+    t.d.onTrigger('trg_main_dark_frame'); t.d.onTrigger('trg_main_dark_frame');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(t.played).toEqual(['dlg_ch2_dark_frame']);
+  });
+});

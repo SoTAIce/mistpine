@@ -47,3 +47,8 @@ export function spreadRank<T>(members: T[], active: T, m: T): number {
   if (m === active) return 0;
   return members.filter((x) => x !== active).indexOf(m) + 1;
 }
+
+/** 跟随者只跟同一层的当前角色；另一层的人原地等，当前角色回到那一层后接着跟（不会被瞬移穿层） */
+export function followsAcrossLayer(followerLayer: LayerId, activeLayer: LayerId): boolean {
+  return followerLayer === activeLayer;
+}

@@ -24,7 +24,7 @@ import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { dirToFacing } from '../game/facing';
-import { canSwitchAcross, crossGoers, followTarget, spreadRank, strandedMembers } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followsAcrossLayer, followTarget, spreadRank, strandedMembers } from '../game/party_rules';
 import { autoOffDue, echoArmed, lampPull, photoHighlighted, pickHintObjective, roomDarkAlpha } from '../game/puzzles';
 import { Director } from '../story/director';
 import { LayerTransition } from '../game/layer_fx';
@@ -713,6 +713,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         continue;
       }
       if (m.mode !== 'follow' || m.hidden) { m.onBike = false; continue; }
+      // 另一层的跟随者原地等（跟着另一层的领队）：以前会被瞬移到当前角色这一层，
+      // 例如暗面里换人换到留守现实层的菲利克斯，暗面的整队都被拉回现实层（云端测试 B）
+      if (!followsAcrossLayer(m.layer, a.layer)) { m.moving = false; continue; }
       k++;
       m.onBike = a.onBike;
       const tp = this.trailPoint(k * M.follow_gap);
@@ -721,7 +724,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (!tp && m.layer === a.layer && far <= k * M.follow_gap + px(24)) { m.stuckTimer = 0; continue; }
       const target = tp ?? this.trail[0] ?? { x: a.x, y: a.y };
       const dist = Math.hypot(target.x - m.x, target.y - m.y);
-      if (m.layer !== a.layer || far > M.follow_teleport_tiles * TILE || (m.stuckTimer > 1.5 && far > px(48))) {
+      if (far > M.follow_teleport_tiles * TILE || (m.stuckTimer > 1.5 && far > px(48))) {
         const q = w.nearestFree(a.layer, target, 3);
         m.layer = a.layer; m.x = q.x; m.y = q.y; m.stuckTimer = 0;
         continue;
