@@ -61,3 +61,9 @@ export function ch2NpcDialogue(npc: string, c: NpcCtx): string | null {
   }
   return null;
 }
+
+/** 依次按几个 ID 查规则（地图 npc 属性、对象 ID），第一个命中的为准 */
+export function ch2NpcDialogueAny(ids: string[], c: NpcCtx): string | null {
+  for (const id of ids) { if (!id) continue; const r = ch2NpcDialogue(id, c); if (r) return r; }
+  return null;
+}

@@ -123,3 +123,12 @@ describe('第 2 段 A 警局、第 3 段修招牌的串联', () => {
     expect(t.played).toEqual(['dlg_ch2_sign_survey', 'dlg_ch2_sign_transformer_missing']);
   });
 });
+
+describe('第 3 段：回五金店玛琳的对白', () => {
+  it('地图上玛琳的 npc 属性是 char_marlene，规则按 npc_marlene 写：两个 ID 都查', async () => {
+    const { ch2NpcDialogueAny } = await import('../game/ch2/npc_dialogue');
+    const fl = ['flag_ch2_start', 'flag_has_marlene_photo', 'flag_check_marlene_fail'];
+    const c = { hasFlag: (f: string) => fl.includes(f), getVar: () => 0, seen: () => false, canStart: (d: string) => d !== 'dlg_ch2_hardware_return_pass' };
+    expect(ch2NpcDialogueAny(['char_marlene', 'npc_marlene'], c)).toBe('dlg_ch2_hardware_return_fail');
+  });
+});

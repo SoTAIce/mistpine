@@ -66,7 +66,7 @@ import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switch
 import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { enlargerEmpReady, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
-import { ch2NpcDialogue } from '../game/ch2/npc_dialogue';
+import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
 import { ensureClue } from '../game/ch2/init';
 import { Ch2Live } from './ch2_live';
 export { mapCheckpointId };
@@ -1524,7 +1524,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         this.ch2live.respond('dialogue');
         this.setBike(false);
         // 第二章：按 flag 换对白（ch2/npc_dialogue.ts）
-        const id = ch2NpcDialogue(String(p.npc ?? o.def.id), {
+        // 规则表按 NPC 对象 ID 写（npc_marlene），地图的 npc 属性可能是角色 ID（玛琳是 char_marlene）：两个都查
+        const id = ch2NpcDialogueAny([String(p.npc ?? ''), o.def.id], {
           hasFlag: (f) => this.state.hasFlag(f), getVar: (k) => Number(this.state.getVar(k) ?? 0), seen: (d) => !!this.state.getVar(`seen_${d}`),
           canStart: (d) => !!DATA.dialogues[d] && DialogueRunner.canStart(DATA.dialogues[d], this.state),
         }) ?? String(p.dialogue ?? '');
