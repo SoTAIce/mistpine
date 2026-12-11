@@ -218,3 +218,12 @@ describe('第 6 → 7 段衔接', () => {
     expect(toasts.length).toBe(1);
   });
 });
+
+describe('落地灯教学只在第 1 段', () => {
+  it('第 1 段走完后（第 7 段搜查中）切到雷恩不再弹教学', () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_wren_joined']);
+    (t.s.active as unknown as { id: string }).id = 'char_wren';
+    t.d.update('map_backroom');
+    expect(t.played).toEqual([]);
+  });
+});

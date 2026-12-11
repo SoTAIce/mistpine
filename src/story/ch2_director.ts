@@ -103,7 +103,7 @@ export class Ch2Director {
 
   /** 每帧（没有对白 / 过场时）：第 1 段第一次切到雷恩 → 落地灯教学（剧情 §5 dlg_ch2_wren_lamp_teach，之前没挂） */
   update(mapId: string | null): void {
-    if (mapId === 'map_backroom' && this.s.active?.id === 'char_wren' && this.flag('flag_ch2_wren_terms') && !this.flag('flag_ch2_wren_switched')) this.play('ch2_lamp_teach', 'dlg_ch2_wren_lamp_teach');
+    if (mapId === 'map_backroom' && this.s.active?.id === 'char_wren' && this.flag('flag_ch2_wren_terms') && !this.flag('flag_wren_joined') && !this.flag('flag_ch2_wren_switched')) this.play('ch2_lamp_teach', 'dlg_ch2_wren_lamp_teach');
   }
 
   /** 第 4 段开场：进暗面主街（换图进来，或者——正常流程——穿过汽水红光点） */
