@@ -22,6 +22,8 @@ export function fakeCh2(flags: string[], opts: { layer?: string; mapObjs?: strin
     ch2live: { startFenn: () => {} },
     wren: { id: 'char_wren', map: null as string | null, layer: 'layer_real', x: 0, y: 0, mode: 'follow' },
     relocated: [] as string[],
+    forced: null as null | { stay?: string[] },
+    forceRoster(dark?: string[], stay?: string[]) { this.forced = dark || stay ? { stay } : null; },
     memberById(id: string) { return id === 'char_wren' ? this.wren : undefined; },
     forceActive(id: string) { this.active = { layer: 'layer_real', id } as never; },
     relocateMember(c: string, m: string) { this.relocated.push(`${c}@${m}`); this.wren.map = m; this.wren.mode = 'wait'; },
@@ -143,5 +145,16 @@ describe('第 3 → 4 段衔接', () => {
     const d = fakeCh2(['flag_ch2_start', 'flag_ch2_gate_soda_open'], { layer: 'layer_dark' });
     d.d.onMapLoaded('map_main_street');
     expect(d.f.has('flag_ch2_dark_entered')).toBe(true);
+  });
+});
+
+describe('第 4、5 段分队默认菲利克斯留守', () => {
+  it('招牌修好后分队默认留菲利克斯；桥上逃脱后取消', () => {
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onFlag('flag_ch2_gate_soda_open');
+    expect(t.s.forced).toEqual({ stay: ['char_felix'] });
+    const r = fakeCh2(['flag_ch2_start', 'flag_ch2_gate_soda_open', 'flag_ch2_bridge_revealed']);
+    r.d.onMapLoaded('map_library');
+    expect(r.s.forced).toBeNull();
   });
 });

@@ -47,6 +47,8 @@ export class Ch2Director {
   onMapLoaded(mapId: string): void {
     const s = this.s, dark = s.active.layer === 'layer_dark';
     s.todOverride = null;
+    // 第 4、5 段分队默认：菲利克斯留守现实层（ch2_levels §5），玛琳进暗面撬木板、推开（以前默认勾前 4 个，玛琳被留下）
+    s.forceRoster?.(undefined, this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_ch2_bridge_revealed') ? ['char_felix'] : undefined);
     switch (mapId) {
       case 'map_backroom': {
         // 后门：第一章第 1 段琼拉开插销后一直开着；第二章导演接管后没人再开它，第 1 段出不了后屋（云端测试 B）
@@ -172,7 +174,7 @@ export class Ch2Director {
       case 'flag_soda_box_open': this.playAfter('ch2_box_pried', 'dlg_ch2_sign_box_pried'); break;
       case 'flag_soda_transformer_fitted': this.playAfter('ch2_transformer_fixed', 'dlg_ch2_sign_transformer_fixed'); break;
       // 招牌修好 → 第 4 段目标（以前要进了暗面才加，修好后目标栏空着、没有箭头）
-      case 'flag_ch2_gate_soda_open': this.playAfter('ch2_sign_lit', 'dlg_ch2_sign_lit'); this.objective('obj_ch2_bridge'); break;
+      case 'flag_ch2_gate_soda_open': this.playAfter('ch2_sign_lit', 'dlg_ch2_sign_lit'); this.objective('obj_ch2_bridge'); this.s.forceRoster?.(undefined, ['char_felix']); break;
       // 第 4 段：撬开木板 → 推开教学（导演生成教学叠影）
       case 'flag_ch2_dark_boards_pried':
         this.st.setFlag('flag_ch2_dark_pushdemo');
