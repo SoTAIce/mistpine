@@ -11,6 +11,8 @@ import { garageEnlarger, garageTray } from '../game/puzzles';
 import { Ch2Director, ch2Active } from './ch2_director';
 
 const T = (x: number, y: number) => ({ x: x * TILE + HALF_TILE, y: y * TILE + HALF_TILE });
+/** 序章暗房唯一的光：水槽上方的红色安全灯 */
+const prologueLight = () => ({ ...T(25, 15), r: px(56), red: true });
 
 /** 锁着的出口给的理由 */
 const LOCKED_EXIT: Record<string, string> = {
@@ -87,7 +89,7 @@ export class Director {
     s.setRoster(['char_ezra'], 'char_ezra');
     s.todOverride = 'prologue';
     s.loadMap('map_school', 'spawn_prologue', 'layer_real');
-    s.extraLights = [{ ...T(25, 15), r: px(56), red: true }];
+    s.extraLights = [prologueLight()];
     this.st.addObjective('obj_prologue');
     s.cameras.main.fadeIn(800);
     this.cut(async () => { await this.dlg('dlg_ch1_prologue_intro'); });
@@ -166,6 +168,12 @@ export class Director {
   // ═════════════════════════════ 地图事件 ═════════════════════════════
   onMapLoaded(mapId: string, isTransition: boolean): void {
     const s = this.s;
+    // 读档 / 回滚（不是换图）：时段和额外光源不在存档里，要按进度重建（云端测试 A-2：序章读档后暗房变成白天、红灯没了）
+    if (!isTransition) {
+      const pro = this.inPrologue() && mapId === 'map_school';
+      s.extraLights = pro ? [prologueLight()] : [];
+      if (pro) s.todOverride = 'prologue';
+    }
     if (this.inCh2) { this.ch2.onMapLoaded(mapId); return; }
     // 冲洗：交胶卷后下一次换场景即洗好
     const film = this.st.d.film;
