@@ -56,6 +56,13 @@
 - **修了没有**：修了。`makeHum(eng)`：没有 ctx 返回 null，`GameAudio.monsters` 这一帧跳过低鸣，等有了 ctx 再建。单测 `cloud_playtest_a.test.ts`「makeHum：引擎没有 ctx → null」。实机复验：同样的读档方式，3 s 内帧数和游戏时间持续增长，控制台无报错。
 - **截图**：—
 
+### A-9 没标记文件夹就直接说服警长：文件夹的"!"一直亮到第一章结束
+- **现象**：第 2 段不让西奥标记文件夹、直接和警长说话（slice_flow 允许："什么都不准备、西奥直接出面"），检定结束后警长手里那个文件夹的 K 级"!"还亮着；第 3、4、5、6 段回到主街都亮，像还有事没做。
+- **复现步骤**："引导"档 → 第 2 段直接找警长、做完检定 → 去别处再回主街看警局门口。（走查里是第 5 段回主街时看到的。）
+- **原因**：`obj_sheriff_folder` 是 K 级调查点，"!"只在"调查过 / 被标记过"时熄灭；不标记、不调查的玩家永远满足不了，检定结束也不影响它。
+- **修了没有**：修了（关卡数据）。`src/tools/levels/maps/main_street.mjs` 给它加 `bang_until: 'flag_gray_house_unlocked'`（检定成功、失败都会设），`npm run maps:ch1` 重新生成，只有 `map_main_street.json` 这一处变化。"全部"档按设计仍是"没调查过就亮、调查一次就灭"。单测 `cloud_playtest_a.test.ts`「obj_sheriff_folder 带 bang_until……」。**交关卡会话知悉**（改的是关卡源文件）。
+- **截图**：—
+
 ## 通过的检查
 
 ## 没测到的

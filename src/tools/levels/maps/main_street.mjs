@@ -81,7 +81,7 @@ const objects = [
   { type: 'spawn', spawn_id: 'spawn_main_street_van', x: 51, y: 9, note: '第 2.1 段白色货车停的位置（演出，开走）' },
   // NPC / 检定
   { type: 'npc', id: 'npc_sheriff_caldwell', npc: 'npc_sheriff_caldwell', dialogue: 'dlg_ch1_sheriff_check', body: 'adult', skip_if_flag: 'flag_ch1_complete', x: 49, y: 6 },
-  { type: 'inspect', id: 'obj_sheriff_folder', tier: 'key', mark_bonus: true, skip_if_flag: 'flag_ch1_complete', text: '警长一直攥着一个牛皮纸文件夹。', x: 50, y: 6, note: 'check_sheriff 的 mark_target' },
+  { type: 'inspect', id: 'obj_sheriff_folder', tier: 'key', mark_bonus: true, bang_until: 'flag_gray_house_unlocked', skip_if_flag: 'flag_ch1_complete', text: '警长一直攥着一个牛皮纸文件夹。', x: 50, y: 6, note: 'check_sheriff 的 mark_target' },
   // 汽水招牌：不稳定红光点（只能窥视 / 拍照）
   { type: 'gate', id: 'gate_main_street_soda', state: 'unstable', open_when_flag: 'flag_ch2_gate_soda_open', x: 27, y: 6, note: '第二章：unstable → open，由 flag_ch2_gate_soda_open 驱动（三步修复见 device_soda_*）' },
   { type: 'photo_spot', id: 'photo_spot_soda_sign', photo_id: 'photo_soda_sign', skip_if_flag: 'flag_ch1_complete', requires_flag: 'flag_has_camera', highlight_flag: 'flag_knows_soda_spot', x: 27, y: 7 },

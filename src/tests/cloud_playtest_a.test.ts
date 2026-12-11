@@ -171,3 +171,18 @@ describe('A-7 没有 AudioContext 时，暗面有叠影的地图不能让游戏�
     expect(makeHum({ ctx: null } as never)).toBeNull();
   });
 });
+
+describe('A-9 警长检定结束后文件夹不再亮"!"（没标记就直接说服的玩家）', () => {
+  it('obj_sheriff_folder 带 bang_until: flag_gray_house_unlocked（检定成功、失败都会设）', async () => {
+    const { parseTiledMap } = await import('../world/tiled');
+    const { showBang } = await import('../game/inspect_hint');
+    const e = DATA.map_entries.find((m) => m.id === 'map_main_street')!;
+    const o = parseTiledMap(e.raw, e.id).objects.find((x) => x.id === 'obj_sheriff_folder')!;
+    expect(o.props.bang_until).toBe('flag_gray_house_unlocked');
+    const ctx = { done: false, isTarget: false, whenActive: true };
+    expect(showBang('guide', 'key', { ...ctx, untilMet: false })).toBe(true);
+    expect(showBang('guide', 'key', { ...ctx, untilMet: true })).toBe(false);
+    // "全部"档按设计是"没调查过就亮"（不看 bang_until），调查一次就灭
+    expect(showBang('all', 'key', { ...ctx, untilMet: true, done: true })).toBe(false);
+  });
+});
