@@ -24,3 +24,20 @@ export function strandedMembers<T extends PartyRuleMember>(members: T[], active:
   if (anyGateOpen) return [];
   return members.filter((m) => m !== active && m.layer !== active.layer);
 }
+
+export interface TrailPt { x: number; y: number }
+/**
+ * 跟随者的目标点：沿当前角色走过的轨迹往回量 dist。轨迹不够长（刚进图、刚换人、领队还没走远）时返回 null，
+ * 跟随者原地站着——以前返回轨迹起点（= 领队脚下），进图散开的队友会立刻全挤到领队那一格，看起来只剩一个人。
+ */
+export function followTarget(trail: TrailPt[], active: TrailPt, dist: number): TrailPt | null {
+  let acc = 0;
+  let prev = { x: active.x, y: active.y };
+  for (let i = trail.length - 1; i >= 0; i--) {
+    const p = trail[i];
+    const d = Math.hypot(p.x - prev.x, p.y - prev.y);
+    if (d > 0 && acc + d >= dist) { const t = (dist - acc) / d; return { x: prev.x + (p.x - prev.x) * t, y: prev.y + (p.y - prev.y) * t }; }
+    acc += d; prev = p;
+  }
+  return null;
+}

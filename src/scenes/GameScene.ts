@@ -24,7 +24,7 @@ import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { dirToFacing } from '../game/facing';
-import { canSwitchAcross, crossGoers, strandedMembers } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followTarget, strandedMembers } from '../game/party_rules';
 import { autoOffDue, echoArmed, lampPull, photoHighlighted, pickHintObjective, roomDarkAlpha } from '../game/puzzles';
 import { Director } from '../story/director';
 import { LayerTransition } from '../game/layer_fx';
@@ -690,16 +690,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.cameras.main.startFollow(m.sprite, false, lerp, lerp, 0, Math.round(m.height / 2));
   }
 
-  private trailPoint(dist: number): Pt {
-    let acc = 0;
-    let prev = { x: this.active.x, y: this.active.y };
-    for (let i = this.trail.length - 1; i >= 0; i--) {
-      const p = this.trail[i];
-      const d = Math.hypot(p.x - prev.x, p.y - prev.y);
-      if (acc + d >= dist) { const t = (dist - acc) / d; return { x: prev.x + (p.x - prev.x) * t, y: prev.y + (p.y - prev.y) * t }; }
-      acc += d; prev = p;
-    }
-    return prev;
+  /** 轨迹上往回 dist 的点；轨迹不够长时返回 null（跟随者原地站着，见 followTarget） */
+  private trailPoint(dist: number): Pt | null {
+    return followTarget(this.trail, this.active, dist);
   }
 
   private updateFollowers(dt: number): void {
@@ -721,9 +714,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (m.mode !== 'follow' || m.hidden) { m.onBike = false; continue; }
       k++;
       m.onBike = a.onBike;
-      const target = this.trailPoint(k * M.follow_gap);
-      const dist = Math.hypot(target.x - m.x, target.y - m.y);
+      const tp = this.trailPoint(k * M.follow_gap);
       const far = Math.hypot(a.x - m.x, a.y - m.y);
+      // 轨迹还不够长：同层、离得不远就原地站着（进图散开的站位保留，不挤到领队脚下）
+      if (!tp && m.layer === a.layer && far <= k * M.follow_gap + px(24)) { m.stuckTimer = 0; continue; }
+      const target = tp ?? this.trail[0] ?? { x: a.x, y: a.y };
+      const dist = Math.hypot(target.x - m.x, target.y - m.y);
       if (m.layer !== a.layer || far > M.follow_teleport_tiles * TILE || (m.stuckTimer > 1.5 && far > px(48))) {
         const q = w.nearestFree(a.layer, target, 3);
         m.layer = a.layer; m.x = q.x; m.y = q.y; m.stuckTimer = 0;

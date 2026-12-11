@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canSwitchAcross, crossGoers, strandedMembers, type PartyRuleMember } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followTarget, strandedMembers, type PartyRuleMember } from '../game/party_rules';
 
 const mk = (id: string, layer: PartyRuleMember['layer'], mode: PartyRuleMember['mode'], hidden = false, autoHidden = false): PartyRuleMember => ({ id, layer, mode, hidden, autoHidden });
 
@@ -33,5 +33,16 @@ describe('被留在另一层的队员', () => {
   });
   it('没有可用红光点（剧情关灯、红光熄灭）：收回当前角色这一层', () => {
     expect(strandedMembers(ms, a, false).map((m) => m.id)).toEqual(['felix']);
+  });
+});
+
+describe('跟随者目标点 followTarget（云端测试 B：进图后队友挤成一格）', () => {
+  it('轨迹不够长时返回 null（原地站着，不挤到领队脚下）', () => {
+    expect(followTarget([{ x: 100, y: 50 }], { x: 100, y: 50 }, 20)).toBeNull();
+    expect(followTarget([{ x: 100, y: 50 }, { x: 110, y: 50 }], { x: 110, y: 50 }, 20)).toBeNull();
+  });
+  it('轨迹够长时沿轨迹往回量', () => {
+    const p = followTarget([{ x: 0, y: 0 }, { x: 30, y: 0 }], { x: 40, y: 0 }, 20);
+    expect(p).toEqual({ x: 20, y: 0 });
   });
 });
