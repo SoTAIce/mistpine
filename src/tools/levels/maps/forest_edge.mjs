@@ -69,7 +69,7 @@ const objects = [
     note: 'P5：铁丝网北侧的探照灯杆，现实够不着；暗面白洞罩住烧印站位 (33,6)。整图背景里没有灯杆，待美术在 (33,5)–(33,7) 补画' },
   { type: 'inspect', id: 'inspect_forest_floodlight_wire', tier: 'key', bang_when: 'obj_floodlight', layer: 'real', text: '一根旧电线从房梁拉出去，通到铁丝网那边的探照灯杆。墙边的电闸锈住了，扳不动。', x: 19, y: 13,
     note: 'P5 可选调查。清单写 (17,13)，但 (17,14) 是工作台，站不到旁边；挪到 (19,13)，从 (19,14) 朝上交互，不和吊钩 (18,13) 抢' },
-  { type: 'inspect', id: 'obj_cabin_hook', tier: 'key', text: '房梁上有一只铁吊钩，正好能挂一支手电。', x: 18, y: 13, note: 'item_red_cellophane.use_on；只有琼能挂（GDD §11 #21）' },
+  { type: 'inspect', id: 'obj_cabin_hook', tier: 'key', bang_until: 'flag_made_red_gate', text: '房梁上有一只铁吊钩，正好能挂一支手电。', x: 18, y: 13, note: 'item_red_cellophane.use_on；只有琼能挂（GDD §11 #21）' },
   { type: 'gate', id: 'gate_forest_cabin', state: 'covered', repaired_state: 'open', powered_by: 'char_june_flashlight', x: 18, y: 14 },
   { type: 'pickup', id: 'pickup_forest_cabin_battery', layer: 'real', item: 'item_battery', count: 1, x: 20, y: 14 },
   { type: 'pebble_pile', id: 'pebbles_forest_cabin', layer: 'real', x: 17, y: 18 },

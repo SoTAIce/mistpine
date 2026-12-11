@@ -216,3 +216,12 @@ describe('A-10 后屋线索板：用 C 键开过板，"!"只在它是当前目�
     expect(showBang('guide', 'key', { ...ctx, isTarget: true })).toBe(true); // 第 5 段"读懂符号"时仍指过去
   });
 });
+
+describe('A-11 小屋红光门做好后，吊钩不再亮"!"', () => {
+  it('obj_cabin_hook 带 bang_until: flag_made_red_gate', async () => {
+    const { parseTiledMap } = await import('../world/tiled');
+    const e = DATA.map_entries.find((m) => m.id === 'map_forest_edge')!;
+    const o = parseTiledMap(e.raw, e.id).objects.find((x) => x.id === 'obj_cabin_hook')!;
+    expect(o.props.bang_until).toBe('flag_made_red_gate');
+  });
+});
