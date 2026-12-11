@@ -253,3 +253,11 @@ describe('第 8 段烧底片目标：先找哈维拿底片、装进放大机', (
     expect(DATA.objectives.obj_ch2_burn_negative.hints!.length).toBe(steps.length);
   });
 });
+
+describe('修好灯座后调查放大机', () => {
+  it('不再说"灯座裂了"', async () => {
+    const { enlargerLookText } = await import('../game/ch2/scenes');
+    expect(enlargerLookText('lamp_weak', true)).toContain('底片装好了');
+    expect(enlargerLookText('lamp_burnt', true)).toContain('烧黑');
+  });
+});

@@ -64,7 +64,7 @@ import * as E from '../game/ch2/emp';
 import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../game/ch2/marlene';
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
 import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
-import { enlargerEmpReady, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
+import { enlargerEmpReady, enlargerLookText, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
 import { ensureClue } from '../game/ch2/init';
@@ -3689,7 +3689,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       this.hold = { id: o.def.id, t: 0, need: DATA.abilities.ability_tune.repair.hold_time * (marked ? DATA.abilities.ability_mark.repair_time_mul : 1), noiseT: 999, kind: 'enlarger' };
       return;
     }
-    this.say(String(o.def.props.text ?? (e.state === 'lamp_burnt' ? '灯泡已经烧黑了。' : e.loaded ? '底片装好了，灯也能亮。' : '放大机里没有底片。')));
+    // 地图 text（"灯座裂了"）只描述坏的时候；修好以后按状态说（以前修好了还说灯座裂了）
+    this.say(enlargerLookText(e.state, e.loaded));
   }
 
   // ── 队伍（§3） ──
