@@ -135,6 +135,19 @@
 - 第 9 段 + 尾声：松林边缘等待对白 → 莉迪亚 → `flag_ch2_lydia_ally` → 回后屋尾声五段 → `flag_ch2_complete`。
 - `npc_fenn_aide` 已有 `spr_fenn_aide`（0.22 已知问题已解决）；调试强制显形叠影的黄线、跳段后右上角不刷新、toast 盖缩微胶片、暗面主街 toast 过多、过桥小叠影旧图：0.22 之后的 polish 已修，这次走查没再见到。
 
+## 遗留（没修，需要设计 / 剧情 / 美术定）
+- **L1 第 2 段 B 线（`flag_ch1_keep_secret`）基本没挂**：`trg_street_sheriff_stop`（街口拦截）、`dlg_ch2_street_sheriff_pass / _fail`、`dlg_ch2_june_theo_b`、`dlg_ch2_booth_call_dads`（唯一设 `flag_ch2_bridge_lead` + 给 `item_transformer` 的地方）、`dlg_ch2_gray_garage_badge / _gray_watcher_caught` 都没有导演挂接。B 线目标 `obj_ch2_bridge_lead` 完不成，**B 线从第 2 段起走不下去**。工作量是一整段（街口检定、电话亭两通电话、格雷家车库潜行），这次只测了 7B（跳段），没有补。建议下一轮程序按剧情挂接表补齐。
+- **L2 周日计划的叙述在主街播**：`dlg_ch2_sunday_plan_a/b` 开头是"西奥把一张清单拍在台球桌上"（后屋），现在是第 1 段走完后下次进主街时播；第 1 段 → 第 2 段也没有"第二天早上"的过渡（时间从周六深夜直接到周日上午，主街第二章固定中午光照，第 1 段深夜也是中午）。要不要改成回后屋播 / 加转场，待剧情定。
+- **L3 追逐中雷恩是当前角色、跪着**：合唱唱完雷恩透支跪下 3.8 s，当前角色仍是雷恩；台词"玛琳拽着雷恩跑"没有对应的机制（没有拖拽、没有自动切到玛琳）。三只小叠影 SCRIPTED_CHASE 贴到雷恩身上也不抓（被抓 0 次），追逐没有压力。待机制定。
+- **L4 握手 QTE 提示太晚**：暗语之后才 toast"菲利克斯：握住她的手！（走到雷恩身边按 E）"，3 s 内从别处走过去基本来不及（实测从门口走过去没握住；提前把菲利克斯放在椅子旁才握住）。建议躲藏开始时就提示"让菲利克斯待在雷恩附近"。
+- **L5 剧情文字出戏**：`dlg_ch2_darkroom_follower` 雷恩说"它是被**第一章**最后一格照片'登记'的"——角色台词里出现章节名。待剧情改。
+- **L6 小问题**：交给玛琳后 `item_marlene_photo` 仍留在背包；第二章标题画面副标题仍是"第一章：没有主持人的周六"；存档时间用浏览器语言显示（英文系统里是 "12/11/2026, 8:49:04 AM"）；章节选择里第一章写"第 1 段 · 后屋"、第二章写"第 1 段 后屋"（少了"·"）；雷恩归队 / 换人散开偶尔和别人站同一格（`nearestFree` 不看队友）；教学文字写的是键盘键（"按 R""按住 X"），手机上是按钮。
+- **L7 暗面里的 `ReadPixels` 卡顿**：云端软件渲染下暗面主街走动时控制台反复出现 "GPU stall due to ReadPixels"，帧很慢（自动化走一段要几十秒）；真机 GPU 上可能不明显，建议程序查一下是谁在每帧读像素。
+
 ## 没测到的
 
 ## 需要出图
+| key / 路径 | 尺寸 | 英文描述 |
+|---|---|---|
+| `spr_npc_june_mother_c` → `public/assets/sprites/spr_npc_june_mother_c.png` | 96×176 每帧，5 列 × 4 行（下 / 左 / 右 / 上；第 0 列站立，1–4 列行走），与 `spr_npc_ruth_gray_c` 同规格 | June Okafor's mother, a Black American librarian in her early 40s in a 1980s small-town US library: short natural hair, reading glasses on a beaded chain, cream cardigan over a mustard blouse, brown A-line skirt, flat loafers, holding a small stack of index cards; same painted pixel style and lighting as the other Mistpine NPC sprite sheets, transparent background. 现在显示为灰色占位 `spr_npc_generic`（图书馆第 6 段，截图 `shots/b-seg6-after-close.png`）。 |
+| `spr_npc_neighbor_watcher_c` → `public/assets/sprites/spr_npc_neighbor_watcher_c.png` | 同上 | Nosy middle-aged white American neighbor in 1980s suburbia, standing on a porch watching the street: balding, thick mustache, short-sleeve plaid shirt tucked into high-waisted slacks, holding a garden hose and a coffee mug; same style, transparent background. 用在 B 线格雷家看守（B 线目前走不到，见 L1）。 |
