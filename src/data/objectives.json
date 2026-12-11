@@ -393,18 +393,21 @@
     "steps": [
       {
         "until": "flag_ch2_dark_entered",
+        "skip_if": "flag_ch2_river_arrived",
         "text": "去河湾铁路桥：现实里路被货车堵了。穿过汽水招牌的红光点，从暗面走",
         "map": "map_main_street",
         "object": "gate_main_street_soda"
       },
       {
         "until": "flag_ch2_dark_shove_done",
+        "skip_if": "flag_ch2_river_arrived",
         "text": "去河湾铁路桥：沿主街往西南，巷口被木板封死了，玛琳的撬棍能撬开",
         "map": "map_main_street",
         "object": "door_pry_main_dark_boards"
       },
       {
         "until": "flag_ch2_booth_call",
+        "skip_if": "flag_ch2_river_arrived",
         "text": "暗面里有一部电话在响：去接",
         "map": "map_main_street",
         "object": "inspect_main_street_dark_booth"

@@ -25,7 +25,7 @@ const TEAM5 = [...TEAM, 'char_marlene'];
 // 第 2 段走完（周日计划 A、警局、桥的线索）——否则跳到第 3 段会先播第 2 段开场
 const SEG3 = ['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch2_electroscope_built', 'flag_ch2_chair_placed', 'flag_ch2_darkroom_rest_taught', 'flag_wren_joined', 'flag_ch2_sunday_a', 'flag_ch2_sheriff_met', 'flag_ch2_bridge_lead'];
 const SEG4 = [...SEG3, 'flag_marlene_joined', 'flag_soda_box_open', 'flag_soda_transformer_fitted', 'flag_soda_sign_fixed', 'flag_ch2_gate_soda_open'];
-const SEG5 = [...SEG4, 'flag_ch2_dark_shove_done', 'flag_ch2_dark_boards_pried', 'flag_ch2_booth_call', 'flag_dark_main_street_done', 'flag_ch2_bridge_lead'];
+const SEG5 = [...SEG4, 'flag_ch2_dark_entered', 'flag_ch2_dark_shove_done', 'flag_ch2_dark_boards_pried', 'flag_ch2_booth_call', 'flag_dark_main_street_done', 'flag_ch2_bridge_lead'];
 
 export const CH2_PRESETS: Record<string, Ch2Preset> = {
   ch2_seg1: { label: '第 1 段 后屋', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: ['flag_ch2_start'], roster: TEAM },

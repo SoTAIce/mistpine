@@ -188,3 +188,13 @@ describe('第 4 段门框对白', () => {
     expect(t.played).toEqual(['dlg_ch2_dark_frame']);
   });
 });
+
+describe('第 5 段跳段 / 旧存档：桥上不再指回汽水红光点', () => {
+  it('到了河湾桥（flag_ch2_river_arrived）前三步跳过', async () => {
+    const { DATA } = await import('../data');
+    const { currentStepIndex } = await import('../game/guide_runtime');
+    const done = (f: string) => ['flag_ch2_river_arrived'].includes(f);
+    const steps = DATA.objectives.obj_ch2_bridge.steps!;
+    expect(steps[currentStepIndex(steps, done)].until).toBe('flag_river_film_seen');
+  });
+});
