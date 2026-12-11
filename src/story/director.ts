@@ -955,7 +955,7 @@ export class Director {
       const fn = this.pending.shift()!;
       void fn();
     }
-    if (this.inCh2) return; // 以下全是第一章的逐帧事件
+    if (this.inCh2) { if (this.busy === 0 && !s.modals.open && !s.transitioning) this.ch2.update(this.mapId); return; } // 以下全是第一章的逐帧事件
     // 4.3c 躲柜子示范
     if (this.hideDemo && this.busy === 0) {
       const h = this.hideDemo;

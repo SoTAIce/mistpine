@@ -1,0 +1,76 @@
+// 云端全面测试 B（2026-12-11 PST）：第二章走查发现的问题的回归测试
+import { describe, expect, it } from 'vitest';
+import { Ch2Director, type Ch2DirectorCtx } from '../story/ch2_director';
+import type { GameScene } from '../scenes/GameScene';
+
+/** 只够 Ch2Director 用的假场景：记录 setObj / 播放的对白 / 目标 */
+export function fakeCh2(flags: string[], opts: { layer?: string; mapObjs?: string[] } = {}) {
+  const f = new Set(flags);
+  const setObj: [string, Record<string, unknown>][] = [];
+  const played: string[] = [];
+  const objectives: string[] = [];
+  const onceKeys = new Set<string>();
+  const laters: (() => Promise<void>)[] = [];
+  const s = {
+    active: { layer: opts.layer ?? 'layer_real' },
+    todOverride: null,
+    watchers: [],
+    world: { setObj: (id: string, p: Record<string, unknown>) => setObj.push([id, p]), removeObject: () => {}, obj: (id: string) => (opts.mapObjs ?? []).includes(id) ? { def: { id } } : undefined, parsed: { triggers: [] } },
+    state: { hasFlag: (x: string) => f.has(x), setFlag: (x: string) => f.add(x), addObjective: (o: string) => objectives.push(o), getVar: () => 0 },
+    hud: { toast: () => {} },
+    canStartDialogue: () => true,
+    ch2live: { startFenn: () => {} },
+  };
+  const ctx: Ch2DirectorCtx = {
+    s: s as unknown as GameScene,
+    once: (k) => (onceKeys.has(k) ? false : (onceKeys.add(k), true)),
+    cut: (fn) => { void fn(); },
+    dlg: async (...ids) => { played.push(...ids); return true; },
+    later: (fn) => { laters.push(fn); },
+  };
+  const d = new Ch2Director(ctx);
+  const flush = async () => { while (laters.length) await laters.shift()!(); };
+  return { d, s, f, setObj, played, objectives, flush };
+}
+
+describe('第 1 段：后屋后门', () => {
+  it('第二章进后屋时后门是开的（以前插销卡住，出不了后屋）', () => {
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onMapLoaded('map_backroom');
+    expect(t.setObj).toContainEqual(['door_backroom_back', { open: true }]);
+  });
+});
+
+describe('第 1 段剧情串联', () => {
+  it('开场四连之后播窗外白车 dlg_ch2_fenn_car', async () => {
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onMapLoaded('map_backroom');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(t.played.slice(-2)).toEqual(['dlg_ch2_backroom_terms', 'dlg_ch2_fenn_car']);
+  });
+  it('到暗房：哈维的对白之后接雷恩说汽水招牌（设 flag_wren_joined 的那段）', async () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_ch2_wren_terms']);
+    t.d.onMapLoaded('map_photo_darkroom');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(t.played).toEqual(['dlg_ch2_darkroom_arrive', 'dlg_ch2_wren_soda_sign']);
+  });
+  it('周日计划要等第 1 段走完（flag_wren_joined）', () => {
+    const a = fakeCh2(['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch1_trust_adults']);
+    a.d.onMapLoaded('map_main_street');
+    expect(a.played).toEqual([]);
+    const b = fakeCh2(['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_wren_joined', 'flag_ch1_trust_adults']);
+    b.d.onMapLoaded('map_main_street');
+    expect(b.played).toEqual(['dlg_ch2_sunday_plan_a']);
+  });
+  it('第 1 段走完给第 2 段目标', () => {
+    const t = fakeCh2(['flag_ch2_start']);
+    t.d.onFlag('flag_wren_joined');
+    expect(t.objectives).toEqual(['obj_ch2_sheriff']);
+  });
+  it('第一次切到雷恩：落地灯教学', () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_ch2_wren_terms']);
+    (t.s.active as unknown as { id: string }).id = 'char_wren';
+    t.d.update('map_backroom');
+    expect(t.played).toEqual(['dlg_ch2_wren_lamp_teach']);
+  });
+});

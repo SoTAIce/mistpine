@@ -261,13 +261,16 @@
       "map": "map_backroom",
       "object": "npc_gus_albright"
     },
+    "steps": [
+      { "until": "flag_ch2_chair_placed", "text": "听雷恩把话说完：古斯好像有话要说", "map": "map_backroom", "object": "npc_gus_albright" },
+      { "until": "flag_wren_joined", "text": "送雷恩去派克照相馆的暗房：红灯底下她才睡得着", "map": "map_photo_darkroom", "object": "rest_spot_darkroom" }
+    ],
     "complete_when": {
       "flag": "flag_wren_joined"
     },
     "hints": [
-      "昨晚的客人还在后屋。",
-      "她说有些词说不出口。别逼她。",
-      "把规矩定下来，再决定她睡哪儿。"
+      "她说有些词说不出口，别逼她。规矩定好了，古斯好像还有话要说。",
+      "红灯底下她才睡得着：派克照相馆的暗房。从主街进照相馆，暗房在店后面。"
     ]
   },
   "obj_ch2_sheriff": {
