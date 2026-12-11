@@ -71,7 +71,11 @@ export class Ch2Director {
             else { await this.c.dlg('dlg_ch2_fenn_b_intro'); s.ch2live.startFenn(); }
           });
         } else if (this.flag('flag_ch2_lydia_ally') && !this.flag('flag_ch2_complete')) {
-          this.play('ch2_epilogue', 'dlg_ch2_epilogue_chips', 'dlg_ch2_epilogue_card', 'dlg_ch2_epilogue_radio', 'dlg_ch2_epilogue_a', 'dlg_ch2_epilogue_b');
+          // 尾声之后：章末回顾（recap.json 的 ch2）→"第二章 完"→ 回标题（同第一章；以前播完尾声就停在后屋）
+          if (this.c.once('ch2_epilogue')) this.c.cut(async () => {
+            await this.chain('dlg_ch2_epilogue_chips', 'dlg_ch2_epilogue_card', 'dlg_ch2_epilogue_radio', 'dlg_ch2_epilogue_a', 'dlg_ch2_epilogue_b');
+            await this.chapterEnd();
+          });
         }
         break;
       }
@@ -213,6 +217,17 @@ export class Ch2Director {
       // 第 7 段 B：check_fenn 结束
       case 'flag_check_fenn_pass': case 'flag_check_fenn_fail': void this.endFenn(); break;
     }
+  }
+
+  /** 第二章结束：回顾 → 完 → 标题 */
+  private async chapterEnd(): Promise<void> {
+    const s = this.s;
+    await s.playRecap?.('ch2');
+    const mins = Math.floor(s.playTime / 60), secs = Math.floor(s.playTime % 60);
+    const caught = Number(this.st.getVar('var_catch_count') ?? 0);
+    await s.titleCard?.(`第二章　完\n\n游戏时间 ${mins} 分 ${secs} 秒　·　被抓 ${caught} 次\n\n感谢游玩`, 6);
+    s.modals?.closeAll();
+    s.showTitle?.();
   }
 
   /** 第 2 段：雷恩留在暗房（跨图成员，进暗房时站在那里待命；不能切换到她） */
