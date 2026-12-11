@@ -5,6 +5,13 @@
 
 ## 0. 最新状态（2026-12-02，本地 → 云端交接）⚠ 先读这一节
 
+> **0.24 云端全面测试已合 main（2026-12-11 PST）⚠ 最新，冲突时以这里为准**
+> - 依据分支 `claude/handover-0.23` 上的 0.23 做第一章走查 + 拍照 / 触屏 / 换绑专项（会话 A）、第二章逐段 + 连续通关（会话 B）。分支 `claude/cloud-playtest-2026-12-11` 已合 main。
+> - 41 条 bug 修 39 条，都配单测；323 项测试、构建、剧情校验（0 ERROR）通过。报告：`docs/handover/cloud_playtest_2026-12-11/README.md`（汇总）、`a.md`、`b.md`。
+> - **待裁决**：A-14（通关后"继续"重播尾声）、A-16（后门常开导致敲暗号窗口极短）、L1–L8（最大是第二章第 2 段 B 线基本没挂，B 线走不下去）。
+> - **关卡会话注意**：`main_street.mjs`、`forest_edge.mjs` 加了 `bang_until`，地图 JSON 已重新生成。**美术待出图**：`spr_npc_june_mother_c`、`spr_npc_neighbor_watcher_c`（规格见 `b.md`）。
+> - 子分支 `claude/cloud-playtest-a`、`claude/cloud-playtest-b` 已并入，可删（云端删不了远程分支）。
+
 > **0.22 本地总控暂停（2026-12-09 PST，5 小时额度 77%，本周停工线 90%）⚠ 最新，冲突时以这里为准**
 > - 本节只在分支 `claude/ch2-build` 上，main 未改。0.21 在分支 `claude/handover-0.21`。
 > - **第二章**：设计已裁决（GDD #65–68 + "全部照推荐"），四份设计文档合在 `claude/ch2-design`（559d2eb）。制作第一轮已推送、都未合 main：
