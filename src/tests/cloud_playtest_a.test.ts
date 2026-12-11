@@ -241,3 +241,11 @@ describe('A-12 烧印成功的检查点里带着"回声已播"', () => {
     expect(atCp).toBe(1);
   });
 });
+
+describe('A-13 跳段预设：红光门做好之后不再带红玻璃纸', () => {
+  it('seg6 有，seg6d / seg6o / epilogue 没有', async () => {
+    const { PRESETS } = await import('../story/segments');
+    expect(PRESETS.seg6.items?.item_red_cellophane).toBe(1);
+    for (const k of ['seg6d', 'seg6o', 'epilogue']) expect(PRESETS[k].items?.item_red_cellophane ?? 0).toBe(0);
+  });
+});

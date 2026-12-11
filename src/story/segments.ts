@@ -43,6 +43,8 @@ const C6 = [...C5, 'clue_symbol_drop', 'clue_symbol_arrow_down'];
 const I3 = { ...BASE_ITEMS, item_battery: 2 };
 const I4 = { ...I3, item_battery: 3, item_gm_notebook: 1, item_spell_cards: 1, item_red_cellophane: 1, item_dad_camera: 1, item_film_roll: 1 };
 const I6 = { ...I4, item_film_roll: 0, item_battery: 3 };
+// 6.1 小屋红光门做好时红玻璃纸挂上去就消耗了（director.makeCabinGate），之后的预设不能再带（云端测试 A-13）
+const I6D = { ...I6, item_red_cellophane: 0 };
 
 export const PRESETS: Record<string, Preset> = {
   seg2: { label: '第 2 段 · 主街', flags: P2, items: BASE_ITEMS, clues: C2, objectives: { active: ['obj_find_out'], done: ['obj_prologue', 'obj_leave_backroom'] }, map: 'map_main_street', spawn: 'spawn_from_backroom' },
@@ -65,19 +67,19 @@ export const PRESETS: Record<string, Preset> = {
     objectives: { active: ['obj_go_northridge'], done: ['obj_develop', 'obj_decode'] }, map: 'map_forest_edge', spawn: 'spawn_from_main_street',
   },
   seg6d: {
-    label: '第 6 段 · 小屋红光门已开（6.2）', flags: P6D, items: I6, clues: C6, deductions: ['deduce_ezra_message_1', 'deduce_northridge_tower'], ev: ['main_street_arrive', 'backroom_photos', 'forest_arrive', 'forest_fence'],
+    label: '第 6 段 · 小屋红光门已开（6.2）', flags: P6D, items: I6D, clues: C6, deductions: ['deduce_ezra_message_1', 'deduce_northridge_tower'], ev: ['main_street_arrive', 'backroom_photos', 'forest_arrive', 'forest_fence'],
     objectives: { active: ['obj_reply'], done: ['obj_go_northridge', 'obj_red_gate'] },
     world: { map_forest_edge: { gate_forest_cabin: { state: 'open' } } }, gatePower: 100,
     map: 'map_forest_edge', spawn: 'spawn_forest_cabin',
   },
   seg6o: {
-    label: '第 6 段 · 北岭外围（6.3）', flags: P6O, items: I6, clues: C6, deductions: ['deduce_ezra_message_1', 'deduce_northridge_tower'], ev: ['main_street_arrive', 'backroom_photos', 'forest_arrive', 'forest_fence', 'forest_dark_arrival', 'dark_clearing'],
+    label: '第 6 段 · 北岭外围（6.3）', flags: P6O, items: I6D, clues: C6, deductions: ['deduce_ezra_message_1', 'deduce_northridge_tower'], ev: ['main_street_arrive', 'backroom_photos', 'forest_arrive', 'forest_fence', 'forest_dark_arrival', 'dark_clearing'],
     objectives: { active: ['obj_find_ezra'], done: ['obj_reply'] }, roster: ['char_theo', 'char_felix'],
     world: { map_forest_edge: { gate_forest_cabin: { state: 'open' }, burn_tower_wall: { burned: 'sym_key' } } }, gatePower: 70,
     map: 'map_northridge_outskirts', spawn: 'spawn_from_forest', layer: 'layer_dark',
   },
   epilogue: {
-    label: '尾声 · 后屋', flags: PE, items: I6, clues: [...C6, 'clue_ezra_warning'], deductions: ['deduce_ezra_message_1', 'deduce_northridge_tower'], ev: ['main_street_arrive', 'backroom_photos'],
+    label: '尾声 · 后屋', flags: PE, items: I6D, clues: [...C6, 'clue_ezra_warning'], deductions: ['deduce_ezra_message_1', 'deduce_northridge_tower'], ev: ['main_street_arrive', 'backroom_photos'],
     objectives: { active: [], done: ['obj_escape'] }, map: 'map_backroom', spawn: 'spawn_backroom_epilogue',
   },
 };
