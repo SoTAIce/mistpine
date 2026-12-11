@@ -236,6 +236,10 @@ export class Ch2Director {
       await this.c.dlg('dlg_ch2_fenn_card');
       const f = pickDialogue(['dlg_ch2_theo_fingers_guilt', 'dlg_ch2_theo_fingers'], (d) => this.s.canStartDialogue(d));
       if (f) await this.c.dlg(f);
+      // B 线：警长从后门塞进文件夹（剧情 seg7 dlg_ch2_sheriff_b_folder，之前没挂）
+      if (this.route === 'B') await this.c.dlg('dlg_ch2_sheriff_b_folder');
+      // 第 8 段目标（以前要进暗房才加，第 7 段结束后目标栏空着）
+      this.objective('obj_ch2_see_follower');
     });
   }
 }

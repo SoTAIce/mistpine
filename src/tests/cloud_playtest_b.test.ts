@@ -227,3 +227,13 @@ describe('落地灯教学只在第 1 段', () => {
     expect(t.played).toEqual([]);
   });
 });
+
+describe('第 7 → 8 段衔接', () => {
+  it('B 线结尾：名片 → 西奥的手 → 警长文件夹，然后给第 8 段目标', async () => {
+    const t = fakeCh2(['flag_ch2_start', 'flag_ch1_keep_secret']);
+    t.d.onFlag('flag_check_fenn_fail');
+    await t.flush();
+    expect(t.played).toEqual(['dlg_ch2_fenn_card', 'dlg_ch2_theo_fingers_guilt', 'dlg_ch2_sheriff_b_folder']);
+    expect(t.objectives).toContain('obj_ch2_see_follower');
+  });
+});
