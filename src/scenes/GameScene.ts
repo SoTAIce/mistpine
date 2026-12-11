@@ -283,6 +283,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (this.world) { this.world.applyFlagStates(this.viewLayer); for (const o of this.world.objects.values()) this.world.refreshSprite(o, this.viewLayer); }
     });
     ev.on('clue', ({ id }) => this.director.onClue(id));
+    ev.on('item', ({ id, delta }) => { if (delta > 0) this.director.onItem(id); });
 
     this.input.keyboard!.on('keydown-TAB', (e: KeyboardEvent) => e.preventDefault());
     // 弹窗（对白、特写、缩微胶片、菜单）打开时 toast 排队，关掉后再出，不盖在窗口上

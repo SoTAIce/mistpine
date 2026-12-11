@@ -38,3 +38,42 @@ describe('A-2 序章：存档 → 刷新 → 读档，暗房仍然只有红灯',
     expect(s2.todOverride).toBe(null);
   });
 });
+
+describe('A-3 格雷家：卧室三样都看过，箭头改指露丝（不再指已经看过的书桌）', () => {
+  const doneOf = (st: GameState) => (k: string) => st.hasFlag(k) || !!st.getVar(k);
+  it('拿齐笔记、法术卡、父亲徽章 → ev_gray_bedroom_done → 目标指露丝；存档往返后不回退', async () => {
+    const { activeObjective } = await import('../game/guide_runtime');
+    const { saveToState, stateToSave } = await import('../core/save');
+    const st = newState();
+    st.d.roster = ['char_theo', 'char_june', 'char_felix'];
+    const s = fakeScene(st, 'map_gray_house');
+    const d = new Director(s as unknown as GameScene);
+    st.addObjective('obj_visit_gray_house');
+    st.setFlag('flag_met_ruth');
+    expect(activeObjective(st.d.objectives.active, doneOf(st))!.target?.object).toBe('inspect_ezra_desk');
+    st.giveItem('item_gm_notebook'); d.onItem('item_gm_notebook');
+    st.giveItem('item_spell_cards'); d.onItem('item_spell_cards');
+    expect(activeObjective(st.d.objectives.active, doneOf(st))!.target?.object).toBe('inspect_ezra_desk');
+    st.giveClue('clue_father_badge'); d.onClue('clue_father_badge');
+    const a = activeObjective(st.d.objectives.active, doneOf(st))!;
+    expect(a.target?.object).toBe('npc_ruth_gray');
+    expect(a.text).toContain('露丝');
+    // 存档 → 读档
+    const save = JSON.parse(JSON.stringify({ ...stateToSave(st.d), party: st.d.roster.map((id) => ({ id })) }));
+    const back = newState(); back.load(saveToState(save));
+    expect(activeObjective(back.d.objectives.active, doneOf(back))!.target?.object).toBe('npc_ruth_gray');
+    // 露丝拿出相机后进入后面的步，车库没冲时指放大机
+    back.setFlag('flag_ruth_camera_offered');
+    expect(activeObjective(back.d.objectives.active, doneOf(back))!.target?.object).toBe('inspect_gray_garage_enlarger');
+  });
+
+  it('旧存档：三样早就拿齐、没有 ev_gray_bedroom_done → 进格雷家时补上', () => {
+    const st = newState();
+    st.d.roster = ['char_theo', 'char_june', 'char_felix'];
+    st.giveItem('item_gm_notebook'); st.giveItem('item_spell_cards'); st.giveClue('clue_father_badge');
+    delete st.d.vars.ev_gray_bedroom_done;
+    const s = fakeScene(st, 'map_gray_house');
+    new Director(s as unknown as GameScene).onMapLoaded('map_gray_house', false);
+    expect(st.getVar('ev_gray_bedroom_done')).toBe(1);
+  });
+});

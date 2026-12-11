@@ -206,6 +206,9 @@ export class Director {
           if (this.once('bike_hint')) s.hud.toast('主街很长：按 B 骑车。');
         });
         break;
+      case 'map_gray_house':
+        this.syncBedroom(); // 旧存档：三样早就拿齐了
+        break;
       case 'map_school':
         if (this.flag('flag_otis_let_in')) this.otisStepAside();
         break;
@@ -392,6 +395,11 @@ export class Director {
     return !!this.st.itemCount('item_gm_notebook') && !!this.st.itemCount('item_spell_cards') && this.st.hasClue('clue_father_badge');
   }
 
+  /** 卧室三样都看过 → ev_gray_bedroom_done（目标分步：箭头从书桌改指露丝，云端测试 A-3） */
+  syncBedroom(): void {
+    if (!this.inCh2 && this.bedroomDone() && !this.st.getVar('ev_gray_bedroom_done')) this.st.setVar('ev_gray_bedroom_done', 1);
+  }
+
   onInteract(o: WObj): boolean {
     const s = this.s, id = o.def.id;
     if (this.inCh2) return this.ch2.onInteract(o);
@@ -560,8 +568,11 @@ export class Director {
     }
   }
 
+  onItem(_id: string): void { this.syncBedroom(); }
+
   onClue(id: string): void {
     this.st.setVar(`ev_clue_${id}`, 1); // 目标分步用（steps.until）
+    this.syncBedroom();
     if (id === 'clue_father_badge') this.st.setFlag('flag_has_father_badge');
     if (id === 'clue_gray_spot_photos') this.st.setFlag('flag_has_gray_spot_photos');
   }

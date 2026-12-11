@@ -66,7 +66,8 @@
     "target": { "map": "map_gray_house", "object": "npc_ruth_gray" },
     "steps": [
       { "until": "flag_met_ruth", "text": "去以斯拉家，和露丝谈谈", "object": "npc_ruth_gray" },
-      { "until": "flag_ruth_camera_offered", "text": "看看以斯拉的卧室（书桌、抽屉、墙上的照片），看完回来找露丝", "object": "inspect_ezra_desk" },
+      { "until": "ev_gray_bedroom_done", "skip_if": "flag_ruth_camera_offered", "text": "看看以斯拉的卧室（书桌、抽屉、墙上的照片），看完回来找露丝", "object": "inspect_ezra_desk" },
+      { "until": "flag_ruth_camera_offered", "text": "卧室看完了：回去找露丝", "object": "npc_ruth_gray" },
       { "until": "flag_contact_sheet_developed", "text": "在车库暗房冲出以斯拉留下的相纸", "object": "inspect_gray_garage_enlarger" },
       { "until": "flag_has_camera", "text": "让琼修好露丝拿出来的相机", "object": "npc_ruth_gray" }
     ],
@@ -75,7 +76,7 @@
     },
     "hints": [
       "格雷家在主街西头。",
-      "先看看以斯拉的卧室，再和露丝聊聊。",
+      "先看看以斯拉的卧室，再和露丝聊聊。", "露丝在楼下。卧室看完了，回去跟她说说。",
       "车库在房子东头，是以斯拉的小暗房。把红玻璃纸包在小安全灯上，关掉顶灯再冲。",
       "卧室里的东西都看过之后再找露丝。相机要琼来修。"
     ]
