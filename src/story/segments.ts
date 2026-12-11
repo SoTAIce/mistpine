@@ -110,6 +110,8 @@ export function jumpToSegment(s: GameScene, key: string): void {
   st.d.deductions = [...(p.deductions ?? [])];
   st.d.objectives = { active: [...(p.objectives?.active ?? [])], done: [...(p.objectives?.done ?? [])] };
   for (const e of p.ev ?? []) st.d.vars[`ev_${e}`] = 1;
+  // 第 1 段的线索板教学强制打开过一次：之后的段落都算看过后屋那块板（A-10）
+  if (p.flags.includes('flag_clueboard_unlocked')) st.d.vars.ev_clueboard_opened = 1;
   for (const [map, objs] of Object.entries(p.world ?? {})) st.d.world[map] = { objects: JSON.parse(JSON.stringify(objs)) };
   if (p.film) { st.d.film.exposures = [...p.film]; st.d.film.shots = p.film.length; }
   if (p.gatePower !== undefined) s.gatePower = p.gatePower;
