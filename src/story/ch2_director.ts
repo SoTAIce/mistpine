@@ -3,7 +3,9 @@
 // 对白自己会设的 flag 不在这里重复设；这里只决定"什么时候播哪段"、加目标、少量状态（大团转向、推开教学叠影）。
 import type { GameScene } from '../scenes/GameScene';
 import type { WObj } from '../game/world';
+import type { Watcher } from '../game/watcher';
 import { DATA } from '../data';
+import { TILE } from '../core/units';
 
 export interface Ch2DirectorCtx {
   s: GameScene;
@@ -93,6 +95,11 @@ export class Ch2Director {
           this.objective(this.route === 'A' ? 'obj_ch2_sheriff' : 'obj_ch2_bridge_lead');
         }
         break;
+      case 'map_gray_house':
+        // 第 2 段 B：夜里露丝上夜班，不在家（对白"对不起，格雷太太"）；第一章的露丝 NPC 不出现
+        s.world?.removeObject('npc_ruth_gray');
+        if (this.route === 'B' && this.flag('flag_ch2_bridge_lead') && !this.flag('flag_ch2_has_badge')) this.objective('obj_ch2_badge');
+        break;
       case 'map_river_bridge':
         if (dark) { this.play('ch2_bridge_arrive', 'dlg_ch2_bridge_arrive'); this.objective('obj_ch2_bridge'); }
         break;
@@ -122,6 +129,10 @@ export class Ch2Director {
 
   onTrigger(id: string): void {
     switch (id) {
+      // 第 2 段 B：街口被警长拦下（关卡 trg_street_sheriff_stop；周日计划 B 之后才响应，第 1 段从后屋出来路过这里不算）
+      case 'trg_street_sheriff_stop':
+        if (this.route === 'B' && this.flag('flag_ch2_sunday_b') && !this.flag('flag_ch2_sheriff_cold') && this.c.once('ch2_street_stop')) this.c.cut(() => this.streetStop());
+        break;
       case 'trg_main_dark_peek_teach': this.play('ch2_peek_teach', 'dlg_ch2_dark_peek_teach'); break;
       // 第 4 段：门框（关卡只在 note 里写了"播 dlg_ch2_dark_frame（一次）"，之前没挂）
       case 'trg_main_dark_frame': if (this.flag('flag_ch2_gate_soda_open')) this.play('ch2_dark_frame', 'dlg_ch2_dark_frame'); break;
@@ -167,6 +178,13 @@ export class Ch2Director {
     // 第 3 段：第一次碰后巷三件套先播勘察（剧情 §5 dlg_ch2_sign_survey，之前没挂）；没变压器时琼说缺变压器
     if ((id === 'door_pry_soda_box' || id === 'device_soda_transformer' || id === 'device_soda_neon') && !this.flag('flag_soda_box_open') && this.c.once('ch2_sign_survey')) { this.c.cut(() => this.chain('dlg_ch2_sign_survey')); return true; }
     if (id === 'device_soda_transformer' && !this.flag('flag_soda_transformer_fitted') && this.st.itemCount('item_transformer') <= 0 && this.c.once('ch2_transformer_missing')) { this.c.cut(() => this.chain('dlg_ch2_sign_transformer_missing')); return true; }
+    // 第 2 段 B：电话亭两通电话（拦截、琼和西奥吵完之后；之前拨号盘照常）——唯一设 flag_ch2_bridge_lead、给变压器的地方
+    if (id === 'inspect_main_street_phone_booth' && this.route === 'B' && this.flag('flag_ch2_june_theo_talked') && !this.flag('flag_ch2_dads_called')) { this.c.cut(() => this.chain('dlg_ch2_booth_call_dads')); return true; }
+    // 第 2 段 B：格雷家车库工具箱（地图 pickup 只给道具；这里播对白，对白给工作证、设 flag_ch2_has_badge）
+    if (id === 'pickup_daniel_badge_garage' && this.route === 'B' && !o.s.taken) {
+      this.c.cut(async () => { await this.c.dlg('dlg_ch2_gray_garage_badge'); this.s.world?.setObj(id, { taken: true }); });
+      return true;
+    }
     if (id === 'inspect_river_pier_marks' && this.c.once('ch2_pier_marks')) { this.c.cut(() => this.chain('dlg_ch2_bridge_real_marks')); return true; }
     if (id === 'inspect_library_calendar' && this.c.once('ch2_calendar')) {
       this.st.setFlag('flag_library_calendar_seen');
@@ -185,7 +203,13 @@ export class Ch2Director {
         if (this.route === 'A') { this.st.setFlag('flag_ch2_ruth_enters'); this.playAfter('ch2_station_rest', 'dlg_ch2_station_ruth', 'dlg_ch2_station_tuesday', 'dlg_ch2_station_leave'); }
         break;
       // 第 2 段走完（A 警长、B 爸爸的电话都会给"桥"的线索）→ 第 3 段修招牌（之前没人加这个目标）
-      case 'flag_ch2_bridge_lead': this.objective('obj_ch2_fix_sign'); break;
+      // B 线：电话之后还要去格雷家车库拿工作证（ch2_levels §5.6），拿到再修招牌；先拿到工作证的直接修招牌
+      case 'flag_ch2_bridge_lead': this.objective(this.route === 'B' && !this.flag('flag_ch2_has_badge') ? 'obj_ch2_badge' : 'obj_ch2_fix_sign'); break;
+      case 'flag_ch2_has_badge': if (this.route === 'B' && this.flag('flag_ch2_bridge_lead')) this.objective('obj_ch2_fix_sign'); break;
+      // B 线变压器来自琼父亲的电话；五金店玛琳的对白（检定通过 / 回店没过）还会再给一个，背包里只留一个
+      case 'flag_check_marlene_pass': case 'flag_marlene_joined':
+        if (this.route === 'B' && this.flag('flag_ch2_dads_called')) this.c.later(async () => { const n = this.st.itemCount('item_transformer'); if (n > 1) this.st.removeItem('item_transformer', n - 1); });
+        break;
       // 第 2 段：雷恩留在暗房休息（周日计划台词"雷恩留在哈维先生那边休息"），第 3 段在照相馆拿到玛琳照片后出来入队
       case 'flag_ch2_sunday_a': case 'flag_ch2_sunday_b': this.wrenStays(); break;
       case 'flag_has_marlene_photo': this.playAfter('ch2_wren_joins', 'dlg_ch2_wren_joins_team'); break;
@@ -220,6 +244,40 @@ export class Ch2Director {
       // 第 7 段 B：check_fenn 结束
       case 'flag_check_fenn_pass': case 'flag_check_fenn_fail': void this.endFenn(); break;
     }
+  }
+
+  /** 第 2 段 B：警长从东边走过来拦人 → 失望 / 冷淡（按第一章警长检定）→ 走开 → 琼和西奥 */
+  private async streetStop(): Promise<void> {
+    const s = this.s, p = s.world?.spawn?.('spawn_main_street_sheriff_b');
+    if (p && s.addActor) {
+      s.addActor('sheriff_b', 'spr_sheriff_caldwell_c', { x: p.x, y: p.y + 8 }, { frame: 5, anim: 'spr_sheriff_caldwell_c_walk_left' });
+      await s.moveActor('sheriff_b', { x: p.x - 8 * TILE, y: p.y + 8 }, 1.6);
+      s.actors?.get('sheriff_b')?.stop().setFrame(5);
+    }
+    // 没有第一章存档（选择章节直接进第二章 B 线）时两个检定 flag 都没有：按"没过"（冷淡版）播
+    if (!this.flag('flag_sheriff_check_pass') && !this.flag('flag_sheriff_check_fail')) this.st.setFlag('flag_sheriff_check_fail');
+    const d = pickDialogue(['dlg_ch2_street_sheriff_pass', 'dlg_ch2_street_sheriff_fail'], (id) => this.s.canStartDialogue(id));
+    if (d) await this.c.dlg(d);
+    if (p && s.actors?.has('sheriff_b')) {
+      s.actors.get('sheriff_b')!.play('spr_sheriff_caldwell_c_walk_right', true);
+      await s.moveActor('sheriff_b', { x: p.x + 2 * TILE, y: p.y + 8 }, 2);
+      s.removeActor('sheriff_b');
+    }
+    await this.c.dlg('dlg_ch2_june_theo_b');
+  }
+
+  /** 第 2 段 B：格雷家巡夜邻居发现了人 → 送回街口（不失败，可无限重试；ch2_levels §5.6） */
+  onSpotted(w: Watcher): void {
+    const s = this.s;
+    this.c.cut(async () => {
+      this.st.incVar?.('var_ch2_watcher_caught');
+      await this.c.dlg('dlg_ch2_gray_watcher_caught');
+      s.cameras?.main.fadeOut(200);
+      await s.waitSec?.(0.3);
+      s.members.filter((m) => !m.map).forEach((m, i) => { if (m.hidden) return; m.layer = 'layer_real'; s.placeMember(m.id, 'spawn_from_main_street'); m.x -= i * 6; });
+      w.reset();
+      s.cameras?.main.fadeIn(300);
+    });
   }
 
   /** 第二章结束：回顾 → 完 → 标题 */

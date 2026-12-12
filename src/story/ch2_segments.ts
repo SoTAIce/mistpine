@@ -23,12 +23,16 @@ interface Ch2Preset {
 const TEAM = ['char_theo', 'char_june', 'char_felix', 'char_wren'];
 const TEAM5 = [...TEAM, 'char_marlene'];
 // 第 2 段走完（周日计划 A、警局、桥的线索）——否则跳到第 3 段会先播第 2 段开场
+// 第 1 段走完（暗房、汽水招牌）：第 2 段开场（周日计划）在进主街时播
+const SEG2 = ['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch2_electroscope_built', 'flag_ch2_chair_placed', 'flag_ch2_darkroom_rest_taught', 'flag_wren_joined'];
 const SEG3 = ['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch2_electroscope_built', 'flag_ch2_chair_placed', 'flag_ch2_darkroom_rest_taught', 'flag_wren_joined', 'flag_ch2_sunday_a', 'flag_ch2_sheriff_met', 'flag_ch2_bridge_lead'];
 const SEG4 = [...SEG3, 'flag_marlene_joined', 'flag_soda_box_open', 'flag_soda_transformer_fitted', 'flag_soda_sign_fixed', 'flag_ch2_gate_soda_open'];
 const SEG5 = [...SEG4, 'flag_ch2_dark_entered', 'flag_ch2_dark_shove_done', 'flag_ch2_dark_boards_pried', 'flag_ch2_booth_call', 'flag_dark_main_street_done', 'flag_ch2_bridge_lead'];
 
 export const CH2_PRESETS: Record<string, Ch2Preset> = {
   ch2_seg1: { label: '第 1 段 后屋', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: ['flag_ch2_start'], roster: TEAM },
+  // B 线第 2 段（第一章选了保守秘密）：周日计划 B → 街口拦截 → 电话亭 → 格雷家车库
+  ch2_seg2b: { label: '第 2 段 B 主街（街口拦截）', map: 'map_main_street', spawn: 'spawn_from_photo_shop', flags: SEG2, roster: TEAM, route: 'B', objectives: ['obj_ch2_bridge_lead'] },
   ch2_seg3: { label: '第 3 段 主街（修招牌）', map: 'map_main_street', spawn: 'spawn_from_hardware', flags: SEG3, roster: TEAM5, objectives: ['obj_ch2_fix_sign'] },
   ch2_seg4: { label: '第 4 段 主街暗面', map: 'map_main_street', spawn: 'gate_main_street_soda', layer: 'layer_dark', flags: SEG4, roster: TEAM5, strain: 30, objectives: ['obj_ch2_bridge'], stay: { char_felix: 'gate_main_street_soda' } },
   ch2_seg5: { label: '第 5 段 河湾桥（暗面）', map: 'map_river_bridge', spawn: 'spawn_from_main_street', layer: 'layer_dark', flags: SEG5, objectives: ['obj_ch2_bridge'], roster: TEAM5, strain: 40, stay: { char_felix: 'support_spawn' } },
@@ -41,9 +45,11 @@ export const CH2_PRESETS: Record<string, Ch2Preset> = {
   ch2_seg8: { label: '第 8 段 暗房', map: 'map_photo_darkroom', spawn: 'spawn_from_photo_shop', flags: [...SEG5, 'flag_ch2_bridge_revealed', 'flag_library_microfilm_read', 'flag_ch2_fenn_visited', 'flag_check_fenn_pass', 'flag_ch2_darkroom_rest_taught'], roster: TEAM5, strain: 70 },
 };
 
-export function jumpToCh2(s: GameScene, key: string): void {
-  const p = CH2_PRESETS[key];
-  if (!p) return;
+/** route：从标题"选择章节 → 第二章"进来时选的第一章结局（不写 = 预设自己的路线，默认 A） */
+export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
+  const p0 = CH2_PRESETS[key];
+  if (!p0) return;
+  const p = route ? { ...p0, route } : p0;
   s.modals.closeAll();
   s.hud.setVisible(true);
   s.director.reset();

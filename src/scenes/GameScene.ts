@@ -2312,13 +2312,22 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       // 沿用新游戏的存档逻辑：进图后写一次自动存档（检查点快照）
       this.time.delayedCall(0, () => { try { writeSave('auto', this.buildSave(this.checkpoint?.id ?? null)); } catch (e) { console.warn('[save] 自动存档失败', e); } });
     };
-    const start = (e: ChapterEntry) => go(() => {
-      if (e.kind === 'chapter') { if (e.chapter === 1) this.director.startNewGame(); else jumpToCh2(this, CH2_START_SEGMENT); }
+    const start = (e: ChapterEntry, route?: 'A' | 'B') => go(() => {
+      if (e.kind === 'chapter') { if (e.chapter === 1) this.director.startNewGame(); else jumpToCh2(this, CH2_START_SEGMENT, route); }
       else if (e.chapter === 1) jumpToSegment(this, e.key);
       else jumpToCh2(this, e.key);
     });
+    // 第二章从头开始：没有第一章存档，先选第一章的结局（A 相信大人 / B 保守秘密；B 线以前没有入口）
+    const pickRoute = (e: ChapterEntry) => {
+      const rm: ListMenu = new ListMenu(this.modals, () => [
+        { label: '相信大人（A 线）', desc: '第一章结尾支持琼：把事情告诉大人。第 2 段去警局。', action: () => start(e, 'A') },
+        { label: '保守秘密（B 线）', desc: '第一章结尾支持西奥：先别告诉任何人。第 2 段在街上被警长拦住。', action: () => start(e, 'B') },
+        { label: '返回', action: () => rm.close() },
+      ], { title: '第一章的结局', cls: 'chapter-select', foot: '↑↓ 选择　E 确定　Esc 返回', cancelable: true });
+      this.modals.push(rm);
+    };
     const menu: ListMenu = new ListMenu(this.modals, () => {
-      const items: MenuItem[] = CHAPTERS.map((c) => ({ label: c.label, desc: c.chapter === 2 ? '从第 1 段（后屋）开始；没有第一章存档时的默认：第一章结局按"相信大人"。' : '从序章开始。', action: () => start(c) }));
+      const items: MenuItem[] = CHAPTERS.map((c) => ({ label: c.label, desc: c.chapter === 2 ? '从第 1 段（后屋）开始；接着选第一章的结局（相信大人 / 保守秘密）。' : '从序章开始。', action: () => (c.chapter === 2 ? pickRoute(c) : start(c)) }));
       items.push({ label: `按段开始（测试用）：${segs ? '开' : '关'}`, desc: '在下面列出每章的段落，可以从任意一段开始。', action: () => { segs = !segs; writeSegmentToggle(segs); } });
       if (segs) {
         for (const ch of [1, 2] as const) {
@@ -3092,7 +3101,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const w = this.world!;
     for (const wt of this.watchers) {
       wt.enabled = this.director.watcherEnabled(wt.o.def.id);
-      const targets = this.members.filter((m) => m.layer === 'layer_real' && !m.hidden).map((m) => ({ id: m.id, x: m.x, y: m.y }));
+      // 跨图成员（第 2 段留在暗房的雷恩，m.map 有值）不在这张图上，坐标是旧的，不能被看见
+      const targets = this.members.filter((m) => m.layer === 'layer_real' && !m.hidden && !m.map).map((m) => ({ id: m.id, x: m.x, y: m.y }));
       const spotted = wt.update(dt, w, targets, (t) => this.director.watcherExempt(wt.o.def.id, t));
       wt.o.pos = { ...wt.pos };
       if (spotted) this.director.onSpotted(wt, spotted.id);

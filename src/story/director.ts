@@ -695,6 +695,7 @@ export class Director {
 
   onSpotted(w: Watcher, _who: string): void {
     const s = this.s;
+    if (this.inCh2) { this.ch2.onSpotted(w); return; } // 第二章 B 线格雷家巡夜邻居（以前播的是第一章奥蒂斯的对白）
     this.cut(async () => {
       // 被抓次数越多，奥蒂斯越不耐烦（GDD #61）
       this.st.incVar('var_otis_caught');
@@ -710,7 +711,7 @@ export class Director {
     });
   }
 
-  onWatcherHear(_w: Watcher): void { this.s.hud.subtitle('奥蒂斯：嗯？……谁在那边？', 3); }
+  onWatcherHear(_w: Watcher): void { this.s.hud.subtitle(this.inCh2 ? '巡夜的邻居：嗯？……谁在那边？' : '奥蒂斯：嗯？……谁在那边？', 3); }
 
   private otisStepAside(): void {
     const s = this.s, w = s.world;

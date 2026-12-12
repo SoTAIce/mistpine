@@ -313,13 +313,31 @@
       "map": "map_main_street",
       "object": "inspect_main_street_phone_booth"
     },
+    "steps": [
+      { "until": "flag_ch2_sheriff_cold", "text": "弄清楚“桥”：先到街机厅门口的街口去", "map": "map_main_street", "object": "trg_street_sheriff_stop" },
+      { "until": "flag_ch2_bridge_lead", "text": "弄清楚“桥”：去电话亭，给爸爸们打电话（琼打修理铺，西奥打调度室）", "map": "map_main_street", "object": "inspect_main_street_phone_booth" }
+    ],
     "complete_when": {
       "flag": "flag_ch2_bridge_lead"
     },
     "hints": [
-      "以斯拉画的断桥，是真的有一座桥。",
-      "1982 年那辆车，是从哪里掉下去的？",
-      "问问爸爸们：电话亭，调度室，修理铺。"
+      "以斯拉画的断桥，是真的有一座桥。先出门：街口那边，好像有人在等你们。",
+      "1982 年那辆车，是从哪里掉下去的？问问爸爸们：电话亭，调度室，修理铺。"
+    ]
+  },
+  "obj_ch2_badge": {
+    "text": "去格雷家车库，拿丹尼尔的工作证",
+    "target": {
+      "map": "map_gray_house",
+      "object": "pickup_daniel_badge_garage"
+    },
+    "complete_when": {
+      "flag": "flag_ch2_has_badge"
+    },
+    "hints": [
+      "露丝今晚上夜班。丹尼尔的工作证在车库杂物箱旁的铁皮工具箱里。",
+      "人行道上有个巡夜的邻居，拿着手电来回转头。等他朝东、朝南的时候再过院门。",
+      "后院的灌木能躲人；后门进厨房，厨房通车库。菲利克斯动作最轻。"
     ]
   },
   "obj_ch2_fix_sign": {
