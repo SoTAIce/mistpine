@@ -318,6 +318,8 @@ body.touch-ui .mm-chip { top: calc(var(--z) * 26px); bottom: auto; right: calc(v
 /* 选择章节：触屏上列表可以上下滑、每项更好点（用户主要在手机上分段测试） */
 body.touch-ui .menu .list { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 body.touch-ui .menu.chapter-select .item { padding-top: calc(var(--z) * 2px); padding-bottom: calc(var(--z) * 2px); }
+/* 第二章选路线：叠在章节列表上面，底色不透明，免得下面的列表透上来 */
+.menu.route-pick { background: #0a080c; }
 /* 手机：禁止浏览器双击 / 捏合放大页面（iOS 会忽略 user-scalable=no；见 ui/no_zoom.ts） */
 html, body { touch-action: manipulation; overscroll-behavior: none; }
 #stage, #game, #game canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

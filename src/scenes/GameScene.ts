@@ -2323,7 +2323,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         { label: '相信大人（A 线）', desc: '第一章结尾支持琼：把事情告诉大人。第 2 段去警局。', action: () => start(e, 'A') },
         { label: '保守秘密（B 线）', desc: '第一章结尾支持西奥：先别告诉任何人。第 2 段在街上被警长拦住。', action: () => start(e, 'B') },
         { label: '返回', action: () => rm.close() },
-      ], { title: '第一章的结局', cls: 'chapter-select', foot: '↑↓ 选择　E 确定　Esc 返回', cancelable: true });
+      ], { title: '第一章的结局', cls: 'chapter-select route-pick', foot: '↑↓ 选择　E 确定　Esc 返回', cancelable: true });
       this.modals.push(rm);
     };
     const menu: ListMenu = new ListMenu(this.modals, () => {

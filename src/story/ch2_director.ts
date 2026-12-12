@@ -251,7 +251,10 @@ export class Ch2Director {
     const s = this.s, p = s.world?.spawn?.('spawn_main_street_sheriff_b');
     if (p && s.addActor) {
       s.addActor('sheriff_b', 'spr_sheriff_caldwell_c', { x: p.x, y: p.y + 8 }, { frame: 5, anim: 'spr_sheriff_caldwell_c_walk_left' });
-      await s.moveActor('sheriff_b', { x: p.x - 8 * TILE, y: p.y + 8 }, 1.6);
+      // 停在队伍最东边那个人再往东一格多（以前固定走到 (11,7)，跟在西奥身后的队友站在那里，警长叠在琼身上）
+      const east = Math.max(p.x - 8 * TILE, ...(s.members ?? []).filter((m) => !m.map && m.layer === 'layer_real').map((m) => m.x + 1.5 * TILE));
+      const stopX = Math.min(p.x, east);
+      await s.moveActor('sheriff_b', { x: stopX, y: p.y + 8 }, Math.max(0.4, ((p.x - stopX) / (8 * TILE)) * 1.6));
       s.actors?.get('sheriff_b')?.stop().setFrame(5);
     }
     // 没有第一章存档（选择章节直接进第二章 B 线）时两个检定 flag 都没有：按"没过"（冷淡版）播
