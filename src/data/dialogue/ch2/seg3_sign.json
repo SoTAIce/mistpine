@@ -123,6 +123,92 @@
         }
       }
     },
+    "dlg_ch2_hardware_marlene_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "哟，侦探小队。电池只剩上次买剩下的。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "我们缺一把撬棍。……还有你。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_marlene",
+          "text": "我？",
+          "emotion": "neutral",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "汽水招牌。后巷的配电箱被焊死了。",
+          "emotion": "neutral",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "那是消防隐患。你们想让我帮三个小屁孩修一块招牌？",
+          "emotion": "angry",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "怎么说服她？",
+          "check": {
+            "id": "check_marlene",
+            "stat": "stat_speech",
+            "dc": 13,
+            "bonus_flags": {
+              "flag_met_marlene": 1,
+              "flag_ch2_sheriff_met": 1
+            },
+            "bonus_items": {
+              "clue_red_bulbs": 2
+            },
+            "mark_target": "npc_marlene",
+            "retry": "none",
+            "success": "mar_pass",
+            "fail": "mar_fail"
+          }
+        },
+        "mar_pass": {
+          "speaker": "char_marlene",
+          "text": "……行。撬棍我自己带。电池，拿去，两节，算我的。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_check_marlene_pass"
+          ],
+          "give": [
+            "item_battery",
+            "item_battery"
+          ],
+          "next": "mar_end"
+        },
+        "mar_fail": {
+          "speaker": "char_marlene",
+          "text": "没门。出去，别挡柜台。",
+          "emotion": "angry",
+          "set_flags": [
+            "flag_check_marlene_fail"
+          ],
+          "next": "mar_end"
+        },
+        "mar_end": {
+          "speaker": "char_marlene",
+          "text": "……还有，要是有人问，我今天没有见过你们。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
     "dlg_ch2_wren_joins_team": {
       "start": "n1",
       "nodes": {
@@ -273,6 +359,48 @@
           ],
           "give": [
             "item_transformer"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_hardware_return_fail_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_check_marlene_fail",
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "玛琳把照片翻过来，又翻回去。她的嘴唇动了一下，没出声。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "……他什么时候拍的。",
+          "emotion": "neutral",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "去年秋天。……他说，要给你。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "……就这一次。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "撬棍我自己带。电池不给，自己买。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_marlene_joined",
+            "flag_marlene_reluctant"
           ],
           "next": null
         }

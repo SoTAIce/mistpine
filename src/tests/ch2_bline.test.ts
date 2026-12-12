@@ -196,11 +196,21 @@ describe('B 线第 2 段：电话亭两通电话', () => {
     expect(t.st.d.objectives.active).toEqual(['obj_ch2_fix_sign']);
   });
 
-  it('B 线第 3 段：玛琳又给一个变压器时背包里只留一个', async () => {
+  it('B 线第 3 段：玛琳又给一个变压器时背包里只留一个（导演保底，A 版误播时）', async () => {
     const t = harness([...SEG1_DONE, 'flag_ch2_sunday_b', 'flag_ch2_sheriff_cold', 'flag_ch2_june_theo_talked']);
     t.d.onInteract(t.objs.inspect_main_street_phone_booth as never);
     await t.flush();
     runDialogue(t.st, 'dlg_ch2_hardware_marlene'); // 检定按 pass：再给一个变压器
+    await t.flush();
+    expect(t.st.itemCount('item_transformer')).toBe(1);
+  });
+
+  it('B 线第 3 段：玛琳的 _b 版不给变压器，背包里只有琼父亲给的那一个', async () => {
+    const t = harness([...SEG1_DONE, 'flag_ch2_sunday_b', 'flag_ch2_sheriff_cold', 'flag_ch2_june_theo_talked']);
+    t.d.onInteract(t.objs.inspect_main_street_phone_booth as never);
+    await t.flush();
+    expect(t.st.itemCount('item_transformer')).toBe(1);
+    runDialogue(t.st, 'dlg_ch2_hardware_marlene_b');
     await t.flush();
     expect(t.st.itemCount('item_transformer')).toBe(1);
   });

@@ -26,9 +26,10 @@ export const CH2_NPC_DIALOGUE: Record<string, NpcRule[]> = {
   ],
   // 玛琳（五金店，入队前）：check_marlene 之后回店的两版，之前是第一次见面
   npc_marlene: [
-    // 拿到哈维的照片才回店（pass / fail 由对白的 require_flags 选）
-    { when: ['flag_ch2_start', 'flag_has_marlene_photo'], unless: ['flag_marlene_joined'], pick: ['dlg_ch2_hardware_return_pass', 'dlg_ch2_hardware_return_fail'] },
-    { when: ['flag_ch2_start'], unless: ['flag_marlene_joined', 'flag_check_marlene_pass', 'flag_check_marlene_fail'], pick: ['dlg_ch2_hardware_marlene'] },
+    // 拿到哈维的照片才回店（pass / fail 由对白的 require_flags 选）。
+    // B 线（flag_ch1_keep_secret）琼的父亲已给过变压器：_b 版不提、也不给变压器，排在 A 版前面
+    { when: ['flag_ch2_start', 'flag_has_marlene_photo'], unless: ['flag_marlene_joined'], pick: ['dlg_ch2_hardware_return_pass', 'dlg_ch2_hardware_return_fail_b', 'dlg_ch2_hardware_return_fail'] },
+    { when: ['flag_ch2_start'], unless: ['flag_marlene_joined', 'flag_check_marlene_pass', 'flag_check_marlene_fail'], pick: ['dlg_ch2_hardware_marlene_b', 'dlg_ch2_hardware_marlene'] },
     // 检定过了、照片还没拿：不再播第一章对白（占位旁白，剧情可换成正式对白）
     { when: ['flag_ch2_start'], unless: ['flag_marlene_joined'], pick: [], say: '玛琳在柜台后面理货，没抬头。' },
   ],

@@ -76,7 +76,7 @@ describe('第二章字段', () => {
     expect(ch2NpcDialogue('npc_marlene', ctx(['flag_ch2_start', 'flag_marlene_joined']))).toBeNull();
   });
   it('玛琳：检定过了、还没拿照片时冒旁白，不落回第一章对白；拿到照片回店', () => {
-    const ctx = (flags: string[]) => ({ hasFlag: has(...flags), getVar: () => 0, seen: () => false, canStart: (d: string) => d !== 'dlg_ch2_hardware_return_fail' });
+    const ctx = (flags: string[]) => ({ hasFlag: has(...flags), getVar: () => 0, seen: () => false, canStart: (d: string) => d !== 'dlg_ch2_hardware_return_fail' && !d.endsWith('_b') }); // A 线：_b 版要 flag_ch1_keep_secret
     expect(ch2NpcDialogue('npc_marlene', ctx(['flag_ch2_start']))).toBe('dlg_ch2_hardware_marlene');
     expect(ch2NpcDialogue('npc_marlene', ctx(['flag_ch2_start', 'flag_check_marlene_pass']))?.startsWith('say:')).toBe(true);
     expect(ch2NpcDialogue('npc_marlene', ctx(['flag_ch2_start', 'flag_check_marlene_pass', 'flag_has_marlene_photo']))).toBe('dlg_ch2_hardware_return_pass');

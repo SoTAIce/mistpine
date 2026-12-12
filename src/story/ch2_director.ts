@@ -148,7 +148,8 @@ export class Ch2Director {
         if (this.c.once('ch2_signal_hint')) this.s.hud.toast('桥头有一盏信号灯。坏的……但灯罩是红的。');
         break;
       case 'trg_hardware_marlene_check':
-        if (!this.flag('flag_check_marlene_pass') && !this.flag('flag_check_marlene_fail')) this.play('ch2_marlene_check', 'dlg_ch2_hardware_marlene');
+        // B 线琼的父亲已给过变压器，播不提变压器的 _b 版
+        if (!this.flag('flag_check_marlene_pass') && !this.flag('flag_check_marlene_fail')) this.play('ch2_marlene_check', this.route === 'B' ? 'dlg_ch2_hardware_marlene_b' : 'dlg_ch2_hardware_marlene');
         break;
       case 'trg_forest_lydia_talk':
         if (this.c.once('ch2_lydia')) this.c.cut(async () => {
