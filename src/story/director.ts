@@ -953,6 +953,7 @@ export class Director {
   }
 
   onCheckpointRestored(): void {
+    if (this.inCh2) this.ch2.onCheckpointRestored(this.mapId);
     if (this.mapId === 'map_school' && this.flag('flag_school_chase_started') && !this.flag('flag_school_dark_done')) this.pending.push(() => this.startSchoolChase(false));
     if (this.mapId === 'map_northridge_outskirts' && this.flag('flag_found_ezra') && !this.flag('flag_ch1_escape_done')) this.pending.push(() => this.startOutskirtsChase(false));
     if (this.mapId === 'map_forest_edge' && this.flag('flag_made_red_gate') && !this.flag('flag_ch1_escape_done')) this.setupCabinGuard();
@@ -980,6 +981,8 @@ export class Director {
       if (split) await this.dlg('dlg_ch1_epilogue_knock');
       this.st.setFlag('flag_met_wren');
       this.st.setFlag('flag_ch1_complete');
+      // A-14：尾声结束写一次自动存档（有 flag_ch1_complete）——标题"继续"据此直接进第二章，不再从尾声开头重播
+      s.writeAutoSave();
       await s.waitSec(1.0);
       await s.playRecap('ch1'); // 章末回顾（GDD #63）
       const mins = Math.floor(s.playTime / 60), secs = Math.floor(s.playTime % 60);

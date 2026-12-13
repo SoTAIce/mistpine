@@ -119,18 +119,28 @@ describe('B 线第 2 段：开场与街口拦截', () => {
     expect(a.played).toEqual([]);
   });
 
-  it('没有第一章存档：拦截按"没过"（冷淡版）播，之后接琼和西奥；只拦一次', async () => {
+  it('没有第一章存档：拦截按"通过"（失望版）播（用户裁决 2026-12-12），之后接琼和西奥；只拦一次', async () => {
     const t = harness([...SEG1_DONE, 'flag_ch2_sunday_b']);
     t.st.addObjective('obj_ch2_bridge_lead');
     t.d.onTrigger('trg_street_sheriff_stop');
     await t.flush();
-    expect(t.played).toEqual(['dlg_ch2_street_sheriff_fail', 'dlg_ch2_june_theo_b']);
+    expect(t.played).toEqual(['dlg_ch2_street_sheriff_pass', 'dlg_ch2_june_theo_b']);
+    expect(t.st.hasFlag('flag_sheriff_check_pass')).toBe(true);
+    expect(t.st.hasFlag('flag_sheriff_check_fail')).toBe(false);
     expect(t.st.hasFlag('flag_ch2_sheriff_cold')).toBe(true);
     expect(t.st.hasFlag('flag_ch2_june_theo_talked')).toBe(true);
     expect(t.cur()?.target?.object).toBe('inspect_main_street_phone_booth');
     t.d.onTrigger('trg_street_sheriff_stop');
     await t.flush();
     expect(t.played.length).toBe(2);
+  });
+
+  it('第一章警长检定没过：仍播冷淡版（fail）', async () => {
+    const t = harness([...SEG1_DONE, 'flag_ch2_sunday_b', 'flag_sheriff_check_fail']);
+    t.d.onTrigger('trg_street_sheriff_stop');
+    await t.flush();
+    expect(t.played[0]).toBe('dlg_ch2_street_sheriff_fail');
+    expect(t.st.hasFlag('flag_sheriff_check_pass')).toBe(false);
   });
 
   it('第一章警长检定通过：播失望版（pass）', async () => {

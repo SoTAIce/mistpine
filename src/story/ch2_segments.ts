@@ -2,6 +2,10 @@
 // 导演的第二章剧情串联还没做（director 只有第一章），这里只摆好状态，方便实机走图。
 import type { GameScene } from '../scenes/GameScene';
 import type { LayerId } from '../types/data';
+import { saveToState, type SaveData } from '../core/save';
+import { ch2FromCh1 } from '../game/ch2/init';
+
+const CH2_START_KEY = 'ch2_seg1';
 
 interface Ch2Preset {
   label: string;
@@ -72,6 +76,27 @@ export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
   for (const o of p.objectives ?? []) st.addObjective(o);
   s.hud.clearTransient(); // ch2_init 发道具的一串"获得…"不留到画面上
   p.after?.(s);
+}
+
+/**
+ * A-14：第一章通关存档 → 第二章第 1 段开头（和 jumpToCh2('ch2_seg1') 同一个起点），但状态从存档带过来、ch2_init 走非 fresh。
+ * 游戏时间、对话记录、去过的地图也接着算。
+ */
+export function continueCh2FromSave(s: GameScene, save: SaveData): void {
+  const p = CH2_PRESETS[CH2_START_KEY];
+  s.modals.closeAll();
+  s.hud.setVisible(true);
+  s.director.reset();
+  s.resetState();
+  s.state.load(saveToState(save));
+  s.playTime = save.play_time_sec ?? 0;
+  s.dlog.load(save.dialogue_log ?? []);
+  s.visitedMaps = new Set(save.visited_maps ?? []);
+  ch2FromCh1(s.state);
+  s.state.d.vars.var_map_transitions = Math.max(1, Number(s.state.d.vars.var_map_transitions ?? 0));
+  s.setRoster(p.roster, 'char_theo');
+  s.loadMap(p.map, p.spawn, 'layer_real');
+  s.hud.clearTransient();
 }
 
 /**

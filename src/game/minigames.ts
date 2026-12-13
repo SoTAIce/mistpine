@@ -5,9 +5,14 @@
 export const KNOCK_DECIDE = 0.45;
 /** 最后一下之后停多久算一串敲完 */
 export const KNOCK_END = 0.8;
-/** D7 敲门点：门关着、没骑车、在 22 px 内才算敲门；门开着时按互动就是普通的门 */
-export function canKnock(doorOpen: boolean, onBike: boolean, dist: number, reach = 22): boolean {
-  return !doorOpen && !onBike && dist <= reach;
+/**
+ * D7 敲门点：没骑车、在 22 px 内才算敲门。
+ * A-16（用户裁决 2026-12-12）：门开着时敲门框也算——后门第 1 段之后一直开着，以前"开着不能敲"让 E13 几乎触发不了。
+ * 门开着时只在"手边没有别的可互动对象（或就是这扇门）"时才把 E 当敲门记下，免得附近的躲藏点、NPC 被多等 0.45 s。
+ */
+export function canKnock(doorOpen: boolean, onBike: boolean, dist: number, reach = 22, otherCandidate = false): boolean {
+  if (onBike || dist > reach) return false;
+  return !doorOpen || !otherCandidate;
 }
 export type KnockPattern = 'single' | 'three' | 'two_two' | 'none';
 

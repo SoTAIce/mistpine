@@ -50,9 +50,6 @@
     },
     "dlg_ch2_lydia_soft": {
       "start": "n1",
-      "require_flags": [
-        "flag_lydia_badge_shown"
-      ],
       "nodes": {
         "n1": {
           "speaker": "npc_lydia_chen",

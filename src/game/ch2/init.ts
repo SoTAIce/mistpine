@@ -34,6 +34,29 @@ export function ch2Init(st: GameState, fresh: boolean, knownItem: (id: string) =
   return route;
 }
 
+/**
+ * A-14（用户裁决 2026-12-12）：第一章通关存档里点"继续" → 直接进第二章开头。
+ * 第一章的 flag / 变量 / 道具 / 线索都带过去（路线、警长检定、莉迪亚工作证……），走 ch2_init 非 fresh 路径只做路线归一；
+ * 只补第一章走完必定有的门控 flag、地图和雷恩入队，不发 fresh 的默认道具。
+ * 地图物件状态清空（第二章复用的地图按第二章的初始状态摆），第一章没完成的目标清掉。
+ */
+export function ch2FromCh1(st: GameState): 'A' | 'B' {
+  st.d.world = {};
+  st.d.objectives = { active: [], done: [...st.d.objectives.done] };
+  st.setFlag('flag_ch2_start');
+  const route = ch2Init(st, false);
+  for (const f of CH2_DEFAULT_FLAGS) if (!st.hasFlag(f)) st.setFlag(f);
+  for (const m of CH2_DEFAULT_MAPS) st.unlockMap(m);
+  if (!st.d.roster.includes('char_wren')) st.d.roster = [...st.d.roster, 'char_wren'];
+  return route;
+}
+
+/** 第一章通关、还没进第二章的存档（A-14："继续"要进第二章，不重播尾声） */
+export function isCh1FinishedSave(flags: Record<string, unknown> | undefined): boolean {
+  const f = flags ?? {};
+  return !!f.flag_ch1_complete && !f.flag_ch2_start && !f.flag_ch2_prologue_active && !f.flag_ch2_prologue_done;
+}
+
 /** ensure_item：背包里少于 count 才补到 count */
 export function ensureItem(st: GameState, id: string, count = 1): number {
   const have = st.itemCount(id);

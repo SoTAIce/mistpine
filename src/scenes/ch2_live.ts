@@ -56,6 +56,9 @@ export const FENN_POINTS: (ScanPoint & { aide: string })[] = [
   { id: 'search_node_4', spots: ['hide_spot_fenn_bar'], aide: 'npc_fenn_aide_b' },
 ];
 
+/** 费恩搜查一开始的握手预告（L4）；暗语时那句"握住她的手！"照旧 */
+export const FENN_HOLD_HINT = '提示：让菲利克斯待在雷恩附近——费恩一说暗语，就要握住她的手。';
+
 const short = (c: string) => c.replace(/^char_/, '');
 
 export class Ch2Live {
@@ -197,6 +200,8 @@ export class Ch2Live {
     for (const p of FENN_POINTS) { const wt = this.h.watcher(p.aide); if (wt) wt.enabled = false; }
     this.h.state.setVar('var_ch2_fenn_exposed', 0);
     this.h.toast(`费恩在门口和古斯说话。${this.T.fenn_search.hide_window_s} 秒内躲好——至少留一个人出面。`);
+    // L4（用户裁决 2026-12-12）：握手 QTE 只有 3 s，暗语时才提示来不及走过去——躲藏一开始就先提示
+    this.h.toast(FENN_HOLD_HINT);
     return true;
   }
   private updateFenn(dt: number): void {

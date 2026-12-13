@@ -64,11 +64,13 @@ describe('特写放大查看（用户裁决 2026-12-04）', () => {
   });
 });
 
-describe('敲暗号只在门关着时触发', () => {
-  it('门开着 / 骑车 / 太远都不算敲门', async () => {
+describe('敲暗号：门关着，或门开着敲门框（A-16）', () => {
+  it('骑车 / 太远不算敲门；门开着时手边有别的对象也不算', async () => {
     const { canKnock } = await import('../game/minigames');
     expect(canKnock(false, false, 10)).toBe(true);
-    expect(canKnock(true, false, 10)).toBe(false);
+    expect(canKnock(true, false, 10)).toBe(true); // A-16：门开着敲门框也算
+    expect(canKnock(true, false, 10, 22, true)).toBe(false); // 门开着、手边是别的对象：照常互动
+    expect(canKnock(false, false, 10, 22, true)).toBe(true);
     expect(canKnock(false, true, 10)).toBe(false);
     expect(canKnock(false, false, 30)).toBe(false);
   });

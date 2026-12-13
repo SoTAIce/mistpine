@@ -28,6 +28,12 @@ export const CH2_IDLE_SAY: Record<string, string> = {
   npc_otis_miller: '奥蒂斯靠在门边，打了个哈欠。',
 };
 
+/** 莉迪亚播软版的条件（任一）：第一章出示过工作证照片 / 第二章拿到了工作证 */
+export const LYDIA_SOFT_FLAGS = ['flag_lydia_badge_shown', 'flag_ch2_has_badge'];
+export function lydiaOpening(hasFlag: (f: string) => boolean): 'dlg_ch2_lydia_soft' | 'dlg_ch2_lydia_hard' {
+  return LYDIA_SOFT_FLAGS.some(hasFlag) ? 'dlg_ch2_lydia_soft' : 'dlg_ch2_lydia_hard';
+}
+
 export const CH2_NPC_DIALOGUE: Record<string, NpcRule[]> = {
   // 哈维·派克：第 3 段（照片）→ 第 8 段（底片、灯座、烧完后的柜子）
   npc_harvey_pike: [
@@ -57,7 +63,9 @@ export const CH2_NPC_DIALOGUE: Record<string, NpcRule[]> = {
   ],
   // 莉迪亚（松林边缘）：软版在前，硬版兜底；结盟后以前落回第一章 dlg_ch1_lydia（"回家去"，还会再给线索）
   npc_lydia_chen: [
-    { when: ['flag_ch2_start'], unless: ['flag_ch2_lydia_ally'], pick: ['dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard'] },
+    // 软版：第一章给她看过工作证照片，或第二章拿到了工作证（两处给 item_daniel_badge 的对白都同时设 flag_ch2_has_badge），任一即可（用户裁决 2026-12-12）
+    ...LYDIA_SOFT_FLAGS.map((f) => ({ when: ['flag_ch2_start', f], unless: ['flag_ch2_lydia_ally'], pick: ['dlg_ch2_lydia_soft'] })),
+    { when: ['flag_ch2_start'], unless: ['flag_ch2_lydia_ally'], pick: ['dlg_ch2_lydia_hard'] },
     { when: ['flag_ch2_start'], pick: [], say: CH2_IDLE_SAY.npc_lydia_chen },
   ],
   // 下面几位以前没有规则：第二章对白看过之后会整段重播（再给一次线索 / 道具、再设一次 flag）。

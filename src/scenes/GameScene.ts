@@ -10,7 +10,7 @@ import { restoreViewport } from '../ui/no_zoom';
 import { checkpointRestoreSnap, readSave, SAVE_SLOTS, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
 import { CH2_START_SEGMENT, CHAPTERS, readSegmentToggle, segmentEntries, writeSegmentToggle, type ChapterEntry } from '../story/chapter_select';
 import { jumpToSegment } from '../story/segments';
-import { jumpToCh2 } from '../story/ch2_segments';
+import { continueCh2FromSave, jumpToCh2 } from '../story/ch2_segments';
 import { NoiseField, ringAlpha } from '../systems/noise';
 import type { BrainEnv } from '../systems/afterimage';
 import { findPath, nearestPassable, type Pt } from '../world/pathfinding';
@@ -68,7 +68,7 @@ import { enlargerEmpReady, enlargerLookText, enlargerOverbright, enlargerStep, t
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
 import { NPC_HOOKED_DIALOGUES, pickNpcDialogue, shouldSkipNode, type NpcPick } from '../game/npc_variants';
-import { ensureClue } from '../game/ch2/init';
+import { ensureClue, isCh1FinishedSave } from '../game/ch2/init';
 import { Ch2Live } from './ch2_live';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, DialogueNode, Effect, LayerId, PartyMode, StatId } from '../types/data';
@@ -1127,6 +1127,18 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     };
   }
 
+  /** 读档入口（标题"继续" / 读档、暂停读档）：第一章通关存档直接进第二章开头（A-14），其余照常读 */
+  loadSlot(s: SaveData): void {
+    if (!isCh1FinishedSave(s.flags)) { this.applySave(s); return; }
+    continueCh2FromSave(this, s);
+    this.writeAutoSave();
+  }
+
+  /** 进图后（下一帧）写一次自动存档：新游戏、选择章节、第一章通关进第二章 */
+  writeAutoSave(): void {
+    this.time.delayedCall(0, () => { try { writeSave('auto', this.buildSave(this.checkpoint?.id ?? null)); } catch (e) { console.warn('[save] 自动存档失败', e); } });
+  }
+
   applySave(s: SaveData): void {
     this.modals.closeAll();
     this.state.load(saveToState(s));
@@ -1378,7 +1390,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private knockDoorNear(): WObj | null {
     const o = this.world?.obj('door_backroom_back');
     const a = this.active;
-    return o && canKnock(!!o.s.open, a.onBike, Math.hypot(o.def.x - a.x, o.def.y - a.y), px(22)) ? o : null;
+    const other = !!this.candidate && this.candidate.o !== o;
+    return o && canKnock(!!o.s.open, a.onBike, Math.hypot(o.def.x - a.x, o.def.y - a.y), px(22), other) ? o : null;
   }
   private updateKnock(): void {
     const ts = this.knockTimes;
@@ -2151,7 +2164,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
     r.give?.forEach((g) => this.state.give(g));
   }
-  scriptedChase(ids: string[]): void {
+  /** checkpoint：追逐开始的检查点（第 5 段 cp_bridge_chase，地图 on_finish 给的；以前忽略了，被抓回的是追逐之前的检查点） */
+  scriptedChase(ids: string[], checkpoint?: string): void {
+    if (checkpoint) this.setCheckpoint(checkpoint);
     const retry = (this.checkpoint && (this.state.d.assist[this.checkpoint.id] ?? 0) > 0);
     for (const m of this.monsters) if (ids.includes(m.id)) m.brain.startScriptedChase(retry ? TU.scripted_chase.retry_speed : TU.scripted_chase.speed);
   }
@@ -2320,7 +2335,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const items: MenuItem[] = [{ label: '新游戏', action: () => this.newGame() }, { label: '选择章节', right: '分章 / 分段测试', action: () => this.openChapterSelect() }];
       for (const slot of SAVE_SLOTS) {
         const s = this.safeRead(slot);
-        items.push({ label: slot === 'auto' ? '继续（自动存档）' : `读档 ${slot}`, right: s ? `${s.map} · ${new Date(s.saved_at).toLocaleTimeString()}` : '空', disabled: !s, action: () => { this.hud.setVisible(true); this.applySave(s!); } });
+        items.push({ label: slot === 'auto' ? '继续（自动存档）' : `读档 ${slot}`, right: s ? `${s.map} · ${new Date(s.saved_at).toLocaleTimeString()}` : '空', disabled: !s, action: () => { this.hud.setVisible(true); this.loadSlot(s!); } });
       }
       return items;
     }, { title: '', cls: 'title', foot: '↑↓ 选择　E 确定', cancelable: false });
@@ -2383,7 +2398,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       }
       for (const slot of SAVE_SLOTS) {
         const s = this.safeRead(slot);
-        items.push({ label: `读取 ${slot === 'auto' ? '自动存档' : slot}`, right: s ? `${s.map}` : '空', disabled: !s, action: () => this.applySave(s!) });
+        items.push({ label: `读取 ${slot === 'auto' ? '自动存档' : slot}`, right: s ? `${s.map}` : '空', disabled: !s, action: () => this.loadSlot(s!) });
       }
       items.push({ label: `目标指引：${this.guideOn ? '开' : '关'}`, desc: '箭头指向当前目标，目标在画面里时头顶有标记', action: () => { this.guideOn = !this.guideOn; writeGuideSetting(this.guideOn); } });
       items.push({ label: `互动提示：${HINT_LABEL[this.hintMode]}`, desc: HINT_DESC[this.hintMode], action: () => { this.hintMode = nextHintMode(this.hintMode); writeHintMode(this.hintMode); } });

@@ -6,6 +6,7 @@ import type { WObj } from '../game/world';
 import type { Watcher } from '../game/watcher';
 import { DATA } from '../data';
 import { TILE } from '../core/units';
+import { lydiaOpening } from '../game/ch2/npc_dialogue';
 
 export interface Ch2DirectorCtx {
   s: GameScene;
@@ -15,6 +16,10 @@ export interface Ch2DirectorCtx {
   /** 等当前对白 / 过场结束再跑（flag 常在对白中途被设，不能叠在上面） */
   later(fn: () => Promise<void>): void;
 }
+
+/** 第 5 段追逐：玛琳离信号灯这么近就交回雷恩（雷恩跟在后面一两步） */
+export const CHASE_HANDOFF_PX = 3 * TILE;
+export const BRIDGE_CHASERS = ['afterimage_bridge_1', 'afterimage_bridge_2', 'afterimage_bridge_3'];
 
 /** 第二章状态：开始了第二章（含序章） */
 export function ch2Active(hasFlag: (f: string) => boolean): boolean {
@@ -112,8 +117,39 @@ export class Ch2Director {
     }
   }
 
+  /** 第 5 段追逐：玛琳领跑、雷恩跟随；玛琳不在同一层（或不在队里）就切雷恩 */
+  private chaseLead(announce: boolean): void {
+    const s = this.s, m = s.memberById?.('char_marlene'), w = s.memberById?.('char_wren');
+    if (m && w && !m.map && !w.map && m.layer === w.layer && !m.hidden) {
+      s.forceActive?.('char_marlene');
+      w.mode = 'follow';
+      w.hidden = false;
+      if (announce) s.hud?.toast?.('玛琳一把拽起雷恩：跑！（跑到桥头的信号灯，交给雷恩点灯）');
+    } else s.forceActive?.('char_wren');
+  }
+
+  /** 第 5 段追逐：玛琳跑到信号灯 CHASE_HANDOFF_PX 以内 → 交回雷恩（信号灯只有她能点；追逐中自己换不了人） */
+  private chaseHandoff(): void {
+    const s = this.s, a = s.active;
+    if (!this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed') || a?.id !== 'char_marlene') return;
+    const g = s.world?.obj?.('gate_river_signal'), w = s.memberById?.('char_wren');
+    if (!g || g.s.state !== 'broken' || !w || w.map || w.layer !== a.layer) return;
+    if (Math.hypot(g.def.x - a.x, g.def.y - a.y) > CHASE_HANDOFF_PX) return;
+    s.forceActive?.('char_wren');
+    s.hud?.toast?.('玛琳把雷恩推到灯前："点灯！"（对信号灯按 R）');
+  }
+
+  /** 被抓回检查点：第 5 段追逐重新开始（玛琳领跑，三只小叠影接着追） */
+  onCheckpointRestored(mapId: string): void {
+    if (mapId !== 'map_river_bridge' || !this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed')) return;
+    this.chaseLead(false);
+    const s = this.s;
+    s.time?.delayedCall?.(1200, () => { if (s.world?.id === 'map_river_bridge' && !this.flag('flag_ch2_bridge_revealed')) s.scriptedChase?.(BRIDGE_CHASERS); });
+  }
+
   /** 每帧（没有对白 / 过场时）：第 1 段第一次切到雷恩 → 落地灯教学（剧情 §5 dlg_ch2_wren_lamp_teach，之前没挂） */
   update(mapId: string | null): void {
+    if (mapId === 'map_river_bridge') this.chaseHandoff();
     if (mapId === 'map_backroom' && this.s.active?.id === 'char_wren' && this.flag('flag_ch2_wren_terms') && !this.flag('flag_wren_joined') && !this.flag('flag_ch2_wren_switched')) this.play('ch2_lamp_teach', 'dlg_ch2_wren_lamp_teach');
   }
 
@@ -153,7 +189,9 @@ export class Ch2Director {
         break;
       case 'trg_forest_lydia_talk':
         if (this.c.once('ch2_lydia')) this.c.cut(async () => {
-          const first = pickDialogue(['dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard'], (d) => this.s.canStartDialogue(d));
+          // 软版 / 硬版按 lydiaOpening（第一章出示过 或 第二章有工作证 → 软版）；缺了就用另一版兜底
+          const want = lydiaOpening((f) => this.flag(f));
+          const first = pickDialogue(want === 'dlg_ch2_lydia_soft' ? ['dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard'] : ['dlg_ch2_lydia_hard'], (d) => this.s.canStartDialogue(d));
           if (first) await this.c.dlg(first);
           await this.chain('dlg_ch2_lydia_truth', 'dlg_ch2_lydia_trade', 'dlg_ch2_lydia_badge');
         });
@@ -226,9 +264,9 @@ export class Ch2Director {
         this.playAfter('ch2_shove_demo', 'dlg_ch2_dark_shove_demo');
         break;
       case 'flag_ch2_dark_shove_done': this.objective('obj_ch2_answer_booth'); break;
-      // 第 5 段：追逐一开始切到雷恩——信号灯只有她能点，追逐中"正被追着"不能换人；
-      // 以前合唱时当前角色不是雷恩就卡死（三只叠影贴身不抓，也回不了检查点）
-      case 'flag_ch2_bridge_chase': this.s.forceActive?.('char_wren'); break;
+      // 第 5 段 L3（用户裁决 2026-12-12）：合唱后雷恩透支跪下 → 切到玛琳、雷恩跟随（"玛琳拽着雷恩跑"）；
+      // 玛琳跑到信号灯前再交回雷恩点灯（chaseHandoff）。玛琳不在暗面就照旧直接切雷恩（以前合唱时当前角色不是雷恩会卡死，B25）
+      case 'flag_ch2_bridge_chase': this.chaseLead(true); break;
       // 第 5 段：信号灯穿越后
       // 桥上逃出来 → 第 6 段目标（以前要进了图书馆才加，桥头之后目标栏空着）
       case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); this.objective('obj_ch2_read_microfilm'); break;
@@ -258,8 +296,8 @@ export class Ch2Director {
       await s.moveActor('sheriff_b', { x: stopX, y: p.y + 8 }, Math.max(0.4, ((p.x - stopX) / (8 * TILE)) * 1.6));
       s.actors?.get('sheriff_b')?.stop().setFrame(5);
     }
-    // 没有第一章存档（选择章节直接进第二章 B 线）时两个检定 flag 都没有：按"没过"（冷淡版）播
-    if (!this.flag('flag_sheriff_check_pass') && !this.flag('flag_sheriff_check_fail')) this.st.setFlag('flag_sheriff_check_fail');
+    // 没有第一章存档（选择章节直接进第二章 B 线）时两个检定 flag 都没有：按"通过"（失望版）播（用户裁决 2026-12-12，原来是冷淡版）
+    if (!this.flag('flag_sheriff_check_pass') && !this.flag('flag_sheriff_check_fail')) this.st.setFlag('flag_sheriff_check_pass');
     const d = pickDialogue(['dlg_ch2_street_sheriff_pass', 'dlg_ch2_street_sheriff_fail'], (id) => this.s.canStartDialogue(id));
     if (d) await this.c.dlg(d);
     if (p && s.actors?.has('sheriff_b')) {
