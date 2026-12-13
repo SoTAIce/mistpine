@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "speakers": {
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "npc_gus_albright": {
+      "name": "古斯",
+      "portrait": "portrait_gus"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    }
+  },
+  "dialogues": {
+    "dlg_npcvar_gus_theo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "古斯，我们每周六占着后屋，要不要算点钱？我可以记账。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "不用记。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "不记会乱。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_gus_albright",
+          "text": "（他把一盘薯条推过来。）吃。账我记着呢，零。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_gus_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "点唱机左边的喇叭在嗡嗡响。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "响了好几年了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "是一颗电容鼓包了。十分钟能换好。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_gus_albright",
+          "text": "（他看了你一会儿，把螺丝刀放在柜台上。）别碰唱片。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_gus_felix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "古斯，你打仗的时候，也吃薯条吗？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "（擦杯子的手停了一下。）没有。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "……那现在多吃点。我帮你吃也行。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_gus_albright",
+          "text": "（他把盘子推过来，又加了一撮盐。）嗯。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_gus_theo_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "古斯，要是那辆车再来，敲什么暗号告诉我们？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "不敲。我咳嗽。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "您本来就偶尔咳嗽。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_gus_albright",
+          "text": "那就咳得像回事一点。……别操心门口。门口归我。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_gus_june_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "后门的插销我上过油了。开的时候没声音。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "嗯。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "您不问为什么要没声音？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_gus_albright",
+          "text": "不问。（他把一碟薯条放到你手边。）干活的人先吃。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_gus_felix_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "古斯，那把新搬出来的椅子，我能坐吗？我腿长。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "不能。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "好吧。那我站着，显得更高。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_gus_albright",
+          "text": "（他从柜台底下拖出一只啤酒箱，扣在地上。）你的。",
+          "next": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "speakers": {
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "npc_otis_miller": {
+      "name": "奥蒂斯",
+      "portrait": "portrait_otis"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    }
+  },
+  "dialogues": {
+    "dlg_npcvar_otis_theo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "米勒先生，学校晚上几点锁门？我想记准一点。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_otis_miller",
+          "text": "记它干什么？天黑以后哪个门我都不碰。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "以前呢？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_otis_miller",
+          "text": "以前九点。（他把硬币翻了个面。）现在太阳一斜我就锁。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_otis_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "走廊尽头那根灯管一直在闪，是镇流器坏了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_otis_miller",
+          "text": "换过两回了。还闪。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "那就是换的人没接好。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_otis_miller",
+          "text": "那个人是我。（他哼了一声。）行，工程师，下回你扶梯子。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_otis_felix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "米勒先生，您那枚硬币，真的灵吗？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_otis_miller",
+          "text": "三十年，我没从梯子上摔下来过。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "那是硬币的事，还是梯子的事？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_otis_miller",
+          "text": "（他赶紧把硬币揣回口袋。）嘘。别让它听见。",
+          "next": null
+        }
+      }
+    }
+  }
+}

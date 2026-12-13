@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "speakers": {
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "npc_lydia_chen": {
+      "name": "莉迪亚",
+      "portrait": "portrait_lydia"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    }
+  },
+  "dialogues": {
+    "dlg_npcvar_lydia_theo_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "周三，二十一点到二十一点十分。我复述得对吗？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_lydia_chen",
+          "text": "对。别写在纸上。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……我已经写了。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_lydia_chen",
+          "text": "那就看熟了撕掉。（她的烟灰掉了一截。）拜托。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_lydia_june_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "烟少抽一点。夜里火头很远就能看见。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_lydia_chen",
+          "text": "……你说话很像一个人。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "像谁？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_lydia_chen",
+          "text": "像丹尼尔。他也从来不说\"请\"。（她把烟掐了。）",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_lydia_felix_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "莉迪亚小姐，您值夜班的时候，带零食吗？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_lydia_chen",
+          "text": "饼干。铁盒装的。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "那种盒子打开以后，通常是针线。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_lydia_chen",
+          "text": "（她愣了一下，差点笑出来。）这个真的是饼干。……下次给你留。",
+          "next": null
+        }
+      }
+    }
+  }
+}

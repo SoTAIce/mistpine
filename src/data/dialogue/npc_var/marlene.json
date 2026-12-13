@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "speakers": {
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    }
+  },
+  "dialogues": {
+    "dlg_npcvar_marlene_theo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "手电的灯泡有几种规格？我想抄下来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "货架上有标签。识字吧。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "有几个标签掉了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "……第二排。抄完把铅笔放回去，那是我的。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_marlene_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "你收银台的抽屉卡住了吧。刚才踹了两脚。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "关你什么事。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "滑轨歪了。再踹就彻底出不来了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "……那你别看着。看着我也不会请你修。",
+          "emotion": "angry",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_marlene_felix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "玛琳，你们店有没有那种，打弹弓专用的石头？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "门口停车场。免费。自己捡。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "服务真周到。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "打到玻璃，五块八。那个不免费。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_marlene_theo_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "招牌那边，我列了个顺序。你要不要看一眼？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "不看。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "就一页。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "……放柜台上。我没说我会看。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_marlene_june_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "你们架上的保险丝，有两盒标错了安培数。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "你怎么知道。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "看得出来。丝的粗细不一样。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "（她瞪了你一眼，把两盒对调过来。）行了没。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_marlene_felix_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "今天天气不错，适合跟三个小孩一起散步，对吧？",
+          "emotion": "happy",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "不对。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "那适合一个人跟三个小孩一起散步？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "你话怎么这么多。……门带上，风进来了。",
+          "next": null
+        }
+      }
+    }
+  }
+}
