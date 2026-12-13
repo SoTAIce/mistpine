@@ -18,6 +18,7 @@ export interface NpcRule {
 
 /** 第二章没有合适对白时的占位旁白（程序先写，剧情以后可换成正式对白；落到这里也会走 NPC 闲聊变体） */
 export const CH2_IDLE_SAY: Record<string, string> = {
+  npc_harvey_pike: '哈维低头擦着镜头，没再抬眼。',
   npc_gus_albright: '古斯擦着杯子，朝你们点了点头。',
   npc_lydia_chen: '莉迪亚望着林子那边，没再说什么。',
   npc_sheriff_caldwell: '考德威尔警长埋头翻着文件，摆了摆手。',
@@ -31,9 +32,13 @@ export const CH2_NPC_DIALOGUE: Record<string, NpcRule[]> = {
   // 哈维·派克：第 3 段（照片）→ 第 8 段（底片、灯座、烧完后的柜子）
   npc_harvey_pike: [
     { when: ['flag_negative_burned'], var_pos: 'var_ch2_wren_collapses', once: true, pick: ['dlg_ch2_pike_collapse_variant'] },
-    { when: ['flag_negative_burned'], pick: ['dlg_ch2_pike_cabinet'] },
-    { when: ['flag_ch2_follower_seen'], pick: ['dlg_ch2_pike_negative'] },
-    { when: ['flag_ch2_start'], pick: ['dlg_ch2_pike_photo'] },
+    // 每段第一次照常播（会给道具），看过后给本段的占位旁白，不再回落到更早的段；新的一段解锁时先播新段
+    { when: ['flag_negative_burned'], once: true, pick: ['dlg_ch2_pike_cabinet'] },
+    { when: ['flag_negative_burned'], pick: [], say: CH2_IDLE_SAY.npc_harvey_pike },
+    { when: ['flag_ch2_follower_seen'], once: true, pick: ['dlg_ch2_pike_negative'] },
+    { when: ['flag_ch2_follower_seen'], pick: [], say: CH2_IDLE_SAY.npc_harvey_pike },
+    { when: ['flag_ch2_start'], once: true, pick: ['dlg_ch2_pike_photo'] },
+    { when: ['flag_ch2_start'], pick: [], say: CH2_IDLE_SAY.npc_harvey_pike },
   ],
   // 玛琳（五金店，入队前）：check_marlene 之后回店的两版，之前是第一次见面
   npc_marlene: [

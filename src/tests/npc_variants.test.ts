@@ -140,6 +140,39 @@ describe('第二章补规则：不再落回第一章对白 / 重播第二章对�
     expect(run('npc_sheriff_caldwell', ['flag_ch2_start'])).toBe(`say:${CH2_IDLE_SAY.npc_sheriff_caldwell}`);
     expect(run('npc_otis_miller', ['flag_ch2_start'])).toBe(`say:${CH2_IDLE_SAY.npc_otis_miller}`);
   });
+  it('哈维：各段第一次照常播，看过不重复给道具；新的一段解锁时先播新段', () => {
+    const PIKE = 'npc_harvey_pike', SAY = `say:${CH2_IDLE_SAY.npc_harvey_pike}`;
+    const s3 = ['flag_ch2_start'], s8 = [...s3, 'flag_ch2_follower_seen'], burned = [...s8, 'flag_negative_burned'];
+    // 第 3 段：照片
+    expect(run(PIKE, s3)).toBe('dlg_ch2_pike_photo');
+    expect(run(PIKE, s3, ['dlg_ch2_pike_photo'])).toBe(SAY);
+    // 第 8 段解锁：先播底片，看过后旁白（不回落到照片）
+    expect(run(PIKE, s8, ['dlg_ch2_pike_photo'])).toBe('dlg_ch2_pike_negative');
+    expect(run(PIKE, s8, ['dlg_ch2_pike_photo', 'dlg_ch2_pike_negative'])).toBe(SAY);
+    // 烧完：柜子，看过后旁白（不回落到底片 / 照片）
+    const all = ['dlg_ch2_pike_photo', 'dlg_ch2_pike_negative'];
+    expect(run(PIKE, burned, all)).toBe('dlg_ch2_pike_cabinet');
+    expect(run(PIKE, burned, [...all, 'dlg_ch2_pike_cabinet'])).toBe(SAY);
+    // 落到旁白：没有变体的角色（雷恩、玛琳）只冒旁白，不会再拿到 give 的对白
+    const flags = new Set(burned);
+    const seen = new Set([...all, 'dlg_ch2_pike_cabinet', 'dlg_ch1_pike_idle']);
+    for (const char of ['char_wren', 'char_marlene', 'char_theo', 'char_june', 'char_felix']) {
+      const rule = run(PIKE, burned, [...seen]);
+      const pick = pickNpcDialogue({
+        ids: [PIKE], rule, fallback: 'dlg_ch1_pike_idle', char, variants: DATA.npc_variants as Record<string, NpcVariantDef>,
+        hasFlag: (f) => flags.has(f), seen: (d) => seen.has(d),
+        canStart: (d) => !!DATA.dialogues[d] && (DATA.dialogues[d].require_flags ?? []).every((f) => flags.has(f)),
+        dialogue: (d) => DATA.dialogues[d], hooked: NPC_HOOKED_DIALOGUES,
+      });
+      if (pick.kind === 'say') expect(pick.text, char).toBe(CH2_IDLE_SAY.npc_harvey_pike);
+      else {
+        expect(pick.variant, char).toBe(true);
+        expect(dialogueEffects(DATA.dialogues[pick.id]), `${char} ${pick.id}`).toEqual([]);
+        expect(pick.then, char).toBeUndefined();
+      }
+      if (char === 'char_wren' || char === 'char_marlene') expect(pick.kind, char).toBe('say');
+    }
+  });
   it('第二章地图上每个有对白的 NPC 都有规则（不会落回第一章对白）', () => {
     let n = 0;
     const covered = new Set(['npc_harvey_pike', 'npc_marlene', 'char_marlene', 'npc_gus_albright', 'npc_lydia_chen', 'npc_sheriff_caldwell', 'npc_ruth_gray', 'npc_june_mother', 'npc_dr_fenn', 'npc_otis_miller']);
