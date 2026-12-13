@@ -1,6 +1,7 @@
 // NPC 闲聊按当前操作角色换对白（数据 src/data/npc_variants.json）。纯逻辑，方便单测。
 // 规则：主线优先。第二章规则表命中正式对白、或默认对白会推进剧情（设 flag / 给物品 / 检定）且没看过时，
 // 一律照常播；只有落到"闲聊"时才按操作角色查 by_char。变体对白本身不许改任何状态（见 variantViolations）。
+// 原对白是选项菜单时不整段替换：先播变体，播完接着播原菜单（NpcPick.then）。
 import type { DialogueDef, DialogueNode } from '../types/data';
 
 /**
@@ -79,7 +80,8 @@ export interface NpcPickCtx {
   hooked?: ReadonlySet<string>;
 }
 
-export type NpcPick = { kind: 'dialogue'; id: string; variant: boolean } | { kind: 'say'; text: string };
+/** then：变体播完接着播的原对白（原对白是选项菜单时，菜单里有伏笔和往事，不整段替换） */
+export type NpcPick = { kind: 'dialogue'; id: string; variant: boolean; then?: string } | { kind: 'say'; text: string };
 
 /** 默认对白算"主线"：会改状态或被代码挂了后续，并且还没看过、能开始 */
 export function isMainlineDefault(c: Pick<NpcPickCtx, 'seen' | 'canStart' | 'dialogue' | 'hooked'>, dlg: string): boolean {
@@ -87,21 +89,34 @@ export function isMainlineDefault(c: Pick<NpcPickCtx, 'seen' | 'canStart' | 'dia
   return !!c.hooked?.has(dlg) || dialogueEffects(c.dialogue(dlg)).length > 0;
 }
 
+/** 选项菜单式对白：有任一节点带 choices（古斯、哈维等"问问题"的默认对白） */
+export function isMenuDialogue(def: DialogueDef | undefined): boolean {
+  return !!def && Object.values(def.nodes ?? {}).some((n) => !!n.choices?.length);
+}
+
 export function pickNpcDialogue(c: NpcPickCtx): NpcPick {
   const say = c.rule?.startsWith('say:') ? c.rule.slice(4) : null;
-  // 主线：规则表命中正式对白，照常播，不看角色
-  if (c.rule && say === null) return { kind: 'dialogue', id: c.rule, variant: false };
-  const chatter = say !== null || !isMainlineDefault(c, c.fallback);
+  // 主线：规则表命中正式对白、且还没看过，照常播，不看角色。看过的和看过的默认对白一样算闲聊；
+  // 带检定的看过也照播（检定没过可能要重试）
+  const ruleDef = c.rule && say === null ? c.dialogue(c.rule) : undefined;
+  const ruleCheck = !!ruleDef && Object.values(ruleDef.nodes ?? {}).some((n) => !!n.check);
+  if (c.rule && say === null && (!c.seen(c.rule) || ruleCheck)) return { kind: 'dialogue', id: c.rule, variant: false };
+  // 没有变体时原本要播的对白
+  const base = say !== null ? null : (c.rule ?? c.fallback);
+  const chatter = say !== null || c.rule !== null || !isMainlineDefault(c, c.fallback);
   if (chatter) {
     for (const k of c.ids) {
       if (!k || !c.variants[k]) continue;
       const v = variantFor(c.variants[k], c.char, c.hasFlag);
-      if (v && c.canStart(v)) return { kind: 'dialogue', id: v, variant: true };
+      if (v && c.canStart(v)) {
+        const then = base && c.canStart(base) && isMenuDialogue(c.dialogue(base)) ? base : undefined;
+        return then ? { kind: 'dialogue', id: v, variant: true, then } : { kind: 'dialogue', id: v, variant: true };
+      }
       break; // 第一个有条目的键为准
     }
   }
   if (say !== null) return { kind: 'say', text: say };
-  return { kind: 'dialogue', id: c.fallback, variant: false };
+  return { kind: 'dialogue', id: base!, variant: false };
 }
 
 /**

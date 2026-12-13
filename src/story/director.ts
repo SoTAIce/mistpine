@@ -424,8 +424,12 @@ export class Director {
       const base = ds.find((x) => s.canStartDialogue(x)) ?? d;
       const npcIds = [String(o.def.props.npc ?? ''), id];
       const pick = s.pickNpcLine(npcIds, null, base);
-      if (pick.kind === 'dialogue' && pick.variant && s.startDialogue(pick.id, undefined, { variant: npcIds })) return true;
+      const variant = pick.kind === 'dialogue' && pick.variant ? pick : null;
+      // 原对白不是菜单：整段换成变体
+      if (variant && !variant.then && s.startDialogue(variant.id, undefined, { variant: npcIds })) return true;
       this.cut(async () => {
+        // 原对白是选项菜单：先播变体闲聊，再接原来的菜单
+        if (variant?.then) await s.playDialogue(variant.id, { variant: npcIds });
         if (!(await this.dlg(...ds))) await s.sayAsync(String(o.def.props.locked_text ?? '……'));
         this.afterNpc(id, d);
       });

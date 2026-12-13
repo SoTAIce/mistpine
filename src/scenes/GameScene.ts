@@ -1547,7 +1547,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         });
         // NPC 闲聊按操作角色换对白（npc_variants.json）：主线对白照常，落到闲聊才换
         const pick = this.pickNpcLine(ids, rule, String(p.dialogue ?? ''));
-        if (pick.kind === 'dialogue' && pick.variant && this.startDialogue(pick.id, undefined, { variant: ids })) break;
+        // 原对白是选项菜单：变体播完接着播菜单
+        const then = pick.kind === 'dialogue' ? pick.then : undefined;
+        if (pick.kind === 'dialogue' && pick.variant && this.startDialogue(pick.id, then ? () => { void Promise.resolve().then(() => this.startDialogue(then)); } : undefined, { variant: ids })) break;
         // 原行为
         const id = rule ?? String(p.dialogue ?? '');
         if (id.startsWith('say:')) { this.say(id.slice(4)); break; }
@@ -2057,8 +2059,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   /** 播放对白并等它结束；不存在或条件不满足时立即返回 false */
-  playDialogue(id: string): Promise<boolean> {
-    return new Promise((resolve) => { if (!this.startDialogue(id, () => resolve(true))) resolve(false); });
+  playDialogue(id: string, opts: { variant?: string[] } = {}): Promise<boolean> {
+    return new Promise((resolve) => { if (!this.startDialogue(id, () => resolve(true), opts)) resolve(false); });
   }
 
   /** 播放单句旁白并等它结束 */

@@ -16,6 +16,17 @@ export interface NpcRule {
   say?: string;
 }
 
+/** 第二章没有合适对白时的占位旁白（程序先写，剧情以后可换成正式对白；落到这里也会走 NPC 闲聊变体） */
+export const CH2_IDLE_SAY: Record<string, string> = {
+  npc_gus_albright: '古斯擦着杯子，朝你们点了点头。',
+  npc_lydia_chen: '莉迪亚望着林子那边，没再说什么。',
+  npc_sheriff_caldwell: '考德威尔警长埋头翻着文件，摆了摆手。',
+  npc_ruth_gray: '露丝捧着纸杯，朝你们轻轻点了点头。',
+  npc_june_mother: '琼的妈妈抬头看了一眼，又低头去整理书车。',
+  npc_dr_fenn: '费恩博士瞥了你们一眼，没开口。',
+  npc_otis_miller: '奥蒂斯靠在门边，打了个哈欠。',
+};
+
 export const CH2_NPC_DIALOGUE: Record<string, NpcRule[]> = {
   // 哈维·派克：第 3 段（照片）→ 第 8 段（底片、灯座、烧完后的柜子）
   npc_harvey_pike: [
@@ -34,12 +45,41 @@ export const CH2_NPC_DIALOGUE: Record<string, NpcRule[]> = {
     { when: ['flag_ch2_start'], unless: ['flag_marlene_joined'], pick: [], say: '玛琳在柜台后面理货，没抬头。' },
   ],
   // 古斯（后屋）：约定之后拉椅子（剧情 §5 第 1 段）
+  // 其余时候以前落回第一章的 dlg_ch1_gus（"镇上的人都在打听格雷家的孩子"），改成占位旁白
   npc_gus_albright: [
     { when: ['flag_ch2_wren_terms'], unless: ['flag_ch2_chair_placed'], pick: ['dlg_ch2_gus_chair'] },
+    { when: ['flag_ch2_start'], pick: [], say: CH2_IDLE_SAY.npc_gus_albright },
   ],
-  // 莉迪亚（松林边缘）：软版在前，硬版兜底
+  // 莉迪亚（松林边缘）：软版在前，硬版兜底；结盟后以前落回第一章 dlg_ch1_lydia（"回家去"，还会再给线索）
   npc_lydia_chen: [
     { when: ['flag_ch2_start'], unless: ['flag_ch2_lydia_ally'], pick: ['dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard'] },
+    { when: ['flag_ch2_start'], pick: [], say: CH2_IDLE_SAY.npc_lydia_chen },
+  ],
+  // 下面几位以前没有规则：第二章对白看过之后会整段重播（再给一次线索 / 道具、再设一次 flag）。
+  // 第一次照常播地图上的对白（once），看过之后给占位旁白
+  // 警长（警局，A 线）
+  npc_sheriff_caldwell: [
+    { when: ['flag_ch2_start'], once: true, pick: ['dlg_ch2_station_sheriff'] },
+    { when: ['flag_ch2_start'], pick: [], say: CH2_IDLE_SAY.npc_sheriff_caldwell },
+  ],
+  // 露丝（警局，A 线；第二章格雷家里她不在）
+  npc_ruth_gray: [
+    { when: ['flag_ch2_start'], once: true, pick: ['dlg_ch2_station_ruth'] },
+    { when: ['flag_ch2_start'], pick: [], say: CH2_IDLE_SAY.npc_ruth_gray },
+  ],
+  // 琼的妈妈（图书馆）
+  npc_june_mother: [
+    { when: ['flag_ch2_start'], once: true, pick: ['dlg_ch2_library_mother'] },
+    { when: ['flag_ch2_start'], pick: [], say: CH2_IDLE_SAY.npc_june_mother },
+  ],
+  // 费恩（后屋，第 7 段；到场对白由导演播，之后再搭话不重播）
+  npc_dr_fenn: [
+    { when: ['flag_ch2_start'], once: true, pick: ['dlg_ch2_fenn_arrive'] },
+    { when: ['flag_ch2_start'], pick: [], say: CH2_IDLE_SAY.npc_dr_fenn },
+  ],
+  // 奥蒂斯（学校）：第二章目前不去学校，保险起见也不落回第一章 dlg_ch1_otis
+  npc_otis_miller: [
+    { when: ['flag_ch2_start'], pick: [], say: CH2_IDLE_SAY.npc_otis_miller },
   ],
 };
 

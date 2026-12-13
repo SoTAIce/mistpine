@@ -5,10 +5,10 @@ import { DialogueRunner } from '../core/dialogue';
 import { GameState } from '../core/state';
 import type { DialogueDef } from '../types/data';
 import {
-  NPC_HOOKED_DIALOGUES, dialogueEffects, pickNpcDialogue, shouldSkipNode, variantFor, variantViolations,
+  NPC_HOOKED_DIALOGUES, dialogueEffects, isMenuDialogue, pickNpcDialogue, shouldSkipNode, variantFor, variantViolations,
   type NpcPickCtx, type NpcVariantDef,
 } from '../game/npc_variants';
-import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
+import { CH2_IDLE_SAY, ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
 
 const line = (speaker: string, text: string, next: string | null = null) => ({ speaker, text, next });
 const DLG: Record<string, DialogueDef> = {
@@ -18,6 +18,8 @@ const DLG: Record<string, DialogueDef> = {
   dlg_var_june: { start: 'a', nodes: { a: line('char_june', '琼版') } },
   dlg_var_locked: { start: 'a', require_flags: ['flag_never'], nodes: { a: line('char_felix', '菲利克斯版') } },
   dlg_hooked: { start: 'a', nodes: { a: line('npc_x', '挂了后续') } },
+  dlg_menu: { start: 'a', nodes: { a: { speaker: 'npc_x', text: '想问什么？', next: null, choices: [{ text: '往事', next: 'b' }, { text: '（走开）', next: null }] }, b: line('npc_x', '那年……') } },
+  dlg_rule_check: { start: 'a', nodes: { a: { speaker: 'npc_x', text: '检定', next: null, check: { stat: 'stat_speech', dc: 10, success: 'a', fail: 'a' } } } } as unknown as DialogueDef,
 };
 const VARIANTS: Record<string, NpcVariantDef> = {
   npc_x: { by_char: { char_theo: 'dlg_var_theo', char_june: 'dlg_var_june', char_felix: 'dlg_var_locked' } },
@@ -77,6 +79,25 @@ describe('NPC 变体：挑选', () => {
     expect(variantFor(v, 'char_theo', has(['flag_ch2_start']))).toBeNull();
     expect(variantFor({ unless: ['flag_x'], by_char: { char_theo: 'a' } }, 'char_theo', has(['flag_x']))).toBeNull();
   });
+  it('isMenuDialogue：有 choices 节点才算菜单', () => {
+    expect(isMenuDialogue(DLG.dlg_menu)).toBe(true);
+    expect(isMenuDialogue(DLG.dlg_idle)).toBe(false);
+    expect(isMenuDialogue(undefined)).toBe(false);
+    expect(isMenuDialogue(DATA.dialogues.dlg_ch1_gus)).toBe(true);
+  });
+  it('原对白是菜单：变体播完接原菜单（then）；纯台词仍整段替换；没有变体时照原样', () => {
+    expect(pickNpcDialogue(ctx({ fallback: 'dlg_menu' }))).toEqual({ kind: 'dialogue', id: 'dlg_var_theo', variant: true, then: 'dlg_menu' });
+    expect(pickNpcDialogue(ctx({ fallback: 'dlg_idle' }))).toEqual({ kind: 'dialogue', id: 'dlg_var_theo', variant: true });
+    expect(pickNpcDialogue(ctx({ fallback: 'dlg_menu', char: 'char_ezra' }))).toEqual({ kind: 'dialogue', id: 'dlg_menu', variant: false });
+    // say 旁白不接
+    expect(pickNpcDialogue(ctx({ rule: 'say:理货' }))).toEqual({ kind: 'dialogue', id: 'dlg_var_theo', variant: true });
+  });
+  it('规则表命中的对白看过之后算闲聊（菜单同样接回）；带检定的看过也照播', () => {
+    expect(pickNpcDialogue(ctx({ rule: 'dlg_main', seenIds: ['dlg_main'] }))).toEqual({ kind: 'dialogue', id: 'dlg_var_theo', variant: true });
+    expect(pickNpcDialogue(ctx({ rule: 'dlg_menu', seenIds: ['dlg_menu'] }))).toMatchObject({ id: 'dlg_var_theo', then: 'dlg_menu' });
+    expect(pickNpcDialogue(ctx({ rule: 'dlg_main', seenIds: ['dlg_main'], char: 'char_ezra' }))).toEqual({ kind: 'dialogue', id: 'dlg_main', variant: false });
+    expect(pickNpcDialogue(ctx({ rule: 'dlg_rule_check', seenIds: ['dlg_rule_check'] }))).toEqual({ kind: 'dialogue', id: 'dlg_rule_check', variant: false });
+  });
   it('真实规则表：第二章玛琳理货旁白落到闲聊，正式对白照常', () => {
     const flags = new Set(['flag_ch2_start', 'flag_check_marlene_pass']);
     const c = { hasFlag: (f: string) => flags.has(f), getVar: () => 0, seen: () => false, canStart: (d: string) => !!DATA.dialogues[d] && DialogueRunner.canStart(DATA.dialogues[d], { hasAll: (fs?: string[]) => (fs ?? []).every((f) => flags.has(f)) } as unknown as GameState) };
@@ -84,6 +105,56 @@ describe('NPC 变体：挑选', () => {
     expect(rule?.startsWith('say:')).toBe(true);
     const pick = pickNpcDialogue(ctx({ ids: ['char_marlene', 'npc_marlene'], rule, variants: { npc_marlene: { by_char: { char_theo: 'dlg_var_theo' } } } }));
     expect(pick).toMatchObject({ id: 'dlg_var_theo', variant: true });
+  });
+});
+
+describe('第二章补规则：不再落回第一章对白 / 重播第二章对白', () => {
+  const run = (npc: string, flags: string[], seen: string[] = []) => {
+    const fs = new Set(flags), ss = new Set(seen);
+    return ch2NpcDialogueAny([npc], {
+      hasFlag: (f) => fs.has(f), getVar: () => 0, seen: (d) => ss.has(d),
+      canStart: (d) => !!DATA.dialogues[d] && (DATA.dialogues[d].require_flags ?? []).every((f) => fs.has(f)),
+    });
+  };
+  it('莉迪亚结盟后：占位旁白，不再播 dlg_ch1_lydia', () => {
+    expect(run('npc_lydia_chen', ['flag_ch2_start', 'flag_ch2_lydia_ally'])).toBe(`say:${CH2_IDLE_SAY.npc_lydia_chen}`);
+    expect(run('npc_lydia_chen', ['flag_ch2_start'])).toMatch(/^dlg_ch2_lydia_/);
+  });
+  it('古斯：拉椅子之外不落回 dlg_ch1_gus；第一章不受影响', () => {
+    expect(run('npc_gus_albright', ['flag_ch2_start', 'flag_ch2_wren_terms'])).toBe('dlg_ch2_gus_chair');
+    expect(run('npc_gus_albright', ['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch2_chair_placed'])).toBe(`say:${CH2_IDLE_SAY.npc_gus_albright}`);
+    expect(run('npc_gus_albright', [])).toBeNull();
+  });
+  it('警长 / 露丝 / 琼的妈妈 / 费恩：第一次播第二章对白，看过之后占位旁白', () => {
+    const cases: [string, string, string[]][] = [
+      ['npc_sheriff_caldwell', 'dlg_ch2_station_sheriff', ['flag_ch1_trust_adults']],
+      ['npc_ruth_gray', 'dlg_ch2_station_ruth', ['flag_ch1_trust_adults']],
+      ['npc_june_mother', 'dlg_ch2_library_mother', []],
+      ['npc_dr_fenn', 'dlg_ch2_fenn_arrive', []],
+    ];
+    for (const [npc, dlg, extra] of cases) {
+      expect(run(npc, ['flag_ch2_start', ...extra]), npc).toBe(dlg);
+      expect(run(npc, ['flag_ch2_start', ...extra], [dlg]), npc).toBe(`say:${CH2_IDLE_SAY[npc]}`);
+    }
+    // B 线没有 flag_ch1_trust_adults：警长的警局对白开不了，给旁白（以前是 locked_text "……"）
+    expect(run('npc_sheriff_caldwell', ['flag_ch2_start'])).toBe(`say:${CH2_IDLE_SAY.npc_sheriff_caldwell}`);
+    expect(run('npc_otis_miller', ['flag_ch2_start'])).toBe(`say:${CH2_IDLE_SAY.npc_otis_miller}`);
+  });
+  it('第二章地图上每个有对白的 NPC 都有规则（不会落回第一章对白）', () => {
+    let n = 0;
+    const covered = new Set(['npc_harvey_pike', 'npc_marlene', 'char_marlene', 'npc_gus_albright', 'npc_lydia_chen', 'npc_sheriff_caldwell', 'npc_ruth_gray', 'npc_june_mother', 'npc_dr_fenn', 'npc_otis_miller']);
+    for (const e of DATA.map_entries) {
+      if (e.id === 'map_test_town') continue;
+      const raw = e.raw as { layers: { objects?: { name?: string; type?: string; properties?: { name: string; value: unknown }[] }[] }[] };
+      for (const l of raw.layers) for (const o of l.objects ?? []) {
+        const p = Object.fromEntries((o.properties ?? []).map((x) => [x.name, x.value]));
+        if ((o.type || (o as { class?: string }).class || p.type) !== 'npc' || !p.dialogue) continue;
+        n++;
+        expect(covered.has(String(p.npc)) || covered.has(String(p.id ?? o.name)), `${e.id}:${o.name}`).toBe(true);
+        expect(run(String(p.npc), ['flag_ch2_start', 'flag_ch2_lydia_ally', 'flag_ch2_chair_placed', 'flag_negative_burned'], Object.keys(DATA.dialogues)) ?? run(String(p.id ?? o.name), ['flag_ch2_start', 'flag_ch2_lydia_ally', 'flag_ch2_chair_placed', 'flag_negative_burned'], Object.keys(DATA.dialogues)), `${e.id}:${o.name}`).not.toBeNull();
+      }
+    }
+    expect(n).toBeGreaterThanOrEqual(10);
   });
 });
 
