@@ -67,10 +67,11 @@ import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUn
 import { enlargerEmpReady, enlargerLookText, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
+import { NPC_HOOKED_DIALOGUES, pickNpcDialogue, shouldSkipNode, type NpcPick } from '../game/npc_variants';
 import { ensureClue } from '../game/ch2/init';
 import { Ch2Live } from './ch2_live';
 export { mapCheckpointId };
-import type { DialogueCheck, DialogueDef, Effect, LayerId, PartyMode, StatId } from '../types/data';
+import type { DialogueCheck, DialogueDef, DialogueNode, Effect, LayerId, PartyMode, StatId } from '../types/data';
 import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
 
 const TU = DATA.tuning;
@@ -1539,10 +1540,16 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         this.setBike(false);
         // 第二章：按 flag 换对白（ch2/npc_dialogue.ts）
         // 规则表按 NPC 对象 ID 写（npc_marlene），地图的 npc 属性可能是角色 ID（玛琳是 char_marlene）：两个都查
-        const id = ch2NpcDialogueAny([String(p.npc ?? ''), o.def.id], {
+        const ids = [String(p.npc ?? ''), o.def.id];
+        const rule = ch2NpcDialogueAny(ids, {
           hasFlag: (f) => this.state.hasFlag(f), getVar: (k) => Number(this.state.getVar(k) ?? 0), seen: (d) => !!this.state.getVar(`seen_${d}`),
-          canStart: (d) => !!DATA.dialogues[d] && DialogueRunner.canStart(DATA.dialogues[d], this.state),
-        }) ?? String(p.dialogue ?? '');
+          canStart: (d) => this.canStartDialogue(d),
+        });
+        // NPC 闲聊按操作角色换对白（npc_variants.json）：主线对白照常，落到闲聊才换
+        const pick = this.pickNpcLine(ids, rule, String(p.dialogue ?? ''));
+        if (pick.kind === 'dialogue' && pick.variant && this.startDialogue(pick.id, undefined, { variant: ids })) break;
+        // 原行为
+        const id = rule ?? String(p.dialogue ?? '');
         if (id.startsWith('say:')) { this.say(id.slice(4)); break; }
         if (!this.startDialogue(id)) this.say(String(p.locked_text ?? '……'));
         break;
@@ -2008,13 +2015,30 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 对白存在且 require_flags 满足 */
   canStartDialogue(id: string): boolean { const d = DATA.dialogues[id]; return !!d && DialogueRunner.canStart(d, this.state); }
 
-  startDialogue(id: string, onEnd?: () => void): boolean {
+  /**
+   * NPC 该播哪段（npc_variants.ts）：rule 是第二章规则表结果，fallback 是地图 / 导演给的默认对白。
+   * 主线优先；落到闲聊时按当前操作角色查 npc_variants.json。
+   */
+  pickNpcLine(ids: string[], rule: string | null, fallback: string): NpcPick {
+    return pickNpcDialogue({
+      ids, rule, fallback, char: this.active.id, variants: DATA.npc_variants,
+      hasFlag: (f) => this.state.hasFlag(f), seen: (d) => !!this.state.getVar(`seen_${d}`),
+      canStart: (d) => this.canStartDialogue(d), dialogue: (d) => DATA.dialogues[d], hooked: NPC_HOOKED_DIALOGUES,
+    });
+  }
+
+  /** opts.variant：NPC 闲聊变体（值是这个 NPC 的 ID 列表），写了队友说话、队友不在队伍里的句子跳过；整段都被跳过时返回 false */
+  startDialogue(id: string, onEnd?: () => void, opts: { variant?: string[] } = {}): boolean {
     const def = DATA.dialogues[id];
     if (!def) { console.warn(`[dialogue] 没有对白 ${id}`); return false; }
     if (!DialogueRunner.canStart(def, this.state)) return false;
+    const party = this.members.map((m) => m.id);
+    const npcIds = opts.variant;
+    const skip = npcIds ? (n: DialogueNode) => shouldSkipNode(n, party, (sp) => !!DATA.characters[sp], npcIds) : undefined;
+    const runner = new DialogueRunner(id, def, this.state, skip);
+    if (runner.view().kind === 'end') return false;
     this.setBike(false);
     this.cameraUp = false;
-    const runner = new DialogueRunner(id, def, this.state);
     if (CONTENT_EXPLORE[id]) this.explore(CONTENT_EXPLORE[id]);
     this.modals.push(new DialogueModal(this.modals, runner, {
       speakerName: (sp) => (sp === 'narrator' || sp === 'system' ? '' : DATA.speakers[sp]?.name ?? DATA.characters[sp]?.name ?? sp),

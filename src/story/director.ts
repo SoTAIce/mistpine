@@ -420,6 +420,11 @@ export class Director {
       if (!ds) return false;
       const d = ds[0];
       if (id === 'npc_sheriff_caldwell' && this.st.hasClue('clue_gray_spot_photos')) this.st.setFlag('flag_showed_gray_spot_photos');
+      // NPC 闲聊按操作角色换对白（npc_variants.json）：默认对白是闲聊（不改状态、或已看过）时才换；变体不接 afterNpc
+      const base = ds.find((x) => s.canStartDialogue(x)) ?? d;
+      const npcIds = [String(o.def.props.npc ?? ''), id];
+      const pick = s.pickNpcLine(npcIds, null, base);
+      if (pick.kind === 'dialogue' && pick.variant && s.startDialogue(pick.id, undefined, { variant: npcIds })) return true;
       this.cut(async () => {
         if (!(await this.dlg(...ds))) await s.sayAsync(String(o.def.props.locked_text ?? '……'));
         this.afterNpc(id, d);

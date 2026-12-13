@@ -5,6 +5,7 @@
 //       clues / deductions / objectives / radio / photos / symbols 的交叉引用；
 //       地图物件上的 dialogue / radio / photo_id / on_interact 引用；
 //       docs/story/ch1_hooks.json 的挂接点是否存在于地图；
+//       NPC 闲聊变体 src/data/npc_variants.json：引用的对白要存在、不能改状态（set_flags / give / take / check / effects），next 不出本对白；
 //       flag 是否在 flags.json 注册，或者列在 docs/story/flags_needed.md 里待程序会话注册。
 // 退出码：有 ERROR 时为 1，只有 WARN 时为 0。
 
@@ -73,7 +74,7 @@ for (const f of fs.readdirSync(mapDir).filter((f) => f.endsWith('.json'))) {
 const allObjIds = new Set(Object.values(maps).flatMap((o) => Object.keys(o)));
 
 // ── 对白 ──
-const dlgDirs = ['ch1', 'ch2'].map((d) => path.join(DATA, 'dialogue', d)).filter((d) => fs.existsSync(d));
+const dlgDirs = ['ch1', 'ch2', 'npc_var'].map((d) => path.join(DATA, 'dialogue', d)).filter((d) => fs.existsSync(d));
 const dialogues = {};
 const speakersAll = {};
 const EMOTIONS = new Set(['neutral', 'happy', 'worried', 'scared', 'angry']);
@@ -255,6 +256,35 @@ for (const [f, where] of reads) {
   if (!flagSetters.has(f) && !setByCode(f)) err(`flag ${f} 被读取（${[...where][0]}），但剧情数据里没人设置它，flags_needed.md 也没写由程序设置`);
 }
 
+// ── NPC 闲聊变体（src/data/npc_variants.json，程序 src/game/npc_variants.ts）──
+// 变体对白只能是纯台词：不能 set_flags / give / take / check / effects，选项也不能 set_flags / give / take，next 不能跳出本对白
+const variantRefs = new Set();
+const npcVarPath = path.join(DATA, 'npc_variants.json');
+if (fs.existsSync(npcVarPath)) {
+  for (const [key, v] of Object.entries(strip(readJson(npcVarPath)))) {
+    (Array.isArray(v) ? v : [v]).forEach((e, i) => {
+      const where = `npc_variants.json ${Array.isArray(v) ? `${key}[${i}]` : key}`;
+      if (!e || typeof e.by_char !== 'object') { err(`${where}：缺 by_char`); return; }
+      for (const f of [...(e.when ?? []), ...(e.unless ?? [])]) if (!flags[f] && !needed[f]) err(`${where}：flag ${f} 没注册`);
+      for (const [c, id] of Object.entries(e.by_char)) {
+        if (!characters[c]) err(`${where}：未知角色 ${c}`);
+        variantRefs.add(id);
+        const d = dialogues[id];
+        if (!d) { err(`${where}.${c}：对白不存在：${id}`); continue; }
+        for (const [nid, n] of Object.entries(d.nodes ?? {})) {
+          for (const k of ['set_flags', 'give', 'take', 'effects']) if (n[k]?.length) err(`${where}.${c} → ${id}.${nid}：变体对白不能有 ${k}`);
+          if (n.check) err(`${where}.${c} → ${id}.${nid}：变体对白不能有 check`);
+          if (n.next && !d.nodes[n.next]) err(`${where}.${c} → ${id}.${nid}：next 跳出了本对白：${n.next}`);
+          (n.choices ?? []).forEach((ch, j) => {
+            for (const k of ['set_flags', 'give', 'take']) if (ch[k]?.length) err(`${where}.${c} → ${id}.${nid}.choices[${j}]：变体对白不能有 ${k}`);
+            if (ch.next && !d.nodes[ch.next]) err(`${where}.${c} → ${id}.${nid}.choices[${j}]：next 跳出了本对白：${ch.next}`);
+          });
+        }
+      }
+    });
+  }
+}
+
 // ── 程序剧情导演（src/story/*.ts）引用的 ID 必须都存在 ──
 const storyDir = path.join(ROOT, 'src/story');
 const codeRefs = new Map();
@@ -280,7 +310,7 @@ if (fs.existsSync(storyDir)) {
   for (const id of Object.keys(dialogues)) {
     const onMap = Object.values(maps).some((objs) => Object.values(objs).some((o) => o.dialogue === id));
     const viaEffect = Object.values(deductions).some((d) => d.effects.some((e) => e.type === 'start_dialogue' && e.id === id));
-    if (!codeRefs.has(id) && !onMap && !viaEffect) warn(`对白 ${id} 没有被 director、地图或推论引用（需要程序挂接，见 ch1_hooks.json）`);
+    if (!codeRefs.has(id) && !onMap && !viaEffect && !variantRefs.has(id)) warn(`对白 ${id} 没有被 director、地图或推论引用（需要程序挂接，见 ch1_hooks.json）`);
   }
 }
 

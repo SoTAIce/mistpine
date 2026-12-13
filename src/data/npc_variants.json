@@ -1,0 +1,3 @@
+{
+  "_note": "NPC 闲聊按当前操作角色换对白（程序：src/game/npc_variants.ts）。格式：{ \"<NPC 对象 ID 或地图 npc 属性（如 npc_marlene / char_marlene）>\": { \"by_char\": { \"char_theo\": \"dlg_xxx\", \"char_june\": \"dlg_yyy\" }, \"when\"?: [flag…], \"unless\"?: [flag…] } }；值也可以是这种条目的数组，按章节分：从上往下第一条 when 全满足、unless 都不满足的为准，那条里没有当前角色就用原对白（不再往下找）。何时生效：主线优先——第二章规则表（ch2/npc_dialogue.ts）命中正式对白、或默认对白会设 flag / 给物品 / 检定（或被代码挂了后续）且还没看过时，一律播原对白；只有落到闲聊（默认对白是纯台词、已看过、条件不满足，或规则表给的是 say 旁白）时才换。硬约束（src/data/index.ts 和 docs/story/tools/validate_story.mjs 都会查，违反算 ERROR）：这里引用的对白不能有 set_flags、give、take、check、effects，选项也不能 set_flags / give，next 只能指向本对白内的节点；只允许系统自己记的 seen_。说话人：当前操作角色是主说话人；写了队友说话、但该队友不在队伍里的普通台词节点会被跳过（所以队友的句子要能整句删掉而不断意思）。对白文件放 src/data/dialogue/npc_var/。"
+}

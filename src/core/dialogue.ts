@@ -10,7 +10,9 @@ export type DialogueView =
 
 export class DialogueRunner {
   private nodeId: string | null;
-  constructor(readonly id: string, private def: DialogueDef, private state: GameState) {
+  private skips?: number;
+  /** skipNode：返回 true 的普通台词节点直接跳到 next（不执行它的 set_flags / give / effects）。NPC 闲聊变体用：说话的队友不在队伍里就跳过 */
+  constructor(readonly id: string, private def: DialogueDef, private state: GameState, private skipNode?: (n: DialogueNode) => boolean) {
     this.nodeId = def.start;
     this.enter();
   }
@@ -75,6 +77,13 @@ export class DialogueRunner {
     if (!this.nodeId) return;
     const n = this.def.nodes[this.nodeId];
     if (!n) { console.warn(`[dialogue] ${this.id} 缺少节点 ${this.nodeId}`); this.nodeId = null; return; }
+    if (this.skipNode && !n.check && !n.choices?.length && this.skipNode(n)) {
+      // 防环：跳过链最多走节点数那么多步
+      if ((this.skips = (this.skips ?? 0) + 1) > Object.keys(this.def.nodes).length) { this.nodeId = null; return; }
+      this.goto(n.next ?? null);
+      return;
+    }
+    this.skips = 0;
     n.set_flags?.forEach((f) => this.state.setFlag(f));
     n.give?.forEach((g) => this.state.give(g));
     this.state.applyEffects(n.effects);

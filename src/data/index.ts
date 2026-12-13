@@ -19,6 +19,7 @@ import photosJson from './photos.json';
 import closeupsJson from './closeups.json';
 import type { CloseupDef } from '../ui/closeup';
 import inspectVariantsJson from './inspect_variants.json';
+import npcVariantsJson from './npc_variants.json';
 import recapJson from './recap.json';
 import barksJson from './barks.json';
 import phoneJson from './phone_numbers.json';
@@ -28,6 +29,7 @@ import microfilmJson from './microfilm.json';
 import { parsePhoneBook } from '../game/phone';
 import { TIERS, tierIfIds, type BarkDef } from '../game/inspect_hint';
 import type { InspectVariant } from '../story/inspect_variants';
+import { variantViolations, type NpcVariantDef } from '../game/npc_variants';
 import type { RecapDef } from '../ui/recap';
 import { parseTiledMap } from '../world/tiled';
 
@@ -114,6 +116,8 @@ export const DATA = {
   closeups: strip<CloseupDef>(closeupsJson),
   /** 调查变体（GDD #63），以 inspect 物件 ID 为键 */
   inspect_variants: strip<InspectVariant>(inspectVariantsJson),
+  /** NPC 闲聊变体：按当前操作角色换对白，以 NPC 对象 ID / 地图 npc 属性为键（game/npc_variants.ts） */
+  npc_variants: strip<NpcVariantDef>(npcVariantsJson as Record<string, unknown>),
   /** 章末回顾（GDD #63），以章节为键（ch1） */
   recap: strip<RecapDef>(recapJson),
   /** 靠近调查点的自言自语（GDD #64），以 inspect ID 为键 */
@@ -224,6 +228,24 @@ export function validateData(data: GameData = DATA): string[] {
     if (!inspectIds.has(id)) warnings.push(`调查变体 ${id}：地图上没有这个 inspect 物件`);
     for (const c of Object.keys(v.by_char ?? {})) if (!data.characters[c]) warnings.push(`调查变体 ${id}：未知角色 ${c}`);
     if (v.repeat !== undefined && (!Array.isArray(v.repeat) || v.repeat.some((t) => typeof t !== 'string' || !t))) warnings.push(`调查变体 ${id}：repeat 必须是非空字符串数组`);
+  }
+  // NPC 闲聊变体：键是地图上的 NPC（对象 ID 或 npc 属性），角色要存在，被引用的对白不能改状态（ERROR）
+  const npcKeys = new Set<string>();
+  for (const [mid, raw] of Object.entries(data.maps)) {
+    try { for (const o of parseTiledMap(raw, mid).objects) if (o.type === 'npc') { npcKeys.add(o.id); if (o.props.npc) npcKeys.add(String(o.props.npc)); } } catch { /* 坏地图另有报错 */ }
+  }
+  for (const [key, v] of Object.entries(data.npc_variants)) {
+    if (!npcKeys.has(key)) warnings.push(`NPC 变体 ${key}：地图上没有这个 NPC`);
+    (Array.isArray(v) ? v : [v]).forEach((e, i) => {
+      const where = Array.isArray(v) ? `${key}[${i}]` : key;
+      if (!e || typeof e.by_char !== 'object') { warnings.push(`NPC 变体 ${where}：缺 by_char`); return; }
+      e.when?.forEach((f) => flagOk(f, `NPC 变体 ${where}.when`));
+      e.unless?.forEach((f) => flagOk(f, `NPC 变体 ${where}.unless`));
+      for (const [c, dlg] of Object.entries(e.by_char)) {
+        if (!data.characters[c]) warnings.push(`NPC 变体 ${where}：未知角色 ${c}`);
+        for (const bad of variantViolations(data.dialogues[dlg])) warnings.push(`ERROR NPC 变体 ${where}.${c} → ${dlg}：${bad}`);
+      }
+    });
   }
   // 调查点分级（GDD #64）：第一章地图里每个 inspect 都要写 tier；bang_until 的 flag、bang_when 的目标要存在
   const inspectTier = new Map<string, string>();
