@@ -104,6 +104,7 @@ export class Ch2Director {
         // 第 2 段 B：夜里露丝上夜班，不在家（对白"对不起，格雷太太"）；第一章的露丝 NPC 不出现
         s.world?.removeObject('npc_ruth_gray');
         if (this.route === 'B' && this.flag('flag_ch2_bridge_lead') && !this.flag('flag_ch2_has_badge')) this.objective('obj_ch2_badge');
+        if (this.route === 'B' && this.flag('flag_ch2_dads_called') && !this.flag('flag_ch2_has_badge')) this.felixSneak();
         break;
       case 'map_river_bridge':
         if (dark) { this.play('ch2_bridge_arrive', 'dlg_ch2_bridge_arrive'); this.objective('obj_ch2_bridge'); }
@@ -311,6 +312,19 @@ export class Ch2Director {
       s.removeActor('sheriff_b');
     }
     await this.c.dlg('dlg_ch2_june_theo_b');
+  }
+
+  /**
+   * 第 2 段 B 夜里进格雷家：菲利克斯一个人潜进车库，其他人在路口（入口）等（大纲 §3 第 2 段第 5 条）。
+   * 云端测试 2026-12-12 P-1：以前全队跟着进，西奥被看见时旁白却说"停在菲利克斯的脸上"、送回的也是菲利克斯；
+   * 车库对白也是菲利克斯在说话。离开格雷家时等着的人照常跟上（loadMap 把 wait 恢复成 follow）。
+   */
+  private felixSneak(): void {
+    const s = this.s, f = s.memberById?.('char_felix');
+    if (!f || f.map) return;
+    s.forceActive?.('char_felix');
+    for (const m of s.members ?? []) if (m !== f && !m.map && !m.hidden) s.placeMember?.(m.id, 'spawn_from_main_street', 'wait');
+    if (this.c.once('ch2_felix_sneak')) s.hud?.subtitle?.('菲利克斯：（小声）人多容易被看见。我一个人进去，你们在路口等我。', 5);
   }
 
   /** 第 2 段 B：格雷家巡夜邻居发现了人 → 送回街口（不失败，可无限重试；ch2_levels §5.6） */

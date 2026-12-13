@@ -16,6 +16,7 @@ import type { BrainEnv } from '../systems/afterimage';
 import { findPath, nearestPassable, type Pt } from '../world/pathfinding';
 import { parseTiledMap } from '../world/tiled';
 import { NOISE_RING_S, WorldMap, otherLayer, type WObj } from '../game/world';
+import { interactDist } from '../game/obj_pos';
 import { Member } from '../game/member';
 import { Monster, STATE_COLOR, STATE_LABEL } from '../game/monster';
 import { Lighting, conePolygon, type LightShape } from '../game/lighting';
@@ -1216,7 +1217,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const t = o.def.type;
       const verb = this.verbFor(o);
       if (!verb) continue;
-      const d = Math.min(Math.hypot(o.def.x - a.x, o.def.y - a.y), Math.hypot(o.def.x - fx, o.def.y - fy));
+      // 会走动的对象（奥蒂斯让开、看守巡逻、费恩随行）按当前位置 pos 算（云端测试 2026-12-12 P-2：以前按地图原位，
+      // 奥蒂斯让开后站在他身边没有"对话"，站到他原来的门口空地反而有）
+      const d = interactDist(o, a.x, a.y, fx, fy);
       const reach = t === 'gate' ? TU.gate.radius : px(14);
       if (d > reach) continue;
       if (a.onBike && t !== 'npc') continue; // 骑车时只能对话
