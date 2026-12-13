@@ -159,7 +159,7 @@ describe('P-3 读档恢复当前角色（标题读档时队伍里还没有玛琳
   });
 
   it('GameScene：applySave 把存档的当前角色交给 loadMap，换队伍时用它；多出来的 active 改回跟随', async () => {
-    const src = (await import('node:fs')).readFileSync(new URL('../scenes/GameScene.ts', import.meta.url), 'utf8');
+    const src = (await import('../scenes/GameScene.ts?raw')).default;
     const apply = src.slice(src.indexOf('  applySave(s: SaveData): void {'), src.indexOf('  canManualSave()'));
     expect(apply).toMatch(/this\.loadActive = savedActive\(s\.party, s\.active_char\);\s*\n\s*this\.loadMap\(s\.map/);
     expect(src).toMatch(/this\.setRoster\(party\.map\(\(s\) => s\.id\), this\.loadActive \?\? savedActive\(party, undefined\)\)/);
@@ -173,5 +173,95 @@ describe('P-3 读档恢复当前角色（标题读档时队伍里还没有玛琳
     const { savedActive } = await import('../core/save');
     expect(pick(savedActive(ids.map((id) => ({ id, mode: id === 'char_marlene' ? 'active' : 'follow' })) as never[], undefined))).toBe(4);
     expect(pick(undefined)).toBe(0); // 以前：标题界面的旧队伍里没有玛琳 → 0 号西奥
+  });
+});
+
+describe('P-4 第 5 段追逐被抓回 cp_bridge_chase：三只小叠影回出生点再追，不在重生点旁边秒抓', () => {
+  it('叠影快照在重生点 2 格外、状态 CHASE → 读回后回到地图出生点、PATROL，1.2 s 后重新追', async () => {
+    const { AfterimageBrain } = await import('../systems/afterimage');
+    const { BRIDGE_CHASERS } = await import('../story/ch2_director');
+    const mapObjs = (DATA.maps.map_river_bridge as { layers: { type: string; objects?: { x: number; y: number; properties?: { name: string; value: unknown }[] }[] }[] }).layers
+      .filter((l) => l.type === 'objectgroup').flatMap((l) => l.objects ?? [])
+      .map((o) => ({ id: String(o.properties?.find((p) => p.name === 'id')?.value ?? ''), type: 'monster', x: o.x, y: o.y, props: {} }))
+      .filter((o) => BRIDGE_CHASERS.includes(o.id));
+    expect(mapObjs.length).toBe(3);
+    const def = DATA.monsters.monster_afterimage;
+    const respawn = { x: 22 * 16 + 8, y: 16 * 16 + 8 };
+    const monsters = mapObjs.map((o) => ({ id: o.id, brain: new AfterimageBrain(o.id, def, { x: respawn.x - 32, y: respawn.y }, [], 'CHASE' as never) }));
+    const timers: (() => void)[] = [];
+    const chases: string[][] = [];
+    const flags = new Set(['flag_ch2_start', 'flag_ch2_bridge_chase']);
+    const mk = (id: string) => ({ id, map: null, layer: 'layer_dark', x: respawn.x, y: respawn.y, hidden: false, mode: 'follow' });
+    const members = ['char_theo', 'char_wren', 'char_marlene'].map(mk);
+    const s = {
+      active: members[2], members, monsters,
+      world: { id: 'map_river_bridge', parsed: { objects: mapObjs, triggers: [] }, obj: () => undefined },
+      state: { hasFlag: (f: string) => flags.has(f) },
+      hud: { toast: () => {} },
+      time: { delayedCall: (_ms: number, fn: () => void) => timers.push(fn) },
+      scriptedChase: (ids: string[]) => chases.push(ids),
+      memberById: (id: string) => members.find((m) => m.id === id),
+      forceActive: () => {},
+    };
+    const ctx: Ch2DirectorCtx = { s: s as unknown as GameScene, once: () => true, cut: (fn) => { void fn(); }, dlg: async () => true, later: (fn) => { void fn(); } };
+    new Ch2Director(ctx).onCheckpointRestored('map_river_bridge');
+    for (const m of monsters) {
+      const o = mapObjs.find((x) => x.id === m.id)!;
+      expect([m.brain.x, m.brain.y]).toEqual([o.x, o.y]);
+      expect(m.brain.state).toBe('PATROL');
+      // 出生点离重生点至少 4 格（以前 2 格、CHASE，1.5 s 内必被抓）
+      expect(Math.hypot(m.brain.x - respawn.x, m.brain.y - respawn.y)).toBeGreaterThanOrEqual(4 * 16);
+    }
+    expect(chases).toEqual([]);
+    timers.forEach((fn) => fn());
+    expect(chases).toEqual([BRIDGE_CHASERS]);
+  });
+});
+
+describe('P-5 第 5 段终点：玛琳进信号灯区 → 雷恩推到灯前、追击叠影定住 6 s', () => {
+  async function chase(marlenePos: { x: number; y: number }) {
+    const { AfterimageBrain } = await import('../systems/afterimage');
+    const { BRIDGE_CHASERS, SIGNAL_FREEZE_S } = await import('../story/ch2_director');
+    const flags = new Set(['flag_ch2_start', 'flag_ch2_bridge_chase']);
+    const mk = (id: string, x: number, y: number, mode: string) => ({ id, map: null, layer: 'layer_dark', x, y, hidden: false, mode });
+    const wren = mk('char_wren', 17 * 16, 12 * 16, 'follow');
+    const marlene = mk('char_marlene', marlenePos.x, marlenePos.y, 'active');
+    const members = [mk('char_theo', 18 * 16, 12 * 16, 'follow'), wren, marlene];
+    const monsters = BRIDGE_CHASERS.map((id) => { const b = new AfterimageBrain(id, DATA.monsters.monster_afterimage, { x: 20 * 16, y: 12 * 16 }, []); b.startScriptedChase(64); return { id, brain: b }; });
+    const placed: [string, { x: number; y: number }][] = [];
+    const gate = { def: { id: 'gate_river_signal', x: 12 * 16 + 8, y: 9 * 16 + 8 }, s: { state: 'broken' } };
+    const s = {
+      active: marlene as typeof marlene, members, monsters,
+      world: { id: 'map_river_bridge', obj: (id: string) => (id === 'gate_river_signal' ? gate : undefined), parsed: { objects: [], triggers: [{ id: 'trg_bridge_signal_zone', left: 10 * 16, top: 8 * 16, w: 5 * 16, h: 4 * 16 }] } },
+      state: { hasFlag: (f: string) => flags.has(f) },
+      hud: { toast: () => {} },
+      memberById: (id: string) => members.find((m) => m.id === id),
+      placeMember: (id: string, p: { x: number; y: number }) => { placed.push([id, p]); const m = members.find((x) => x.id === id)!; m.x = p.x; m.y = p.y; },
+      forceActive(id: string) { const n = members.find((m) => m.id === id)!; this.active.mode = 'follow'; n.mode = 'active'; this.active = n; },
+    };
+    const ctx: Ch2DirectorCtx = { s: s as unknown as GameScene, once: () => true, cut: (fn) => { void fn(); }, dlg: async () => true, later: (fn) => { void fn(); } };
+    const d = new Ch2Director(ctx);
+    d.update('map_river_bridge');
+    return { s, wren, marlene, monsters, placed, SIGNAL_FREEZE_S };
+  }
+
+  it('进区（离灯 3 格外的区边 (13,11)）：切雷恩，雷恩在玛琳的位置，三只叠影 STUNNED', async () => {
+    const t = await chase({ x: 14 * 16 + 4, y: 11 * 16 + 8 });
+    expect(t.s.active.id).toBe('char_wren');
+    expect(t.placed).toEqual([['char_wren', { x: 14 * 16 + 4, y: 11 * 16 + 8 }]]);
+    expect(t.monsters.every((m) => m.brain.state === 'STUNNED')).toBe(true);
+    // 定住 6 s：5.9 s 时还定着，过了之后继续剧本追逐
+    const env = { isSafe: () => false, solid: () => false, nearestFree: (p: { x: number; y: number }) => p, findPath: () => [] } as never;
+    const inp = { beam: 'none', lamp_on_feet: false, player: { x: t.wren.x, y: t.wren.y }, speed_mul: 1 } as never;
+    for (let i = 0; i < 59; i++) t.monsters.forEach((m) => m.brain.update(0.1, inp, env));
+    expect(t.monsters.every((m) => m.brain.state === 'STUNNED')).toBe(true);
+    for (let i = 0; i < 3; i++) t.monsters.forEach((m) => m.brain.update(0.1, inp, env));
+    expect(t.monsters.every((m) => m.brain.state === 'SCRIPTED_CHASE')).toBe(true);
+  });
+
+  it('还在桥面上（区外、离灯远）不交接', async () => {
+    const t = await chase({ x: 18 * 16, y: 12 * 16 });
+    expect(t.s.active.id).toBe('char_marlene');
+    expect(t.monsters.every((m) => m.brain.state === 'SCRIPTED_CHASE')).toBe(true);
   });
 });

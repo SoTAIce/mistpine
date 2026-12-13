@@ -20,6 +20,8 @@ export interface Ch2DirectorCtx {
 /** 第 5 段追逐：玛琳离信号灯这么近就交回雷恩（雷恩跟在后面一两步） */
 export const CHASE_HANDOFF_PX = 3 * TILE;
 export const BRIDGE_CHASERS = ['afterimage_bridge_1', 'afterimage_bridge_2', 'afterimage_bridge_3'];
+/** 第 5 段终点：交给雷恩点灯时追击叠影被定住的秒数（关卡 ch2_levels §2.7） */
+export const SIGNAL_FREEZE_S = 6;
 
 /** 第二章状态：开始了第二章（含序章） */
 export function ch2Active(hasFlag: (f: string) => boolean): boolean {
@@ -135,8 +137,15 @@ export class Ch2Director {
     if (!this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed') || a?.id !== 'char_marlene') return;
     const g = s.world?.obj?.('gate_river_signal'), w = s.memberById?.('char_wren');
     if (!g || g.s.state !== 'broken' || !w || w.map || w.layer !== a.layer) return;
-    if (Math.hypot(g.def.x - a.x, g.def.y - a.y) > CHASE_HANDOFF_PX) return;
+    const z = s.world?.parsed?.triggers?.find((t) => t.id === 'trg_bridge_signal_zone');
+    const inZone = !!z && a.x >= z.left && a.x < z.left + z.w && a.y >= z.top && a.y < z.top + z.h;
+    if (!inZone && Math.hypot(g.def.x - a.x, g.def.y - a.y) > CHASE_HANDOFF_PX) return;
+    // 云端测试 2026-12-12 P-5，按关卡 ch2_levels §2.7 终点：
+    // ①雷恩站到玛琳的位置（"推到灯前"）——她作为跟随者落在后面约 4 格、头痛 100 走得慢，以前一交接就被身后的叠影抓；
+    // ②追击的叠影被脚本定住 SIGNAL_FREEZE_S 秒，确认对白 + 2 s 读条不会被打断。以前没做，成功路线走不通
+    s.placeMember?.('char_wren', { x: a.x, y: a.y });
     s.forceActive?.('char_wren');
+    for (const mo of s.monsters ?? []) if (BRIDGE_CHASERS.includes(mo.id) && mo.brain.state === 'SCRIPTED_CHASE') mo.brain.shove(0, 0, SIGNAL_FREEZE_S);
     s.hud?.toast?.('玛琳把雷恩推到灯前："点灯！"（对信号灯按 R）');
   }
 
@@ -145,6 +154,13 @@ export class Ch2Director {
     if (mapId !== 'map_river_bridge' || !this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed')) return;
     this.chaseLead(false);
     const s = this.s;
+    // 追逐的三只叠影回各自的出生点再追（云端测试 2026-12-12 P-4）：检查点 cp_bridge_chase 是追逐开始那一刻存的，
+    // 叠影的位置 / 状态也在快照里——叠影 1 恢复在离重生点 2 格的地方、还是 CHASE，约 1.5 秒又抓到人，无限循环
+    for (const id of BRIDGE_CHASERS) {
+      const mo = s.monsters?.find((m) => m.id === id);
+      const o = s.world?.parsed?.objects?.find((x) => x.id === id && x.type === 'monster');
+      if (mo && o) mo.brain.restore({ x: o.x, y: o.y, state: 'PATROL', patrolIdx: 0 });
+    }
     s.time?.delayedCall?.(1200, () => { if (s.world?.id === 'map_river_bridge' && !this.flag('flag_ch2_bridge_revealed')) s.scriptedChase?.(BRIDGE_CHASERS); });
   }
 
