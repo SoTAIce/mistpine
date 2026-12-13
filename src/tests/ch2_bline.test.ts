@@ -189,15 +189,19 @@ describe('B 线第 2 段：电话亭两通电话', () => {
     expect(t.cur()).toMatchObject({ obj: 'obj_ch2_fix_sign', target: { map: 'map_hardware_store', object: 'npc_marlene' } });
   });
 
-  it('先潜进车库拿到工作证、后打电话：电话之后直接修招牌', async () => {
+  it('打电话（天黑以后）之前车库工具箱拿不到工作证，打完电话才能拿', async () => {
     const t = harness([...SEG1_DONE, 'flag_ch2_sunday_b', 'flag_ch2_sheriff_cold', 'flag_ch2_june_theo_talked']);
     expect(t.d.onInteract(t.objs.pickup_daniel_badge_garage as never)).toBe(true);
     await t.flush();
-    expect(t.st.d.objectives.active).not.toContain('obj_ch2_fix_sign');
+    expect(t.objs.pickup_daniel_badge_garage.s.taken).toBe(false);
+    expect(t.setObj).not.toContainEqual(['pickup_daniel_badge_garage', { taken: true }]);
+    expect(t.st.hasFlag('flag_ch2_has_badge')).toBe(false);
     t.d.onInteract(t.objs.inspect_main_street_phone_booth as never);
     await t.flush();
-    expect(t.st.d.objectives.active).toContain('obj_ch2_fix_sign');
-    expect(t.st.d.objectives.active).not.toContain('obj_ch2_badge');
+    expect(t.st.hasFlag('flag_ch2_dads_called')).toBe(true);
+    expect(t.d.onInteract(t.objs.pickup_daniel_badge_garage as never)).toBe(true);
+    await t.flush();
+    expect(t.setObj).toContainEqual(['pickup_daniel_badge_garage', { taken: true }]);
   });
 
   it('A 线拿到"桥"的线索仍然直接修招牌', () => {

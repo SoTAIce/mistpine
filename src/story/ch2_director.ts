@@ -220,6 +220,11 @@ export class Ch2Director {
     // 第 2 段 B：电话亭两通电话（拦截、琼和西奥吵完之后；之前拨号盘照常）——唯一设 flag_ch2_bridge_lead、给变压器的地方
     if (id === 'inspect_main_street_phone_booth' && this.route === 'B' && this.flag('flag_ch2_june_theo_talked') && !this.flag('flag_ch2_dads_called')) { this.c.cut(() => this.chain('dlg_ch2_booth_call_dads')); return true; }
     // 第 2 段 B：格雷家车库工具箱（地图 pickup 只给道具；这里播对白，对白给工作证、设 flag_ch2_has_badge）
+    // 打电话（天黑以后那句旁白）之前不给工作证，否则时间旁白说不通
+    if (id === 'pickup_daniel_badge_garage' && this.route === 'B' && !o.s.taken && !this.flag('flag_ch2_dads_called')) {
+      this.s.hud.toast('工具箱上挂着锁。白天在这儿翻东西太显眼了。');
+      return true;
+    }
     if (id === 'pickup_daniel_badge_garage' && this.route === 'B' && !o.s.taken) {
       this.c.cut(async () => { await this.c.dlg('dlg_ch2_gray_garage_badge'); this.s.world?.setObj(id, { taken: true }); });
       return true;
