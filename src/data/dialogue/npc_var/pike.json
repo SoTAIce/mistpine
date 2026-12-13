@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "speakers": {
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "npc_harvey_pike": {
+      "name": "哈维·派克",
+      "portrait": "portrait_harvey_pike"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    }
+  },
+  "dialogues": {
+    "dlg_npcvar_pike_theo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "派克先生，我想记一下：洗一卷胶卷，从交过来到取走，要多久？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "大点声。……多久？看药水，看水温，看我腰疼不疼。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "那就没法排进清单了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_harvey_pike",
+          "text": "孩子，有些东西催出来是灰的。写上\"等着\"。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_pike_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "您这台放大机的电源线，绝缘皮裂了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "它裂了十几年了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "那是您运气好，不是它没问题。……给我一卷胶带。",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_harvey_pike",
+          "text": "你说话跟我那台测光表一个样，一点情面不讲。胶带在左手抽屉。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_pike_felix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "派克先生，您拍了五十年，有没有人拍照时打喷嚏的？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "有。一九六一年，新郎。新娘把那张裱起来了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "那我下次专门打一个。",
+          "emotion": "happy",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_harvey_pike",
+          "text": "打吧。底片钱你出。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_pike_theo_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "派克先生，我们是不是给您添麻烦了？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "大点声。麻烦？我这把年纪，没人来添麻烦才麻烦。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……谢谢您。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_harvey_pike",
+          "text": "把你那块板子放下，坐一分钟。你肩膀都快顶到耳朵了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_pike_june_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "暗房的定时器快了。一分钟差四秒。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "我知道。我数数的时候会慢一点。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "两个误差互相抵消，这不叫校准。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_harvey_pike",
+          "text": "五十年的结婚照，没有一对来退货。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_pike_felix_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "派克先生，红灯底下看什么都是红的。那番茄酱怎么找？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "暗房里不许吃东西。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "我就是问问理论。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_harvey_pike",
+          "text": "理论上，上一个在我暗房里吃热狗的学徒，扫了一个月地。",
+          "next": null
+        }
+      }
+    }
+  }
+}

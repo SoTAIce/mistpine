@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "speakers": {
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "npc_sheriff_caldwell": {
+      "name": "考德威尔警长",
+      "portrait": "portrait_sheriff_caldwell"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    }
+  },
+  "dialogues": {
+    "dlg_npcvar_sheriff_theo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "警长，我们天黑以前回家。我写在这儿了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "写下来不算数。做到才算。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "我一般都做得到。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "（她看了一眼你的写字板。）那就把\"别去林子\"也写上。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_sheriff_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "您对讲机有杂音。大概是天线接头松了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "警用设备，别伸手。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "我没伸手，我用耳朵听出来的。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "……（她自己拧了一下接头。杂音停了。）回家去，奥卡福。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_sheriff_felix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "警长，您的帽子是每天都熨吗？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "帽子不熨。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "那它怎么这么直？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "因为我不拿它扇风，不往地上扔。回家去。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_sheriff_theo_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "周二早上八点。我记下了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "（她看了一眼门口。）别在这儿念出来。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "对不起。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "记在脑子里。纸会被人看见。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_sheriff_june_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "警长，您几天没睡了？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "这话该我问你。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "我先问的。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "……比你久。喝水去，走廊尽头有。",
+          "next": null
+        }
+      }
+    },
+    "dlg_npcvar_sheriff_felix_ch2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "警局的咖啡好喝吗？我就问问。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "不好喝。也轮不到你喝。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "那您为什么一直喝？",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "（她停了一下，把杯子放远了一点。）因为它烫。烫的东西让人醒着。",
+          "next": null
+        }
+      }
+    }
+  }
+}

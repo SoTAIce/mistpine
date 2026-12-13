@@ -1,0 +1,205 @@
+{
+  "_note": "NPC 闲聊按当前操作角色切换（剧情写内容，程序实现）。变体对白不能 set_flags / give / take / check。when 全部满足、unless 任一即跳过，从上往下取第一条；只在没有该推进的主线对白时使用。说明见 docs/story/npc_variants.md。",
+  "npc_harvey_pike": [
+    {
+      "when": [
+        "flag_has_daniel_plates"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_pike_theo_ch2",
+        "char_june": "dlg_npcvar_pike_june_ch2",
+        "char_felix": "dlg_npcvar_pike_felix_ch2"
+      }
+    },
+    {
+      "when": [
+        "flag_ch2_start",
+        "flag_has_marlene_photo"
+      ],
+      "unless": [
+        "flag_ch2_follower_seen"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_pike_theo_ch2",
+        "char_june": "dlg_npcvar_pike_june_ch2",
+        "char_felix": "dlg_npcvar_pike_felix_ch2"
+      }
+    },
+    {
+      "when": [
+        "flag_film_collected"
+      ],
+      "unless": [
+        "flag_ch2_start"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_pike_theo",
+        "char_june": "dlg_npcvar_pike_june",
+        "char_felix": "dlg_npcvar_pike_felix"
+      }
+    },
+    {
+      "when": [
+        "flag_met_pike"
+      ],
+      "unless": [
+        "flag_film_handed",
+        "flag_ch2_start"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_pike_theo",
+        "char_june": "dlg_npcvar_pike_june",
+        "char_felix": "dlg_npcvar_pike_felix"
+      }
+    }
+  ],
+  "npc_gus_albright": [
+    {
+      "when": [
+        "flag_ch2_chair_placed"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_gus_theo_ch2",
+        "char_june": "dlg_npcvar_gus_june_ch2",
+        "char_felix": "dlg_npcvar_gus_felix_ch2"
+      }
+    },
+    {
+      "when": [
+        "flag_backroom_open_done"
+      ],
+      "unless": [
+        "flag_ch2_start"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_gus_theo",
+        "char_june": "dlg_npcvar_gus_june",
+        "char_felix": "dlg_npcvar_gus_felix"
+      }
+    }
+  ],
+  "npc_marlene": [
+    {
+      "when": [
+        "flag_ch2_start",
+        "flag_check_marlene_pass"
+      ],
+      "unless": [
+        "flag_marlene_joined",
+        "flag_has_marlene_photo"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_marlene_theo_ch2",
+        "char_june": "dlg_npcvar_marlene_june_ch2",
+        "char_felix": "dlg_npcvar_marlene_felix_ch2"
+      }
+    },
+    {
+      "when": [
+        "flag_ch2_start",
+        "flag_check_marlene_fail"
+      ],
+      "unless": [
+        "flag_marlene_joined",
+        "flag_has_marlene_photo"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_marlene_theo_ch2",
+        "char_june": "dlg_npcvar_marlene_june_ch2",
+        "char_felix": "dlg_npcvar_marlene_felix_ch2"
+      }
+    },
+    {
+      "when": [
+        "flag_met_marlene"
+      ],
+      "unless": [
+        "flag_ch2_start"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_marlene_theo",
+        "char_june": "dlg_npcvar_marlene_june",
+        "char_felix": "dlg_npcvar_marlene_felix"
+      }
+    }
+  ],
+  "npc_sheriff_caldwell": [
+    {
+      "when": [
+        "flag_ch2_tuesday_clock"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_sheriff_theo_ch2",
+        "char_june": "dlg_npcvar_sheriff_june_ch2",
+        "char_felix": "dlg_npcvar_sheriff_felix_ch2"
+      }
+    },
+    {
+      "when": [
+        "flag_sheriff_check_pass"
+      ],
+      "unless": [
+        "flag_ch2_start"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_sheriff_theo",
+        "char_june": "dlg_npcvar_sheriff_june",
+        "char_felix": "dlg_npcvar_sheriff_felix"
+      }
+    },
+    {
+      "when": [
+        "flag_sheriff_check_fail"
+      ],
+      "unless": [
+        "flag_ch2_start"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_sheriff_theo",
+        "char_june": "dlg_npcvar_sheriff_june",
+        "char_felix": "dlg_npcvar_sheriff_felix"
+      }
+    }
+  ],
+  "npc_lydia_chen": [
+    {
+      "when": [
+        "flag_ch2_start",
+        "flag_ch2_lydia_ally"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_lydia_theo_ch2",
+        "char_june": "dlg_npcvar_lydia_june_ch2",
+        "char_felix": "dlg_npcvar_lydia_felix_ch2"
+      }
+    }
+  ],
+  "npc_otis_miller": [
+    {
+      "when": [
+        "flag_otis_let_in"
+      ],
+      "unless": [
+        "flag_ch2_start"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_otis_theo",
+        "char_june": "dlg_npcvar_otis_june",
+        "char_felix": "dlg_npcvar_otis_felix"
+      }
+    },
+    {
+      "when": [
+        "flag_school_dark_done"
+      ],
+      "unless": [
+        "flag_ch2_start"
+      ],
+      "by_char": {
+        "char_theo": "dlg_npcvar_otis_theo",
+        "char_june": "dlg_npcvar_otis_june",
+        "char_felix": "dlg_npcvar_otis_felix"
+      }
+    }
+  ]
+}
