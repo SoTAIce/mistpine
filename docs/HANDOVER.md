@@ -5,7 +5,23 @@
 
 ## 0. 最新状态（2026-12-02，本地 → 云端交接）⚠ 先读这一节
 
-> **0.25 云端：第二章 B 线补完并合 main（2026-12-12 PST）⚠ 最新，冲突时以这里为准**
+> **0.26 本地：B 线玛琳、NPC 按角色闲聊、第二章裁决落地并合 main（2026-12-12 PST）⚠ 最新，冲突时以这里为准**
+> - **main = 本节所在提交**（ce21e4e 上快进合入 `claude/ch2-rulings-test`）。测试 **383 项**、`tsc`、构建通过；剧情校验 0 ERROR / 50 WARN。
+> - **B 线玛琳**（f82282b）：`dlg_ch2_hardware_marlene_b`、`dlg_ch2_hardware_return_fail_b` 不提、不给变压器，B 线优先挑；A 线原版不变。
+> - **NPC 闲聊按操作角色切换**（ce21e4e）：数据 `src/data/npc_variants.json` + 对白 `src/data/dialogue/npc_var/`（哈维、古斯、玛琳入队前、警长、莉迪亚、奥蒂斯，第一 / 二章各西奥 / 琼 / 菲利克斯版），逻辑 `src/game/npc_variants.ts`，说明 `docs/story/npc_variants.md`。主线优先：会设 flag / 给物品 / 检定的原对白没看过前不换；选项菜单类原对白先播闲聊再接回菜单。变体对白不得改状态，`src/data/index.ts` 和 `validate_story.mjs` 都按 ERROR 查。第二章各 NPC 看过后给占位旁白（`CH2_IDLE_SAY`，待剧情换正式句），不再落回第一章对白或重复给道具。
+> - **用户裁决（2026-12-12）及落地**：
+>   - A-14 → 第一章通关后"继续"直接进第二章（带第一章 flag / 物品 / 线索）。
+>   - A-16 → 后门开着敲门框也算暗号。
+>   - 无第一章存档进 B 线 → 警长失望版（`flag_sheriff_check_pass`）。
+>   - 格雷家时间线 → 电话末尾旁白"天黑以后"、车库后"招牌等到第二天"；打电话前工具箱拿不到工作证。**B 线第 3–6 段在周一**，大纲 `docs/story/chapter2.md` §2 已补 B 线时间表。
+>   - 被发现送回 → 台词改"路口"，配合入口。
+>   - L2 → 周日计划开头"第二天早上，周日"，改在主街说。L3 → 合唱后自动切玛琳、雷恩跟随，叠影恢复抓人，被抓回 `cp_bridge_chase` 重来；近信号灯切回雷恩点灯。L4 → 躲藏开始就提示菲利克斯待在雷恩附近。L5 → 去掉台词里"第一章"。
+>   - 莉迪亚 → 第一章出示过或第二章有工作证（`flag_ch2_has_badge`），任一即播软版。
+>   - **L6、L7、L8 用户这次不改。** 单测 `src/tests/ch2_rulings.test.ts`、`npc_variants.test.ts`。
+> - **仍待做**：关卡格雷家门钥匙门控；本地出图 `spr_npc_neighbor_watcher_c`、`spr_npc_june_mother_c`；剧情换 `CH2_IDLE_SAY` 占位旁白、润色程序先写的文字；补测第一章存档接第二章（A-14 新路径真机）、格雷家后院、玛琳检定没过的 B 线、桌面视口。警长 / 莉迪亚 / 工具箱门控只有单测。
+> - **分支**：可删（已并入 main）：`claude/ch2-bline-marlene`、`claude/npc-variants-code-919bc2`、`claude/npc-variants-story-daacfb`、`claude/npc-variants-test`、`claude/ch2-rulings-code`、`claude/ch2-rulings-story-32dcdc`、`claude/ch2-rulings-test`，以及 0.25 列的那些。
+
+> **0.25 云端：第二章 B 线补完并合 main（2026-12-12 PST）**
 > - **main = 7901eaa**（在 0.24 的 c664e62 上快进合入 `claude/ch2-bline`）。测试 **336 项**、`tsc`、构建通过；剧情校验 0 ERROR（WARN 55 → 49）。
 > - **0.24 的 L1 已解决**：B 线（第一章选保守秘密，`flag_ch1_keep_secret`）现在从"第二章"一路玩到"第二章 完"，尾声播 B 版。顺序：周日计划 B → 街口警长拦截（按第一章检定播 pass / fail）→ 琼和西奥 → 电话亭两通电话（给 `item_transformer`、`clue_1982_accident`，设 `flag_ch2_bridge_lead`）→ 格雷家车库潜行（巡夜邻居，被发现送回入口、可无限重试）→ 第 3 段修招牌汇合。`obj_ch2_bridge_lead` 分两步，新增目标 `obj_ch2_badge`，每步有目标文字和箭头。"选择章节 → 第二章"新加选路线菜单（公开 / 保守秘密）。
 > - 顺手修 4 条：警长叠在队友身上、选路线菜单透底、第二章被看守发现播第一章奥蒂斯的对白、跨图的雷恩被看守"看见"。单测 `src/tests/ch2_bline.test.ts` 13 项。手机横屏 B 线连续通关，真刷新读档两次一致。报告：`docs/handover/ch2_bline/README.md`。
