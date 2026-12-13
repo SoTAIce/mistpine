@@ -143,3 +143,35 @@ describe('P-2 会走动的 NPC 按当前位置算互动距离', () => {
   });
 });
 
+
+describe('P-3 读档恢复当前角色（标题读档时队伍里还没有玛琳 / 雷恩）', () => {
+  it('savedActive：按存档队伍里 mode=active 的人，其次 active_char', async () => {
+    const { savedActive } = await import('../core/save');
+    const party = [
+      { id: 'char_theo', mode: 'follow' }, { id: 'char_june', mode: 'follow' }, { id: 'char_felix', mode: 'wait' },
+      { id: 'char_wren', mode: 'follow' }, { id: 'char_marlene', mode: 'active' },
+    ] as never[];
+    expect(savedActive(party, 'char_marlene')).toBe('char_marlene');
+    expect(savedActive(party, 'char_theo')).toBe('char_marlene'); // 队伍记录为准
+    const noMode = (party as { id: string; mode: string }[]).map((m) => ({ ...m, mode: 'follow' })) as never[];
+    expect(savedActive(noMode, 'char_wren')).toBe('char_wren');
+    expect(savedActive(noMode, 'char_ezra', 'char_theo')).toBe('char_theo');
+  });
+
+  it('GameScene：applySave 把存档的当前角色交给 loadMap，换队伍时用它；多出来的 active 改回跟随', async () => {
+    const src = (await import('node:fs')).readFileSync(new URL('../scenes/GameScene.ts', import.meta.url), 'utf8');
+    const apply = src.slice(src.indexOf('  applySave(s: SaveData): void {'), src.indexOf('  canManualSave()'));
+    expect(apply).toMatch(/this\.loadActive = savedActive\(s\.party, s\.active_char\);\s*\n\s*this\.loadMap\(s\.map/);
+    expect(src).toMatch(/this\.setRoster\(party\.map\(\(s\) => s\.id\), this\.loadActive \?\? savedActive\(party, undefined\)\)/);
+    expect(src).toMatch(/if \(i !== this\.activeIdx && \(m\.mode as string\) === 'active'\) m\.mode = 'follow'/);
+  });
+
+  it('setRoster 选当前角色：新队伍里有存档的当前角色就用它（不是旧队伍里的 0 号）', async () => {
+    // setRoster 的选择规则：want = activeId ?? 旧当前角色；activeIdx = 新队伍里 want 的位置（找不到为 0）
+    const ids = ['char_theo', 'char_june', 'char_felix', 'char_wren', 'char_marlene'];
+    const pick = (want: string | undefined) => Math.max(0, ids.indexOf(want ?? ''));
+    const { savedActive } = await import('../core/save');
+    expect(pick(savedActive(ids.map((id) => ({ id, mode: id === 'char_marlene' ? 'active' : 'follow' })) as never[], undefined))).toBe(4);
+    expect(pick(undefined)).toBe(0); // 以前：标题界面的旧队伍里没有玛琳 → 0 号西奥
+  });
+});

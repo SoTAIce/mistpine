@@ -7,7 +7,7 @@ import { DialogueRunner } from '../core/dialogue';
 import { eligibleSpeakers, previewCheck, rollCheck, type CheckContext } from '../core/d20';
 import { rngFromUrl, type Rng } from '../core/rng';
 import { restoreViewport } from '../ui/no_zoom';
-import { checkpointRestoreSnap, readSave, SAVE_SLOTS, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
+import { checkpointRestoreSnap, readSave, SAVE_SLOTS, savedActive, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
 import { CH2_START_SEGMENT, CHAPTERS, readSegmentToggle, segmentEntries, writeSegmentToggle, type ChapterEntry } from '../story/chapter_select';
 import { jumpToSegment } from '../story/segments';
 import { continueCh2FromSave, jumpToCh2 } from '../story/ch2_segments';
@@ -121,6 +121,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   now = 0;
   playTime = 0;
+  /** applySave 读档时要恢复的当前角色（loadMap 换队伍时用，P-3） */
+  private loadActive: string | undefined;
   private trail: Pt[] = [];
   private footTimer = 0;
   private switchCooldown = 0;
@@ -437,8 +439,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.clearActors();
 
     if (party) {
-      this.setRoster(party.map((s) => s.id));
+      this.setRoster(party.map((s) => s.id), this.loadActive ?? savedActive(party, undefined));
       for (const s of party) this.members.find((m) => m.id === s.id)?.fromSave(s);
+      // 存档里的 active 只能有一个、且就是当前角色；别的人（旧档、外部改过的档）按跟随恢复（P-3）
+      this.members.forEach((m, i) => { if (i !== this.activeIdx && (m.mode as string) === 'active') m.mode = 'follow'; });
       for (const m of this.members) if (m.hidden && m.hide_spot_id) w.obj(m.hide_spot_id)?.occupants.push(m.id);
     } else {
       const p = (spawn && w.spawn(spawn)) || { x: px(40), y: px(40) };
@@ -1149,7 +1153,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.markedTargets = markedFromVars(this.state.d.vars); this.marks = [];
     this.dlog.load(s.dialogue_log ?? []);
     this.visitedMaps = new Set(s.visited_maps ?? []);
+    this.loadActive = savedActive(s.party, s.active_char);
     this.loadMap(s.map, null, s.party[0]?.layer ?? 'layer_real', s.party, s.monsters);
+    this.loadActive = undefined;
     this.checkpoint = { id: s.checkpoint ?? `cp_${s.map}`, snap: s };
   }
 

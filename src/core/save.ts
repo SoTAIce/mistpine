@@ -94,6 +94,18 @@ export function stateToSave(state: StateData): Pick<SaveData, 'inventory' | 'fla
   };
 }
 
+/**
+ * 读档时谁是当前角色（云端测试 2026-12-12 P-3）：存档队伍里 mode 为 active 的人，其次 active_char，都不在队伍里才用 fallback。
+ * 以前在"读档前的队伍"里找 active_char：从标题读档时队伍里还没有玛琳 / 雷恩，就落到 0 号西奥，
+ * 而存档里玛琳的 mode: active 照样恢复——她既不是当前角色、也不跟随，一直站在原地。
+ */
+export function savedActive(party: Pick<MemberSave, 'id' | 'mode'>[], activeChar: string | undefined, fallback?: string): string | undefined {
+  const byMode = party.find((m) => (m.mode as string) === 'active')?.id;
+  if (byMode) return byMode;
+  if (activeChar && party.some((m) => m.id === activeChar)) return activeChar;
+  return fallback;
+}
+
 export function saveToState(save: SaveData): StateData {
   return JSON.parse(JSON.stringify({
     flags: save.flags, vars: save.vars, inventory: save.inventory, clues: save.clues, deductions: save.deductions,
