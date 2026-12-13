@@ -99,3 +99,13 @@
 - `obj_ch2_bridge` 改成 5 步：去桥 → 看晾着的底片 → 走到断口 → 合唱（不要应答）→ 信号灯逃生。`until` 依次是 `flag_ch2_river_arrived`（新，`dlg_ch2_bridge_arrive` 末句设置）、`flag_river_film_seen`、`flag_ch2_bridge_gap_view`、`flag_ch2_bridge_chase`、`flag_ch2_bridge_revealed`；第 1 步指向主街出口，其余在桥图上。合唱那一步没有指向物件。
 - 新增 `obj_ch2_fenn`（第 7 段，三步，A、B 用 `skip_if` 分开）：回后屋 → A「别让费恩进后屋」/ B「躲好，留一个人出面」，`complete_when: flag_ch2_fenn_visited`。**添加方式**：只能走数据，所以挂在 `deduce_bridge_is_people` 和 `deduce_wednesday_full_develop` 两条推论的 `add_objective` 上。玩家读完胶片、没做推论就直接回后屋时不会有这个目标；**建议程序在 `ch2_director.ts` 的第 7 段分支里再补一行 `this.objective('obj_ch2_fenn')`**。
 - 没有用调试面板截图验证（只跑了数据校验和 273 项测试）。
+
+## 9. 云端测试裁决后的对白修改（2026-12-12，分支 `claude/ch2-rulings-story-32dcdc`）
+
+用户裁决的 L2、L5、B 线时间线、被发现送回位置，只改了对白文字（`seg2_police.json`、`seg8_negative.json`）。
+
+B 线现在的时间顺序：周日早上计划 → 警长拦截 → 电话亭 →（天黑以后）格雷家车库 →（第二天）修招牌。
+
+**待主会话裁决**
+1. B 线的第 3–6 段因此挤在周一，和大纲的"周日中午修招牌 … 周一上午缩微胶片"对不上；游戏内文字到第 7 段"周一，傍晚"没有直接矛盾。`chapter2.md` 时间表暂未改。
+2. B 线玩家如果绕路、在打电话之前就拿了工作证，电话末尾的"还剩车库里的工作证"和车库末尾的"第二天"会说不通。要堵住需程序让 `pickup_daniel_badge_garage` 在 `flag_ch2_dads_called` 之后才可拿。
