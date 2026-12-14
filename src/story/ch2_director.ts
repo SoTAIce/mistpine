@@ -221,7 +221,8 @@ export class Ch2Director {
     const near = (id: string, r: number) => { const b = s.monsters?.find((m) => m.id === id)?.brain; return !!b && b.state === 'SCRIPTED_CHASE' && Math.hypot(b.x - a.x, b.y - a.y) <= r; };
     if (near('afterimage_bridge_1', 4 * TILE) && this.c.once('ch2_chase_e1_hint')) s.hud?.toast?.(E1_HINT);
     const f = s.memberById?.('char_felix');
-    if (a.x <= 18 * TILE && f && !f.map && f.layer === 'layer_real' && near('afterimage_bridge_2', 12 * TILE) && this.c.once('ch2_chase_e2_hint')) s.hud?.toast?.(E2_HINT);
+    const lured = !!s.monsters?.find((m) => m.id === 'afterimage_bridge_2')?.brain.scriptedLure;
+    if (a.x <= 18 * TILE && !lured && f && !f.map && f.layer === 'layer_real' && near('afterimage_bridge_2', 12 * TILE) && this.c.once('ch2_chase_e2_hint')) s.hud?.toast?.(E2_HINT);
   }
 
   /** 弹弓 / 对讲机打中了会响的东西：第 5 段 E2，桥头的铃把 2 号叠影引过去（剧本追逐本来不听声音） */
