@@ -340,7 +340,7 @@ export class Ch2Director {
     if (!f || f.map) return;
     s.forceActive?.('char_felix');
     for (const m of s.members ?? []) if (m !== f && !m.map && !m.hidden) s.placeMember?.(m.id, 'spawn_from_main_street', 'wait');
-    if (this.c.once('ch2_felix_sneak')) s.hud?.subtitle?.('菲利克斯：（小声）人多容易被看见。我一个人进去，你们在路口等我。', 5);
+    if (this.c.once('ch2_felix_sneak')) s.hud?.subtitle?.('菲利克斯：（小声）一起进去那叫游行。我一个人去，你们在路口等我。我不怕，腿怕。', 5);
   }
 
   /** 第 2 段 B：格雷家巡夜邻居发现了人 → 送回街口（不失败，可无限重试；ch2_levels §5.6） */
