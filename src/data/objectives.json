@@ -524,8 +524,13 @@
         "object": "device_enlarger"
       },
       {
-        "until": "flag_negative_burned",
+        "until": "seen_dlg_ch2_enlarger_need_rest",
         "text": "烧掉底片：让雷恩把灯烧到最亮",
+        "object": "device_enlarger"
+      },
+      {
+        "until": "flag_negative_burned",
+        "text": "烧掉底片：让雷恩先休息一下，再把灯烧到最亮",
         "object": "device_enlarger"
       }
     ],
@@ -536,7 +541,8 @@
       "照相馆的哈维先生懂底片。去前面店里问他。",
       "拿着底片，对放大机按 [E] 装上。",
       "哈维说：用最亮的光，整卷烧掉。先把底片装上放大机，琼修灯座。",
-      "灯座修好后，让雷恩把灯烧到最亮。喝一口汽水，会好受一点。"
+      "灯座修好后，让雷恩把灯烧到最亮。喝一口汽水，会好受一点。",
+      "一次不够。让雷恩去小床上休息（按住），头不那么痛了再来一次。"
     ]
   },
   "obj_ch2_lydia": {
