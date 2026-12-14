@@ -29,7 +29,23 @@ const TEAM5 = [...TEAM, 'char_marlene'];
 // 第 2 段走完（周日计划 A、警局、桥的线索）——否则跳到第 3 段会先播第 2 段开场
 // 第 1 段走完（暗房、汽水招牌）：第 2 段开场（周日计划）在进主街时播
 const SEG2 = ['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch2_electroscope_built', 'flag_ch2_chair_placed', 'flag_ch2_darkroom_rest_taught', 'flag_wren_joined'];
-const SEG3 = ['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch2_electroscope_built', 'flag_ch2_chair_placed', 'flag_ch2_darkroom_rest_taught', 'flag_wren_joined', 'flag_ch2_sunday_a', 'flag_ch2_sheriff_met', 'flag_ch2_bridge_lead'];
+const SEG3 = ['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch2_electroscope_built', 'flag_ch2_chair_placed', 'flag_ch2_darkroom_rest_taught', 'flag_wren_joined', 'flag_ch2_sunday_a', 'flag_ch2_sheriff_met', 'flag_ch2_bridge_lead', 'flag_ch2_has_badge'];
+/**
+ * 第 2 段两条线各自走完多出来的东西（R-8）。上面的 SEGn 写的是 A 线（周日计划 A、警长），预设跳 B 线时换成 B 线这一份。
+ * A：警局 → 露丝给工作证；B：街口拦截 → 琼和西奥 → 电话亭（变压器、1982 年车祸）→ 格雷家车库拿工作证 → 周一上午。
+ */
+export const ROUTE_SEG2_DONE: Record<'A' | 'B', { flags: string[]; items: string[]; clues: string[]; vars?: string[] }> = {
+  A: { flags: ['flag_ch2_sunday_a', 'flag_ch2_sheriff_met', 'flag_ch2_ruth_enters', 'flag_ch2_ruth_met', 'flag_ch2_has_badge'], items: ['item_daniel_badge'], clues: ['clue_1982_accident'] },
+  B: { flags: ['flag_ch2_sunday_b', 'flag_sheriff_check_pass', 'flag_ch2_sheriff_cold', 'flag_ch2_june_theo_talked', 'flag_ch2_dads_called', 'flag_ch2_has_badge'], items: ['item_daniel_badge', 'item_transformer'], clues: ['clue_1982_accident'], vars: ['ch2_b_monday'] },
+};
+const A_ONLY = ['flag_ch2_sunday_a', 'flag_ch2_sheriff_met', 'flag_ch2_ruth_enters', 'flag_ch2_ruth_met'];
+
+/** 跳段的 flag 按路线改：第 2 段走完（有 flag_ch2_bridge_lead）的预设，B 线去掉 A 线专属的、补上 B 线的 */
+export function routeFlags(flags: string[], route: 'A' | 'B'): string[] {
+  if (!flags.includes('flag_ch2_bridge_lead')) return flags;
+  const base = route === 'B' ? flags.filter((f) => !A_ONLY.includes(f)) : flags;
+  return [...new Set([...base, ...ROUTE_SEG2_DONE[route].flags])];
+}
 const SEG4 = [...SEG3, 'flag_marlene_joined', 'flag_soda_box_open', 'flag_soda_transformer_fitted', 'flag_soda_sign_fixed', 'flag_ch2_gate_soda_open'];
 const SEG5 = [...SEG4, 'flag_ch2_dark_entered', 'flag_ch2_dark_shove_done', 'flag_ch2_dark_boards_pried', 'flag_ch2_booth_call', 'flag_dark_main_street_done', 'flag_ch2_bridge_lead'];
 
@@ -61,7 +77,16 @@ export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
   const st = s.state;
   if (p.route === 'B') st.setFlag('flag_ch1_keep_secret');
   st.applyEffect({ type: 'ch2_init', fresh: true });
-  for (const f of p.flags) if (s.state.d.flags[f] === undefined) st.d.flags[f] = true;
+  const route2: 'A' | 'B' = p.route ?? 'A';
+  const flags = routeFlags(p.flags, route2);
+  for (const f of flags) if (s.state.d.flags[f] === undefined) st.d.flags[f] = true;
+  // 第 2 段走完：工作证（A 警局 / B 车库）、B 线电话给的变压器（招牌还没装上时）、车祸线索
+  if (flags !== p.flags) {
+    const done = ROUTE_SEG2_DONE[route2];
+    for (const it of done.items) if (st.itemCount(it) <= 0 && !(it === 'item_transformer' && flags.includes('flag_soda_transformer_fitted'))) st.giveItem(it);
+    for (const c of done.clues) if (!st.d.clues.includes(c)) st.d.clues.push(c);
+    for (const v of done.vars ?? []) st.d.vars[v] = 1;
+  }
   if (p.flags.includes('flag_marlene_joined')) st.giveItem('item_crowbar_marlene');
   // 第 1 段（= 第二章开头）不预发汽水：开场对白会给一瓶，预发 3 瓶会弹"汽水：装不下了"
   if (key !== 'ch2_seg1') st.giveItem('item_soda', 3);

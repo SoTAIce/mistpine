@@ -23,6 +23,28 @@ export const BRIDGE_CHASERS = ['afterimage_bridge_1', 'afterimage_bridge_2', 'af
 /** 第 5 段终点：交给雷恩点灯时追击叠影被定住的秒数（关卡 ch2_levels §2.7） */
 export const SIGNAL_FREEZE_S = 6;
 
+/** 第 5 段 E1（关卡 ch2_levels §2.7）：追逐开始时 1 号叠影的脚本站位；地图没有 mk_chase_e1 时用这个格子兜底 */
+export const CHASE_E1_MARK = 'mk_chase_e1';
+export const CHASE_E1_TILE = { x: 15, y: 12 };
+/** 第 5 段 E2：桥头的铃（坐标点 device_bridge_bell，铃本体是同一格的 noise_river_rail_bell） */
+export const BRIDGE_BELL_MARK = 'device_bridge_bell';
+export const BRIDGE_BELL_IDS = ['noise_river_rail_bell', 'device_bridge_bell'];
+export const BRIDGE_BELL_TILE = { x: 11, y: 5 };
+/** E2：2 号叠影被铃声引开的秒数（到铃下站一会儿再接着追） */
+export const BELL_LURE_S = 8;
+export const E1_HINT = '玛琳：前面那只挡着桥面——冲过去按 R，把它推开！';
+export const E2_HINT = '桥头那只还守着灯。按 V 叫菲利克斯：打桥头的铃，把它引开。';
+/** R-2：B 线车库拿到工作证后跳到周一上午 */
+export const B_MONDAY_CARD = '周一，上午';
+export const B_MONDAY_VAR = 'ch2_b_monday';
+export const B_MONDAY_SPAWN = 'spawn_from_backroom';
+/** 潜入格雷家时不能切到路口等着的队友 */
+export const SNEAK_SWITCH_BLOCK = '菲利克斯正一个人潜进去，大家在路口等着，现在叫不过来。';
+/** R-10：第 8 段第一次大型干扰没把底片烧完 */
+export const ENLARGER_REST_TOAST = '还差一点……先去长椅上歇一会儿再来。';
+
+const tileCenter = (t: { x: number; y: number }) => ({ x: t.x * TILE + TILE / 2, y: t.y * TILE + TILE / 2 });
+
 /** 第二章状态：开始了第二章（含序章） */
 export function ch2Active(hasFlag: (f: string) => boolean): boolean {
   return hasFlag('flag_ch2_start') || hasFlag('flag_ch2_prologue_active') || hasFlag('flag_ch2_prologue_done');
@@ -31,6 +53,12 @@ export function ch2Active(hasFlag: (f: string) => boolean): boolean {
 /** 按顺序挑第一个存在且 require_flags 满足的对白（剧情"pick"） */
 export function pickDialogue(ids: string[], ok: (id: string) => boolean): string | null {
   return ids.find((id) => !!DATA.dialogues[id] && ok(id)) ?? null;
+}
+
+/** R-6：莉迪亚"激活工作证"那一步播哪段（有证原版；没证无证版，无证版不存在时退回原版） */
+export function lydiaBadgeDialogue(hasFlag: (f: string) => boolean, exists: (id: string) => boolean): string | null {
+  const want = hasFlag('flag_ch2_has_badge') ? 'dlg_ch2_lydia_badge' : exists('dlg_ch2_lydia_badge_nobadge') ? 'dlg_ch2_lydia_badge_nobadge' : 'dlg_ch2_lydia_badge';
+  return exists(want) ? want : null;
 }
 
 export class Ch2Director {
@@ -51,6 +79,8 @@ export class Ch2Director {
     if (!this.c.once(key)) return;
     this.c.later(() => this.chain(...ids.filter((id) => !this.st.getVar(`seen_${id}`))));
   }
+  /** 对白存在（"有就播"的可选对白） */
+  private real(id: string): boolean { return !!DATA.dialogues[id]; }
   private objective(id: string): void { if (DATA.objectives[id]) this.st.addObjective(id); }
 
   onMapLoaded(mapId: string): void {
@@ -107,6 +137,8 @@ export class Ch2Director {
         s.world?.removeObject('npc_ruth_gray');
         if (this.route === 'B' && this.flag('flag_ch2_bridge_lead') && !this.flag('flag_ch2_has_badge')) this.objective('obj_ch2_badge');
         if (this.route === 'B' && this.flag('flag_ch2_dads_called') && !this.flag('flag_ch2_has_badge')) this.felixSneak();
+        // R-2 保底：拿到工作证、还没跳到周一（读到了转场前的存档）→ 直接跳
+        else if (this.route === 'B' && this.flag('flag_ch2_has_badge') && !this.st.getVar(B_MONDAY_VAR) && this.c.once('ch2_b_monday_resume')) this.c.cut(() => this.mondayMorning());
         break;
       case 'map_river_bridge':
         if (dark) { this.play('ch2_bridge_arrive', 'dlg_ch2_bridge_arrive'); this.objective('obj_ch2_bridge'); }
@@ -161,13 +193,85 @@ export class Ch2Director {
       const o = s.world?.parsed?.objects?.find((x) => x.id === id && x.type === 'monster');
       if (mo && o) mo.brain.restore({ x: o.x, y: o.y, state: 'PATROL', patrolIdx: 0 });
     }
+    // R-5：E1 重来时 1 号照样摆回桥面中段；E2 的铃声引开随 restore 清掉，菲利克斯的弹弓冷却也清掉，可以再打一次铃
+    this.placeE1();
+    const f = s.memberById?.('char_felix');
+    if (f) f.ability_cooldown = 0;
     s.time?.delayedCall?.(1200, () => { if (s.world?.id === 'map_river_bridge' && !this.flag('flag_ch2_bridge_revealed')) s.scriptedChase?.(BRIDGE_CHASERS); });
   }
 
   /** 每帧（没有对白 / 过场时）：第 1 段第一次切到雷恩 → 落地灯教学（剧情 §5 dlg_ch2_wren_lamp_teach，之前没挂） */
   update(mapId: string | null): void {
-    if (mapId === 'map_river_bridge') this.chaseHandoff();
+    if (mapId === 'map_river_bridge') { this.chaseHints(); this.chaseHandoff(); }
     if (mapId === 'map_backroom' && this.s.active?.id === 'char_wren' && this.flag('flag_ch2_wren_terms') && !this.flag('flag_wren_joined') && !this.flag('flag_ch2_wren_switched')) this.play('ch2_lamp_teach', 'dlg_ch2_wren_lamp_teach');
+  }
+
+  /** 第 5 段 E1：1 号叠影摆到桥面中段（mk_chase_e1，没有就 (15,12)），向东迎着队伍来 */
+  private placeE1(): void {
+    if (!this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed')) return;
+    const s = this.s, mo = s.monsters?.find((m) => m.id === 'afterimage_bridge_1');
+    if (!mo) return;
+    mo.brain.teleport(s.world?.spawn?.(CHASE_E1_MARK) ?? tileCenter(CHASE_E1_TILE));
+  }
+
+  /** 第 5 段追逐中的两句教学：1 号挡路时"R 推开"（E1），快到桥头时"叫菲利克斯打铃"（E2）；各只提示一次 */
+  private chaseHints(): void {
+    const s = this.s, a = s.active;
+    if (!this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed') || a?.id !== 'char_marlene' || a.layer !== 'layer_dark') return;
+    const near = (id: string, r: number) => { const b = s.monsters?.find((m) => m.id === id)?.brain; return !!b && b.state === 'SCRIPTED_CHASE' && Math.hypot(b.x - a.x, b.y - a.y) <= r; };
+    if (near('afterimage_bridge_1', 4 * TILE) && this.c.once('ch2_chase_e1_hint')) s.hud?.toast?.(E1_HINT);
+    const f = s.memberById?.('char_felix');
+    if (a.x <= 18 * TILE && f && !f.map && f.layer === 'layer_real' && near('afterimage_bridge_2', 12 * TILE) && this.c.once('ch2_chase_e2_hint')) s.hud?.toast?.(E2_HINT);
+  }
+
+  /** 弹弓 / 对讲机打中了会响的东西：第 5 段 E2，桥头的铃把 2 号叠影引过去（剧本追逐本来不听声音） */
+  onNoiseHit(id: string): void {
+    if (!BRIDGE_BELL_IDS.includes(id) || !this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed')) return;
+    const s = this.s, mo = s.monsters?.find((m) => m.id === 'afterimage_bridge_2');
+    const at = s.world?.spawn?.(BRIDGE_BELL_MARK) ?? (() => { const o = s.world?.obj?.(id); return o ? { x: o.def.x, y: o.def.y } : tileCenter(BRIDGE_BELL_TILE); })();
+    if (mo?.brain.lureScripted(at, BELL_LURE_S)) s.hud?.toast?.('铃声在桥头炸开——守着灯的那只转过头去了。');
+  }
+
+  /** 切人限制（GameScene.switchBlockReason 调）：B 线菲利克斯一个人潜进格雷家时，不能切到路口等着的人 */
+  switchBlock(targetId: string): string | null {
+    const s = this.s;
+    if (s.world?.id !== 'map_gray_house' || targetId === 'char_felix' || s.active?.id !== 'char_felix') return null;
+    return this.sneaking() ? SNEAK_SWITCH_BLOCK : null;
+  }
+  private sneaking(): boolean { return this.route === 'B' && this.flag('flag_ch2_dads_called') && !this.st.getVar(B_MONDAY_VAR); }
+
+  /** R-10：第 8 段第一次大型干扰过了、底片没烧完（GameScene 放大机过曝结束时调） */
+  onEnlargerFizzled(): void {
+    if (this.flag('flag_negative_burned') || !this.c.once('ch2_enlarger_need_rest')) return;
+    this.c.later(async () => {
+      if (this.flag('flag_negative_burned')) return;
+      // 剧情新写的对白（有就播）；还没合进来时退回一句 toast，同样记 seen_（目标步骤靠它往下走）
+      if (this.real('dlg_ch2_enlarger_need_rest')) { await this.c.dlg('dlg_ch2_enlarger_need_rest'); return; }
+      this.s.hud?.toast?.(ENLARGER_REST_TOAST);
+      this.st.setVar('seen_dlg_ch2_enlarger_need_rest', 1);
+    });
+  }
+
+  /**
+   * R-2：B 线格雷家车库拿到工作证 → 淡出 → 黑屏"周一，上午"→ 全队到白天主街（雷恩还在暗房的照旧在暗房）→ 淡入 → 自动存档。
+   * 第 3 段目标（修招牌）由 flag_ch2_has_badge 加。
+   */
+  private async mondayMorning(): Promise<void> {
+    const s = this.s;
+    this.st.setVar(B_MONDAY_VAR, 1);
+    const cam = s.cameras?.main;
+    cam?.fadeOut(500, 0, 0, 0);
+    await s.waitSec?.(0.6);
+    s.hud?.card?.(B_MONDAY_CARD, '#000');
+    await s.waitSec?.(2.2);
+    // 当前角色换回西奥（潜入时是菲利克斯）；路口等着的人跟上
+    if (s.memberById?.('char_theo') && !s.memberById('char_theo')!.map) s.forceActive?.('char_theo');
+    for (const m of s.members ?? []) if (!m.map && m !== s.active) { m.mode = 'follow'; m.hidden = false; }
+    s.loadMap?.('map_main_street', B_MONDAY_SPAWN, 'layer_real');
+    s.setCheckpoint?.('cp_ch2_b_monday');
+    s.hud?.card?.(null);
+    cam?.fadeIn(500, 0, 0, 0);
+    await s.waitSec?.(0.5);
   }
 
   /** 第 4 段开场：进暗面主街（换图进来，或者——正常流程——穿过汽水红光点） */
@@ -210,7 +314,10 @@ export class Ch2Director {
           const want = lydiaOpening((f) => this.flag(f));
           const first = pickDialogue(want === 'dlg_ch2_lydia_soft' ? ['dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard'] : ['dlg_ch2_lydia_hard'], (d) => this.s.canStartDialogue(d));
           if (first) await this.c.dlg(first);
-          await this.chain('dlg_ch2_lydia_truth', 'dlg_ch2_lydia_trade', 'dlg_ch2_lydia_badge');
+          await this.chain('dlg_ch2_lydia_truth', 'dlg_ch2_lydia_trade');
+          // R-6：有工作证激活它；没有（调试状态）播无证版，同样设 flag_ch2_lydia_ally。无证版不存在时照旧播原版
+          const badge = lydiaBadgeDialogue((f) => this.flag(f), (d) => !!DATA.dialogues[d]);
+          if (badge) await this.c.dlg(badge);
         });
         break;
     }
@@ -243,7 +350,12 @@ export class Ch2Director {
       return true;
     }
     if (id === 'pickup_daniel_badge_garage' && this.route === 'B' && !o.s.taken) {
-      this.c.cut(async () => { await this.c.dlg('dlg_ch2_gray_garage_badge'); this.s.world?.setObj(id, { taken: true }); });
+      this.c.cut(async () => {
+        await this.c.dlg('dlg_ch2_gray_garage_badge');
+        this.s.world?.setObj(id, { taken: true });
+        // R-2（用户裁决 2026-12-14）：旁白"只能等到明天"之后直接跳到周一上午的主街，不用自己摸黑走回去
+        if (this.flag('flag_ch2_has_badge')) await this.mondayMorning();
+      });
       return true;
     }
     if (id === 'inspect_river_pier_marks' && this.c.once('ch2_pier_marks')) { this.c.cut(() => this.chain('dlg_ch2_bridge_real_marks')); return true; }
@@ -288,7 +400,7 @@ export class Ch2Director {
       case 'flag_ch2_dark_shove_done': this.objective('obj_ch2_answer_booth'); break;
       // 第 5 段 L3（用户裁决 2026-12-12）：合唱后雷恩透支跪下 → 切到玛琳、雷恩跟随（"玛琳拽着雷恩跑"）；
       // 玛琳跑到信号灯前再交回雷恩点灯（chaseHandoff）。玛琳不在暗面就照旧直接切雷恩（以前合唱时当前角色不是雷恩会卡死，B25）
-      case 'flag_ch2_bridge_chase': this.chaseLead(true); break;
+      case 'flag_ch2_bridge_chase': this.chaseLead(true); this.placeE1(); break;
       // 第 5 段：信号灯穿越后
       // 桥上逃出来 → 第 6 段目标（以前要进了图书馆才加，桥头之后目标栏空着）
       case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); this.objective('obj_ch2_read_microfilm'); break;

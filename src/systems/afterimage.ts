@@ -52,6 +52,8 @@ export class AfterimageBrain {
   facing = 1;
   private repathTimer = 0;
   private resumeScripted = false;
+  /** 剧本追逐中被声音引开（第 5 段 E2：菲利克斯打桥头的铃）：先去那里，到时再接着追 */
+  scriptedLure: { pos: Pt; t: number } | null = null;
 
   constructor(readonly id: string, readonly def: MonsterDef, start: Pt, public patrol: Pt[], startState: AIState = 'PATROL') {
     this.x = start.x;
@@ -188,6 +190,12 @@ export class AfterimageBrain {
         break;
       }
       case 'SCRIPTED_CHASE': {
+        const lure = this.scriptedLure;
+        if (lure) {
+          lure.t -= dt;
+          if (lure.t <= 0) { this.scriptedLure = null; this.path = []; }
+          else { this.moveToward(lure.pos, this.scriptedSpeed * inp.speed_mul, dt, env, true); break; }
+        }
         this.repathTimer -= dt;
         if (this.repathTimer <= 0) { this.path = []; this.repathTimer = 0.3; }
         this.moveToward(inp.player, this.scriptedSpeed * inp.speed_mul, dt, env, true);
@@ -233,6 +241,22 @@ export class AfterimageBrain {
     this.resumeScripted = this.state === 'SCRIPTED_CHASE';
     this.enter('STUNNED');
     this.stunTime = stun;
+  }
+
+  /** 剧本追逐中引开 sec 秒（不在剧本追逐里不生效，返回 false） */
+  lureScripted(pos: Pt, sec: number): boolean {
+    if (this.state !== 'SCRIPTED_CHASE' && !(this.state === 'STUNNED' && this.resumeScripted)) return false;
+    this.scriptedLure = { pos: { ...pos }, t: sec };
+    this.path = [];
+    this.heardAt = { ...pos };
+    this.heardTimer = 1.2;
+    return true;
+  }
+
+  /** 剧本摆位（第 5 段 E1）：瞬移到 p，状态不变 */
+  teleport(p: Pt): void {
+    this.x = p.x; this.y = p.y;
+    this.path = [];
   }
 
   /** 退避：去离玩家最远的巡逻节点（宿主在 enter RETREAT 后调用） */
@@ -304,5 +328,6 @@ export class AfterimageBrain {
     if (this.state === 'SCRIPTED_CHASE' || this.state === 'STUNNED') this.state = 'PATROL';
     this.patrolIdx = Number(s.patrolIdx) || 0;
     this.path = []; this.target = null; this.t = 0; this.patrolPause = 0; this.stunAccum = 0;
+    this.scriptedLure = null;
   }
 }

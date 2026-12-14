@@ -758,6 +758,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (!t || t === a) return '已经是他了';
     const cb = switchBlock(t, this.world?.id ?? '', t.grey_text);
     if (cb) return cb;
+    // 剧情限制（第二章 B 线菲利克斯独自潜入格雷家时，不能切到路口等着的人）
+    const db = this.director.switchBlock(t.id);
+    if (db) return db;
     if (this.switchCooldown > 0) return '切换冷却中';
     if (this.aim || this.channel || this.hold || this.empAim || this.empChannel) return '正在用能力';
     if (a.onBike) return '骑车时不能换人';
@@ -2170,7 +2173,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.hud.subtitle(`${opts.phone ? '☎' : '📻'} ${rname}：${text}`, TU.radio.sec_per_line * r.lines.length);
     this.dlog.radio(r.speaker, rname, text);
     this.audio?.radio(r.channel, TU.radio.sec_per_line * r.lines.length, garble);
-    if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
+    // 合唱叫名字期间对讲机本来就锁着（radio_lock），来电不再在当前角色处发声波（云端测试 R-3：天桥离巡逻线 64 px，偶尔被听到 → 合唱重来）
+    if (a.layer === 'layer_dark' && !this.ch2live.radioLocked) this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
     r.give?.forEach((g) => this.state.give(g));
   }
   /** checkpoint：追逐开始的检查点（第 5 段 cp_bridge_chase，地图 on_finish 给的；以前忽略了，被抓回的是追逐之前的检查点） */
@@ -3753,7 +3757,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         if (this.state.itemCount('item_negative_registered') > 0) this.state.removeItem('item_negative_registered');
         this.state.setFlag('flag_negative_burned'); this.state.setFlag('flag_afterimage_follower_gone');
         this.hud.toast('整卷底片烧成了一片白。');
-      } else if (r === 'idle') this.enlargerRun.delete(id);
+      } else if (r === 'idle') {
+        // 过曝结束了、剂量不够：底片没烧完（R-10，提示先休息再来一次）
+        this.enlargerRun.delete(id);
+        this.director.onEnlargerFizzled();
+      }
     }
   }
   /** 放大机交互：有底片就装；灯座坏了琼修；其余只看 */
@@ -3835,6 +3843,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       hit.ring = NOISE_RING_S; wm.refreshSprite(hit, this.viewLayer);
       this.hud.toast('哐——！');
       this.state.applyEffects(effectsProp(hit.def.props.on_hit));
+      this.director.onNoiseHit(hit.def.id);
     }
   }
 

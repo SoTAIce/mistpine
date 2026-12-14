@@ -606,6 +606,13 @@ export class Director {
     return null;
   }
 
+  /** 切人的剧情限制：返回不能切的原因 */
+  switchBlock(target: string): string | null { return this.inCh2 ? this.ch2.switchBlock(target) : null; }
+  /** 弹弓 / 对讲机打中会响的东西（第二章第 5 段桥头的铃） */
+  onNoiseHit(id: string): void { if (this.inCh2) this.ch2.onNoiseHit(id); }
+  /** 放大机过曝结束、底片没烧完（第二章第 8 段） */
+  onEnlargerFizzled(): void { if (this.inCh2) this.ch2.onEnlargerFizzled(); }
+
   /** 对讲机指令让待命队员开关了灯（systems §9.3）。P5：琼守门时叫她合上探照灯电闸 */
   onCommandLight(_who: string, obj: string, on: boolean): void {
     if (obj === 'switch_forest_cabin_breaker' && on) {

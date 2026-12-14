@@ -207,7 +207,8 @@ describe('P-4 第 5 段追逐被抓回 cp_bridge_chase：三只小叠影回出�
     new Ch2Director(ctx).onCheckpointRestored('map_river_bridge');
     for (const m of monsters) {
       const o = mapObjs.find((x) => x.id === m.id)!;
-      expect([m.brain.x, m.brain.y]).toEqual([o.x, o.y]);
+      // 1 号按 R-5（2026-12-14）重来时摆回桥面中段 E1 (15,12)，其余回出生点
+      expect([m.brain.x, m.brain.y]).toEqual(m.id === 'afterimage_bridge_1' ? [15 * 16 + 8, 12 * 16 + 8] : [o.x, o.y]);
       expect(m.brain.state).toBe('PATROL');
       // 出生点离重生点至少 4 格（以前 2 格、CHASE，1.5 s 内必被抓）
       expect(Math.hypot(m.brain.x - respawn.x, m.brain.y - respawn.y)).toBeGreaterThanOrEqual(4 * 16);
