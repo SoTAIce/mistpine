@@ -143,7 +143,7 @@ const triggers = [
   { type: 'trigger', id: 'trg_street_sheriff_stop', layer: 'real', requires_flag: 'flag_ch1_keep_secret', skip_if_flag: 'flag_ch2_sheriff_cold', x: 8, y: 6, w: 2, h: 2, note: 'B 线第 2 段：玩家第一次从街机厅门口 (6,5) 上主街、往警局方向（东）走约 3 格 (x8–9,y6–7) 触发；警长从 spawn_main_street_sheriff_b (19,7) 沿 path_main_sheriff_b 走到 (11,7) 拦人。条件：flag_ch1_keep_secret（requires）+ 没设过 flag_ch2_sheriff_cold（skip，拦截结局设它）；导演还需判断 flag_ch2_start（第一章没有 ch2 flag 时不要响应）' },
   { type: 'trigger', id: 'trg_main_dark_frame', layer: 'dark', ...C2, x: 3, y: 16, w: 3, h: 3, note: '暗面门框 door_frame_dark_a/b (4,17)(4,18) 附近，播 dlg_ch2_dark_frame（一次）' },
   { type: 'checkpoint', cp_id: 'cp_main_street_dark', id: 'cp_main_street_dark', layer: 'dark', ...C2, x: 24, y: 6, w: 7, h: 2 },
-  { type: 'trigger', id: 'trg_main_dark_peek_teach', layer: 'dark', ...C2, x: 26, y: 10, w: 3, h: 3, note: '雷恩窥视教学站点：从这里窥视能看到公园方向 (9–21,15) 的叠影巡逻线（V，无需红光点）' },
+  { type: 'trigger', id: 'trg_main_dark_peek_teach', layer: 'dark', ...C2, x: 26, y: 10, w: 3, h: 3, note: '雷恩窥视教学站点：从这里窥视能看到公园方向 (9–21,15) 的叠影巡逻线（X 键，无需红光点）' },
   { type: 'trigger', id: 'trg_main_dark_booth', layer: 'dark', ...C2, x: 10, y: 5, w: 7, h: 4, note: '暗面电话亭来电触发区（响铃判定按机制 §4.2：≤ 8 格）' },
   { type: 'exit', id: 'exit_main_street_to_backroom', to_map: 'map_backroom', to_spawn: 'spawn_from_main_street', x: 6, y: 5, w: 1, h: 1, note: '街机厅正门：直接进后屋（大堂不做成场景）' },
   { type: 'exit', id: 'exit_main_street_to_photo_shop', to_map: 'map_photo_shop', to_spawn: 'spawn_from_main_street', x: 18, y: 5, w: 1, h: 1 },
@@ -153,7 +153,7 @@ const triggers = [
   { type: 'exit', id: 'exit_main_street_to_forest', to_map: 'map_forest_edge', to_spawn: 'spawn_from_main_street', requires_flag: 'flag_deduced_tower', x: 58, y: 0, w: 2, h: 1 },
   { type: 'checkpoint', cp_id: 'cp_main_street', id: 'cp_main_street', x: 2, y: 6, w: 10, h: 2 },
   { type: 'trigger', id: 'trg_main_street_bike_hint', x: 4, y: 6, w: 5, h: 2, note: '第 2 段出后屋：提示 B 骑车' },
-  { type: 'trigger', id: 'trg_main_street_soda_peek', x: 25, y: 6, w: 5, h: 3, note: '靠近汽水招牌：提示可以窥视（V）' },
+  { type: 'trigger', id: 'trg_main_street_soda_peek', x: 25, y: 6, w: 5, h: 3, note: '靠近汽水招牌：提示可以窥视（X）' },
 ];
 
 export default {

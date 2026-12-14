@@ -49,6 +49,9 @@ const objects = [
   { type: 'noise_target', id: 'noise_river_rail_bell', ...BR, radio_ok: true, radio_label: '桥头的铃', noise_radius: 80, x: 11, y: 5,
     note: '西岸北侧铁路信号杆上的铃（用户指定坐标；机制文档写的"桥栏第一榀桁架"应改为"桥头"）。现实层菲利克斯 8 格内打它，暗面同位置响 80 px，引开 afterimage_bridge_2' },
   { type: 'pickup', id: 'pickup_bridge_soda', layer: 'dark', item: 'item_soda', count: 1, x: 2, y: 6, note: '暗面散落汽水之一（另一瓶在主街暗面）' },
+  // 5.4 追逐脚本坐标（§2.7 E1 / E2）：只是坐标点（spawn），不渲染、不挡路；程序用 world.spawn(id) 读
+  { type: 'spawn', spawn_id: 'mk_chase_e1', layer: 'dark', x: 15, y: 12, note: 'E1：追逐开始时 1 号叠影（afterimage_bridge_1）的脚本站位，向东走来；桥面 3 格宽，居中站位，玛琳 R 推开，y11 / y13 仍可通行' },
+  { type: 'spawn', spawn_id: 'device_bridge_bell', x: 11, y: 5, note: 'E2：桥头的铃的坐标点。铃本体是同一格的 noise_river_rail_bell（对讲机"打桥头的铃"命中的就是它），这里不另造一口铃' },
   // 底片
   { type: 'inspect', id: 'inspect_river_film_main', tier: 'key', layer: 'dark', action: 'flip', pages: 4, text: '天桥栏杆外晾着一串底片。',
     on_interact: [{ type: 'give_clue', clue: 'clue_1982_bridge_film' }, { type: 'set_flag', flag: 'flag_river_film_seen' }], x: 20, y: 17,
@@ -87,7 +90,7 @@ const chase = ['afterimage_bridge_1', 'afterimage_bridge_2', 'afterimage_bridge_
 const triggers = [
   { type: 'exit', id: 'exit_river_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_river', x: 4, y: 0, w: 3, h: 1, note: '现实、暗面都有效（保持所在层）' },
   { type: 'checkpoint', cp_id: 'cp_river_bridge', id: 'cp_river_bridge', x: 2, y: 2, w: 7, h: 5 },
-  { type: 'checkpoint', cp_id: 'cp_bridge_gap', id: 'cp_bridge_gap', layer: 'dark', x: 13, y: 11, w: 3, h: 3, note: '走上桥面入口时设；在进入 trg_bridge_gap_view 之前。被抓回这里' },
+  { type: 'checkpoint', cp_id: 'cp_bridge_gap', id: 'cp_bridge_gap', layer: 'dark', x: 12, y: 2, w: 2, h: 8, note: '桥头广场（巡逻线 B x9 与桥面中线 y12 都 ≥ 3 格；R-4：原在 x13–15,y11–13 巡逻线上，会连续被抓）。进入时设，在 trg_bridge_gap_view 之前；从这里向南上桥面 → 梯口 → 天桥 → 断口' },
   { type: 'trigger', id: 'trg_river_signal_hint', layer: 'dark', x: 8, y: 8, w: 7, h: 7, note: '琼的对讲机一句"那是红光点，灯坏了"' },
   { type: 'trigger', id: 'trg_bridge_gap_view', layer: 'dark', requires_flag: 'flag_river_film_seen', x: 22, y: 15, w: 5, h: 2,
     note: '天桥东端；需 flag_river_film_seen 且玩家确认"看断口"；站这里是为了演出/合唱期间离巡逻线 ≥ 64 px。t0 起算' },
@@ -112,7 +115,7 @@ export default {
     played: ['real', 'dark'],
     starts: { real: ['spawn_from_main_street'], dark: ['spawn_from_main_street'] },
     flags: ['flag_ch2_start', 'flag_river_film_seen', 'flag_ch2_bridge_gap_view'],
-    spawnCheck: { real: ['spawn_river_felix_real'], dark: ['spawn_cp_bridge_chase', 'spawn_bridge_wren_overload'] },
+    spawnCheck: { real: ['spawn_river_felix_real'], dark: ['spawn_cp_bridge_chase', 'spawn_bridge_wren_overload', 'mk_chase_e1'] },
     exitLayers: { exit_river_to_main_street: ['real', 'dark'] },
   },
 };
