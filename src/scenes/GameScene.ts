@@ -64,6 +64,7 @@ import type { StrainTuning } from '../game/ch2/strain';
 import * as E from '../game/ch2/emp';
 import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../game/ch2/marlene';
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
+import { gatherSpots, safeRespawnPoint } from '../game/respawn';
 import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { enlargerEmpReady, enlargerLookText, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
@@ -1160,6 +1161,30 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.loadMap(s.map, null, s.party[0]?.layer ?? 'layer_real', s.party, s.monsters);
     this.loadActive = undefined;
     this.checkpoint = { id: s.checkpoint ?? `cp_${s.map}`, snap: s };
+    this.regroupAtCheckpoint(this.checkpoint.id);
+  }
+
+  /**
+   * 被抓回 / 读检查点后的站位（R-4，2026-12-14）：只管暗面。快照是队长走进检查点那一刻存的，跟随者拖在身后 3–4 格，
+   * 第 5 段桥头正好落在 2 号叠影的巡逻线上，站着不动也被抓。
+   * ①队长离巡逻线不到 2 格（如河湾桥进图出生点 (8,6) 离 x9 巡逻线只 1 格）：挪到这个检查点区域里离巡逻线最远的格；
+   * ②同层跟随者收拢到队长身边离巡逻线远的空格。
+   */
+  regroupAtCheckpoint(cpId: string): void {
+    const w = this.world, a = this.active;
+    if (!w || !a || a.layer !== 'layer_dark' || a.hidden) return;
+    const L = a.layer;
+    const mons = this.monsters.filter((m) => !m.harmless);
+    const patrols = mons.map((m) => m.brain.patrol).filter((p) => p.length > 0);
+    const points = mons.filter((m) => !m.brain.patrol.length).map((m) => ({ x: m.x, y: m.y }));
+    const free = (tx: number, ty: number) => w.inBounds(tx, ty) && !w.solid(L, tx, ty) && !onExitTile(w.parsed.triggers, { x: tx * TILE + HALF_TILE, y: ty * TILE + HALF_TILE });
+    const rect = w.parsed.triggers.find((t) => t.type === 'checkpoint' && (t.id === cpId || t.props.cp_id === cpId) && (!t.props.layer || t.props.layer === 'both' || t.props.layer === 'dark')) ?? null;
+    const q = safeRespawnPoint({ x: a.x, y: a.y }, rect, free, patrols, points);
+    if (q) { a.x = q.x; a.y = q.y; this.trail = [{ x: a.x, y: a.y }]; }
+    const fol = this.members.filter((m) => m !== a && !m.map && m.layer === L && m.mode === 'follow' && !m.hidden);
+    const spots = gatherSpots({ x: a.x, y: a.y }, fol.length, free, patrols, points);
+    fol.forEach((m, i) => { m.x = spots[i].x; m.y = spots[i].y; m.orderPath = []; m.stuckTimer = 0; });
+    this.insideTriggers = new Set(w.parsed.triggers.filter((t) => this.inRect(a, t)).map((t) => t.id));
   }
 
   canManualSave(): string | null {
