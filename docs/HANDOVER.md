@@ -5,7 +5,24 @@
 
 ## 0. 最新状态（2026-12-02，本地 → 云端交接）⚠ 先读这一节
 
-> **0.27 云端：0.26 针对性测试（2026-12-13 PST，分支 `claude/cloud-playtest-2026-12-12`，没合 main）⚠ 最新，冲突时以这里为准**
+> **0.28 本地：NPC 图、P-1 字幕、出图端点、R-1～R-10 落地（2026-12-14 PST）⚠ 最新，冲突时以这里为准**
+> - **测试分支 `claude/r-rulings-test`**（基于 main c627ce9，合入程序 `claude/code-r-rulings-1214`、剧情 `claude/story-r-rulings-1214`、关卡 `claude/level-r-rulings-e74bc6`）。测试 **429 项**、`tsc`、构建通过；剧情校验 0 ERROR / 50 WARN。**合 main 前等用户看过。**
+> - **已在 main（c627ce9）**：0.27 的云端测试（0.27 标题“没合 main”已过时）；`spr_npc_june_mother_c`、`spr_npc_neighbor_watcher_c`（地图 `npc_neighbor` 用别名对上，说明 `docs/handover/art_npc_1213/`）；P-1 菲利克斯潜入字幕；`art/bg_rollout/scripts/gen.py` 出图端点改读环境变量 `IMG_URL`（旧 ngrok 网址仍在历史提交里，建议用户换域名，换后同步云端允许域名）。
+> - **R-1～R-10 用户裁决（2026-12-14，全部照建议）及落地**：
+>   - R-1 B 线周日计划旁白改“‘警长’那一行已经被他用笔划掉了”。
+>   - R-2 车库拿到工作证 → 淡出、黑屏“周一，上午”、全队放到白天主街，自动存档。
+>   - R-3 合唱期间对讲机来电不发噪音。
+>   - R-4 `cp_bridge_gap` 挪到桥头广场北侧（x12–13, y2–9）；程序加 `src/game/respawn.ts`：暗面被抓回 / 读档 / 进暗面图时，同层跟随者收拢到队长身边，队长离巡逻线 < 2 格时挪到检查点区域内最远处。实测入口和 `cp_bridge_gap` 站着不被抓。
+>   - R-5 补 E1（1 号叠影站 `mk_chase_e1`，玛琳推开教学）和 E2（对讲机打 `noise_river_rail_bell` 引开 2 号 8 秒；`device_bridge_bell` 只是同格坐标点）。
+>   - R-6 `dlg_ch2_lydia_badge` 要 `flag_ch2_has_badge`，无证播 `dlg_ch2_lydia_badge_nobadge`（口头给周三窗口，设同样推进 flag）。
+>   - R-7 B 线冷淡版警长改台词。R-8 跳段预设补推论和工作证。R-9 地图注释窥视键改 X。
+>   - R-10 第一次放大机干扰后播 `dlg_ch2_enlarger_need_rest`（去小床休息），`obj_ch2_burn_negative` 加“先休息”一步。
+>   - 另：B 线菲利克斯独自潜入格雷家时不能切回路口的队友。
+> - **小问题未改**：`clue_wednesday_window` 详情写“用丹尼尔的卡”，无证版（只在调试状态出现）里不贴；跳段预设“第 5 段 河湾桥（暗面）”里菲利克斯在入口检查点存档后才挪到现实岗位，被抓会回到暗面（只影响该预设）。
+> - **仍待做**：格雷家门钥匙门控（关卡）；`CH2_IDLE_SAY` 换正式句（剧情）；补测手柄、虚拟摇杆、桌面整段；以上 R 项实机走查（程序会话实测了 R-2、R-4、R-5、潜入禁切人）。
+> - **分支**：并入 main 后可删 `claude/r-rulings-test` 及上面三个，另有 `claude/art-npc-watcher-mother-9169e0`、`claude/story-p1-subtitle-bb7bbd`、`claude/scrub-img-endpoint`（已并入）。
+
+> **0.27 云端：0.26 针对性测试（2026-12-13 PST，分支 `claude/cloud-playtest-2026-12-12`；已于 0a8a18a 合入 main）**
 > - **基于 main = `b57c77c`**（0.26）。测试 383 → **393 项**，`tsc`、构建通过；剧情校验 0 ERROR / 50 WARN。报告：`docs/handover/cloud_playtest_2026-12-12/README.md`（逐条结果、复现、截图 `shots/`）。
 > - **0.26 新改的 9 条**：A-14（A / B 线、标题继续 / 读档、暂停菜单读档）、A-16、B 线警长失望版、B 线时间线、B 线玛琳、L2、L4、莉迪亚软 / 硬版都**实机通过**；**L3 原来走不通，已修**（见下 P-4、P-5）。NPC 按角色闲聊（哈维、古斯、玛琳、警长、莉迪亚、奥蒂斯；第二章看过不重播、不重复给道具）**通过**。
 > - **修了 5 条**（单测 `src/tests/cloud_playtest_1212.test.ts`）：
