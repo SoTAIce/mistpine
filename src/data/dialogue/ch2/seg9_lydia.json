@@ -235,6 +235,9 @@
     },
     "dlg_ch2_lydia_badge": {
       "start": "n1",
+      "require_flags": [
+        "flag_ch2_has_badge"
+      ],
       "nodes": {
         "n1": {
           "speaker": "narrator",
@@ -260,6 +263,35 @@
           "next": "n4"
         },
         "n4": {
+          "speaker": "npc_lydia_chen",
+          "text": "他们要的，是能留下的那个。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch2_lydia_ally"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_lydia_badge_nobadge": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_lydia_chen",
+          "text": "你们手上没有证件。……那门，只能我亲手给你们开。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_lydia_chen",
+          "text": "周三，二十一点到二十一点十分，货车交接。我在东门值班。就这十分钟。",
+          "emotion": "worried",
+          "give": [
+            "clue_wednesday_window"
+          ],
+          "next": "n3"
+        },
+        "n3": {
           "speaker": "npc_lydia_chen",
           "text": "他们要的，是能留下的那个。",
           "emotion": "worried",
