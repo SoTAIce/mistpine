@@ -117,6 +117,9 @@ export function createPlaceholders(scene: Phaser.Scene, m: Manifest | null = nul
   person(scene, 'spr_npc_dr_fenn', adult('spr_npc_dr_fenn'), '#c8c0a8', '#8a8a8a');
   person(scene, 'spr_npc_otis_miller', adult('spr_npc_otis_miller'), '#5a5a3a', '#c0c0c0');
   person(scene, 'spr_npc_lydia_chen', adult('spr_npc_lydia_chen'), '#e8e8f0', '#1a1a1a');
+  // 第二章 NPC：world.ts 先按无后缀 key 找贴图，再换成 _c，所以这里也要占位
+  person(scene, 'spr_npc_june_mother', adult('spr_npc_june_mother'), '#e0d0b0', '#2a1a10');
+  person(scene, 'spr_npc_neighbor_watcher', adult('spr_npc_neighbor_watcher'), '#a05a4a', '#4a2f1c');
   make(scene, 'obj_device', 16, 16, (g) => { rect(g, '#222', 3, 6, 10, 7); rect(g, '#555', 6, 8, 4, 4); rect(g, '#888', 7, 9, 2, 2); rect(g, '#a33', 3, 5, 3, 1); });
   make(scene, 'actor_van', 40, 20, (g) => { rect(g, '#e8e8e8', 0, 2, 32, 14); rect(g, '#d0d0d0', 30, 6, 10, 10); rect(g, '#334', 32, 8, 6, 4); rect(g, '#111', 4, 15, 6, 5); rect(g, '#111', 26, 15, 6, 5); });
   make(scene, 'actor_guardian', 96, 140, (g) => { const gr = g.createLinearGradient(0, 0, 0, 140); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.4, 'rgba(10,12,20,0.85)'); gr.addColorStop(1, 'rgba(10,12,20,0.9)'); g.fillStyle = gr; g.beginPath(); g.ellipse(48, 70, 40, 70, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(220,230,255,0.6)'; g.fillRect(36, 40, 4, 4); g.fillRect(56, 40, 4, 4); });

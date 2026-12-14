@@ -100,6 +100,7 @@ describe('第二章字段', () => {
     expect(monsterSprite('afterimage_main_dark_park', {})).toBeNull();
     expect(monsterSprite('afterimage_bridge_1', { sprite: 'spr_x' })).toBe('spr_x');
     expect(npcTexCandidates('npc_fenn_aide')).toContain('spr_fenn_aide');
+    expect(npcTexCandidates('npc_neighbor')[0]).toBe('spr_npc_neighbor_watcher');
   });
   it('NPC 表里的对白都存在', () => {
     for (const id of ['dlg_ch2_pike_photo', 'dlg_ch2_pike_negative', 'dlg_ch2_pike_cabinet', 'dlg_ch2_pike_collapse_variant', 'dlg_ch2_hardware_marlene', 'dlg_ch2_hardware_return_pass', 'dlg_ch2_hardware_return_fail', 'dlg_ch2_lydia_soft', 'dlg_ch2_lydia_hard', 'dlg_ch2_gus_chair']) expect(DATA.dialogues[id], id).toBeTruthy();

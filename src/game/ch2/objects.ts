@@ -114,7 +114,10 @@ export function monsterSprite(id: string, props: Record<string, unknown>): strin
   return id.startsWith('afterimage_bridge_') ? 'spr_afterimage_small' : null;
 }
 
-/** NPC 贴图候选（按顺序取第一个存在的）：spr_<npc>、characters.json 的 sprite、去掉 npc_/char_ 前缀的 spr_<名>。npc_fenn_aide → spr_fenn_aide */
+/** 地图 npc 属性和美术贴图名不一致的 NPC */
+const NPC_TEX_ALIAS: Record<string, string> = { npc_neighbor: 'spr_npc_neighbor_watcher' };
+
+/** NPC 贴图候选（按顺序取第一个存在的）：别名、spr_<npc>、characters.json 的 sprite、去掉 npc_/char_ 前缀的 spr_<名>。npc_fenn_aide → spr_fenn_aide */
 export function npcTexCandidates(npcId: string, charSprite?: string): string[] {
-  return [`spr_${npcId}`, charSprite, `spr_${npcId.replace(/^(npc|char)_/, '')}`].filter(Boolean) as string[];
+  return [NPC_TEX_ALIAS[npcId], `spr_${npcId}`, charSprite, `spr_${npcId.replace(/^(npc|char)_/, '')}`].filter(Boolean) as string[];
 }
