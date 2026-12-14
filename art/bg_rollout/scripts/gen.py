@@ -1,8 +1,8 @@
 """调用画图接口。用法：python gen.py <out.png> <prompt文件> [参考图...]
-密钥从环境变量 IMG_KEY 读（不写进文件）。失败重试 3 次。"""
+端点从环境变量 IMG_URL、密钥从 IMG_KEY 读（都不写进文件）。失败重试 3 次。"""
 import json, os, subprocess, sys, time
 
-URL = "https://duration-renounce-bonfire.ngrok-free.dev/api/v1/generate"
+URL = os.environ["IMG_URL"]  # 出图端点从环境变量读，不写进仓库
 H = ["-H", f"Authorization: Bearer {os.environ['IMG_KEY']}", "-H", "ngrok-skip-browser-warning: 1"]
 
 
