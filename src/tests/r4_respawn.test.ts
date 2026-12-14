@@ -82,4 +82,12 @@ describe('GameScene 接线', () => {
     expect(apply).toContain("m.mode === 'follow'");
     expect(src.slice(src.indexOf('  restoreCheckpoint('), src.indexOf('  buildSave('))).toContain('this.applySave(');
   });
+
+  it('进图（有进图检查点）时也先收拢再存检查点', async () => {
+    const src = (await import('../scenes/GameScene.ts?raw')).default as string;
+    const load = src.slice(src.indexOf('  loadMap(mapId: string'), src.indexOf('  spawnMapMonster('));
+    const i = load.indexOf('if (cp) this.regroupAtCheckpoint(cp);'), j = load.indexOf('if (cp) this.setCheckpoint(cp);');
+    expect(i).toBeGreaterThan(0);
+    expect(i).toBeLessThan(j);
+  });
 });

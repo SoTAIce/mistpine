@@ -487,6 +487,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.ch2live.onMapLoad();
     this.director.onMapLoaded(mapId, isTransition);
     const cp = party ? null : mapCheckpointId(mapId, this.active.layer);
+    // 进暗面图：出生点离巡逻线太近时同样收拢（R-4：河湾桥进图点 (8,6) 离 x9 只 1 格，散开的跟随者正站在线上），再存检查点
+    if (cp) this.regroupAtCheckpoint(cp);
     // 不设新检查点的地图：如果还一个都没有（直接读档/跳段进来），仍设一个保底，免得被抓无处可回
     if (cp) this.setCheckpoint(cp);
     else if (!party && !this.checkpoint) this.setCheckpoint(`cp_${mapId.replace(/^map_/, '')}`);
