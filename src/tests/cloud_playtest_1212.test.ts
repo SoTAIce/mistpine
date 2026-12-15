@@ -92,15 +92,18 @@ const SEG1_DONE = ['flag_ch2_start', 'flag_ch1_keep_secret', 'flag_ch2_wren_term
 const CALLED = [...SEG1_DONE, 'flag_ch2_sunday_b', 'flag_ch2_sheriff_cold', 'flag_ch2_june_theo_talked', 'flag_ch2_bridge_lead', 'flag_ch2_dads_called'];
 
 describe('P-1 B 线格雷家车库：菲利克斯一个人潜进去', () => {
-  it('打完电话进格雷家：切到菲利克斯，其他人在路口（入口）等', () => {
+  it('打完电话进格雷家：切到菲利克斯，其他人在路口（入口）等', async () => {
     const t = harness(CALLED);
     t.d.onMapLoaded('map_gray_house');
     expect(t.forced).toEqual(['char_felix']);
     expect(t.placed).toEqual([['char_theo', 'spawn_from_main_street'], ['char_june', 'spawn_from_main_street']]);
     expect(t.members.filter((m) => m.id !== 'char_felix' && !m.map).every((m) => (m as { mode?: string }).mode === 'wait')).toBe(true);
+    // 字幕排在琼交钥匙（dlg_ch2_gray_key_handoff）之后，过场里弹
+    await t.flush();
     expect(t.subs.length).toBe(1);
     // 被抓送回后再进（重进地图）不重复弹字幕
     t.d.onMapLoaded('map_gray_house');
+    await t.flush();
     expect(t.subs.length).toBe(1);
   });
 

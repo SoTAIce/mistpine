@@ -40,6 +40,15 @@ export const B_MONDAY_VAR = 'ch2_b_monday';
 export const B_MONDAY_SPAWN = 'spawn_from_backroom';
 /** 潜入格雷家时不能切到路口等着的队友 */
 export const SNEAK_SWITCH_BLOCK = '菲利克斯正一个人潜进去，大家在路口等着，现在叫不过来。';
+/** B 线潜入格雷家：琼交给菲利克斯的备用钥匙（剧情对白 dlg_ch2_gray_key_handoff 给；对白不存在 / 没给就由导演直接给 + toast） */
+export const GRAY_KEY = 'item_gray_spare_key';
+export const GRAY_KEY_TOAST = '琼把一把备用钥匙塞给菲利克斯。';
+/** 打完电话后取代 door_gray_front / door_gray_back 的夜间锁门（地图 door_locked + event_open，requires_flag flag_ch2_dads_called） */
+export const GRAY_NIGHT_DOORS: Record<string, string> = {
+  door_gray_front_night: '菲利克斯用备用钥匙轻轻拧开了前门。',
+  door_gray_back_night: '菲利克斯用备用钥匙轻轻拧开了后门。',
+};
+export const FELIX_SNEAK_SUBTITLE = '菲利克斯：（小声）一起进去那叫游行。我一个人去，你们在路口等我。我不怕，腿怕。';
 /** R-10：第 8 段第一次大型干扰没把底片烧完 */
 export const ENLARGER_REST_TOAST = '还差一点……先去长椅上歇一会儿再来。';
 
@@ -265,6 +274,9 @@ export class Ch2Director {
     await s.waitSec?.(0.6);
     s.hud?.card?.(B_MONDAY_CARD, '#000');
     await s.waitSec?.(2.2);
+    // 备用钥匙用完了，菲利克斯还给琼（之后不会再用到；背包里不留）
+    const keys = this.st.itemCount(GRAY_KEY);
+    if (keys > 0) this.st.removeItem(GRAY_KEY, keys);
     // 当前角色换回西奥（潜入时是菲利克斯）；路口等着的人跟上
     if (s.memberById?.('char_theo') && !s.memberById('char_theo')!.map) s.forceActive?.('char_theo');
     for (const m of s.members ?? []) if (!m.map && m !== s.active) { m.mode = 'follow'; m.hidden = false; }
@@ -346,6 +358,13 @@ export class Ch2Director {
     if (id === 'inspect_main_street_phone_booth' && this.route === 'B' && this.flag('flag_ch2_june_theo_talked') && !this.flag('flag_ch2_dads_called')) { this.c.cut(() => this.chain('dlg_ch2_booth_call_dads')); return true; }
     // 第 2 段 B：格雷家车库工具箱（地图 pickup 只给道具；这里播对白，对白给工作证、设 flag_ch2_has_badge）
     // 打电话（天黑以后那句旁白）之前不给工作证，否则时间旁白说不通
+    // 第 2 段 B 夜里：格雷家前门 / 后门锁着，拿着琼给的备用钥匙才开（没钥匙交回 GameScene，说地图上的 text）
+    if (GRAY_NIGHT_DOORS[id] && !o.s.open) {
+      if (this.st.itemCount(GRAY_KEY) <= 0) return false;
+      this.s.world?.setObj(id, { open: true }, this.s.viewLayer);
+      this.s.hud?.toast?.(GRAY_NIGHT_DOORS[id]);
+      return true;
+    }
     if (id === 'pickup_daniel_badge_garage' && this.route === 'B' && !o.s.taken && !this.flag('flag_ch2_dads_called')) {
       this.s.hud.toast('工具箱上挂着锁。白天在这儿翻东西太显眼了。');
       return true;
@@ -453,7 +472,23 @@ export class Ch2Director {
     if (!f || f.map) return;
     s.forceActive?.('char_felix');
     for (const m of s.members ?? []) if (m !== f && !m.map && !m.hidden) s.placeMember?.(m.id, 'spawn_from_main_street', 'wait');
-    if (this.c.once('ch2_felix_sneak')) s.hud?.subtitle?.('菲利克斯：（小声）一起进去那叫游行。我一个人去，你们在路口等我。我不怕，腿怕。', 5);
+    // 切人那一刻：先琼交钥匙（对白），再弹菲利克斯的字幕。
+    // 已经看过字幕、手里却没钥匙（钥匙门控之前的存档）也补给钥匙，不然进不了门
+    const first = this.c.once('ch2_felix_sneak');
+    const needKey = this.st.itemCount(GRAY_KEY) <= 0;
+    if (!first && !needKey) return;
+    this.c.cut(async () => {
+      if (needKey) await this.keyHandoff();
+      if (first) s.hud?.subtitle?.(FELIX_SNEAK_SUBTITLE, 5);
+    });
+  }
+
+  /** 琼把露丝家的备用钥匙交给菲利克斯：剧情对白有就播（对白里 give）；没播成 / 没给 → 直接给 + toast */
+  private async keyHandoff(): Promise<void> {
+    const id = 'dlg_ch2_gray_key_handoff'; if (this.real(id) && !this.st.getVar(`seen_${id}`)) await this.c.dlg(id);
+    if (this.st.itemCount(GRAY_KEY) > 0) return;
+    this.st.giveItem(GRAY_KEY, 1);
+    this.s.hud?.toast?.(GRAY_KEY_TOAST);
   }
 
   /** 第 2 段 B：格雷家巡夜邻居发现了人 → 送回街口（不失败，可无限重试；ch2_levels §5.6） */

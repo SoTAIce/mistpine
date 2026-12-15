@@ -570,8 +570,10 @@
 |---|---|---|
 | 夜间状态 | `props.time_of_day: night` | 露丝夜班不在家，屋里没人，客厅暗 |
 | `npc_neighbor_watcher`（`watcher: true`） | (24,20) 人行道，朝向序列 西 → 南 → 东 → 南，每 3 s 转头 | 巡夜的邻居，手里一支手电。扇形 60°、5 格；朝西时覆盖院门 (18–21,19)，朝东/南时覆盖不到。**被发现 = 放回 `spawn_from_main_street`（主街入口），不失败** |
-| 小潜行路线 | 主街入口 (37,21) → 人行道西行 → **院门 (19,19) 在他朝东/南时通过** → 前院 y18 西行（距离他 ≥ 5 格后不在视野）→ 后院灌木 `hide_gray_backyard_bush` (2,15) → 后门 `door_gray_back` (8,13)（B 线剧情由琼给钥匙，`event_open`）→ 厨房 → 车库 | 也可从前门进（锁，需对白给钥匙），所以后院不是唯一路径 |
+| 小潜行路线 | 主街入口 (37,21) → 人行道西行 → **院门 (19,19) 在他朝东/南时通过** → 前院 y18 西行（距离他 ≥ 5 格后不在视野）→ 后院灌木 `hide_gray_backyard_bush` (2,15) → 后门 `door_gray_back_night` (8,13)（锁，琼给的备用钥匙开，`event_open`）→ 厨房 → 车库 | 也可从前门 `door_gray_front_night` 进（同一把钥匙），所以后院不是唯一路径 |
 | `pickup_daniel_badge_garage` | (33,14)，站 (33,13) | 机制 §6.2 ID，`requires_flag: flag_ch1_keep_secret`；杂物箱旁的铁皮工具箱，给 `item_daniel_badge`。`requires_char`（可选）菲利克斯 |
+| 夜间锁门（2026-12-15 落地） | 前门 (19,17)、后门 (8,13) | B 线打完电话（`flag_ch2_dads_called`，只在 B 线设）以后，普通门 `door_gray_front` / `door_gray_back`（`skip_if_flag`）换成同格的 `door_gray_front_night` / `door_gray_back_night`（`door_locked` + `event_open`，`requires_flag: flag_ch2_dads_called`）。没钥匙按 E：前门"前门锁着。正门对着街，开锁太显眼。"、后门"后门锁着。"。拿着 `item_gray_spare_key` 时导演开门（开了不再关）。第一章、A 线、B 线打电话前都是原来的普通门 |
+| 备用钥匙 `item_gray_spare_key` | — | 切到菲利克斯独自潜入那一刻：琼交钥匙对白 `dlg_ch2_gray_key_handoff`（剧情写，对白里 give）→ 菲利克斯字幕。对白不存在 / 没给时导演直接给 + toast"琼把一把备用钥匙塞给菲利克斯。"。R-2 转到周一上午时收回（不留背包）。前门、后门都能开，后院那条更隐蔽 |
 | 车库灯 | `lamp_gray_garage` (34,12) | 第一章的开关；夜里开灯更清楚（不开也能拿） |
 | 时长 | | 约 2 分钟（含对话） |
 

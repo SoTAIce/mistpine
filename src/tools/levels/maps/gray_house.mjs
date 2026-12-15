@@ -87,8 +87,9 @@ const objects = [
   { type: 'spawn', spawn_id: 'spawn_gray_fenn', layer: 'real', x: 15, y: 12, note: '过场里费恩的位置，过场后从前门离开' },
   { type: 'spawn', spawn_id: 'spawn_gray_porch', layer: 'real', x: 19, y: 18 },
   { type: 'npc', id: 'npc_ruth_gray', npc: 'npc_ruth_gray', dialogue: 'dlg_ch1_ruth', body: 'adult', x: 17, y: 11 },
-  { type: 'door', id: 'door_gray_front', open: false, x: 19, y: 17 },
-  { type: 'door', id: 'door_gray_back', open: false, x: 8, y: 13 },
+  // 第二章 B 线打完电话（flag_ch2_dads_called，只在 B 线设）以后：普通门换成同格的夜间锁门（见下方 B 线段 door_gray_*_night）
+  { type: 'door', id: 'door_gray_front', open: false, skip_if_flag: 'flag_ch2_dads_called', x: 19, y: 17 },
+  { type: 'door', id: 'door_gray_back', open: false, skip_if_flag: 'flag_ch2_dads_called', x: 8, y: 13 },
   { type: 'door_locked', id: 'door_gray_ruth_room', layer: 'real', sync: 'layer_only', open: false, text: '露丝的房间。门关着，还是别进去了。门把手上挂着她的护士外套，口袋里插着三支笔。', x: 19, y: 9 },
   // 以斯拉卧室
   { type: 'inspect', id: 'inspect_ezra_desk', tier: 'key', text: '书桌上摊着《灰塔编年史》主持人笔记。', on_interact: [{ type: 'give_item', item: 'item_gm_notebook' }], x: 10, y: 4 },
@@ -128,6 +129,12 @@ objects.push(
   { type: 'npc', id: 'npc_neighbor_watcher', npc: 'npc_neighbor', body: 'adult', watcher: true, fov_deg: 60, facing_seq: 'left,down,right,down', requires_flag: 'flag_ch1_keep_secret', x: 24, y: 20,
     note: '巡夜邻居，人行道上，手里一支手电；朝向 西→南→东→南 每 3 s 转头；朝西时覆盖院门 (18–21,19)。被发现 = 放回 spawn_from_main_street' },
   { type: 'pickup', id: 'pickup_daniel_badge_garage', tier: 'key', item: 'item_daniel_badge', count: 1, requires_flag: 'flag_ch1_keep_secret', requires_char: 'char_felix', requires_char_optional: true, text: '杂物箱旁的铁皮工具箱，里面是一枚工作证。', x: 33, y: 14, note: '站 (33,13)；建议菲利克斯拾取，不强制' },
+  // 夜间锁门（关卡授权 2026-12-15）：打完电话后取代 door_gray_front / door_gray_back。琼给的备用钥匙 item_gray_spare_key 在手时导演开门（event_open）；
+  // 没钥匙按 E 只说 text。第一章、A 线、B 线打电话前都不出现（flag_ch2_dads_called 只在 B 线电话里设）
+  { type: 'door_locked', id: 'door_gray_front_night', open: false, event_open: true, requires_flag: 'flag_ch2_dads_called', text: '前门锁着。正门对着街，开锁太显眼。', x: 19, y: 17,
+    note: '前门：拿着 item_gray_spare_key 能开，但正对院门、在巡夜邻居视野里' },
+  { type: 'door_locked', id: 'door_gray_back_night', open: false, event_open: true, requires_flag: 'flag_ch2_dads_called', text: '后门锁着。', x: 8, y: 13,
+    note: '后门：拿着 item_gray_spare_key 能开；绕后院灌木过来，更隐蔽' },
 );
 const triggers = [
   { type: 'exit', id: 'exit_gray_house_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_gray_house', x: 39, y: 21, w: 1, h: 3 },
