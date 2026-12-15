@@ -18,14 +18,14 @@ export interface NpcRule {
 
 /** 第二章没有合适对白时的占位旁白（程序先写，剧情以后可换成正式对白；落到这里也会走 NPC 闲聊变体） */
 export const CH2_IDLE_SAY: Record<string, string> = {
-  npc_harvey_pike: '哈维低头擦着镜头，没再抬眼。',
-  npc_gus_albright: '古斯擦着杯子，朝你们点了点头。',
-  npc_lydia_chen: '莉迪亚望着林子那边，没再说什么。',
-  npc_sheriff_caldwell: '考德威尔警长埋头翻着文件，摆了摆手。',
-  npc_ruth_gray: '露丝捧着纸杯，朝你们轻轻点了点头。',
-  npc_june_mother: '琼的妈妈抬头看了一眼，又低头去整理书车。',
-  npc_dr_fenn: '费恩博士瞥了你们一眼，没开口。',
-  npc_otis_miller: '奥蒂斯靠在门边，打了个哈欠。',
+  npc_harvey_pike: '哈维用绒布慢慢擦着放大镜片，像没听见你们进来。',
+  npc_gus_albright: '古斯推过来一碟薯条，什么也没问。',
+  npc_lydia_chen: '莉迪亚把没点的烟在指间转来转去，没看你们。',
+  npc_sheriff_caldwell: '警长的笔在文件上顿了一下，没抬头，只抬手示意别吵。',
+  npc_ruth_gray: '露丝盯着墙上的寻人启事，纸杯里的咖啡早凉了。',
+  npc_june_mother: '琼的妈妈把书按编号摆回书车，抬手朝你们比了个“嘘”。',
+  npc_dr_fenn: '费恩博士把文件夹抱在胸前，轻声说了句“抱歉”。',
+  npc_otis_miller: '奥蒂斯攥着口袋里的硬币，嘴里念念叨叨，不知在对谁说话。',
 };
 
 /** 莉迪亚播软版的条件（任一）：第一章出示过工作证照片 / 第二章拿到了工作证 */

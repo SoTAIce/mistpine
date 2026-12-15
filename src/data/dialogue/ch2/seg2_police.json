@@ -676,6 +676,34 @@
         }
       }
     },
+    "dlg_ch2_gray_key_handoff": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "拿着。露丝阿姨去年放在我爸柜台抽屉里的，说以斯拉再忘带钥匙，就让他来取。前门后门都能开。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "我没偷，我记了账：借用，周一归还。……我跟你进去，我帮你数巡逻的脚步声。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "琼把钥匙拍进菲利克斯手心。钥匙上缠着一圈旧胶带，是露丝的笔迹：“格雷家”。",
+          "give": [
+            "item_gray_spare_key"
+          ],
+          "next": null
+        }
+      }
+    },
     "dlg_ch2_gray_watcher_caught": {
       "start": "n1",
       "require_flags": [
