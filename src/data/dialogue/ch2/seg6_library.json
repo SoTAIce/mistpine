@@ -221,6 +221,40 @@
           "next": null
         }
       }
+    },
+    "dlg_ch2_library_wednesday_prompt": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "每周三……等一下。先别走。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "我觉得这不是巧合。找找看，这屋里还有没有跟周三有关的东西。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_library_wednesday_prompt_cal": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "每周三……等一下。先别走。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "把我们手上的东西摆一块儿。我觉得它们说的是同一件事。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
     }
   }
 }

@@ -58,12 +58,12 @@ export const FENN_POINTS: (ScanPoint & { aide: string })[] = [
 
 /** check_fenn 选中出面的人（存档变量，剧情对白可按它分支） */
 export const FENN_FACE_VAR = 'ch2_fenn_face';
-/** Q-8：躲藏窗口结束时两个以上没躲（程序占位，待剧情润色） */
-export const fennStandingToast = (names: string[]) => `${names.join('、')}都还站在外面——搜完只能留一个人出面，其他站着的会被看见。`;
-/** Q-8：选中的人走出来（程序占位，待剧情润色） */
-export const fennFaceToast = (name: string) => `${name}走出来，迎上了费恩。`;
+/** Q-8：躲藏窗口结束时两个以上没躲（剧情定稿 ch2_q_rulings_text.md B.1） */
+export const fennStandingToast = (names: string[]) => `${names.join('、')}还站在外面呢。只能留一个应付他，多出来的会被看见。`;
+/** Q-8：选中的人走出来（剧情定稿 B.1；掷骰时弹，之后接该角色的应付台词） */
+export const fennFaceToast = (name: string) => `${name}朝费恩走了过去。`;
 /** Q-8：检定面板选人那一行的说明 */
-export const FENN_FACE_PROMPT = '选谁出面？选中的人会从躲藏的地方走出来，其他站着没躲的会被看见';
+export const FENN_FACE_PROMPT = '谁出去应付他？其他没躲的会被看见。';
 
 /** 费恩搜查一开始的握手预告（L4）；暗语时那句"握住她的手！"照旧 */
 export const FENN_HOLD_HINT = '提示：让菲利克斯待在雷恩附近——费恩一说暗语，就要握住她的手。';

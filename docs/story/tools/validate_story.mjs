@@ -141,7 +141,7 @@ for (const [did, d] of Object.entries(dialogues)) {
     if (!id || reachable.has(id) || !d.nodes[id]) continue;
     reachable.add(id);
     const n = d.nodes[id];
-    stack.push(n.next, ...(n.choices ?? []).map((c) => c.next), n.check?.success, n.check?.fail, n.check?.crit);
+    stack.push(n.next, ...(n.choices ?? []).map((c) => c.next), n.check?.success, n.check?.fail, n.check?.crit, ...Object.values(n.check?.fail_by_var?.cases ?? {}));
   }
   for (const [nid, n] of Object.entries(d.nodes ?? {})) {
     const w = `${W}.${nid}`;
@@ -170,6 +170,7 @@ for (const [did, d] of Object.entries(dialogues)) {
       const c = n.check;
       if (!['stat_nerve', 'stat_speech', 'stat_wits', 'stat_agility'].includes(c.stat)) err(`${w}：未知属性 ${c.stat}`);
       for (const k of ['success', 'fail', 'crit']) if (c[k] && !d.nodes[c[k]]) err(`${w}：check.${k} 不存在：${c[k]}`);
+      for (const [v, t] of Object.entries(c.fail_by_var?.cases ?? {})) if (!d.nodes[t]) err(`${w}：check.fail_by_var ${v} → 节点不存在：${t}`);
       Object.keys(c.bonus_flags ?? {}).forEach((f) => read(f, `${w}[检定加值]`));
       if (c.mark_target && !allObjIds.has(c.mark_target)) err(`${w}：mark_target ${c.mark_target} 不在任何地图里`);
       for (const k of Object.keys(c)) if (/[A-Z]/.test(k)) err(`${w}：check 字段名不是 snake_case：${k}`);

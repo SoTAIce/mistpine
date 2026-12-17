@@ -594,10 +594,15 @@ export class Director {
     if (id === 'clue_gray_spot_photos') this.st.setFlag('flag_has_gray_spot_photos');
   }
 
-  /** 正在剧情强制追逐（4.4 / 6.3）：这期间不换检查点 */
+  /**
+   * 正在剧情强制追逐（第一章 4.4 / 6.3、第二章第 5 段桥头）：这期间不换检查点。
+   * 第二章：合唱后到点灯穿越前（关卡 Q-2 发现：交给雷恩点灯时三只叠影定身、不在 SCRIPTED_CHASE，
+   * 这几秒走进南延后的 cp_bridge_gap 会把 cp_bridge_chase 换掉，被抓就回到断口）
+   */
   inForcedChase(): boolean {
     return (this.flag('flag_school_chase_started') && !this.flag('flag_school_dark_done'))
-      || (this.flag('flag_outskirts_chase_started') && !this.flag('flag_ch1_escape_done'));
+      || (this.flag('flag_outskirts_chase_started') && !this.flag('flag_ch1_escape_done'))
+      || (this.flag('flag_ch2_bridge_chase') && !this.flag('flag_ch2_bridge_revealed'));
   }
 
   /** 待命队员能不能叫回来跟随（对讲机"回来"和 G 键共用）；返回不能的原因 */

@@ -234,6 +234,8 @@ export interface DialogueCheck {
   retry?: 'none' | 'new_bonus' | 'free';
   success: string;
   fail: string;
+  /** 没过时按存档变量换节点（值 → 节点 ID，没对上就用 fail）。check_fenn 按出面的人（ch2_fenn_face）分费恩的回话，Q-8 */
+  fail_by_var?: { var: string; cases: Record<string, string> };
   crit?: string | null;
 }
 export interface DialogueChoice {

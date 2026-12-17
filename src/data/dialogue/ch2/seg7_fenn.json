@@ -36,6 +36,10 @@
     "npc_sheriff_caldwell": {
       "name": "考德威尔警长",
       "portrait": "portrait_sheriff_caldwell"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
     }
   },
   "dialogues": {
@@ -318,7 +322,7 @@
         },
         "n3": {
           "speaker": "narrator",
-          "text": "谁来替躲着的人打掩护？",
+          "text": "他在等一个人开口。谁去？",
           "check": {
             "id": "check_fenn",
             "stat": "stat_wits",
@@ -345,7 +349,17 @@
               }
             ],
             "success": "fb_pass",
-            "fail": "fb_fail"
+            "fail": "fb_fail",
+            "fail_by_var": {
+              "var": "ch2_fenn_face",
+              "cases": {
+                "char_theo": "fb_fail_theo",
+                "char_june": "fb_fail_june",
+                "char_felix": "fb_fail_felix",
+                "char_wren": "fb_fail_wren",
+                "char_marlene": "fb_fail_marlene"
+              }
+            }
           }
         },
         "fb_pass": {
@@ -378,6 +392,56 @@
             "clue_fenn_card"
           ],
           "next": null
+        },
+        "fb_fail_theo": {
+          "speaker": "npc_dr_fenn",
+          "text": "……小组作业。当然。西奥，写作业也要一直把手揣着吗？冷吗？",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_check_fenn_fail",
+            "flag_fenn_saw_fingers"
+          ],
+          "next": "fb_end"
+        },
+        "fb_fail_june": {
+          "speaker": "npc_dr_fenn",
+          "text": "……四十分钟，恐怕我没有这个福气。不过你的朋友在发抖。西奥。你的手。冷吗？",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_check_fenn_fail",
+            "flag_fenn_saw_fingers"
+          ],
+          "next": "fb_end"
+        },
+        "fb_fail_felix": {
+          "speaker": "npc_dr_fenn",
+          "text": "……我很遗憾。西奥，你一句悼词也没有说。你一直捂着那只手。冷吗？",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_check_fenn_fail",
+            "flag_fenn_saw_fingers"
+          ],
+          "next": "fb_end"
+        },
+        "fb_fail_wren": {
+          "speaker": "npc_dr_fenn",
+          "text": "……当然，小姐。我们没有见过。（他让开球桌，转向旁边的男孩）西奥。你的手。冷吗？",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_check_fenn_fail",
+            "flag_fenn_saw_fingers"
+          ],
+          "next": "fb_end"
+        },
+        "fb_fail_marlene": {
+          "speaker": "npc_dr_fenn",
+          "text": "……保险丝。我记下了，女士。奇怪，这屋里并不冷。西奥，你为什么捂着手？",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_check_fenn_fail",
+            "flag_fenn_saw_fingers"
+          ],
+          "next": "fb_end"
         }
       }
     },
@@ -518,6 +582,106 @@
           "set_flags": [
             "flag_theo_shows_fingers"
           ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_face_theo": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "（两只手都插在口袋里）我们在写作业，先生。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "一，是小组作业。二，很无聊。三……没有三。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_face_june": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "物理作业，摩擦起电。气球、毛衣、头发。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "您要留下来看吗？大概四十分钟。第一部分是历史背景。",
+          "emotion": "neutral",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_face_felix": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "先生，您来得不是时候，我们正在办追悼会。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "我的弹珠台最高分，昨天被一个七岁的人破了。您愿意说两句吗？",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_face_wren": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "……抱歉，先生。",
+          "emotion": "scared",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "我不认识你。你挡着球桌了。",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_fenn_b_face_marlene": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "我来换保险丝的。这几个小鬼欠我三块五。",
+          "emotion": "neutral",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "你要找孩子谈心，先找他们的妈。你要买保险丝，找我。",
+          "emotion": "neutral",
           "next": null
         }
       }

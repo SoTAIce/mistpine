@@ -32,7 +32,7 @@ describe('R-10 放大机：一次大型干扰就够；过曝中不能走出暗�
     expect(enlargerBurning([e])).toBe(true);
     enlargerStep(e, 10, tune().dose_needed_s);
     expect(enlargerBurning([e])).toBe(false);
-    expect(ENLARGER_WAIT_TOAST).toContain('等底片烧完');
+    expect(ENLARGER_WAIT_TOAST).toContain('还没烧完');
   });
 
   it('过曝中被换图（剧本传送等）：底片照样算烧掉，不会白扣头痛', () => {

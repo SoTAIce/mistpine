@@ -173,8 +173,8 @@ export function enlargerStep(e: EnlargerState, dt: number, need: number): 'burni
   if (e.dose >= need) { e.overbright = 0; e.state = 'lamp_burnt'; return 'burned'; }
   return 'burning';
 }
-/** 过曝中走到暗房出口的提示（程序先写，待剧情润色） */
-export const ENLARGER_WAIT_TOAST = '放大机的灯还亮着——等底片烧完再走。';
+/** 过曝中走到暗房出口的提示（剧情定稿 docs/story/ch2_q_rulings_text.md §1） */
+export const ENLARGER_WAIT_TOAST = '底片还没烧完呢。再等几秒。';
 /** 有没有放大机正在过曝（出口拦一下） */
 export function enlargerBurning(runs: Iterable<EnlargerState>): boolean {
   for (const e of runs) if (e.overbright > 0 && e.state !== 'lamp_burnt') return true;

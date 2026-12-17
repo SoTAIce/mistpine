@@ -959,3 +959,23 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - `docs/mechanics/controls.md` §2 手柄表还写着 `bike` = 十字键上、`clue_board` = BACK；要补上短按 / 长按、L3 = 汽水、BACK 长按 = 地图、十字键上长按 = 对话记录。
 - `docs/mechanics/ch2_mechanics.md` §4.3.2：站着没躲的人等选完出面的人才结算暴露（以前是躲藏窗口结束时就算）。
 - Q-11 没改：提示里还写着键盘键名（“按 V”“对信号灯按 R”“线索板（C）”）。
+
+### 合并收尾（2026-12-17 PST，同一分支）
+合入剧情 `origin/claude/story-q-rulings-1217-626f9b`（39fb842）、关卡 `origin/claude/level-q-rulings-1217-e23e7d`（e7faead），两次合并都没有冲突。测试 **492 项**全过，`tsc`、构建通过，剧情校验 0 ERROR / 50 WARN。**没合 main。**
+
+- **文字接线**（`docs/story/ch2_q_rulings_text.md`，冲突处以第二批为准）：
+  - Q-4：`ENLARGER_WAIT_TOAST`、`darkExitBlock` 的两句换成定稿。
+  - Q-5：目标三步、三条提示、`DEDUCE_HINT` 换成定稿。琼的引导新增两段对白 `dlg_ch2_library_wednesday_prompt`（没看过挂历）和 `_cal`（看过挂历），放在 `seg6_library.json`；读完两帧胶片时由导演排队播一次，排在帧对白之后，推论已经连过就不播。
+  - Q-8：`FENN_FACE_PROMPT`、`fennStandingToast`、`fennFaceToast`（掷骰时弹）、`n3` 标题换成定稿。五人应付台词是 `dlg_ch2_fenn_b_face_{theo,june,felix,wren,marlene}`，在检定面板关掉之后、费恩回话之前播（`GameScene.openCheck` → `fennFaceDialogue(ch2_fenn_face)`）；变量为空（旧存档）时跳过。`fb_fail` 按出面的人分五版 `fb_fail_*`，原句保留当默认。
+- **和剧情文件不完全一致的地方**：
+  1. 对白格式不支持“按变量分支”，所以 `check` 新增一个字段 `fail_by_var: { var, cases }`：没过时按变量换节点，没对上就用 `fail`。改了 `src/core/dialogue.ts`、`src/types/data.ts`，还有剧情的校验脚本 `docs/story/tools/validate_story.mjs`（只改两处：把 `fail_by_var` 的目标算进可达，并检查节点存在）。**这是剧情目录里的文件，请剧情会话知悉。**
+  2. 应付台词没有写成 `dlg_ch2_fenn_b_check` 里的节点，而是五段独立对白，由程序在检定后插播。效果和 B.2 的流程图一样，只是不用把十句在“过 / 没过”两支里各复制一遍。
+  3. `seg7_fenn.json` 的 speakers 表补了 `char_marlene`（玛琳，`portrait_marlene`）。五段应付台词带 `require_flags: [flag_ch1_keep_secret]`，和检定对白一致。
+  4. 没做：可选的“雷恩的耳鸣还没停……”底部小字（剧情说放不下可以不做）、“没连推论不让走”的拦截提示（没做拦截）。
+- **关卡发现的漏洞**：`Director.inForcedChase()` 加上 `flag_ch2_bridge_chase && !flag_ch2_bridge_revealed`。合唱后到点灯穿越前这段时间都算强制追逐，点灯时叠影定身那几秒走进 `cp_bridge_gap` 也不会再把检查点换掉。已加单测。
+- **同步**：`playtest_1216.test.ts` 的暗房提示断言改成含“还没烧完”。
+- **机制文档由程序会话代改**：`docs/mechanics/controls.md`（§2 手柄表加了短按 / 长按、L3；§8 的 JSON 示例；§9 `quick_item` 的手柄键从“长按 LB”改成 L3）；`docs/mechanics/ch2_mechanics.md` §4.3.2 加一条：站着没躲的人等选完出面的人才结算暴露。
+- **预览走查**（`?debug&testkit`），控制台没有报错：
+  - 第 6 段 B：转旋钮真读两帧 → 两段帧对白之后播琼的引导（没看挂历版）→ 目标“好像还缺一条：看看墙上的挂历”→ 看挂历 → “线索板：周三会出什么事？”→ 进图书馆触发区时弹 `DEDUCE_HINT`。
+  - 第 7 段 B：面板说明、站着的人那句提示都对。选玛琳、强制没过：“玛琳朝费恩走了过去。”→ 玛琳两句 → 费恩“……保险丝。我记下了……”→ 名片、后续剧情正常。选雷恩、强制通过：雷恩台词 → 费恩“是我多虑了”。
+  - 暗面出口：撬过木板、没接电话 → “……那部电话还没人接。接了再走。”。木板没撬那句是直接调用出口判定看到的：两格碰撞挡着，人走不到出口格。暗房过曝中走到出口 → “底片还没烧完呢。再等几秒。”

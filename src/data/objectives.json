@@ -481,23 +481,23 @@
   },
   "obj_ch2_read_microfilm": {
     "text": "在图书馆里查 1982 年的日报",
-    "_note": "用户裁决 2026-12-17 Q-5：推论必做。读完胶片 → 看挂历 → 线索板连出 deduce_wednesday_full_develop（flag_deduced_wednesday）才进第 7 段。后两步文字是程序占位，剧情定稿后替换",
+    "_note": "用户裁决 2026-12-17 Q-5：推论必做。读完胶片 → 看挂历 → 线索板连出 deduce_wednesday_full_develop（flag_deduced_wednesday）才进第 7 段。文字：docs/story/ch2_q_rulings_text.md 第二批 A.1",
     "target": {
       "map": "map_library",
       "object": "inspect_library_microfilm"
     },
     "steps": [
       { "until": "flag_library_microfilm_read", "text": "在图书馆里查 1982 年的日报", "map": "map_library", "object": "inspect_library_microfilm" },
-      { "until": "flag_library_calendar_seen", "text": "看看北墙那本被红笔圈过的挂历", "map": "map_library", "object": "inspect_library_calendar" },
-      { "until": "flag_deduced_wednesday", "text": "打开线索板，连出北岭哪天要满开池子" }
+      { "until": "flag_library_calendar_seen", "text": "好像还缺一条：看看墙上的挂历", "map": "map_library", "object": "inspect_library_calendar" },
+      { "until": "flag_deduced_wednesday", "text": "线索板：周三会出什么事？" }
     ],
     "complete_when": {
       "flag": "flag_deduced_wednesday"
     },
     "hints": [
       "阅读器在东墙。旋钮往右转，慢一点——十月，找有内容的那两帧。",
-      "北墙的挂历，有一天被人用红笔圈了起来。",
-      "红灯泡 + 周三的试验 + 莉迪亚的警告 + 被圈起来的日子。"
+      "北墙的挂历上，有一天被人用红笔圈了。去看看是哪天。",
+      "线索板上连这四张：红灯泡、周三的试验、莉迪亚的警告、被圈起来的日子。"
     ]
   },
   "obj_ch2_see_follower": {

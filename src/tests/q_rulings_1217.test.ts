@@ -12,6 +12,10 @@ import { CALENDAR_CLUE, DEDUCE_HINT, E2_HINT, E2_HINT_ONCE, Ch2Director, seg6Don
 import { CH2_PRESETS, SEG6_DEDUCTION, presetEnsureClues } from '../story/ch2_segments';
 import type { GameScene } from '../scenes/GameScene';
 import type { Member } from '../game/member';
+import { Director } from '../story/director';
+import { DialogueRunner } from '../core/dialogue';
+import { ENLARGER_WAIT_TOAST } from '../game/ch2/scenes';
+import { FENN_FACE_DIALOGUE, darkExitBlock, fennFaceDialogue, wednesdayPrompt } from '../story/ch2_director';
 
 const newState = () => new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
 /** 导演的 once：和 Director 一样存进 vars 的 ev_<key> */
@@ -204,7 +208,7 @@ describe('Q-8 check_fenn 选谁出面：选中的人走出躲藏点，站着没�
     expect(st.getVar('var_ch2_fenn_exposed')).toBe(3);
     expect(st.getVar(FENN_FACE_VAR)).toBe('char_june');
     expect(toasts.some((x) => x.includes('西奥被看见了'))).toBe(true);
-    expect(toasts.some((x) => x.includes('琼走出来'))).toBe(true);
+    expect(toasts.some((x) => x.includes('琼朝费恩走了过去'))).toBe(true);
     expect(live.fennPick).toBeNull();
     expect(live.fennExposedIf('char_theo')).toBeNull();
     live.fennFace('char_theo');
@@ -254,5 +258,76 @@ describe('Q-10 手柄补键：L3 喝汽水；BACK 短按线索板 / 长按地图
   it('操作说明有手柄一栏，写了新键位', () => {
     const pad = CONTROLS().map((r) => r[3]).join(' | ');
     for (const s of ['长按 BACK', '短按 BACK', '长按十字键上', '短按十字键上', 'L3']) expect(pad).toContain(s);
+  });
+});
+
+// ─────────────── 合并收尾：剧情定稿文字、关卡 Q-2 漏洞 ───────────────
+describe('剧情定稿接线（docs/story/ch2_q_rulings_text.md）', () => {
+  it('Q-4 三句提示', () => {
+    expect(ENLARGER_WAIT_TOAST).toBe('底片还没烧完呢。再等几秒。');
+    expect(darkExitBlock(() => false)).toBe('木板钉得死死的。这活儿得玛琳的撬棍来。');
+    expect(darkExitBlock((f) => f === 'flag_ch2_dark_boards_pried')).toBe('……那部电话还没人接。接了再走。');
+  });
+  it('Q-5 目标第 3 步不写答案', () => {
+    const steps = DATA.objectives.obj_ch2_read_microfilm.steps!;
+    expect(steps.map((x) => x.text)).toEqual(['在图书馆里查 1982 年的日报', '好像还缺一条：看看墙上的挂历', '线索板：周三会出什么事？']);
+    expect(steps[2].text).not.toContain('满开');
+    expect(DEDUCE_HINT.startsWith('东西齐了')).toBe(true);
+  });
+  it('Q-5 琼的引导：按有没有看过挂历二选一，两段都存在；读完胶片时排队播一次', async () => {
+    expect(wednesdayPrompt(false)).toBe('dlg_ch2_library_wednesday_prompt');
+    expect(wednesdayPrompt(true)).toBe('dlg_ch2_library_wednesday_prompt_cal');
+    for (const id of [wednesdayPrompt(false), wednesdayPrompt(true)]) expect(DATA.dialogues[id], id).toBeTruthy();
+    expect(DATA.dialogues.dlg_ch2_library_wednesday_prompt_cal.nodes.n2.text).toContain('摆一块儿');
+    const st = newState();
+    for (const f of ['flag_ch2_start', 'flag_library_calendar_seen', 'flag_library_microfilm_read']) st.setFlag(f);
+    const played: string[][] = [];
+    const laters: (() => Promise<void>)[] = [];
+    const s = { state: st, world: { id: 'map_library' }, hud: { toast() {} }, canStartDialogue: () => true };
+    const d = new Ch2Director({ s: s as unknown as GameScene, once: onceOf(st), cut: () => {}, dlg: async (...ids) => { played.push(ids); return true; }, later: (fn) => { laters.push(fn); } });
+    d.onFlag('flag_library_microfilm_read');
+    d.onFlag('flag_library_microfilm_read');
+    expect(laters).toHaveLength(1);
+    await laters[0]();
+    expect(played.flat()).toContain('dlg_ch2_library_wednesday_prompt_cal');
+  });
+  it('Q-8 五人应付台词都在，旧存档（变量为空）跳过', () => {
+    for (const [c, id] of Object.entries(FENN_FACE_DIALOGUE)) {
+      expect(fennFaceDialogue(c)).toBe(id);
+      expect(DATA.dialogues[id].nodes.n1.speaker).toBe(c);
+    }
+    expect(fennFaceDialogue(undefined)).toBeNull();
+    expect(fennFaceDialogue('')).toBeNull();
+  });
+  it('Q-8 没过时费恩按出面的人分版（fail_by_var）；变量为空播原句；flag 照设', () => {
+    const def = DATA.dialogues.dlg_ch2_fenn_b_check;
+    const run = (face?: string) => {
+      const st = newState();
+      st.setFlag('flag_ch1_keep_secret');
+      if (face) st.setVar('ch2_fenn_face', face);
+      const r = new DialogueRunner('dlg_ch2_fenn_b_check', def, st);
+      while (r.view().kind === 'line') r.advance();
+      const v = r.resolveCheck('fail');
+      return { text: v.kind === 'line' ? v.node.text : '', st };
+    };
+    expect(run('char_marlene').text).toContain('保险丝');
+    expect(run('char_wren').text).toContain('我们没有见过');
+    expect(run().text).toBe('……西奥。你的手。冷吗？');
+    const t = run('char_june');
+    expect(t.st.hasFlag('flag_check_fenn_fail') && t.st.hasFlag('flag_fenn_saw_fingers')).toBe(true);
+    expect(def.nodes.n3.text).toBe('他在等一个人开口。谁去？');
+  });
+});
+
+describe('关卡 Q-2 漏洞：第二章桥头追逐算"剧情强制追逐"，不换检查点', () => {
+  const d = (flags: string[]) => {
+    const st = newState();
+    for (const f of flags) st.setFlag(f);
+    return new Director({ state: st, hud: { toast() {} } } as unknown as GameScene);
+  };
+  it('合唱后到点灯穿越前：是；合唱前、穿越后：不是', () => {
+    expect(d(['flag_ch2_start', 'flag_ch2_bridge_chase']).inForcedChase()).toBe(true);
+    expect(d(['flag_ch2_start']).inForcedChase()).toBe(false);
+    expect(d(['flag_ch2_start', 'flag_ch2_bridge_chase', 'flag_ch2_bridge_revealed']).inForcedChase()).toBe(false);
   });
 });

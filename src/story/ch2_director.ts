@@ -26,13 +26,30 @@ export const FENN_B_STRAIN = 82;
 export const CALENDAR_CLUE = 'clue_halloween_calendar';
 /** 用户裁决 2026-12-17 Q-5：第 6 段的推论必做——读完缩微胶片**并且**线索板连出"周三满开"才进第 7 段 */
 export const SEG6_DONE_FLAG = 'flag_deduced_wednesday';
+/** Q-8（剧情定稿 ch2_q_rulings_text.md §3.2 / B.2）：check_fenn 掷完后、费恩回话前，出面那个人的应付台词 */
+export const FENN_FACE_DIALOGUE: Record<string, string> = {
+  char_theo: 'dlg_ch2_fenn_b_face_theo',
+  char_june: 'dlg_ch2_fenn_b_face_june',
+  char_felix: 'dlg_ch2_fenn_b_face_felix',
+  char_wren: 'dlg_ch2_fenn_b_face_wren',
+  char_marlene: 'dlg_ch2_fenn_b_face_marlene',
+};
+/** 出面的人对应的应付台词；变量为空（旧存档）或对白不存在返回 null（跳过台词，费恩播原句） */
+export function fennFaceDialogue(face: unknown): string | null {
+  const id = typeof face === 'string' ? FENN_FACE_DIALOGUE[face] : undefined;
+  return id && DATA.dialogues[id] ? id : null;
+}
+/** Q-5（剧情定稿 A.3）：两帧胶片读完时琼的引导，按有没有看过挂历二选一 */
+export function wednesdayPrompt(calendarSeen: boolean): string {
+  return calendarSeen ? 'dlg_ch2_library_wednesday_prompt_cal' : 'dlg_ch2_library_wednesday_prompt';
+}
 export function seg6Done(flag: (f: string) => boolean): boolean { return flag('flag_library_microfilm_read') && flag(SEG6_DONE_FLAG); }
-/** 第 6 段：线索齐了（读完胶片、看过挂历）还没连推论时提示一次（程序占位，待剧情润色） */
-export const DEDUCE_HINT = '线索够了：打开线索板（C），把红灯泡、周三的试验、莉迪亚的警告和挂历连起来。';
-/** 第 4 段暗面主街出口：木板没撬 / 电话没接不让走（P-15）。返回提示文字（程序先写，待剧情润色），null = 放行 */
+/** 第 6 段：线索齐了（读完胶片、看过挂历）还没连推论时提示一次（剧情定稿 ch2_q_rulings_text.md A.2） */
+export const DEDUCE_HINT = '东西齐了。打开线索板（C），把红灯泡、周三的试验、莉迪亚的警告和挂历连起来。';
+/** 第 4 段暗面主街出口：木板没撬 / 电话没接不让走（P-15）。返回提示文字（剧情定稿 docs/story/ch2_q_rulings_text.md §1），null = 放行 */
 export function darkExitBlock(flag: (f: string) => boolean): string | null {
-  if (!flag('flag_ch2_dark_boards_pried')) return '出口缝隙被钉死的木板堵着。玛琳的撬棍能撬开。';
-  if (!flag('flag_ch2_booth_call')) return '暗面里有一部电话在响……先去接。';
+  if (!flag('flag_ch2_dark_boards_pried')) return '木板钉得死死的。这活儿得玛琳的撬棍来。';
+  if (!flag('flag_ch2_booth_call')) return '……那部电话还没人接。接了再走。';
   return null;
 }
 /** 第 5 段追逐：玛琳离信号灯这么近就交回雷恩（雷恩跟在后面一两步） */
@@ -484,7 +501,12 @@ export class Ch2Director {
       case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); this.objective('obj_ch2_read_microfilm'); break;
       // 第 6 段读完缩微胶片 → 第 7 段目标（以前只靠线索板推论加，没人提示推论，目标栏空着）
       // Q-5（用户裁决 2026-12-17）：读完胶片不再直接给第 7 段目标；要等线索板连出"周三满开"（推论自己也 add_objective）
-      case 'flag_library_microfilm_read': case SEG6_DONE_FLAG:
+      case 'flag_library_microfilm_read':
+        // 剧情定稿 A.3：读完两帧（帧对白之后）琼提一句"每周三……"，按有没有看过挂历二选一；推论已经连过就不播
+        if (!this.flag(SEG6_DONE_FLAG)) this.playAfter('ch2_wednesday_prompt', wednesdayPrompt(this.flag('flag_library_calendar_seen')));
+        if (seg6Done((f) => this.flag(f))) this.objective('obj_ch2_fenn');
+        break;
+      case SEG6_DONE_FLAG:
         // 推论提示：拿到新卡时线索板自己会弹"📌 线索好像能连起来了"，这里不重复；进图书馆时（trg_library_deduce）才补一句
         if (seg6Done((f) => this.flag(f))) this.objective('obj_ch2_fenn');
         break;

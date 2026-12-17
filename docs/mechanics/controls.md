@@ -51,11 +51,17 @@
 | `peek` | 按住 RT |
 | `switch_prev` / `switch_next` | LB / RB |
 | `party_wait` | 十字键下（瞄准/菜单外时） |
-| `bike` | 十字键上 |
+| `bike` | **短按**十字键上 |
+| `dialogue_log` | **长按**十字键上（0.5 s） |
 | `radio` | 十字键右 |
 | `inventory` | 十字键左 |
-| `clue_board` | View / Back |
+| `clue_board` | **短按** View / Back |
+| `map` | **长按** View / Back（0.5 s） |
+| `quick_item`（雷恩喝汽水） | 按下左摇杆（L3） |
 | `pause` | Menu / Start |
+
+- 短按 / 长按（用户裁决 2026-12-17 Q-10，程序会话代改本表）：按住满 `hold_threshold_ms.pad_tap_hold`（500 ms）发一次长按动作，之后松开不再发短按；不到 500 ms 松开，在松开那一帧发短按。所以短按在松开时生效。数据：`input_bindings.json` 的 `gamepad_tap_hold`。
+- 小地图开关（N）手柄没有单独的键，从 START 暂停菜单开关。直接切到 1–5 号队员不补（仍是 LB / RB 循环）。
 
 - 手柄接入时 UI 提示图标自动换成手柄键位；最后一次输入来自哪个设备就显示哪种提示。
 - 震动（可在设置关闭）：被抓 400 ms 强；雷恩（第二章起）头痛 ≥80 时每 2 s 一次 80 ms 弱震。
@@ -127,10 +133,14 @@
   "gamepad": {
     "interact": "A", "cancel": "B", "ability": "X", "flashlight": "Y",
     "run": "LT", "camera": "R3", "peek": "RT", "switch_prev": "LB", "switch_next": "RB",
-    "party_wait": "DPAD_DOWN", "bike": "DPAD_UP", "radio": "DPAD_RIGHT",
-    "inventory": "DPAD_LEFT", "clue_board": "BACK", "pause": "START"
+    "party_wait": "DPAD_DOWN", "radio": "DPAD_RIGHT",
+    "inventory": "DPAD_LEFT", "pause": "START", "zoom": "X", "quick_item": "L3"
   },
-  "hold_threshold_ms": { "flashlight": 300 },
+  "gamepad_tap_hold": {
+    "BACK": { "tap": "clue_board", "hold": "map" },
+    "DPAD_UP": { "tap": "bike", "hold": "dialogue_log" }
+  },
+  "hold_threshold_ms": { "flashlight": 300, "pad_tap_hold": 500 },
   "stick_deadzone": 0.25
 }
 ```
@@ -142,7 +152,7 @@
 | 变化 | 说明 |
 |---|---|
 | `switch_4` / `switch_5` | 键盘 4 / 5，直接切到第 4、5 名队员（花名册 ≤ 5，顺序：西奥、琼、菲利克斯、雷恩、玛琳）。手柄仍是 LB / RB 循环 |
-| `quick_item` | 键盘 Z；手柄长按 LB 0.5 s（点按仍是 `switch_prev`）。雷恩是当前角色且头痛 > 0 时快速喝一瓶 `item_soda`；其他情况无效果 |
+| `quick_item` | 键盘 Z；手柄按下左摇杆 L3（2026-12-17 Q-10 改；原设计的"长按 LB"没实现）。雷恩是当前角色且头痛 > 0 时快速喝一瓶 `item_soda`；其他情况无效果 |
 | 雷恩窥视 | 按住 `peek`，**无距离限制**，+6/s，6 s 上限 / 3 s 冷却（§1.4 的"第二章起"） |
 | 雷恩干扰瞄准 | R 进入瞄准；方向键左右切换有效目标；R / `interact` 确认；`cancel` 取消（ch2 §1.1） |
 | 雷恩休息 | 在休息点或暗面安全区、附近没有其他可交互对象时，"按住 E 休息"，按住 0.5 s 开始，任意方向键 / `cancel` 结束（ch2 §1.4） |
@@ -152,5 +162,5 @@
 | 分队面板 | 穿红光点超员时弹出：方向键选人，`interact` 勾选 / 确认，`cancel` 取消（ch2 §3.2） |
 | 缩微胶片 | `←/→` 转旋钮，`interact` 阅读，`cancel` 离开（ch2 §4.5） |
 
-`input_bindings.json` 增加：`"switch_4": ["FOUR"]`、`"switch_5": ["FIVE"]`、`"quick_item": ["Z"]`；手柄 `"quick_item": "LB_hold"`，`hold_threshold_ms` 增加 `"quick_item": 500`。
+`input_bindings.json` 增加：`"switch_4": ["FOUR"]`、`"switch_5": ["FIVE"]`、`"quick_item": ["Z"]`；手柄 `"quick_item": "L3"`（2026-12-17 Q-10，原写 `LB_hold`）。
 手柄震动：雷恩头痛 ≥ 80 每 2 s 一次 80 ms 弱震（已有）；透支时 400 ms 强震一次（新增，同被抓的时长，不同强度由程序定）。

@@ -62,7 +62,8 @@ export class DialogueRunner {
     const v = this.view();
     if (v.kind !== 'check') return v;
     const c = v.check;
-    const target = result === 'crit' ? (c.crit ?? c.success) : result === 'success' ? c.success : c.fail;
+    const byVar = c.fail_by_var ? c.fail_by_var.cases[String(this.state.getVar(c.fail_by_var.var) ?? '')] : undefined;
+    const target = result === 'crit' ? (c.crit ?? c.success) : result === 'success' ? c.success : (byVar ?? c.fail);
     this.goto(target);
     return this.view();
   }

@@ -75,6 +75,7 @@ import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
 import { NPC_HOOKED_DIALOGUES, pickNpcDialogue, shouldSkipNode, type NpcPick } from '../game/npc_variants';
 import { ensureClue, isCh1FinishedSave } from '../game/ch2/init';
 import { Ch2Live, FENN_FACE_PROMPT } from './ch2_live';
+import { fennFaceDialogue } from '../story/ch2_director';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, DialogueNode, Effect, LayerId, PartyMode, StatId } from '../types/data';
 import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
@@ -2187,6 +2188,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         const cid = check.id ?? 'check_unnamed';
         this.state.setVar(`${cid}_result`, r.result);
         if (check.mark_target && r.bonuses.some((b) => b.label.startsWith('mark:'))) { this.markedTargets.delete(check.mark_target); this.state.setVar(`ev_mark_used_${check.mark_target}`, 1); } // 用掉即消失（记进存档，读档时不再补回）
+        // Q-8（剧情定稿 B.2）：check_fenn 掷完、费恩回话之前，播出面那个人的两句应付台词（过 / 没过共用）
+        const face = fenn ? fennFaceDialogue(this.state.getVar('ch2_fenn_face')) : null;
+        if (face && this.startDialogue(face, () => done(r.result))) return;
         done(r.result);
       },
     }));
