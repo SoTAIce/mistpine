@@ -68,6 +68,7 @@ import { gatherSpots, safeRespawnPoint } from '../game/respawn';
 import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { speakerLabel } from '../game/speaker_name';
 import { touchRadioVisible } from '../ui/touch';
+import { sodaKeyPressed } from '../game/soda_key';
 import { ENLARGER_WAIT_TOAST, enlargerBurning, enlargerEmpReady, enlargerFinishOnLeave, enlargerLookText, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
@@ -3481,7 +3482,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.updateEnlargers(dt);
     this.ch2live.update(dt);
     this.shoveAnimT = Math.max(0, this.shoveAnimT - dt);
-    if (ctl && !this.aim && !this.empAim && this.inp.justDown('zoom') && this.active.id === 'char_wren' /* quick_item：键盘 Z 与"特写放大"共用（放大只在特写弹窗里生效） */) this.drinkSoda();
+    // quick_item：键盘 Z 与"特写放大"共用（放大只在特写弹窗里生效）。
+    // 12-16 实机测试 P-22：手柄"特写放大"和"能力"都是 X，雷恩放干扰时同一帧也喝掉一瓶汽水——能力键同时按下就不算喝（手柄从背包喝）
+    if (ctl && !this.aim && !this.empAim && sodaKeyPressed(this.inp.justDown('zoom'), this.inp.justDown('ability')) && this.active.id === 'char_wren') this.drinkSoda();
     if (this.rest?.on) {
       const a = this.active;
       const ax = this.inp.axis();

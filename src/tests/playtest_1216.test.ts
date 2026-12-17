@@ -316,3 +316,15 @@ describe('P-21 手机上有人待命时显示"对讲机"按钮（第 5 段 E2 �
     expect(touchRadioVisible(false, 0, 0)).toBe(false);
   });
 });
+
+// ─────────────── P-22 手柄 X：雷恩放干扰不再顺手喝汽水 ───────────────
+describe('P-22 手柄"能力"和"特写放大"同为 X：同时按下不喝汽水；键盘 Z 单按照喝', async () => {
+  const { sodaKeyPressed } = await import('../game/soda_key');
+  const B = (await import('../data/input_bindings.json')).default as unknown as { gamepad: Record<string, string> };
+  it('手柄 zoom 与 ability 同键（前提）', () => { expect(B.gamepad.zoom).toBe(B.gamepad.ability); });
+  it('判定', () => {
+    expect(sodaKeyPressed(true, true)).toBe(false);
+    expect(sodaKeyPressed(true, false)).toBe(true);
+    expect(sodaKeyPressed(false, false)).toBe(false);
+  });
+});
