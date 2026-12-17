@@ -119,6 +119,21 @@ export class FennSearch {
     return out;
   }
   get exposedCount(): number { return this.exposed.size; }
+  /** 躲藏窗口（hide_window_s）过了没有：过了才结算"站着没躲的人" */
+  standingChecked = false;
+  /**
+   * 机制 §4.3.2"全员站着不躲：暴露 = 花名册其他人数"（12-16 实机测试 P-19）：躲藏窗口结束时没躲的人，
+   * 留一个出面（face，当前操作的人），其余每人算一次暴露。以前只有被扫到的躲藏点里的人才算，站着不躲反而 0 暴露（+2）。
+   */
+  exposeStanding(standing: string[], face: string | null): FennEvent[] {
+    if (this.standingChecked || this.t < this.T.hide_window_s) return [];
+    this.standingChecked = true;
+    // 出面的人：当前操作的人；是雷恩（费恩要找的就是她）或不在场时，换第一个不是雷恩的人
+    const keep = face && face !== 'char_wren' && standing.includes(face) ? face : standing.find((id) => id !== 'char_wren') ?? standing[0];
+    const out: FennEvent[] = [];
+    for (const who of standing) if (who !== keep && !this.exposed.has(who)) { this.exposed.add(who); out.push({ kind: 'exposed', spot: 'standing', who }); }
+    return out;
+  }
 }
 
 // ═══ 底片曝光（§4.4） ═══

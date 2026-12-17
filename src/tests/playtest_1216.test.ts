@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { DATA } from '../data';
 import { GameState } from '../core/state';
 import {
-  ENLARGER_WAIT_TOAST, enlargerBurning, enlargerFinishOnLeave, enlargerOverbright, enlargerStep, newEnlarger,
+  ENLARGER_WAIT_TOAST, FennSearch, enlargerBurning, enlargerFinishOnLeave, enlargerOverbright, enlargerStep, newEnlarger,
 } from '../game/ch2/scenes';
 import { speakerLabel } from '../game/speaker_name';
-import { CHASE_LEAD_TOAST, CHASE_TOAST_WAIT, Ch2Director, darkExitBlock, type Ch2DirectorCtx } from '../story/ch2_director';
+import { CALENDAR_CLUE, CHASE_LEAD_TOAST, CHASE_TOAST_WAIT, Ch2Director, darkExitBlock, type Ch2DirectorCtx } from '../story/ch2_director';
 import type { GameScene } from '../scenes/GameScene';
 
 const tune = () => (DATA.tuning as unknown as { enlarger: { overbright_s: number; dose_needed_s: number } }).enlarger;
@@ -203,5 +203,100 @@ describe('P-16 第 5 段交接定身：刚被玛琳推开（僵直中）的那�
     const p = new AfterimageBrain('afterimage_bridge_2', DATA.monsters.monster_afterimage, { x: 0, y: 0 }, []);
     expect(p.freezeScripted(6)).toBe(false);
     expect(p.state).not.toBe('STUNNED');
+  });
+});
+
+// ─────────────── P-17 图书馆日历给线索 ───────────────
+describe('P-17 第 6 段：看墙上日历拿到 clue_halloween_calendar（"周三满开"推论的四张卡之一）', () => {
+  it('导演拦下日历互动播对白，播完补发线索；只一次', async () => {
+    const st = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
+    st.setFlag('flag_ch2_start');
+    const cuts: (() => Promise<void>)[] = [];
+    const s = { state: st, members: [], monsters: [], active: { id: 'char_theo', layer: 'layer_real' }, world: { id: 'map_library', parsed: { triggers: [], objects: [] }, obj: () => undefined, spawn: () => null }, hud: { toast: () => {}, subtitle: () => {}, card: () => {} }, memberById: () => undefined, forceActive() {}, time: { delayedCall: () => {} }, canStartDialogue: () => true };
+    let n = 0;
+    const d = new Ch2Director({ s: s as unknown as GameScene, once: (k) => (st.getVar(`ev_${k}`) ? false : (st.setVar(`ev_${k}`, 1), true)), cut: (fn) => { cuts.push(fn); }, dlg: async () => { n++; return true; }, later: (fn) => { cuts.push(fn); } });
+    const cal = { def: { id: 'inspect_library_calendar', props: {} }, s: {} };
+    expect(d.onInteract(cal as never)).toBe(true);
+    while (cuts.length) await cuts.shift()!();
+    expect(st.hasClue(CALENDAR_CLUE)).toBe(true);
+    expect(st.hasFlag('flag_library_calendar_seen')).toBe(true);
+    expect(DATA.deductions && JSON.stringify(DATA.deductions)).toContain(CALENDAR_CLUE);
+    expect(d.onInteract(cal as never)).toBe(false); // 第二次走普通调查
+  });
+});
+
+// ─────────────── P-18 读"进后屋"的自动存档后第 7 段 / 尾声还能开始 ───────────────
+describe('P-18 进图段落的防重入不写进存档：读进后屋的自动存档，第 7 段费恩来访照样开始', () => {
+  function backroom(flags: string[], vars: Record<string, number> = {}) {
+    const st = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
+    for (const f of ['flag_ch2_start', 'flag_ch1_keep_secret', 'flag_ch2_wren_terms', ...flags]) st.setFlag(f);
+    for (const [k, v] of Object.entries(vars)) st.setVar(k, v);
+    const cuts: (() => Promise<void>)[] = [];
+    let fenn = 0;
+    const s = {
+      state: st, members: [], monsters: [], watchers: [], active: { id: 'char_theo', layer: 'layer_real' },
+      world: { id: 'map_backroom', parsed: { triggers: [], objects: [] }, obj: () => undefined, spawn: () => null, setObj: () => {}, removeObject: () => {} },
+      hud: { toast: () => {}, subtitle: () => {}, card: () => {} },
+      memberById: () => undefined, forceActive() {}, forceRoster() {}, time: { delayedCall: () => {} }, canStartDialogue: () => true,
+      ch2live: { startFenn: () => { fenn++; } },
+    };
+    const d = new Ch2Director({ s: s as unknown as GameScene, once: (k) => (st.getVar(`ev_${k}`) ? false : (st.setVar(`ev_${k}`, 1), true)), cut: (fn) => { cuts.push(fn); }, dlg: async () => true, later: (fn) => { cuts.push(fn); } });
+    const flush = async () => { while (cuts.length) await cuts.shift()!(); };
+    return { d, st, cuts, flush, fenn: () => fenn };
+  }
+  it('旧存档里 ev_ch2_fenn 已经是 1（以前的写法）：照样开始搜查', async () => {
+    const t = backroom(['flag_library_microfilm_read'], { ev_ch2_fenn: 1 });
+    t.d.onMapLoaded('map_backroom');
+    expect(t.cuts).toHaveLength(1);
+    await t.flush();
+    expect(t.fenn()).toBe(1);
+  });
+  it('正在演（同一局里又触发一次进图）不重复开始；做完（flag_ch2_fenn_visited）不再开始', async () => {
+    const t = backroom(['flag_library_microfilm_read']);
+    t.d.onMapLoaded('map_backroom');
+    t.d.onMapLoaded('map_backroom');
+    expect(t.cuts).toHaveLength(1);
+    await t.flush();
+    const done = backroom(['flag_library_microfilm_read', 'flag_ch2_fenn_visited']);
+    done.d.onMapLoaded('map_backroom');
+    expect(done.cuts).toHaveLength(0);
+  });
+  it('尾声：读档后进后屋照样开始；对白里设了 flag_ch2_complete 之后不再开始', () => {
+    const t = backroom(['flag_ch2_lydia_ally'], { ev_ch2_epilogue: 1 });
+    t.d.onMapLoaded('map_backroom');
+    expect(t.cuts).toHaveLength(1);
+    const done = backroom(['flag_ch2_lydia_ally', 'flag_ch2_complete']);
+    done.d.onMapLoaded('map_backroom');
+    expect(done.cuts).toHaveLength(0);
+  });
+});
+
+// ─────────────── P-19 费恩搜查：站着不躲也算暴露 ───────────────
+describe('P-19 第 7 段 B：躲藏窗口结束时没躲的人，除了出面的一个，每人算一次暴露（机制 §4.3.2）', () => {
+  const T = (DATA.tuning as unknown as { fenn_search: ConstructorParameters<typeof FennSearch>[0] }).fenn_search;
+  const pts = [{ id: 'p1', spots: ['spot_a'] }];
+  it('窗口内不结算；窗口结束：4 人站着、西奥出面 → 暴露 3；只结算一次', () => {
+    const f = new FennSearch(T, pts);
+    f.step(T.hide_window_s - 1, { spot_a: null }, false);
+    expect(f.exposeStanding(['char_theo', 'char_june', 'char_felix', 'char_wren'], 'char_theo')).toEqual([]);
+    f.step(1.5, { spot_a: null }, false);
+    const ev = f.exposeStanding(['char_theo', 'char_june', 'char_felix', 'char_wren'], 'char_theo');
+    expect(ev.map((e) => (e.kind === 'exposed' ? e.who : '')).sort()).toEqual(['char_felix', 'char_june', 'char_wren']);
+    expect(f.exposedCount).toBe(3);
+    expect(f.exposeStanding(['char_theo', 'char_june'], 'char_theo')).toEqual([]);
+  });
+  it('只有一个人没躲（出面的）：不加暴露；出面的人不是当前角色时留第一个', () => {
+    const f = new FennSearch(T, pts);
+    f.step(T.hide_window_s + 0.1, { spot_a: null }, false);
+    expect(f.exposeStanding(['char_theo'], 'char_june')).toEqual([]);
+    const g = new FennSearch(T, pts);
+    g.step(T.hide_window_s + 0.1, { spot_a: null }, false);
+    expect(g.exposeStanding(['char_theo', 'char_june'], 'char_felix')).toHaveLength(1);
+  });
+  it('当前角色是雷恩：她不出面，换别人出面，她算暴露', () => {
+    const f = new FennSearch(T, pts);
+    f.step(T.hide_window_s + 0.1, { spot_a: null }, false);
+    const ev = f.exposeStanding(['char_theo', 'char_wren'], 'char_wren');
+    expect(ev.map((e) => (e.kind === 'exposed' ? e.who : ''))).toEqual(['char_wren']);
   });
 });

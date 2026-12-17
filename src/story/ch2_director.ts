@@ -20,6 +20,8 @@ export interface Ch2DirectorCtx {
 export const CHASE_LEAD_TOAST = '玛琳一把拽起雷恩：跑！（跑到桥头的信号灯，交给雷恩点灯）';
 /** 追逐开始时雷恩还没透支：最多等这么多帧（director.update 每帧一次）再弹"拽起雷恩" */
 export const CHASE_TOAST_WAIT = 90;
+/** 第 6 段图书馆墙上日历给的线索（地图 on_interact 同名，导演拦下互动后补发） */
+export const CALENDAR_CLUE = 'clue_halloween_calendar';
 /** 第 4 段暗面主街出口：木板没撬 / 电话没接不让走（P-15）。返回提示文字（程序先写，待剧情润色），null = 放行 */
 export function darkExitBlock(flag: (f: string) => boolean): string | null {
   if (!flag('flag_ch2_dark_boards_pried')) return '出口缝隙被钉死的木板堵着。玛琳的撬棍能撬开。';
@@ -119,19 +121,21 @@ export class Ch2Director {
           // 约定之后窗外白车经过（剧情 §5 第 1 段 dlg_ch2_fenn_car，之前没挂）
           this.play('ch2_backroom_open', 'dlg_ch2_backroom_arrival', 'dlg_ch2_wren_cannot_say', 'dlg_ch2_wren_device', 'dlg_ch2_backroom_terms', 'dlg_ch2_fenn_car');
           this.objective('obj_ch2_wren');
-        } else if (this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited') && (this.objective('obj_ch2_fenn'), this.c.once('ch2_fenn'))) {
+        } else if (this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited') && (this.objective('obj_ch2_fenn'), this.entryOnce('ch2_fenn'))) {
           // ↑ 第 7 段目标：推论里的 add_objective 之外再保底加一次（没做推论直接回后屋也有）
           // 第 7 段：A 线警长上门（无潜行）；B 线搜查 + check_fenn
           this.c.cut(async () => {
             await this.c.dlg('dlg_ch2_fenn_arrive');
             if (this.route === 'A') { await this.chain('dlg_ch2_fenn_a_sheriff', 'dlg_ch2_fenn_a_codeword_light'); await this.endFenn(); }
             else { await this.c.dlg('dlg_ch2_fenn_b_intro'); s.ch2live.startFenn(); }
+            this.entryDone('ch2_fenn');
           });
         } else if (this.flag('flag_ch2_lydia_ally') && !this.flag('flag_ch2_complete')) {
           // 尾声之后：章末回顾（recap.json 的 ch2）→"第二章 完"→ 回标题（同第一章；以前播完尾声就停在后屋）
-          if (this.c.once('ch2_epilogue')) this.c.cut(async () => {
+          if (this.entryOnce('ch2_epilogue')) this.c.cut(async () => {
             await this.chain('dlg_ch2_epilogue_chips', 'dlg_ch2_epilogue_card', 'dlg_ch2_epilogue_radio', 'dlg_ch2_epilogue_a', 'dlg_ch2_epilogue_b');
             await this.chapterEnd();
+            this.entryDone('ch2_epilogue');
           });
         }
         break;
@@ -169,6 +173,14 @@ export class Ch2Director {
         break;
     }
   }
+
+  /**
+   * 进图就开演、做完会设 flag 的段落（第 7 段费恩来访、尾声）的防重入：只记在内存里，不写进存档。
+   * 12-16 实机测试 P-18：以前用 once（存进 vars），进后屋的检查点自动存档在 once 之后写，读这个档 → 段落永远不再开始（第 7 段 B 卡在"回后屋"）
+   */
+  private entering = new Set<string>();
+  private entryOnce(key: string): boolean { if (this.entering.has(key)) return false; this.entering.add(key); return true; }
+  private entryDone(key: string): void { this.entering.delete(key); }
 
   /** 第 5 段追逐：玛琳领跑、雷恩跟随；玛琳不在同一层（或不在队里）就切雷恩 */
   private chaseLead(announce: boolean): void {
@@ -405,7 +417,8 @@ export class Ch2Director {
     if (id === 'inspect_river_pier_marks' && this.c.once('ch2_pier_marks')) { this.c.cut(() => this.chain('dlg_ch2_bridge_real_marks')); return true; }
     if (id === 'inspect_library_calendar' && this.c.once('ch2_calendar')) {
       this.st.setFlag('flag_library_calendar_seen');
-      this.c.cut(() => this.chain('dlg_ch2_library_calendar'));
+      // 12-16 实机测试 P-17：这里拦下了互动，地图 on_interact 的 give_clue 没执行，"周三满开"推论缺一张卡。对白后补发
+      this.c.cut(async () => { await this.chain('dlg_ch2_library_calendar'); this.st.giveClue(CALENDAR_CLUE); });
       return true;
     }
     return false;

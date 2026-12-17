@@ -211,7 +211,12 @@ export class Ch2Live {
     for (const p of FENN_POINTS) for (const sp of p.spots) occ[sp] = w.obj(sp)?.occupants[0] ?? null;
     const felix = this.h.memberById('char_felix'), wren = this.h.memberById('char_wren');
     const held = !!felix && !!wren && this.h.active === felix && this.h.interactPressed() && Math.hypot(felix.x - wren.x, felix.y - wren.y) <= px(24);
-    for (const ev of f.step(dt, occ, held)) {
+    const evs = f.step(dt, occ, held);
+    if (!f.standingChecked) {
+      const standing = this.h.members.filter((m) => !m.map && m.layer === 'layer_real' && !m.hidden).map((m) => m.id);
+      evs.push(...f.exposeStanding(standing, this.h.active?.id ?? null));
+    }
+    for (const ev of evs) {
       if (ev.kind === 'scan_start') {
         const p = FENN_POINTS.find((q) => q.id === ev.point)!;
         const aide = w.obj(p.aide), pt = w.parsed.paths[p.id]?.pts[0];
