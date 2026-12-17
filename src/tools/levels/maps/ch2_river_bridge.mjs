@@ -90,7 +90,7 @@ const chase = ['afterimage_bridge_1', 'afterimage_bridge_2', 'afterimage_bridge_
 const triggers = [
   { type: 'exit', id: 'exit_river_to_main_street', to_map: 'map_main_street', to_spawn: 'spawn_from_river', x: 4, y: 0, w: 3, h: 1, note: '现实、暗面都有效（保持所在层）' },
   { type: 'checkpoint', cp_id: 'cp_river_bridge', id: 'cp_river_bridge', x: 2, y: 2, w: 7, h: 5 },
-  { type: 'checkpoint', cp_id: 'cp_bridge_gap', id: 'cp_bridge_gap', layer: 'dark', x: 12, y: 2, w: 2, h: 8, note: '桥头广场（巡逻线 B x9 与桥面中线 y12 都 ≥ 3 格；R-4：原在 x13–15,y11–13 巡逻线上，会连续被抓）。进入时设，在 trg_bridge_gap_view 之前；从这里向南上桥面 → 梯口 → 天桥 → 断口' },
+  { type: 'checkpoint', cp_id: 'cp_bridge_gap', id: 'cp_bridge_gap', layer: 'dark', x: 12, y: 2, w: 2, h: 12, note: '桥头广场 + 桥面西口（Q-2：往南延到 y13，x13→14 上桥面只有 y11–13 三格，跟着箭头走必经这里）。y11–13 在巡逻线上，读档/被抓回时 respawn.ts 把队长挪到本区域内离巡逻线最远的格（北端 x13,y2）——区域必须保留北侧这几行，不要裁成只剩桥面。在 trg_bridge_gap_view 之前' },
   { type: 'trigger', id: 'trg_river_signal_hint', layer: 'dark', x: 8, y: 8, w: 7, h: 7, note: '琼的对讲机一句"那是红光点，灯坏了"' },
   { type: 'trigger', id: 'trg_bridge_gap_view', layer: 'dark', requires_flag: 'flag_river_film_seen', x: 22, y: 15, w: 5, h: 2,
     note: '天桥东端；需 flag_river_film_seen 且玩家确认"看断口"；站这里是为了演出/合唱期间离巡逻线 ≥ 64 px。t0 起算' },
