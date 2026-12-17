@@ -217,8 +217,8 @@ export class Ch2Director {
     }
     // R-5：E1 重来时 1 号照样摆回桥面中段；E2 的铃声引开随 restore 清掉，菲利克斯的弹弓冷却也清掉，可以再打一次铃
     this.placeE1();
-    const f = s.memberById?.('char_felix');
-    if (f) f.ability_cooldown = 0;
+    // 12-16 实机测试 P-14：玛琳的推开冷却（20 s）也清掉——E1 那只又站回桥面中段，冷却还在就推不开、挤不过去，只能再被抓
+    for (const id of ['char_felix', 'char_marlene']) { const m = s.memberById?.(id); if (m) m.ability_cooldown = 0; }
     s.time?.delayedCall?.(1200, () => { if (s.world?.id === 'map_river_bridge' && !this.flag('flag_ch2_bridge_revealed')) s.scriptedChase?.(BRIDGE_CHASERS); });
   }
 

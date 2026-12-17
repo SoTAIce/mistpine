@@ -116,3 +116,24 @@ describe('P-13 第 5 段追逐："雷恩抱着头蹲了下去"在前，"玛琳�
     expect(b.toasts.filter((x) => x === CHASE_LEAD_TOAST)).toHaveLength(1);
   });
 });
+
+// ─────────────── P-14 追逐被抓回后玛琳推开冷却清零 ───────────────
+describe('P-14 第 5 段追逐被抓回 cp_bridge_chase：玛琳的推开冷却清零（E1 能再推一次）', () => {
+  it('onCheckpointRestored 清掉玛琳、菲利克斯的能力冷却', () => {
+    const st = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
+    for (const f of ['flag_ch2_start', 'flag_ch2_bridge_chase']) st.setFlag(f);
+    const mk = (id: string, cd: number) => ({ id, map: null, layer: 'layer_dark', x: 0, y: 0, hidden: false, mode: 'follow', collapse: 0, ability_cooldown: cd });
+    const members = [mk('char_wren', 0), mk('char_marlene', 14), mk('char_felix', 5)];
+    const s = {
+      state: st, members, monsters: [], active: members[1],
+      world: { id: 'map_river_bridge', parsed: { triggers: [], objects: [] }, obj: () => undefined, spawn: () => null },
+      hud: { toast: () => {}, subtitle: () => {}, card: () => {} },
+      memberById: (id: string) => members.find((m) => m.id === id),
+      forceActive() {},
+      time: { delayedCall: () => {} },
+    };
+    const d = new Ch2Director({ s: s as unknown as GameScene, once: () => true, cut: () => {}, dlg: async () => false, later: () => {} });
+    d.onCheckpointRestored('map_river_bridge');
+    expect(members.map((m) => m.ability_cooldown)).toEqual([0, 0, 0]);
+  });
+});
