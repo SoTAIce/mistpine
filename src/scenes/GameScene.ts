@@ -67,6 +67,7 @@ import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switch
 import { gatherSpots, safeRespawnPoint } from '../game/respawn';
 import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { speakerLabel } from '../game/speaker_name';
+import { touchRadioVisible } from '../ui/touch';
 import { ENLARGER_WAIT_TOAST, enlargerBurning, enlargerEmpReady, enlargerFinishOnLeave, enlargerLookText, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
@@ -2258,7 +2259,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       bike: !!a && a.layer === 'layer_real' && !!this.world?.outdoor,
       onBike: !!a?.onBike,
       wait: this.members.length > 1,
-      radio: this.radioMuted || this.radioQueue.length > 0,
+      // 12-16 实机测试 P-21：键盘 V 在有人待命时开对讲机菜单（第 5 段 E2 叫菲利克斯打铃、开关灯、叫回来），触屏按钮以前只在静音 / 有排队时显示，手机上没有入口
+      radio: touchRadioVisible(this.radioMuted, this.radioQueue.length, this.waitingMembers().length),
       target: this.candidate ? (this.candidate.o.def.type === 'inspect' ? 'lens' : 'hand') : null,
     });
   }

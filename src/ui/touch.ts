@@ -243,3 +243,8 @@ export class TouchControls {
     }).catch(() => { /* 不支持 */ });
   }
 }
+
+/** 触屏"对讲机"按钮什么时候显示：静音中 / 有排队的来电 / 有人待命（能开对讲机菜单，和键盘 V 一致） */
+export function touchRadioVisible(muted: boolean, queued: number, waiting: number): boolean {
+  return muted || queued > 0 || waiting > 0;
+}

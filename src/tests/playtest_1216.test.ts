@@ -305,3 +305,14 @@ describe('P-19 第 7 段 B：躲藏窗口结束时没躲的人，除了出面的
     expect(ev.map((e) => (e.kind === 'exposed' ? e.who : ''))).toEqual(['char_wren']);
   });
 });
+
+// ─────────────── P-21 触屏对讲机按钮 ───────────────
+describe('P-21 手机上有人待命时显示"对讲机"按钮（第 5 段 E2 要靠对讲机菜单叫菲利克斯打铃）', async () => {
+  const { touchRadioVisible } = await import('../ui/touch');
+  it('有人待命 → 显示；静音 / 有排队 → 显示；都没有 → 不显示', () => {
+    expect(touchRadioVisible(false, 0, 1)).toBe(true);
+    expect(touchRadioVisible(true, 0, 0)).toBe(true);
+    expect(touchRadioVisible(false, 2, 0)).toBe(true);
+    expect(touchRadioVisible(false, 0, 0)).toBe(false);
+  });
+});
