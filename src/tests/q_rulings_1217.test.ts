@@ -9,7 +9,7 @@ import { activeObjective, currentStepIndex } from '../game/guide_runtime';
 import { CONTROLS } from '../ui/keyguide';
 import { Ch2Live, FENN_FACE_VAR, chorusFinishCollapse } from '../scenes/ch2_live';
 import { CALENDAR_CLUE, DEDUCE_HINT, E2_HINT, E2_HINT_ONCE, Ch2Director, seg6Done } from '../story/ch2_director';
-import { CH2_PRESETS, SEG6_DEDUCTION } from '../story/ch2_segments';
+import { CH2_PRESETS, SEG6_DEDUCTION, presetEnsureClues } from '../story/ch2_segments';
 import type { GameScene } from '../scenes/GameScene';
 import type { Member } from '../game/member';
 
@@ -159,6 +159,13 @@ describe('Q-5 第 6 段推论必做：连出"周三满开"才进第 7 段', () =
       expect(p.deductions, k).toContain(SEG6_DEDUCTION);
     }
     expect((CH2_PRESETS.ch2_seg6 as unknown as { flags: string[] }).flags).not.toContain('flag_deduced_wednesday');
+  });
+  it('第 6 段预设补发保底线索（实机发现：缺红灯泡卡连不出推论）', () => {
+    const st = newState();
+    for (const f of (CH2_PRESETS.ch2_seg6 as unknown as { flags: string[] }).flags) st.d.flags[f] = true;
+    presetEnsureClues(st);
+    expect(st.hasClue('clue_red_bulbs')).toBe(true);
+    expect(st.hasClue('clue_lydia_warning')).toBe(false); // 要读完胶片才补
   });
 });
 

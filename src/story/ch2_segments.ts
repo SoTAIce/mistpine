@@ -3,8 +3,9 @@
 import type { GameScene } from '../scenes/GameScene';
 import type { LayerId } from '../types/data';
 import { saveToState, type SaveData } from '../core/save';
-import { ch2FromCh1 } from '../game/ch2/init';
+import { ch2FromCh1, ensureClue } from '../game/ch2/init';
 import { DATA } from '../data';
+import type { GameState } from '../core/state';
 
 const CH2_START_KEY = 'ch2_seg1';
 
@@ -74,6 +75,11 @@ export const CH2_PRESETS: Record<string, Ch2Preset> = {
   ch2_seg8: { label: '第 8 段 暗房', map: 'map_photo_darkroom', spawn: 'spawn_from_photo_shop', flags: [...SEG7, 'flag_ch2_fenn_visited', 'flag_check_fenn_pass', 'flag_ch2_darkroom_rest_taught'], deductions: [SEG6_DEDUCTION], roster: TEAM5, strain: 70 },
 };
 
+/** 跳段预设：flag 已满足的 ch2_ensure 保底线索补发（预设直接写 flag，没走 setFlag 的补发钩子） */
+export function presetEnsureClues(st: GameState): void {
+  for (const [cid, en] of Object.entries(DATA.ch2_ensure)) if (en.when && st.hasFlag(en.when)) ensureClue(st, cid);
+}
+
 /** route：从标题"选择章节 → 第二章"进来时选的第一章结局（不写 = 预设自己的路线，默认 A） */
 export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
   const p0 = CH2_PRESETS[key];
@@ -97,6 +103,9 @@ export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
     for (const v of done.vars ?? []) st.d.vars[v] = 1;
   }
   if (p.flags.includes('flag_marlene_joined')) st.giveItem('item_crowbar_marlene');
+  // 预设直接写 flag，不经过 setFlag，ch2_ensure.json 的保底补发（如玛琳入队 → 红灯泡）没触发——这里补上。
+  // 用户裁决 2026-12-17 Q-5：第 6 段推论必做，第 6 段预设缺红灯泡卡就连不出"周三满开"（实机发现）
+  presetEnsureClues(st);
   // Q-5：做过的推论记进线索板，输入卡补齐（第 7 段起的预设）
   for (const id of p.deductions ?? []) {
     for (const c of DATA.deductions[id]?.inputs ?? []) if (DATA.clues[c] && !st.d.clues.includes(c)) st.d.clues.push(c);

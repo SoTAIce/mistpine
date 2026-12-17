@@ -433,13 +433,13 @@ export class Ch2Director {
     if (id === 'inspect_library_calendar' && this.c.once('ch2_calendar')) {
       this.st.setFlag('flag_library_calendar_seen');
       // 12-16 实机测试 P-17：这里拦下了互动，地图 on_interact 的 give_clue 没执行，"周三满开"推论缺一张卡。对白后补发
-      this.c.cut(async () => { await this.chain('dlg_ch2_library_calendar'); this.st.giveClue(CALENDAR_CLUE); this.deduceHint(); });
+      this.c.cut(async () => { await this.chain('dlg_ch2_library_calendar'); this.st.giveClue(CALENDAR_CLUE); });
       return true;
     }
     return false;
   }
 
-  /** 第 6 段：胶片读完、挂历看过、推论还没连 → 提示一次去线索板（在图书馆里才提示） */
+  /** 第 6 段：进图书馆时胶片读完、挂历看过、推论还没连 → 提示一次去线索板（比如读档回来） */
   private deduceHint(): void {
     if (this.s.world?.id !== 'map_library' || !this.flag('flag_library_microfilm_read') || !this.st.hasClue(CALENDAR_CLUE) || this.flag(SEG6_DONE_FLAG)) return;
     if (this.c.once('ch2_deduce_hint')) this.s.hud?.toast?.(DEDUCE_HINT);
@@ -485,7 +485,8 @@ export class Ch2Director {
       // 第 6 段读完缩微胶片 → 第 7 段目标（以前只靠线索板推论加，没人提示推论，目标栏空着）
       // Q-5（用户裁决 2026-12-17）：读完胶片不再直接给第 7 段目标；要等线索板连出"周三满开"（推论自己也 add_objective）
       case 'flag_library_microfilm_read': case SEG6_DONE_FLAG:
-        if (seg6Done((f) => this.flag(f))) this.objective('obj_ch2_fenn'); else this.deduceHint();
+        // 推论提示：拿到新卡时线索板自己会弹"📌 线索好像能连起来了"，这里不重复；进图书馆时（trg_library_deduce）才补一句
+        if (seg6Done((f) => this.flag(f))) this.objective('obj_ch2_fenn');
         break;
       case 'flag_river_film_seen': this.playAfter('ch2_film_after', 'dlg_ch2_bridge_film_after'); break;
       // 第 8 段
