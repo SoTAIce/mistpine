@@ -243,6 +243,16 @@ export class AfterimageBrain {
     this.stunTime = stun;
   }
 
+  /**
+   * 剧本定身 sec 秒（第 5 段交给雷恩点灯）：追击中的 → 僵直；已经被推开、僵直完要接着追的 → 僵直延长到至少 sec。
+   * 12-16 实机测试 P-16：以前只定 SCRIPTED_CHASE 的，刚被玛琳推开的那只（STUNNED）不算，僵直一结束就在读条中抓到雷恩。
+   */
+  freezeScripted(sec: number): boolean {
+    if (this.state === 'SCRIPTED_CHASE') { this.shove(0, 0, sec); return true; }
+    if (this.state === 'STUNNED' && this.resumeScripted) { this.stunTime = Math.max(this.stunTime ?? 0, this.t + sec); return true; } // 僵直按进状态后的 t 计
+    return false;
+  }
+
   /** 剧本追逐中引开 sec 秒（不在剧本追逐里不生效，返回 false） */
   lureScripted(pos: Pt, sec: number): boolean {
     if (this.state !== 'SCRIPTED_CHASE' && !(this.state === 'STUNNED' && this.resumeScripted)) return false;

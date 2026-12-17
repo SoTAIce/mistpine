@@ -20,6 +20,12 @@ export interface Ch2DirectorCtx {
 export const CHASE_LEAD_TOAST = '玛琳一把拽起雷恩：跑！（跑到桥头的信号灯，交给雷恩点灯）';
 /** 追逐开始时雷恩还没透支：最多等这么多帧（director.update 每帧一次）再弹"拽起雷恩" */
 export const CHASE_TOAST_WAIT = 90;
+/** 第 4 段暗面主街出口：木板没撬 / 电话没接不让走（P-15）。返回提示文字（程序先写，待剧情润色），null = 放行 */
+export function darkExitBlock(flag: (f: string) => boolean): string | null {
+  if (!flag('flag_ch2_dark_boards_pried')) return '出口缝隙被钉死的木板堵着。玛琳的撬棍能撬开。';
+  if (!flag('flag_ch2_booth_call')) return '暗面里有一部电话在响……先去接。';
+  return null;
+}
 /** 第 5 段追逐：玛琳离信号灯这么近就交回雷恩（雷恩跟在后面一两步） */
 export const CHASE_HANDOFF_PX = 3 * TILE;
 export const BRIDGE_CHASERS = ['afterimage_bridge_1', 'afterimage_bridge_2', 'afterimage_bridge_3'];
@@ -199,7 +205,7 @@ export class Ch2Director {
     // ②追击的叠影被脚本定住 SIGNAL_FREEZE_S 秒，确认对白 + 2 s 读条不会被打断。以前没做，成功路线走不通
     s.placeMember?.('char_wren', { x: a.x, y: a.y });
     s.forceActive?.('char_wren');
-    for (const mo of s.monsters ?? []) if (BRIDGE_CHASERS.includes(mo.id) && mo.brain.state === 'SCRIPTED_CHASE') mo.brain.shove(0, 0, SIGNAL_FREEZE_S);
+    for (const mo of s.monsters ?? []) if (BRIDGE_CHASERS.includes(mo.id)) mo.brain.freezeScripted(SIGNAL_FREEZE_S);
     s.hud?.toast?.('玛琳把雷恩推到灯前："点灯！"（对信号灯按 R）');
   }
 
@@ -352,6 +358,11 @@ export class Ch2Director {
   /** 出口：暗面主街走出口时先播"出口"对白（设 flag_dark_main_street_done，货车撤走） */
   beforeExit(id: string): boolean {
     const s = this.s;
+    // 12-16 实机测试 P-15：出口 x4–5 两格宽，木板只钉在 x4，从 x5 能直接走出去，跳过撬木板、推开教学和以斯拉的电话
+    if (id === 'exit_main_street_to_river' && s.active.layer === 'layer_dark' && !this.flag('flag_dark_main_street_done')) {
+      const why = darkExitBlock((f) => this.flag(f));
+      if (why) { s.hud?.toast?.(why); return false; }
+    }
     if (id === 'exit_main_street_to_river' && s.active.layer === 'layer_dark' && !this.flag('flag_dark_main_street_done') && this.c.once('ch2_dark_exit')) {
       const t = s.world?.parsed.triggers.find((z) => z.id === id), layer = s.active.layer;
       this.c.cut(async () => { await this.c.dlg('dlg_ch2_dark_exit'); if (t) await s.transitionTo(String(t.props.to_map), String(t.props.to_spawn), layer); });

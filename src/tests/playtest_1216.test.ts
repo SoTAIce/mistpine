@@ -6,7 +6,7 @@ import {
   ENLARGER_WAIT_TOAST, enlargerBurning, enlargerFinishOnLeave, enlargerOverbright, enlargerStep, newEnlarger,
 } from '../game/ch2/scenes';
 import { speakerLabel } from '../game/speaker_name';
-import { CHASE_LEAD_TOAST, CHASE_TOAST_WAIT, Ch2Director, type Ch2DirectorCtx } from '../story/ch2_director';
+import { CHASE_LEAD_TOAST, CHASE_TOAST_WAIT, Ch2Director, darkExitBlock, type Ch2DirectorCtx } from '../story/ch2_director';
 import type { GameScene } from '../scenes/GameScene';
 
 const tune = () => (DATA.tuning as unknown as { enlarger: { overbright_s: number; dose_needed_s: number } }).enlarger;
@@ -135,5 +135,73 @@ describe('P-14 第 5 段追逐被抓回 cp_bridge_chase：玛琳的推开冷却�
     const d = new Ch2Director({ s: s as unknown as GameScene, once: () => true, cut: () => {}, dlg: async () => false, later: () => {} });
     d.onCheckpointRestored('map_river_bridge');
     expect(members.map((m) => m.ability_cooldown)).toEqual([0, 0, 0]);
+  });
+});
+
+// ─────────────── P-15 暗面主街出口门控 ───────────────
+describe('P-15 第 4 段暗面主街：木板没撬、电话没接，走不出暗面出口', () => {
+  function street(flags: string[]) {
+    const st = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives });
+    for (const f of ['flag_ch2_start', ...flags]) st.setFlag(f);
+    const toasts: string[] = [];
+    const cuts: unknown[] = [];
+    const active = { id: 'char_marlene', map: null, layer: 'layer_dark', x: 0, y: 0, hidden: false, mode: 'active', collapse: 0, ability_cooldown: 0 };
+    const s = {
+      state: st, members: [active], monsters: [], active,
+      world: { id: 'map_main_street', parsed: { triggers: [], objects: [] }, obj: () => undefined, spawn: () => null },
+      hud: { toast: (t: string) => toasts.push(t), subtitle: () => {}, card: () => {} },
+      memberById: () => active, forceActive() {}, time: { delayedCall: () => {} },
+    };
+    const d = new Ch2Director({ s: s as unknown as GameScene, once: () => true, cut: (fn) => { cuts.push(fn); }, dlg: async () => false, later: () => {} });
+    return { d, toasts, cuts, active };
+  }
+  it('木板没撬：拦住，提示撬棍', () => {
+    const t = street([]);
+    expect(t.d.beforeExit('exit_main_street_to_river')).toBe(false);
+    expect(t.toasts[0]).toContain('木板');
+    expect(t.cuts).toHaveLength(0);
+  });
+  it('撬了但电话没接：拦住，提示接电话', () => {
+    const t = street(['flag_ch2_dark_boards_pried']);
+    expect(t.d.beforeExit('exit_main_street_to_river')).toBe(false);
+    expect(t.toasts[0]).toContain('电话');
+  });
+  it('都做完：照旧播出口对白再走（cut）；现实层、货车撤走后不拦', () => {
+    const t = street(['flag_ch2_dark_boards_pried', 'flag_ch2_booth_call']);
+    expect(t.d.beforeExit('exit_main_street_to_river')).toBe(false);
+    expect(t.toasts).toEqual([]);
+    expect(t.cuts).toHaveLength(1);
+    expect(darkExitBlock(() => true)).toBeNull();
+    const r = street(['flag_dark_main_street_done']);
+    r.active.layer = 'layer_real';
+    expect(r.d.beforeExit('exit_main_street_to_river')).toBe(true);
+  });
+});
+
+// ─────────────── P-16 交给雷恩点灯时，刚被推开的叠影也定住 6 s ───────────────
+describe('P-16 第 5 段交接定身：刚被玛琳推开（僵直中）的那只也要定满 6 s', async () => {
+  const { AfterimageBrain } = await import('../systems/afterimage');
+  const env = { isSafe: () => false, solid: () => false, nearestFree: (p: { x: number; y: number }) => p, findPath: () => [] } as never;
+  const inp = { beam: 'none', lamp_on_feet: false, player: { x: 0, y: 0 }, speed_mul: 1 } as never;
+  const brain = () => { const b = new AfterimageBrain('afterimage_bridge_1', DATA.monsters.monster_afterimage, { x: 320, y: 192 }, []); b.startScriptedChase(64); return b; };
+  const run = (b: InstanceType<typeof AfterimageBrain>, sec: number) => { for (let i = 0; i < Math.round(sec * 10); i++) b.update(0.1, inp, env); };
+
+  it('推开（僵直 1.5 s）过 1 s 后交接：之后 5.9 s 还僵着，6 s 后接着剧本追逐', () => {
+    const b = brain();
+    b.shove(0, 0, 1.5);
+    run(b, 1);
+    expect(b.freezeScripted(6)).toBe(true);
+    run(b, 5.9);
+    expect(b.state).toBe('STUNNED');
+    run(b, 0.3);
+    expect(b.state).toBe('SCRIPTED_CHASE');
+  });
+  it('追击中的照旧定 6 s；巡逻 / 不在剧本追逐里的不管', () => {
+    const b = brain();
+    expect(b.freezeScripted(6)).toBe(true);
+    expect(b.state).toBe('STUNNED');
+    const p = new AfterimageBrain('afterimage_bridge_2', DATA.monsters.monster_afterimage, { x: 0, y: 0 }, []);
+    expect(p.freezeScripted(6)).toBe(false);
+    expect(p.state).not.toBe('STUNNED');
   });
 });
