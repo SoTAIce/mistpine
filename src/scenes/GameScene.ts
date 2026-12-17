@@ -66,7 +66,8 @@ import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../gam
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
 import { gatherSpots, safeRespawnPoint } from '../game/respawn';
 import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
-import { enlargerEmpReady, enlargerLookText, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
+import { speakerLabel } from '../game/speaker_name';
+import { ENLARGER_WAIT_TOAST, enlargerBurning, enlargerEmpReady, enlargerFinishOnLeave, enlargerLookText, enlargerOverbright, enlargerStep, type EnlargerState } from '../game/ch2/scenes';
 import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
 import { NPC_HOOKED_DIALOGUES, pickNpcDialogue, shouldSkipNode, type NpcPick } from '../game/npc_variants';
@@ -413,6 +414,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const isTransition = !party; // 读档/回滚不算"切换地图"（冲洗计数用）
     const raw = DATA.maps[mapId];
     if (!raw) { this.hud.toast(`没有地图 ${mapId}`); return; }
+    // 放大机过曝中走出暗房：底片照样烧完（读档 / 回滚不算，那是回到存档时的状态）
+    if (isTransition) for (const [id, e] of [...this.enlargerRun]) if (enlargerFinishOnLeave(e)) this.burnNegative(id);
     this.world?.destroy();
     this.monsters.forEach((m) => m.destroy());
     this.noise.clear();
@@ -1230,6 +1233,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
           this.director.onTrigger(t.id, t.type);
         }
         else if (t.type === 'exit') {
+          // 放大机还在过曝：等底片烧完再走（12-16 R-10：以前走出去过曝就没了，要再放一次干扰）
+          if (enlargerBurning(this.enlargerRun.values())) { this.hud.toast(ENLARGER_WAIT_TOAST); continue; }
           if (this.director.beforeExit(t.id)) { void this.transitionTo(String(t.props.to_map), String(t.props.to_spawn), this.active.layer); return; }
         } else {
           if (t.props.on_enter) this.state.applyEffects(t.props.on_enter as Effect[]);
@@ -2095,7 +2100,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.cameraUp = false;
     if (CONTENT_EXPLORE[id]) this.explore(CONTENT_EXPLORE[id]);
     this.modals.push(new DialogueModal(this.modals, runner, {
-      speakerName: (sp) => (sp === 'narrator' || sp === 'system' ? '' : DATA.speakers[sp]?.name ?? DATA.characters[sp]?.name ?? sp),
+      speakerName: (sp) => speakerLabel(sp, id, this.state.hasFlag('flag_ch2_start')),
       portrait: (sp, np) => this.portraitLook(sp, np),
       onCheck: (check, done) => this.openCheck(check, done),
       onLine: (sp, name, text) => this.dlog.line(sp, name, text),
@@ -2125,7 +2130,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const def: DialogueDef = { start: 'n', nodes: { n: { speaker, text, next: null } } };
     this.modals.push(new DialogueModal(this.modals, new DialogueRunner('dlg_inline', def, this.state), {
       // 调查变体（by_char）、自言自语等单句也有说话人：名字和头像跟正式对白一样查（NPC 也有）
-      speakerName: (sp) => (sp === 'narrator' || sp === 'system' ? '' : DATA.speakers[sp]?.name ?? DATA.characters[sp]?.name ?? sp),
+      speakerName: (sp) => speakerLabel(sp, null, this.state.hasFlag('flag_ch2_start')),
       portrait: (sp) => this.portraitLook(sp),
       onCheck: () => undefined, onEnd: () => onEnd?.(),
       onLine: (sp, name, t) => this.dlog.line(sp, name, t),
@@ -3778,18 +3783,21 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private updateEnlargers(dt: number): void {
     for (const [id, e] of [...this.enlargerRun]) {
       const r = enlargerStep(e, dt, this.ch2T.enlarger.dose_needed_s);
-      if (r === 'burned') {
-        this.enlargerRun.delete(id);
-        this.world?.setObj(id, { state: 'lamp_burnt' }, this.viewLayer);
-        if (this.state.itemCount('item_negative_registered') > 0) this.state.removeItem('item_negative_registered');
-        this.state.setFlag('flag_negative_burned'); this.state.setFlag('flag_afterimage_follower_gone');
-        this.hud.toast('整卷底片烧成了一片白。');
-      } else if (r === 'idle') {
+      if (r === 'burned') this.burnNegative(id);
+      else if (r === 'idle') {
         // 过曝结束了、剂量不够：底片没烧完（R-10，提示先休息再来一次）
         this.enlargerRun.delete(id);
         this.director.onEnlargerFizzled();
       }
     }
+  }
+  /** 底片烧完：灯烧掉、收走底片、设 flag（过曝跑满 / 过曝中离开暗房共用） */
+  private burnNegative(id: string): void {
+    this.enlargerRun.delete(id);
+    this.world?.setObj(id, { state: 'lamp_burnt' }, this.viewLayer);
+    if (this.state.itemCount('item_negative_registered') > 0) this.state.removeItem('item_negative_registered');
+    this.state.setFlag('flag_negative_burned'); this.state.setFlag('flag_afterimage_follower_gone');
+    this.hud.toast('整卷底片烧成了一片白。');
   }
   /** 放大机交互：有底片就装；灯座坏了琼修；其余只看 */
   private useEnlarger(o: WObj): void {

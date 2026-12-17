@@ -144,6 +144,23 @@ export function enlargerStep(e: EnlargerState, dt: number, need: number): 'burni
   if (e.dose >= need) { e.overbright = 0; e.state = 'lamp_burnt'; return 'burned'; }
   return 'burning';
 }
+/** 过曝中走到暗房出口的提示（程序先写，待剧情润色） */
+export const ENLARGER_WAIT_TOAST = '放大机的灯还亮着——等底片烧完再走。';
+/** 有没有放大机正在过曝（出口拦一下） */
+export function enlargerBurning(runs: Iterable<EnlargerState>): boolean {
+  for (const e of runs) if (e.overbright > 0 && e.state !== 'lamp_burnt') return true;
+  return false;
+}
+/**
+ * 过曝还在烧的时候离开暗房（换图）：灯照样亮着，底片照样烧完（12-16 实机测试 R-10）。
+ * 以前换图直接清掉过曝计时，底片没烧、头痛照扣、也没有提示，回来只能再放一次大型干扰（"要放两次"的来源）。
+ * 返回 true = 这一次算烧掉。
+ */
+export function enlargerFinishOnLeave(e: EnlargerState): boolean {
+  if (e.overbright <= 0 || e.state === 'lamp_burnt') return false;
+  e.overbright = 0; e.state = 'lamp_burnt';
+  return true;
+}
 
 // ═══ 缩微胶片（§4.5） ═══
 export interface MicrofilmFrame { id: string; image?: string; text: string; clue: string | null }

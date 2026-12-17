@@ -54,6 +54,8 @@ const mapModules = import.meta.glob<unknown>('./maps/**/*.json', { eager: true, 
 
 const dialogues: Record<string, DialogueDef> = {};
 const speakers: Record<string, { name: string; portrait: string | null }> = {};
+/** 每段对白所在文件自己的 speakers 表（12-16：全局表后装的覆盖先装的，第一章尾声把雷恩叫"穿黄雨衣的女孩"，第二章跟着变了） */
+const dialogueSpeakers: Record<string, Record<string, { name: string; portrait: string | null }>> = {};
 // 先装占位，再装正式文件（覆盖）；正式文件之间：ch1/ 最后装，优先级最高
 const dlgEntries = Object.entries(dialogueModules).sort(([a], [b]) => (a.includes('/ch1/') ? 1 : 0) - (b.includes('/ch1/') ? 1 : 0) || a.localeCompare(b));
 const placeholderIds = new Set<string>();
@@ -67,6 +69,7 @@ for (const [path, file] of dlgEntries) {
     if (dialogues[id] && !placeholderIds.has(id) && !path.includes('/ch1/')) console.warn(`[data] 对白 ID 重复：${id}（${path}）`);
     placeholderIds.delete(id);
     dialogues[id] = d;
+    if (file.speakers) dialogueSpeakers[id] = file.speakers; else delete dialogueSpeakers[id];
   }
 }
 PLACEHOLDER_USED.dialogues = [...placeholderIds];
@@ -132,6 +135,7 @@ export const DATA = {
   microfilm: strip<import('../game/ch2/scenes').MicrofilmReel>(microfilmJson),
   dialogues,
   speakers,
+  dialogue_speakers: dialogueSpeakers,
   maps,
   map_entries: mapCollect.entries,
 };

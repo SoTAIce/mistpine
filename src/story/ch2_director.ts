@@ -17,6 +17,9 @@ export interface Ch2DirectorCtx {
   later(fn: () => Promise<void>): void;
 }
 
+export const CHASE_LEAD_TOAST = '玛琳一把拽起雷恩：跑！（跑到桥头的信号灯，交给雷恩点灯）';
+/** 追逐开始时雷恩还没透支：最多等这么多帧（director.update 每帧一次）再弹"拽起雷恩" */
+export const CHASE_TOAST_WAIT = 90;
 /** 第 5 段追逐：玛琳离信号灯这么近就交回雷恩（雷恩跟在后面一两步） */
 export const CHASE_HANDOFF_PX = 3 * TILE;
 export const BRIDGE_CHASERS = ['afterimage_bridge_1', 'afterimage_bridge_2', 'afterimage_bridge_3'];
@@ -168,8 +171,18 @@ export class Ch2Director {
       s.forceActive?.('char_marlene');
       w.mode = 'follow';
       w.hidden = false;
-      if (announce) s.hud?.toast?.('玛琳一把拽起雷恩：跑！（跑到桥头的信号灯，交给雷恩点灯）');
+      // 12-16 实机测试 P-13：flag 在合唱结束那一刻设，雷恩下一帧才透支，"拽起雷恩"以前比"雷恩抱着头蹲了下去"先弹。
+      // 她还没蹲下就先挂着，等她蹲下（或最多 CHASE_TOAST_WAIT 帧）再弹
+      if (announce) { if (w.collapse > 0) s.hud?.toast?.(CHASE_LEAD_TOAST); else this.chaseToastWait = CHASE_TOAST_WAIT; }
     } else s.forceActive?.('char_wren');
+  }
+  private chaseToastWait = 0;
+  private flushChaseToast(): void {
+    if (this.chaseToastWait <= 0) return;
+    const w = this.s.memberById?.('char_wren');
+    if (--this.chaseToastWait > 0 && w && w.collapse <= 0) return;
+    this.chaseToastWait = 0;
+    this.s.hud?.toast?.(CHASE_LEAD_TOAST);
   }
 
   /** 第 5 段追逐：玛琳跑到信号灯 CHASE_HANDOFF_PX 以内 → 交回雷恩（信号灯只有她能点；追逐中自己换不了人） */
@@ -211,7 +224,7 @@ export class Ch2Director {
 
   /** 每帧（没有对白 / 过场时）：第 1 段第一次切到雷恩 → 落地灯教学（剧情 §5 dlg_ch2_wren_lamp_teach，之前没挂） */
   update(mapId: string | null): void {
-    if (mapId === 'map_river_bridge') { this.chaseHints(); this.chaseHandoff(); }
+    if (mapId === 'map_river_bridge') { this.flushChaseToast(); this.chaseHints(); this.chaseHandoff(); }
     if (mapId === 'map_backroom' && this.s.active?.id === 'char_wren' && this.flag('flag_ch2_wren_terms') && !this.flag('flag_wren_joined') && !this.flag('flag_ch2_wren_switched')) this.play('ch2_lamp_teach', 'dlg_ch2_wren_lamp_teach');
   }
 
