@@ -20,6 +20,8 @@ export interface Ch2DirectorCtx {
 export const CHASE_LEAD_TOAST = '玛琳一把拽起雷恩：跑！（跑到桥头的信号灯，交给雷恩点灯）';
 /** 追逐开始时雷恩还没透支：最多等这么多帧（director.update 每帧一次）再弹"拽起雷恩" */
 export const CHASE_TOAST_WAIT = 90;
+/** 第 7 段 B 开场雷恩头痛（机制 §4.3.2、§7；对白 dlg_ch2_fenn_b_intro"指针停在 82"） */
+export const FENN_B_STRAIN = 82;
 /** 第 6 段图书馆墙上日历给的线索（地图 on_interact 同名，导演拦下互动后补发） */
 export const CALENDAR_CLUE = 'clue_halloween_calendar';
 /** 第 4 段暗面主街出口：木板没撬 / 电话没接不让走（P-15）。返回提示文字（程序先写，待剧情润色），null = 放行 */
@@ -127,7 +129,11 @@ export class Ch2Director {
           this.c.cut(async () => {
             await this.c.dlg('dlg_ch2_fenn_arrive');
             if (this.route === 'A') { await this.chain('dlg_ch2_fenn_a_sheriff', 'dlg_ch2_fenn_a_codeword_light'); await this.endFenn(); }
-            else { await this.c.dlg('dlg_ch2_fenn_b_intro'); s.ch2live.startFenn(); }
+            else {
+              // 12-16 实机测试 P-20：机制 §4.3.2"本段开场 set_strain 82"、旁白"指针停在 82"——以前只有跳段预设设了，连续玩时雷恩头痛是个位数
+              s.setStrain?.('char_wren', FENN_B_STRAIN, 'at_least');
+              await this.c.dlg('dlg_ch2_fenn_b_intro'); s.ch2live.startFenn();
+            }
             this.entryDone('ch2_fenn');
           });
         } else if (this.flag('flag_ch2_lydia_ally') && !this.flag('flag_ch2_complete')) {

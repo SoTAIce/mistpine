@@ -6,7 +6,7 @@ import {
   ENLARGER_WAIT_TOAST, FennSearch, enlargerBurning, enlargerFinishOnLeave, enlargerOverbright, enlargerStep, newEnlarger,
 } from '../game/ch2/scenes';
 import { speakerLabel } from '../game/speaker_name';
-import { CALENDAR_CLUE, CHASE_LEAD_TOAST, CHASE_TOAST_WAIT, Ch2Director, darkExitBlock, type Ch2DirectorCtx } from '../story/ch2_director';
+import { CALENDAR_CLUE, FENN_B_STRAIN, CHASE_LEAD_TOAST, CHASE_TOAST_WAIT, Ch2Director, darkExitBlock, type Ch2DirectorCtx } from '../story/ch2_director';
 import type { GameScene } from '../scenes/GameScene';
 
 const tune = () => (DATA.tuning as unknown as { enlarger: { overbright_s: number; dose_needed_s: number } }).enlarger;
@@ -233,7 +233,9 @@ describe('P-18 进图段落的防重入不写进存档：读进后屋的自动�
     for (const [k, v] of Object.entries(vars)) st.setVar(k, v);
     const cuts: (() => Promise<void>)[] = [];
     let fenn = 0;
+    const strains: [string, number, string][] = [];
     const s = {
+      setStrain: (c: string, v: number, m: string) => strains.push([c, v, m]),
       state: st, members: [], monsters: [], watchers: [], active: { id: 'char_theo', layer: 'layer_real' },
       world: { id: 'map_backroom', parsed: { triggers: [], objects: [] }, obj: () => undefined, spawn: () => null, setObj: () => {}, removeObject: () => {} },
       hud: { toast: () => {}, subtitle: () => {}, card: () => {} },
@@ -242,7 +244,7 @@ describe('P-18 进图段落的防重入不写进存档：读进后屋的自动�
     };
     const d = new Ch2Director({ s: s as unknown as GameScene, once: (k) => (st.getVar(`ev_${k}`) ? false : (st.setVar(`ev_${k}`, 1), true)), cut: (fn) => { cuts.push(fn); }, dlg: async () => true, later: (fn) => { cuts.push(fn); } });
     const flush = async () => { while (cuts.length) await cuts.shift()!(); };
-    return { d, st, cuts, flush, fenn: () => fenn };
+    return { d, st, cuts, flush, fenn: () => fenn, strains };
   }
   it('旧存档里 ev_ch2_fenn 已经是 1（以前的写法）：照样开始搜查', async () => {
     const t = backroom(['flag_library_microfilm_read'], { ev_ch2_fenn: 1 });
@@ -250,6 +252,9 @@ describe('P-18 进图段落的防重入不写进存档：读进后屋的自动�
     expect(t.cuts).toHaveLength(1);
     await t.flush();
     expect(t.fenn()).toBe(1);
+    // P-20：B 线开场把雷恩头痛抬到至少 82（旁白"指针停在 82"）
+    expect(t.strains).toEqual([['char_wren', FENN_B_STRAIN, 'at_least']]);
+    expect(FENN_B_STRAIN).toBe(82);
   });
   it('正在演（同一局里又触发一次进图）不重复开始；做完（flag_ch2_fenn_visited）不再开始', async () => {
     const t = backroom(['flag_library_microfilm_read']);
