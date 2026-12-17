@@ -124,3 +124,25 @@
 - **待主会话裁决**：① `photo_secret` 不在 `data_schema.md` §10 类型表里，我按设计文档写了（属性 `photo_id`、`requires_flag`），schema 需补一行；② 贴纸机用 `device` + `device_type: sticker_machine`（没用 inspect，免得改 42 个调查点的分级计数测试），`device_type` 取值表（radio/tv/fusebox/keypad）要加；③ E14 的"抽卡赌博联想"G4 仍待用户拍板，物件只是位置，不含随机逻辑。
 - 给剧情：4 个 photo_id 对应的说明文字、收音机台词。给美术：收音机/贴纸机物件图（现在用通用 `obj_device`），6 张彩蛋照片和取景框亮边。给程序：`photo_secret` 渲染分支和相册，`RadioModal`。
 - 背景整图里这些位置没有专门画；荧光涂鸦、水渍、人影、防盗镜要美术在对应格补画（取景框外应不可见）。
+
+---
+
+# Q-2、Q-7（2026-12-17 PST，分支 `claude/level-q-rulings-1217-e23e7d`，基于 main ae8d181）
+
+依据：用户 2026-12-17 裁决实机测试 12-16 的 Q-2、Q-7。只改了两张地图的源（`src/tools/levels/maps/`）、重新生成的 JSON 和文档，没改逻辑代码。
+
+## 改动
+- **Q-2** `map_river_bridge` `cp_bridge_gap`：暗面 x12–13，y2–9 → **y2–13**。西岸上桥面只能经 (13,11–13)，所以箭头路线一定经过它。南端几行在 1 号巡逻线上，安全靠 `respawn.ts` 把队长挪到区域内最远的格，**北侧几行不能删**。
+- **Q-7** `map_main_street`：加 blocker `col_main_dark_boards`，暗面 x4–5,y19 两格，`requires_flag: flag_ch2_start`、`skip_if_flag: flag_ch2_dark_boards_pried`。注意 `door_pry` 在运行时**没有碰撞**（`world.objectSolidExcept` 不含它），改之前两格都能走，所以光加宽对象没用；木板对象和贴图不动（贴图本来就画两格）。自检变体“第二章·货车在”加了 `flag_ch2_dark_boards_pried`（没撬时暗面出口不可达是预期的）。
+- 两格被挡死后，没撬时走不到出口触发区，P-15 的“出口缝隙被钉死的木板堵着”提示平时不再弹（玩家对木板按 E 仍有调查文字 / 教学对白）；撬了没接电话的提示照常。P-15 代码没删。
+
+## 验证
+- `npx vitest run --exclude ".claude/**"` 465 项、`tsc`、`npm run build`、剧情校验 0 ERROR / 50 WARN。
+- `mistpine-dev` `?debug&testkit`，跳段预设推帧实测（走路时开 godMode，被抓和站立时关）：
+  - “第 5 段 河湾桥”从入口走向桥面：走到 (12,10) 设上 `cp_bridge_gap`；继续走到 (20,16) 被抓 → 回 `cp_bridge_gap` (12,10)，站 90 秒没再被抓。
+  - 分别贴 y11 / y12 / y13 走进区域后被抓：都回 `cp_bridge_gap`，队长在 (13,2)、队友在旁边，各站 45 秒没被抓。
+  - “第 4 段 主街暗面”：没撬时 (4,19)(5,19) 都是实心，向南、向东南各推 2.5 秒过不去；玛琳按住 E 撬开后两格都能走进出口（电话没接 → 两格都弹“先去接”）；接过电话 → 正常切到 `map_river_bridge` 暗面。
+
+## 待总控裁决（要改代码）
+- **追逐中可能被 `cp_bridge_gap` 抢走检查点**。`GameScene.updateTriggers` 里“追逐中不换检查点”的判断是 `director.inForcedChase() || 有叠影处于 SCRIPTED_CHASE`，而 `inForcedChase()` 只写了第一章两段追逐。第 5 段交接点灯时三只叠影会被定身（P-16），这几秒里当前角色从区域外走进 `cp_bridge_gap`，`cp_bridge_chase` 会被换掉，之后被抓回桥头而不是追逐起点。实测：`flag_ch2_bridge_chase` 已设、无 `SCRIPTED_CHASE` 时走进区域，检查点确实变成 `cp_bridge_gap`。旧区域（y2–9，和信号灯区重叠）就有这个口子，南延后区域更大。
+- 建议：`inForcedChase()` 加上 `(flag_ch2_bridge_chase && !flag_ch2_bridge_revealed)`。地图侧挡不住：checkpoint 类型的 `skip_if_flag` 在 `updateTriggers` 里不生效。
