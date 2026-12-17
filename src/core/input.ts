@@ -1,6 +1,7 @@
 // 动作输入层：只读动作名（controls.md §8），按键来自 input_bindings.json。
 import Phaser from 'phaser';
 import type { InputBindings } from '../types/data';
+import { PadHold } from './pad_hold';
 
 export type Action =
   | 'move_up' | 'move_down' | 'move_left' | 'move_right' | 'interact' | 'cancel' | 'run' | 'camera'
@@ -29,11 +30,14 @@ export class InputMap {
   private escWas = false;
 
   private bindings: InputBindings;
+  /** 手柄短按 / 长按（Q-10：BACK 线索板 / 地图，十字键上 骑车 / 对话记录） */
+  private padHold: PadHold;
   private ctrlKey: Phaser.Input.Keyboard.Key;
   /** Ctrl 是否按住（Ctrl+M 是静音，不打开地图：GDD §11 #48） */
   get ctrl(): boolean { return this.ctrlKey.isDown; }
   constructor(private kb: Phaser.Input.Keyboard.KeyboardPlugin, bindings: InputBindings, debugKeys = true) {
     this.bindings = bindings;
+    this.padHold = new PadHold(bindings.gamepad_tap_hold ?? {}, bindings.hold_threshold_ms.pad_tap_hold ?? 500);
     this.ctrlKey = kb.addKey(Phaser.Input.Keyboard.KeyCodes.CTRL, false, false);
     this.debugKeys = debugKeys;
     this.rebind(bindings.keyboard);
@@ -90,7 +94,7 @@ export class InputMap {
   private pollGamepad(): void {
     this.stick = { x: 0, y: 0 };
     const pad = this.gp?.total ? this.gp.getPad(0) : null;
-    if (!pad || !this.bindings) return;
+    if (!pad || !this.bindings) { this.padHold.reset(); return; }
     const dz = this.bindings.stick_deadzone;
     const lx = pad.leftStick.x, ly = pad.leftStick.y;
     if (Math.hypot(lx, ly) > dz) { this.stick = { x: lx, y: ly }; this.lastDevice = 'gamepad'; }
@@ -99,6 +103,8 @@ export class InputMap {
       const b = i !== undefined ? pad.buttons[i] : undefined;
       if (b && (b.pressed || b.value > 0.5)) { this.down.add(action); this.lastDevice = 'gamepad'; }
     }
+    const btnDown = (name: string) => { const b = pad.buttons[InputMap.PAD[name]]; return !!b && (b.pressed || b.value > 0.5); };
+    for (const a of this.padHold.step(btnDown, this.now)) { this.down.add(a); this.lastDevice = 'gamepad'; }
     this.stickToDigital();
     // 手柄 B 在没菜单时也算 cancel；START 是 pause
   }

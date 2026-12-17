@@ -247,7 +247,7 @@ describe('P-18 进图段落的防重入不写进存档：读进后屋的自动�
     return { d, st, cuts, flush, fenn: () => fenn, strains };
   }
   it('旧存档里 ev_ch2_fenn 已经是 1（以前的写法）：照样开始搜查', async () => {
-    const t = backroom(['flag_library_microfilm_read'], { ev_ch2_fenn: 1 });
+    const t = backroom(['flag_library_microfilm_read', 'flag_deduced_wednesday'], { ev_ch2_fenn: 1 });
     t.d.onMapLoaded('map_backroom');
     expect(t.cuts).toHaveLength(1);
     await t.flush();
@@ -257,12 +257,12 @@ describe('P-18 进图段落的防重入不写进存档：读进后屋的自动�
     expect(FENN_B_STRAIN).toBe(82);
   });
   it('正在演（同一局里又触发一次进图）不重复开始；做完（flag_ch2_fenn_visited）不再开始', async () => {
-    const t = backroom(['flag_library_microfilm_read']);
+    const t = backroom(['flag_library_microfilm_read', 'flag_deduced_wednesday']);
     t.d.onMapLoaded('map_backroom');
     t.d.onMapLoaded('map_backroom');
     expect(t.cuts).toHaveLength(1);
     await t.flush();
-    const done = backroom(['flag_library_microfilm_read', 'flag_ch2_fenn_visited']);
+    const done = backroom(['flag_library_microfilm_read', 'flag_deduced_wednesday', 'flag_ch2_fenn_visited']);
     done.d.onMapLoaded('map_backroom');
     expect(done.cuts).toHaveLength(0);
   });
@@ -280,29 +280,34 @@ describe('P-18 进图段落的防重入不写进存档：读进后屋的自动�
 describe('P-19 第 7 段 B：躲藏窗口结束时没躲的人，除了出面的一个，每人算一次暴露（机制 §4.3.2）', () => {
   const T = (DATA.tuning as unknown as { fenn_search: ConstructorParameters<typeof FennSearch>[0] }).fenn_search;
   const pts = [{ id: 'p1', spots: ['spot_a'] }];
-  it('窗口内不结算；窗口结束：4 人站着、西奥出面 → 暴露 3；只结算一次', () => {
+  it('窗口内不记；窗口结束：4 人站着、西奥出面 → 暴露 3；只结算一次', () => {
     const f = new FennSearch(T, pts);
     f.step(T.hide_window_s - 1, { spot_a: null }, false);
-    expect(f.exposeStanding(['char_theo', 'char_june', 'char_felix', 'char_wren'], 'char_theo')).toEqual([]);
+    expect(f.noteStanding(['char_theo', 'char_june', 'char_felix', 'char_wren'])).toBe(false);
     f.step(1.5, { spot_a: null }, false);
-    const ev = f.exposeStanding(['char_theo', 'char_june', 'char_felix', 'char_wren'], 'char_theo');
+    expect(f.noteStanding(['char_theo', 'char_june', 'char_felix', 'char_wren'])).toBe(true);
+    expect(f.noteStanding(['char_theo'])).toBe(false);
+    const ev = f.exposeStanding('char_theo');
     expect(ev.map((e) => (e.kind === 'exposed' ? e.who : '')).sort()).toEqual(['char_felix', 'char_june', 'char_wren']);
     expect(f.exposedCount).toBe(3);
-    expect(f.exposeStanding(['char_theo', 'char_june'], 'char_theo')).toEqual([]);
+    expect(f.exposeStanding('char_june')).toEqual([]);
   });
-  it('只有一个人没躲（出面的）：不加暴露；出面的人不是当前角色时留第一个', () => {
+  it('只有一个人没躲、他出面：不加暴露；出面的是躲着的人：站着的那个算暴露', () => {
     const f = new FennSearch(T, pts);
     f.step(T.hide_window_s + 0.1, { spot_a: null }, false);
-    expect(f.exposeStanding(['char_theo'], 'char_june')).toEqual([]);
+    f.noteStanding(['char_theo']);
+    expect(f.exposeStanding('char_theo')).toEqual([]);
     const g = new FennSearch(T, pts);
     g.step(T.hide_window_s + 0.1, { spot_a: null }, false);
-    expect(g.exposeStanding(['char_theo', 'char_june'], 'char_felix')).toHaveLength(1);
+    g.noteStanding(['char_theo']);
+    expect(g.exposeStanding('char_felix')).toHaveLength(1);
   });
-  it('当前角色是雷恩：她不出面，换别人出面，她算暴露', () => {
+  it('Q-8：雷恩也能出面（不再自动换人）', () => {
     const f = new FennSearch(T, pts);
     f.step(T.hide_window_s + 0.1, { spot_a: null }, false);
-    const ev = f.exposeStanding(['char_theo', 'char_wren'], 'char_wren');
-    expect(ev.map((e) => (e.kind === 'exposed' ? e.who : ''))).toEqual(['char_wren']);
+    f.noteStanding(['char_theo', 'char_wren']);
+    const ev = f.exposeStanding('char_wren');
+    expect(ev.map((e) => (e.kind === 'exposed' ? e.who : ''))).toEqual(['char_theo']);
   });
 });
 

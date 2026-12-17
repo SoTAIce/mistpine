@@ -52,6 +52,8 @@ export interface Tuning {
 export interface InputBindings {
   keyboard: Record<string, string[]>;
   gamepad: Record<string, string>;
+  /** 同一个手柄键的短按 / 长按两个动作（Q-10）：按钮名 → { tap, hold } */
+  gamepad_tap_hold?: Record<string, { tap?: string; hold?: string }>;
   hold_threshold_ms: Record<string, number>;
   stick_deadzone: number;
 }

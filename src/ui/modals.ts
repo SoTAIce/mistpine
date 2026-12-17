@@ -168,6 +168,8 @@ export interface CheckHooks {
   candidates: { id: string; name: string; preview: CheckPreview }[];
   defaultIndex: number;
   roll(speaker: string): CheckResult;
+  /** 列表上方的说明（默认"选谁出面？"）；check_fenn 写明选中的人会走出躲藏点 */
+  prompt?: string;
   animTime: number;
   labelOf(bonusLabel: string): string;
   onDone(r: CheckResult): void;
@@ -197,7 +199,7 @@ export class CheckModal implements Modal {
       this.rows.push(r);
       list.append(r);
     });
-    this.el = h('div', { class: 'panel chk' }, h('h3', {}, hk.title), h('div', { class: 'px' }, '选谁出面？（↑↓ 选择，E 掷骰）'), list, this.detail, this.die, this.res);
+    this.el = h('div', { class: 'panel chk' }, h('h3', {}, hk.title), h('div', { class: 'px' }, `${hk.prompt ?? '选谁出面？'}（↑↓ 选择，E 掷骰）`), list, this.detail, this.die, this.res);
     this.renderSel();
   }
 

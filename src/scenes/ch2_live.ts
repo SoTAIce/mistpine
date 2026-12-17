@@ -56,10 +56,31 @@ export const FENN_POINTS: (ScanPoint & { aide: string })[] = [
   { id: 'search_node_4', spots: ['hide_spot_fenn_bar'], aide: 'npc_fenn_aide_b' },
 ];
 
+/** check_fenn 选中出面的人（存档变量，剧情对白可按它分支） */
+export const FENN_FACE_VAR = 'ch2_fenn_face';
+/** Q-8：躲藏窗口结束时两个以上没躲（程序占位，待剧情润色） */
+export const fennStandingToast = (names: string[]) => `${names.join('、')}都还站在外面——搜完只能留一个人出面，其他站着的会被看见。`;
+/** Q-8：选中的人走出来（程序占位，待剧情润色） */
+export const fennFaceToast = (name: string) => `${name}走出来，迎上了费恩。`;
+/** Q-8：检定面板选人那一行的说明 */
+export const FENN_FACE_PROMPT = '选谁出面？选中的人会从躲藏的地方走出来，其他站着没躲的会被看见';
+
 /** 费恩搜查一开始的握手预告（L4）；暗语时那句"握住她的手！"照旧 */
 export const FENN_HOLD_HINT = '提示：让菲利克斯待在雷恩附近——费恩一说暗语，就要握住她的手。';
 
 const short = (c: string) => c.replace(/^char_/, '');
+
+/**
+ * 合唱唱完：雷恩一定透支倒地（用户裁决 2026-12-17 Q-3）。以前只有头痛刚好涨满 100 才倒——
+ * 进桥时头痛低（比如刚喝过汽水），唱完还不到 100，就不蹲下、不播 dlg_ch2_bridge_collapse，追逐开场对不上。
+ * 现在不管进桥时多少，唱完直接拉到上限再剧本透支。雷恩不在场返回 false；已经蹲着的不再蹲一次，但倒地对白照播。
+ */
+export function chorusFinishCollapse(wr: Member | undefined, max: number, collapse: (m: Member) => void): boolean {
+  if (!wr || wr.layer !== 'layer_dark') return false;
+  wr.strain = max;
+  if (wr.collapse <= 0) collapse(wr);
+  return true;
+}
 
 export class Ch2Live {
   // ── 合唱 ──
@@ -81,7 +102,7 @@ export class Ch2Live {
   /** 换图：一次性机关的运行状态清掉（合唱没唱完下次进区重新开始） */
   onMapLoad(): void {
     this.zone = null;
-    this.fenn = null; this.wrenWalk = null;
+    this.fenn = null; this.wrenWalk = null; this.fennPick = null;
     this.booth = this.h.world?.obj(DARK_BOOTH.object) && !this.h.state.hasFlag('flag_ch2_booth_call') ? new DarkBoothCall(DARK_BOOTH, this.T.booth_dark) : null;
     this.follower?.destroy(); this.follower = null;
   }
@@ -122,9 +143,7 @@ export class Ch2Live {
       } else if (ev.kind === 'finish') {
         st.setFlag('flag_river_chorus_done');
         st.applyEffects(effectsProp(t.props.on_finish) as Effect[]);
-        const wr = this.h.memberById('char_wren');
-        const collapsed = !!wr && wr.strain >= this.ST.max && wr.collapse <= 0;
-        if (collapsed) this.h.collapse(wr!);
+        const collapsed = chorusFinishCollapse(this.h.memberById('char_wren'), this.ST.max, (m) => this.h.collapse(m));
         void (async () => { if (collapsed) await this.h.playDialogue('dlg_ch2_bridge_collapse'); await this.h.playDialogue('dlg_ch2_bridge_chase_start'); })();
       }
     }
@@ -214,7 +233,8 @@ export class Ch2Live {
     const evs = f.step(dt, occ, held);
     if (!f.standingChecked) {
       const standing = this.h.members.filter((m) => !m.map && m.layer === 'layer_real' && !m.hidden).map((m) => m.id);
-      evs.push(...f.exposeStanding(standing, this.h.active?.id ?? null));
+      // Q-8：只记名单，等搜查结束玩家选了出面的人再算暴露；两个以上没躲时提醒一句
+      if (f.noteStanding(standing) && standing.length >= 2) this.h.toast(fennStandingToast(standing.map((id) => this.h.memberById(id)?.name ?? id)));
     }
     for (const ev of evs) {
       if (ev.kind === 'scan_start') {
@@ -247,6 +267,7 @@ export class Ch2Live {
         }
       } else if (ev.kind === 'end') {
         this.fenn = null;
+        this.fennPick = f;
         const st = this.h.state;
         void (async () => {
           await this.h.playDialogue(st.hasFlag('flag_wren_pulled_to_seat') ? 'dlg_ch2_fenn_b_unheld' : 'dlg_ch2_fenn_b_held');
@@ -262,6 +283,30 @@ export class Ch2Live {
       wren.setFacingFromVec(ww.to.x - ww.from.x, ww.to.y - ww.from.y); wren.moving = ww.t < 1;
     }
   }
+  // ── check_fenn 选谁出面（用户裁决 2026-12-17 Q-8，机制 §5.2） ──
+  /** 搜查结束、还没选出面的人：GameScene.openCheck 看到 check_fenn 时用它给每个候选算暴露 / 成功率 */
+  fennPick: FennSearch | null = null;
+  /** 如果 id 出面，暴露一共几个；不在选人阶段返回 null */
+  fennExposedIf(id: string): number | null { return this.fennPick ? this.fennPick.exposedIf(id) : null; }
+  /**
+   * 玩家选定出面的人：他从躲藏点走出来（§4.3.2"选中谁谁就走出躲藏点，其余保持原状"），
+   * 躲藏窗口结束时站着的其他人算暴露（var_ch2_fenn_exposed），记下 ch2_fenn_face。
+   */
+  fennFace(id: string): void {
+    const f = this.fennPick;
+    if (!f) return;
+    this.fennPick = null;
+    const st = this.h.state, m = this.h.memberById(id);
+    if (m?.hidden) this.h.leaveHide(m);
+    st.setVar(FENN_FACE_VAR, id);
+    for (const ev of f.exposeStanding(id)) {
+      if (ev.kind !== 'exposed') continue;
+      st.incVar('var_ch2_fenn_exposed');
+      this.h.toast(`！${this.h.memberById(ev.who)?.name ?? ev.who}被看见了`);
+    }
+    this.h.toast(fennFaceToast(m?.name ?? id));
+  }
+
   /** 搜查中：已暴露的人数（HUD 用） */
   get fennExposed(): number { return this.fenn?.exposedCount ?? 0; }
 

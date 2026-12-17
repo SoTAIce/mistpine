@@ -4,6 +4,7 @@ import type { GameScene } from '../scenes/GameScene';
 import type { LayerId } from '../types/data';
 import { saveToState, type SaveData } from '../core/save';
 import { ch2FromCh1 } from '../game/ch2/init';
+import { DATA } from '../data';
 
 const CH2_START_KEY = 'ch2_seg1';
 
@@ -22,6 +23,8 @@ interface Ch2Preset {
   /** 留在现实层的人（第 4、5 段菲利克斯留守，ch2_levels §5）：角色 → 出生点（support_spawn = 地图属性） */
   stay?: Record<string, string>;
   after?: (s: GameScene) => void;
+  /** 已做完的推论（线索板上显示连好），输入线索一并补进线索栏 */
+  deductions?: string[];
 }
 
 const TEAM = ['char_theo', 'char_june', 'char_felix', 'char_wren'];
@@ -48,6 +51,12 @@ export function routeFlags(flags: string[], route: 'A' | 'B'): string[] {
 }
 const SEG4 = [...SEG3, 'flag_marlene_joined', 'flag_soda_box_open', 'flag_soda_transformer_fitted', 'flag_soda_sign_fixed', 'flag_ch2_gate_soda_open'];
 const SEG5 = [...SEG4, 'flag_ch2_dark_entered', 'flag_ch2_dark_shove_done', 'flag_ch2_dark_boards_pried', 'flag_ch2_booth_call', 'flag_dark_main_street_done', 'flag_ch2_bridge_lead'];
+/**
+ * 第 6 段走完（用户裁决 2026-12-17 Q-5）：读完缩微胶片、看过挂历、**线索板连出"周三满开"**才进第 7 段。
+ * 第 7 段起的预设都带上这个推论（flag + 线索板上的推论 + 四张输入卡）。
+ */
+export const SEG6_DEDUCTION = 'deduce_wednesday_full_develop';
+const SEG7 = [...SEG5, 'flag_ch2_bridge_revealed', 'flag_river_chorus_done', 'flag_library_microfilm_read', 'flag_library_calendar_seen', 'flag_deduced_wednesday'];
 
 export const CH2_PRESETS: Record<string, Ch2Preset> = {
   ch2_seg1: { label: '第 1 段 后屋', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: ['flag_ch2_start'], roster: TEAM },
@@ -59,10 +68,10 @@ export const CH2_PRESETS: Record<string, Ch2Preset> = {
   ch2_seg5_gap: { label: '第 5 段 桥上断口（合唱前）', map: 'map_river_bridge', spawn: 'spawn_cp_bridge_chase', layer: 'layer_dark', flags: [...SEG5, 'flag_ch2_river_arrived', 'flag_river_film_seen', 'flag_ch2_bridge_gap_view'], roster: TEAM5, strain: 40, objectives: ['obj_ch2_bridge'], stay: { char_felix: 'support_spawn' } },
   ch2_seg6: { label: '第 6 段 图书馆', map: 'map_library', spawn: 'spawn_from_main_street', flags: [...SEG5, 'flag_ch2_bridge_revealed', 'flag_river_chorus_done'], roster: TEAM5 },
   ch2_seg7b: {
-    label: '第 7 段 B 后屋（费恩搜查）', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: [...SEG5, 'flag_ch2_bridge_revealed', 'flag_library_microfilm_read'], roster: TEAM5, route: 'B', strain: 82,
+    label: '第 7 段 B 后屋（费恩搜查）', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: SEG7, deductions: [SEG6_DEDUCTION], roster: TEAM5, route: 'B', strain: 82,
     after: (s) => s.ch2live.startFenn(),
   },
-  ch2_seg8: { label: '第 8 段 暗房', map: 'map_photo_darkroom', spawn: 'spawn_from_photo_shop', flags: [...SEG5, 'flag_ch2_bridge_revealed', 'flag_library_microfilm_read', 'flag_ch2_fenn_visited', 'flag_check_fenn_pass', 'flag_ch2_darkroom_rest_taught'], roster: TEAM5, strain: 70 },
+  ch2_seg8: { label: '第 8 段 暗房', map: 'map_photo_darkroom', spawn: 'spawn_from_photo_shop', flags: [...SEG7, 'flag_ch2_fenn_visited', 'flag_check_fenn_pass', 'flag_ch2_darkroom_rest_taught'], deductions: [SEG6_DEDUCTION], roster: TEAM5, strain: 70 },
 };
 
 /** route：从标题"选择章节 → 第二章"进来时选的第一章结局（不写 = 预设自己的路线，默认 A） */
@@ -88,6 +97,11 @@ export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
     for (const v of done.vars ?? []) st.d.vars[v] = 1;
   }
   if (p.flags.includes('flag_marlene_joined')) st.giveItem('item_crowbar_marlene');
+  // Q-5：做过的推论记进线索板，输入卡补齐（第 7 段起的预设）
+  for (const id of p.deductions ?? []) {
+    for (const c of DATA.deductions[id]?.inputs ?? []) if (DATA.clues[c] && !st.d.clues.includes(c)) st.d.clues.push(c);
+    if (!st.d.deductions.includes(id)) st.d.deductions.push(id);
+  }
   // 第 1 段（= 第二章开头）不预发汽水：开场对白会给一瓶，预发 3 瓶会弹"汽水：装不下了"
   if (key !== 'ch2_seg1') st.giveItem('item_soda', 3);
   for (const m of ['map_main_street', 'map_river_bridge', 'map_library', 'map_police_station', 'map_photo_darkroom']) st.unlockMap(m);

@@ -119,19 +119,33 @@ export class FennSearch {
     return out;
   }
   get exposedCount(): number { return this.exposed.size; }
-  /** 躲藏窗口（hide_window_s）过了没有：过了才结算"站着没躲的人" */
+  /** 躲藏窗口（hide_window_s）过了没有：过了才记下"站着没躲的人" */
   standingChecked = false;
+  /** 躲藏窗口结束时没躲的人（等搜查结束、玩家选了出面的人再结算暴露） */
+  standing: string[] = [];
+  /** 玩家选的出面的人（check_fenn 选人菜单）；选过就不再结算 */
+  face: string | null = null;
   /**
-   * 机制 §4.3.2"全员站着不躲：暴露 = 花名册其他人数"（12-16 实机测试 P-19）：躲藏窗口结束时没躲的人，
-   * 留一个出面（face，当前操作的人），其余每人算一次暴露。以前只有被扫到的躲藏点里的人才算，站着不躲反而 0 暴露（+2）。
+   * 躲藏窗口结束：记下没躲的人（12-16 实机测试 P-19 / 机制 §4.3.2"全员站着不躲：暴露 = 花名册其他人数"）。
+   * 用户裁决 2026-12-17 Q-8：出面的人由玩家在搜查结束时选（§5.2），不再由程序按当前角色定，所以这里只记名单，
+   * 暴露等 exposeStanding(face) 时才算。返回 true = 这一次记下了。
    */
-  exposeStanding(standing: string[], face: string | null): FennEvent[] {
-    if (this.standingChecked || this.t < this.T.hide_window_s) return [];
+  noteStanding(standing: string[]): boolean {
+    if (this.standingChecked || this.t < this.T.hide_window_s) return false;
     this.standingChecked = true;
-    // 出面的人：当前操作的人；是雷恩（费恩要找的就是她）或不在场时，换第一个不是雷恩的人
-    const keep = face && face !== 'char_wren' && standing.includes(face) ? face : standing.find((id) => id !== 'char_wren') ?? standing[0];
+    this.standing = [...standing];
+    return true;
+  }
+  /** 如果 face 出面，暴露一共几个（选人菜单里给每个候选算成功率用） */
+  exposedIf(face: string): number {
+    return this.exposed.size + this.standing.filter((id) => id !== face && !this.exposed.has(id)).length;
+  }
+  /** 玩家选定出面的人：窗口结束时站着的其他人每人暴露一次（已经被扫到的不重复算）；只结算一次 */
+  exposeStanding(face: string): FennEvent[] {
+    if (this.face) return [];
+    this.face = face;
     const out: FennEvent[] = [];
-    for (const who of standing) if (who !== keep && !this.exposed.has(who)) { this.exposed.add(who); out.push({ kind: 'exposed', spot: 'standing', who }); }
+    for (const who of this.standing) if (who !== face && !this.exposed.has(who)) { this.exposed.add(who); out.push({ kind: 'exposed', spot: 'standing', who }); }
     return out;
   }
 }

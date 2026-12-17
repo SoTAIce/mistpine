@@ -74,7 +74,7 @@ import { effectsProp, type Ch2Tuning } from '../game/ch2/tuning';
 import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
 import { NPC_HOOKED_DIALOGUES, pickNpcDialogue, shouldSkipNode, type NpcPick } from '../game/npc_variants';
 import { ensureClue, isCh1FinishedSave } from '../game/ch2/init';
-import { Ch2Live } from './ch2_live';
+import { Ch2Live, FENN_FACE_PROMPT } from './ch2_live';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, DialogueNode, Effect, LayerId, PartyMode, StatId } from '../types/data';
 import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
@@ -2168,11 +2168,19 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const ctx = this.checkContext();
     const ids = eligibleSpeakers(check, this.members.map((m) => m.id));
     const statName: Record<string, string> = { stat_nerve: '胆量', stat_speech: '口才', stat_wits: '机灵', stat_agility: '身手' };
+    // 用户裁决 2026-12-17 Q-8：check_fenn 的"选谁出面"——选中的人走出躲藏点，站着没躲的其他人才算暴露（机制 §5.2、§4.3.2）。
+    // 每个候选的成功率按"他出面时的暴露数"算；掷骰前先结算出面
+    const fenn = check.id === 'check_fenn' && this.ch2live?.fennPick ? this.ch2live : null;
+    const ctxFor = (id: string): CheckContext => {
+      const n = fenn?.fennExposedIf(id);
+      return n == null ? ctx : { ...ctx, getVar: (v) => (v === 'var_ch2_fenn_exposed' ? n : ctx.getVar?.(v)) };
+    };
     this.modals.push(new CheckModal(this.modals, {
       title: `d20 检定 · ${statName[check.stat] ?? check.stat} · DC ${check.dc}`,
-      candidates: ids.map((id) => ({ id, name: DATA.characters[id]?.name ?? id, preview: previewCheck(check, id, ctx) })),
+      prompt: fenn ? FENN_FACE_PROMPT : undefined,
+      candidates: ids.map((id) => ({ id, name: DATA.characters[id]?.name ?? id, preview: previewCheck(check, id, ctxFor(id)) })),
       defaultIndex: Math.max(0, ids.indexOf(this.active.id)),
-      roll: (sp) => rollCheck(check, sp, ctx, this.rng),
+      roll: (sp) => { fenn?.fennFace(sp); return rollCheck(check, sp, ctx, this.rng); },
       animTime: TU.d20.roll_anim_time,
       labelOf: (l) => (l.startsWith('mark:') ? '西奥标记过' : DATA.flags[l]?.desc ?? DATA.items[l]?.name ?? l),
       onDone: (r) => {
@@ -2597,7 +2605,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   private openControls(): void {
     const touch = this.hud.touchKeys;
-    this.modals.push(new ListMenu(this.modals, () => CONTROLS().map(([k, t, what]) => ({ label: touch ? t : k, right: what } as MenuItem)), { title: touch ? '操作说明（触屏）' : '操作说明（键盘）', foot: touch ? '点 返回 关闭' : 'Esc 关闭　手柄：左摇杆移动，A 互动，Start 暂停' }));
+    // Q-10：最后一次输入是手柄时按手柄键位显示
+    const pad = !touch && this.inp.lastDevice === 'gamepad';
+    this.modals.push(new ListMenu(this.modals, () => CONTROLS().map(([k, t, what, p]) => ({ label: touch ? t : pad ? p : k, right: what } as MenuItem)), { title: touch ? '操作说明（触屏）' : pad ? '操作说明（手柄）' : '操作说明（键盘）', foot: touch ? '点 返回 关闭' : pad ? 'B 关闭　长按 = 按住约半秒' : 'Esc 关闭　手柄：左摇杆移动，A 互动，Start 暂停' }));
   }
 
   private openInventory(): void {
@@ -3483,8 +3493,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.ch2live.update(dt);
     this.shoveAnimT = Math.max(0, this.shoveAnimT - dt);
     // quick_item：键盘 Z 与"特写放大"共用（放大只在特写弹窗里生效）。
-    // 12-16 实机测试 P-22：手柄"特写放大"和"能力"都是 X，雷恩放干扰时同一帧也喝掉一瓶汽水——能力键同时按下就不算喝（手柄从背包喝）
-    if (ctl && !this.aim && !this.empAim && sodaKeyPressed(this.inp.justDown('zoom'), this.inp.justDown('ability')) && this.active.id === 'char_wren') this.drinkSoda();
+    // 12-16 实机测试 P-22：手柄"特写放大"和"能力"都是 X，雷恩放干扰时同一帧也喝掉一瓶汽水——能力键同时按下就不算喝。Q-10：手柄另有 L3 = 喝汽水（quick_item）
+    if (ctl && !this.aim && !this.empAim && (sodaKeyPressed(this.inp.justDown('zoom'), this.inp.justDown('ability')) || this.inp.justDown('quick_item')) && this.active.id === 'char_wren') this.drinkSoda();
     if (this.rest?.on) {
       const a = this.active;
       const ax = this.inp.axis();

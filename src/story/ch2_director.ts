@@ -24,6 +24,11 @@ export const CHASE_TOAST_WAIT = 90;
 export const FENN_B_STRAIN = 82;
 /** 第 6 段图书馆墙上日历给的线索（地图 on_interact 同名，导演拦下互动后补发） */
 export const CALENDAR_CLUE = 'clue_halloween_calendar';
+/** 用户裁决 2026-12-17 Q-5：第 6 段的推论必做——读完缩微胶片**并且**线索板连出"周三满开"才进第 7 段 */
+export const SEG6_DONE_FLAG = 'flag_deduced_wednesday';
+export function seg6Done(flag: (f: string) => boolean): boolean { return flag('flag_library_microfilm_read') && flag(SEG6_DONE_FLAG); }
+/** 第 6 段：线索齐了（读完胶片、看过挂历）还没连推论时提示一次（程序占位，待剧情润色） */
+export const DEDUCE_HINT = '线索够了：打开线索板（C），把红灯泡、周三的试验、莉迪亚的警告和挂历连起来。';
 /** 第 4 段暗面主街出口：木板没撬 / 电话没接不让走（P-15）。返回提示文字（程序先写，待剧情润色），null = 放行 */
 export function darkExitBlock(flag: (f: string) => boolean): string | null {
   if (!flag('flag_ch2_dark_boards_pried')) return '出口缝隙被钉死的木板堵着。玛琳的撬棍能撬开。';
@@ -47,6 +52,8 @@ export const BRIDGE_BELL_TILE = { x: 11, y: 5 };
 export const BELL_LURE_S = 8;
 export const E1_HINT = '玛琳：前面那只挡着桥面——冲过去按 R，把它推开！';
 export const E2_HINT = '桥头那只还守着灯。按 V 叫菲利克斯：打桥头的铃，把它引开。';
+/** E2 提示的一次性标记（director.once 存成 ev_<key>）；Q-1：被抓重来时清掉，重来那趟再提示一次 */
+export const E2_HINT_ONCE = 'ch2_chase_e2_hint';
 /** R-2：B 线车库拿到工作证后跳到周一上午 */
 export const B_MONDAY_CARD = '周一，上午';
 export const B_MONDAY_VAR = 'ch2_b_monday';
@@ -115,7 +122,7 @@ export class Ch2Director {
         // 后门：第一章第 1 段琼拉开插销后一直开着；第二章导演接管后没人再开它，第 1 段出不了后屋（云端测试 B）
         s.world?.setObj('door_backroom_back', { open: true });
         // 费恩和两名随行只在第 7 段出现（地图 requires_flag 只是 flag_ch2_start 占位，关卡 README 注明"实际条件由导演设"）
-        const seg7 = this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited');
+        const seg7 = seg6Done((f) => this.flag(f)) && !this.flag('flag_ch2_fenn_visited');
         if (!seg7) for (const id of ['npc_dr_fenn', 'npc_fenn_aide_a', 'npc_fenn_aide_b']) s.world?.removeObject(id);
         if (!seg7) s.watchers = s.watchers.filter((wt) => !wt.o.def.id.startsWith('npc_fenn_aide'));
         // 第 1 段开场（剧情 §5：一场接一场）
@@ -123,7 +130,7 @@ export class Ch2Director {
           // 约定之后窗外白车经过（剧情 §5 第 1 段 dlg_ch2_fenn_car，之前没挂）
           this.play('ch2_backroom_open', 'dlg_ch2_backroom_arrival', 'dlg_ch2_wren_cannot_say', 'dlg_ch2_wren_device', 'dlg_ch2_backroom_terms', 'dlg_ch2_fenn_car');
           this.objective('obj_ch2_wren');
-        } else if (this.flag('flag_library_microfilm_read') && !this.flag('flag_ch2_fenn_visited') && (this.objective('obj_ch2_fenn'), this.entryOnce('ch2_fenn'))) {
+        } else if (seg7 && (this.objective('obj_ch2_fenn'), this.entryOnce('ch2_fenn'))) {
           // ↑ 第 7 段目标：推论里的 add_objective 之外再保底加一次（没做推论直接回后屋也有）
           // 第 7 段：A 线警长上门（无潜行）；B 线搜查 + check_fenn
           this.c.cut(async () => {
@@ -243,6 +250,8 @@ export class Ch2Director {
     this.placeE1();
     // 12-16 实机测试 P-14：玛琳的推开冷却（20 s）也清掉——E1 那只又站回桥面中段，冷却还在就推不开、挤不过去，只能再被抓
     for (const id of ['char_felix', 'char_marlene']) { const m = s.memberById?.(id); if (m) m.ability_cooldown = 0; }
+    // 用户裁决 2026-12-17 Q-1：E2"按 V 叫菲利克斯打铃"每趟重来都再提示一次（第一趟常常没看到就被抓了）
+    this.st.setVar?.(`ev_${E2_HINT_ONCE}`, 0);
     s.time?.delayedCall?.(1200, () => { if (s.world?.id === 'map_river_bridge' && !this.flag('flag_ch2_bridge_revealed')) s.scriptedChase?.(BRIDGE_CHASERS); });
   }
 
@@ -268,7 +277,7 @@ export class Ch2Director {
     if (near('afterimage_bridge_1', 4 * TILE) && this.c.once('ch2_chase_e1_hint')) s.hud?.toast?.(E1_HINT);
     const f = s.memberById?.('char_felix');
     const lured = !!s.monsters?.find((m) => m.id === 'afterimage_bridge_2')?.brain.scriptedLure;
-    if (a.x <= 18 * TILE && !lured && f && !f.map && f.layer === 'layer_real' && near('afterimage_bridge_2', 12 * TILE) && this.c.once('ch2_chase_e2_hint')) s.hud?.toast?.(E2_HINT);
+    if (a.x <= 18 * TILE && !lured && f && !f.map && f.layer === 'layer_real' && near('afterimage_bridge_2', 12 * TILE) && this.c.once(E2_HINT_ONCE)) s.hud?.toast?.(E2_HINT);
   }
 
   /** 弹弓 / 对讲机打中了会响的东西：第 5 段 E2，桥头的铃把 2 号叠影引过去（剧本追逐本来不听声音） */
@@ -349,7 +358,7 @@ export class Ch2Director {
         break;
       // 图书馆推论提示（关卡触发区，之前没挂）：读完胶片、还没推出"桥是人"时提示一次
       case 'trg_library_deduce':
-        if (this.flag('flag_library_microfilm_read') && !this.flag('flag_deduced_bridge_people') && this.c.once('ch2_deduce_hint')) this.s.hud.toast('线索够了：按 C 打开线索板，把车祸、底片和七名职员连起来。');
+        this.deduceHint();
         break;
       case 'trg_river_signal_hint':
         if (this.c.once('ch2_signal_hint')) this.s.hud.toast('桥头有一盏信号灯。坏的……但灯罩是红的。');
@@ -424,10 +433,16 @@ export class Ch2Director {
     if (id === 'inspect_library_calendar' && this.c.once('ch2_calendar')) {
       this.st.setFlag('flag_library_calendar_seen');
       // 12-16 实机测试 P-17：这里拦下了互动，地图 on_interact 的 give_clue 没执行，"周三满开"推论缺一张卡。对白后补发
-      this.c.cut(async () => { await this.chain('dlg_ch2_library_calendar'); this.st.giveClue(CALENDAR_CLUE); });
+      this.c.cut(async () => { await this.chain('dlg_ch2_library_calendar'); this.st.giveClue(CALENDAR_CLUE); this.deduceHint(); });
       return true;
     }
     return false;
+  }
+
+  /** 第 6 段：胶片读完、挂历看过、推论还没连 → 提示一次去线索板（在图书馆里才提示） */
+  private deduceHint(): void {
+    if (this.s.world?.id !== 'map_library' || !this.flag('flag_library_microfilm_read') || !this.st.hasClue(CALENDAR_CLUE) || this.flag(SEG6_DONE_FLAG)) return;
+    if (this.c.once('ch2_deduce_hint')) this.s.hud?.toast?.(DEDUCE_HINT);
   }
 
   onFlag(id: string): void {
@@ -468,7 +483,10 @@ export class Ch2Director {
       // 桥上逃出来 → 第 6 段目标（以前要进了图书馆才加，桥头之后目标栏空着）
       case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); this.objective('obj_ch2_read_microfilm'); break;
       // 第 6 段读完缩微胶片 → 第 7 段目标（以前只靠线索板推论加，没人提示推论，目标栏空着）
-      case 'flag_library_microfilm_read': this.objective('obj_ch2_fenn'); break;
+      // Q-5（用户裁决 2026-12-17）：读完胶片不再直接给第 7 段目标；要等线索板连出"周三满开"（推论自己也 add_objective）
+      case 'flag_library_microfilm_read': case SEG6_DONE_FLAG:
+        if (seg6Done((f) => this.flag(f))) this.objective('obj_ch2_fenn'); else this.deduceHint();
+        break;
       case 'flag_river_film_seen': this.playAfter('ch2_film_after', 'dlg_ch2_bridge_film_after'); break;
       // 第 8 段
       case 'flag_ch2_follower_seen': this.playAfter('ch2_follower', 'dlg_ch2_darkroom_follower'); this.objective('obj_ch2_burn_negative'); break;
