@@ -120,3 +120,11 @@ describe('P-25 检定面板：雷恩头痛 ≥ 80 的减值显示中文说明', 
     expect(bonusLabel('flag_x', desc)).toBe('flag_x');
   });
 });
+
+import { CONTROLS } from '../ui/keyguide';
+describe('P-26 手柄操作说明：L3 喝汽水写"长按"', () => {
+  it('汽水那一行手柄栏是长按（短按不喝，见 core/pad_hold）', () => {
+    const row = CONTROLS().find((r) => r[2].includes('喝汽水'))!;
+    expect(row[3]).toContain('长按左摇杆（L3）');
+  });
+});
