@@ -86,6 +86,16 @@ export function previewCheck(check: DialogueCheck, speaker: string, ctx: CheckCo
   return { speaker, stat_value: statValue, mod, bonuses, bonus_total: bonusTotal, dc: check.dc, need, chance: wins / 20 };
 }
 
+/** 固定减值（penalties）在检定面板上显示的说明（12-18 实机测试 P-25：以前直接显示 "penalty:strain_wren_ge"）。文字程序先写，待剧情润色 */
+export const PENALTY_LABELS: Record<string, string> = { strain_wren_ge: '雷恩头痛 ≥ 80（耳鸣）' };
+
+/** 检定面板上一条加减值的说明：西奥标记 / 固定减值 / flag 说明 / 物品名，都没有就原样 */
+export function bonusLabel(label: string, desc: (id: string) => string | undefined): string {
+  if (label.startsWith('mark:')) return '西奥标记过';
+  if (label.startsWith('penalty:')) return PENALTY_LABELS[label.slice('penalty:'.length)] ?? '场景惩罚';
+  return desc(label) ?? label;
+}
+
 export function outcome(roll: number, total: number, dc: number): 'success' | 'fail' | 'crit' {
   if (roll === 20) return 'crit';
   if (roll === 1) return 'fail';

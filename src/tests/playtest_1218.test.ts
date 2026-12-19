@@ -99,3 +99,24 @@ describe('跳段预设：留守的人摆好之后再存检查点', () => {
     expect(CH2_PRESETS.ch2_seg5.stay).toHaveProperty('char_felix');
   });
 });
+
+// P-24：GameScene 依赖 Phaser，单测里起不来，按源码检查 resetState 清掉放大机的进行状态（实机复现步骤见报告）
+import gameSceneSrc from '../scenes/GameScene.ts?raw';
+describe('P-24 放大机过曝中回到标题再开新进度：不把上一局的底片烧进来', () => {
+  it('resetState 里清 enlargerRun（换图兜底 enlargerFinishOnLeave 只在 loadMap 开头跑）', () => {
+    const body = gameSceneSrc.slice(gameSceneSrc.indexOf('  resetState(): void {'), gameSceneSrc.indexOf('\n  }\n', gameSceneSrc.indexOf('  resetState(): void {')));
+    expect(body).toContain('this.enlargerRun.clear()');
+  });
+});
+
+import { bonusLabel } from '../core/d20';
+describe('P-25 检定面板：雷恩头痛 ≥ 80 的减值显示中文说明', () => {
+  it('penalty:strain_wren_ge 不再原样显示；其他标签照旧', () => {
+    const desc = (id: string) => ({ var_ch2_fenn_exposed: '费恩搜查暴露人数' } as Record<string, string>)[id];
+    expect(bonusLabel('penalty:strain_wren_ge', desc)).toBe('雷恩头痛 ≥ 80（耳鸣）');
+    expect(bonusLabel('penalty:unknown', desc)).toBe('场景惩罚');
+    expect(bonusLabel('mark:npc_dr_fenn', desc)).toBe('西奥标记过');
+    expect(bonusLabel('var_ch2_fenn_exposed', desc)).toBe('费恩搜查暴露人数');
+    expect(bonusLabel('flag_x', desc)).toBe('flag_x');
+  });
+});

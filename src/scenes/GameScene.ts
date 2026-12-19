@@ -4,7 +4,7 @@ import { DATA } from '../data';
 import { GameState, type EffectHost } from '../core/state';
 import { InputMap } from '../core/input';
 import { DialogueRunner } from '../core/dialogue';
-import { eligibleSpeakers, previewCheck, rollCheck, type CheckContext } from '../core/d20';
+import { bonusLabel, eligibleSpeakers, previewCheck, rollCheck, type CheckContext } from '../core/d20';
 import { rngFromUrl, type Rng } from '../core/rng';
 import { restoreViewport } from '../ui/no_zoom';
 import { checkpointRestoreSnap, readSave, SAVE_SLOTS, savedActive, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
@@ -326,6 +326,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.playTime = 0; this.gatePower = null; this.gatePowerLocked = false; this.gateLowWarned = false;
     this.todOverride = null; this.extraLights = []; this.cutscene = 0; this.cameraUp = false;
     this.burnProgress.clear();
+    // 12-18 实机测试 P-24：放大机过曝中"回到标题"再新游戏 / 选章节，换图兜底（enlargerFinishOnLeave）把上一局的底片烧进了新进度
+    this.enlargerRun.clear();
     this.seenCards.clear(); this.announcedReady.clear();
     // 上一段排的定时回调（追逐起跑、对讲机延迟回话等）和没消失的提示一起清掉，免得在新场景里触发
     // removeAllEvents 不含本帧刚排上、还没进 active 的事件，要一起清
@@ -2189,7 +2191,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       defaultIndex: Math.max(0, ids.indexOf(this.active.id)),
       roll: (sp) => { fenn?.fennFace(sp); return rollCheck(check, sp, ctx, this.rng); },
       animTime: TU.d20.roll_anim_time,
-      labelOf: (l) => (l.startsWith('mark:') ? '西奥标记过' : DATA.flags[l]?.desc ?? DATA.items[l]?.name ?? l),
+      labelOf: (l) => bonusLabel(l, (id) => DATA.flags[id]?.desc ?? DATA.items[id]?.name),
       onDone: (r) => {
         const cid = check.id ?? 'check_unnamed';
         this.state.setVar(`${cid}_result`, r.result);
