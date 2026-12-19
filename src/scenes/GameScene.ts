@@ -442,7 +442,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     if (monsters) for (const m of this.monsters) if (monsters[m.id]) m.brain.restore(monsters[m.id]);
     // 现实层看守（奥蒂斯）
-    this.watchers = [...w.objects.values()].filter((o) => o.def.type === 'npc' && o.def.props.watcher).map((o) => new Watcher(o));
+    this.rebuildWatchers();
     this.clearActors();
 
     if (party) {
@@ -1074,6 +1074,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       this.catching = false;
       void m;
     });
+  }
+
+  /** 现实层看守按当前地图对象重建（进图；第 7 段在后屋里开始时费恩随行被放回来，12-18 P-23） */
+  rebuildWatchers(): void {
+    if (!this.world) return;
+    this.watchers = [...this.world.objects.values()].filter((o) => o.def.type === 'npc' && o.def.props.watcher).map((o) => new Watcher(o));
   }
 
   setCheckpoint(id: string): void {

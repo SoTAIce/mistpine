@@ -26,6 +26,8 @@ export const FENN_B_STRAIN = 82;
 export const CALENDAR_CLUE = 'clue_halloween_calendar';
 /** 用户裁决 2026-12-17 Q-5：第 6 段的推论必做——读完缩微胶片**并且**线索板连出"周三满开"才进第 7 段 */
 export const SEG6_DONE_FLAG = 'flag_deduced_wednesday';
+/** 第 7 段才出现的费恩和两名随行（地图上一直有，导演在第 7 段之外删掉） */
+export const FENN_NPCS = ['npc_dr_fenn', 'npc_fenn_aide_a', 'npc_fenn_aide_b'];
 /** Q-8（剧情定稿 ch2_q_rulings_text.md §3.2 / B.2）：check_fenn 掷完后、费恩回话前，出面那个人的应付台词 */
 export const FENN_FACE_DIALOGUE: Record<string, string> = {
   char_theo: 'dlg_ch2_fenn_b_face_theo',
@@ -140,26 +142,15 @@ export class Ch2Director {
         s.world?.setObj('door_backroom_back', { open: true });
         // 费恩和两名随行只在第 7 段出现（地图 requires_flag 只是 flag_ch2_start 占位，关卡 README 注明"实际条件由导演设"）
         const seg7 = seg6Done((f) => this.flag(f)) && !this.flag('flag_ch2_fenn_visited');
-        if (!seg7) for (const id of ['npc_dr_fenn', 'npc_fenn_aide_a', 'npc_fenn_aide_b']) s.world?.removeObject(id);
+        if (!seg7) for (const id of FENN_NPCS) s.world?.removeObject(id);
         if (!seg7) s.watchers = s.watchers.filter((wt) => !wt.o.def.id.startsWith('npc_fenn_aide'));
         // 第 1 段开场（剧情 §5：一场接一场）
         if (!this.flag('flag_ch2_wren_terms')) {
           // 约定之后窗外白车经过（剧情 §5 第 1 段 dlg_ch2_fenn_car，之前没挂）
           this.play('ch2_backroom_open', 'dlg_ch2_backroom_arrival', 'dlg_ch2_wren_cannot_say', 'dlg_ch2_wren_device', 'dlg_ch2_backroom_terms', 'dlg_ch2_fenn_car');
           this.objective('obj_ch2_wren');
-        } else if (seg7 && (this.objective('obj_ch2_fenn'), this.entryOnce('ch2_fenn'))) {
-          // ↑ 第 7 段目标：推论里的 add_objective 之外再保底加一次（没做推论直接回后屋也有）
-          // 第 7 段：A 线警长上门（无潜行）；B 线搜查 + check_fenn
-          this.c.cut(async () => {
-            await this.c.dlg('dlg_ch2_fenn_arrive');
-            if (this.route === 'A') { await this.chain('dlg_ch2_fenn_a_sheriff', 'dlg_ch2_fenn_a_codeword_light'); await this.endFenn(); }
-            else {
-              // 12-16 实机测试 P-20：机制 §4.3.2"本段开场 set_strain 82"、旁白"指针停在 82"——以前只有跳段预设设了，连续玩时雷恩头痛是个位数
-              s.setStrain?.('char_wren', FENN_B_STRAIN, 'at_least');
-              await this.c.dlg('dlg_ch2_fenn_b_intro'); s.ch2live.startFenn();
-            }
-            this.entryDone('ch2_fenn');
-          });
+        } else if (seg7) {
+          this.fennVisit((fn) => this.c.cut(fn));
         } else if (this.flag('flag_ch2_lydia_ally') && !this.flag('flag_ch2_complete')) {
           // 尾声之后：章末回顾（recap.json 的 ch2）→"第二章 完"→ 回标题（同第一章；以前播完尾声就停在后屋）
           if (this.entryOnce('ch2_epilogue')) this.c.cut(async () => {
@@ -209,6 +200,44 @@ export class Ch2Director {
    * 12-16 实机测试 P-18：以前用 once（存进 vars），进后屋的检查点自动存档在 once 之后写，读这个档 → 段落永远不再开始（第 7 段 B 卡在"回后屋"）
    */
   private entering = new Set<string>();
+
+  /**
+   * 第 7 段：A 线警长上门（无潜行）；B 线搜查 + check_fenn。进后屋时开始；
+   * 也可能在后屋里连出推论时开始（12-18 实机测试 P-23，见 onFlag SEG6_DONE_FLAG）。
+   */
+  private fennVisit(run: (fn: () => Promise<void>) => void): void {
+    // 第 7 段目标：推论里的 add_objective 之外再保底加一次（没做推论直接回后屋也有）
+    this.objective('obj_ch2_fenn');
+    if (!this.entryOnce('ch2_fenn')) return;
+    const s = this.s;
+    run(async () => {
+      await this.c.dlg('dlg_ch2_fenn_arrive');
+      if (this.route === 'A') { await this.chain('dlg_ch2_fenn_a_sheriff', 'dlg_ch2_fenn_a_codeword_light'); await this.endFenn(); }
+      else {
+        // 12-16 实机测试 P-20：机制 §4.3.2"本段开场 set_strain 82"、旁白"指针停在 82"——以前只有跳段预设设了，连续玩时雷恩头痛是个位数
+        s.setStrain?.('char_wren', FENN_B_STRAIN, 'at_least');
+        await this.c.dlg('dlg_ch2_fenn_b_intro'); s.ch2live.startFenn();
+      }
+      this.entryDone('ch2_fenn');
+    });
+  }
+
+  /**
+   * 12-18 实机测试 P-23：人在后屋里打开线索板连出"周三满开"（回后屋才想起连推论，很常见），
+   * 以前进图时已经把费恩和随行删了、来访只在进图时判断——什么都不发生，箭头指着古斯，只能出门再进来。
+   * 现在：把费恩三人放回来（看守也重建），等推论对白播完就开始来访。
+   */
+  private fennVisitInPlace(): void {
+    const s = this.s;
+    if (s.world?.id !== 'map_backroom' || s.active.layer !== 'layer_real') return;
+    if (!seg6Done((f) => this.flag(f)) || this.flag('flag_ch2_fenn_visited')) return;
+    for (const id of FENN_NPCS) {
+      const def = s.world.parsed.objects.find((o) => o.id === id);
+      if (def && !s.world.obj(id)) s.world.addRuntimeObject?.(def, 'layer_real');
+    }
+    s.rebuildWatchers?.();
+    this.fennVisit((fn) => this.c.later(fn));
+  }
   private entryOnce(key: string): boolean { if (this.entering.has(key)) return false; this.entering.add(key); return true; }
   private entryDone(key: string): void { this.entering.delete(key); }
 
@@ -509,6 +538,7 @@ export class Ch2Director {
       case SEG6_DONE_FLAG:
         // 推论提示：拿到新卡时线索板自己会弹"📌 线索好像能连起来了"，这里不重复；进图书馆时（trg_library_deduce）才补一句
         if (seg6Done((f) => this.flag(f))) this.objective('obj_ch2_fenn');
+        this.fennVisitInPlace();
         break;
       case 'flag_river_film_seen': this.playAfter('ch2_film_after', 'dlg_ch2_bridge_film_after'); break;
       // 第 8 段

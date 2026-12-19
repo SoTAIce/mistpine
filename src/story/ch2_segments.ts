@@ -121,6 +121,9 @@ export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
   for (const [char, sp] of Object.entries(p.stay ?? {})) s.placeMember(char, sp === 'support_spawn' ? String(s.world?.parsed.props.support_spawn ?? '') : sp, 'wait', 'layer_real');
   const w = s.memberById('char_wren');
   if (w && p.strain !== undefined) w.strain = p.strain;
+  // 实测 12-18：进图时的检查点在留守的人挪到现实层之前就存了，被抓回滚会把菲利克斯带回暗面、跟着队伍走。
+  // 摆好留守的人之后重存一次（只影响跳段预设）
+  if (p.stay && s.checkpoint) s.setCheckpoint(s.checkpoint.id);
   for (const o of p.objectives ?? []) st.addObjective(o);
   s.hud.clearTransient(); // ch2_init 发道具的一串"获得…"不留到画面上
   p.after?.(s);
