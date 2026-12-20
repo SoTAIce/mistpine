@@ -1,0 +1,18 @@
+# Cloudflare Pages 缓存头（2026-12-19 加载优化）
+# 打包出的 JS / CSS 文件名带哈希，内容变了文件名就变：一年 + immutable
+/build/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 素材文件名不带哈希（美术改图会覆盖同名文件）：缓存一天，过期后先用旧的、后台再验证
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# 素材清单和入口页每次都验证，保证新版本上线后马上拿到新的清单 / 新的 JS 文件名
+# （"! Cache-Control" 先去掉上面 /assets/* 给的值，Cloudflare 多条规则命中时会把值拼起来）
+/assets/manifest.json
+  ! Cache-Control
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache

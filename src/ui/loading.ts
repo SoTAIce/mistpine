@@ -27,6 +27,39 @@ export function hideLoading(): void {
 }
 
 /**
+ * 进图加载幕（背景按地图加载）：黑底盖住整个页面（在弹窗、HUD 之上），加载超过约半秒才显示进度条（CSS 延时），
+ * 很快就好的时候看起来就是一次黑场转场。show 可以重复调用，hide 淡出后移除。
+ */
+let mapLoaderTimer = 0;
+export function showMapLoading(): void {
+  clearTimeout(mapLoaderTimer);
+  let el = q<HTMLElement>('#map-loader');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'map-loader';
+    el.innerHTML = '<div class="bl-tape"><div class="bl-bar"></div></div><div class="bl-pct">录像带倒带中……</div>';
+    document.body.append(el);
+  }
+  el.classList.remove('done', 'slow');
+  const e2 = el;
+  requestAnimationFrame(() => requestAnimationFrame(() => e2.classList.add('slow')));
+  const bar = el.querySelector<HTMLElement>('.bl-bar');
+  if (bar) bar.style.width = '0%';
+}
+export function setMapLoadProgress(p: number): void {
+  const bar = q<HTMLElement>('#map-loader .bl-bar');
+  if (bar) bar.style.width = `${Math.round(Math.max(0, Math.min(1, p)) * 100)}%`;
+}
+export function hideMapLoading(): void {
+  const el = q<HTMLElement>('#map-loader');
+  if (!el) return;
+  el.classList.add('done');
+  clearTimeout(mapLoaderTimer);
+  mapLoaderTimer = window.setTimeout(() => el.remove(), 400);
+}
+export function mapLoadingShown(): boolean { const el = q<HTMLElement>('#map-loader'); return !!el && !el.classList.contains('done'); }
+
+/**
  * E16（制作者彩蛋，C 层）：JS 包到了以后，把制作者口吻的提示混进 index.html 的俏皮话轮播（隔一条插一条）。
  * "制作者彩蛋"关着（localStorage mistpine_meta_eggs = 0）时不加。看到过一条就记 mistpine_tip_seen，进游戏后记进探索日志。
  */

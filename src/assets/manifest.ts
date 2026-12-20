@@ -5,6 +5,7 @@
 // 也兼容旧的写法（以对象为键的表、id/path 字段），以防格式还在变。
 import Phaser from 'phaser';
 import { px } from '../core/units';
+import { isStreamedAsset } from './bg_stream';
 
 export interface ManifestAnim { key?: string; name: string; frames: number[]; frame_rate?: number; repeat?: number }
 export interface ManifestEntry {
@@ -106,9 +107,12 @@ export async function fetchManifest(): Promise<Manifest | null> {
 const DOM_ONLY = ['closeups/', 'ui/ui_arcade_', 'ui/ui_payphone_', 'icons/icon_arcade_', 'icons/icon_touch_interact_', 'sprites/spr_arcade_'];
 export function isDomOnlyAsset(file: string): boolean { return DOM_ONLY.some((p) => file.startsWith(p)); }
 
+/** 开机队列：DOM 专用的不加载；整图背景按地图加载（src/assets/bg_stream.ts） */
+export function bootQueued(file: string): boolean { return !isDomOnlyAsset(file) && !isStreamedAsset(file); }
+
 export function queueManifest(scene: Phaser.Scene, m: Manifest): void {
   for (const e of m.entries) {
-    if (isDomOnlyAsset(e.file)) continue;
+    if (!bootQueued(e.file)) continue;
     const url = /^(https?:)?\//.test(e.file) ? e.file : m.base + e.file;
     if (e.type === 'spritesheet' && e.frame_width && e.frame_height) scene.load.spritesheet(e.key, url, { frameWidth: e.frame_width, frameHeight: e.frame_height });
     else scene.load.image(e.key, url);

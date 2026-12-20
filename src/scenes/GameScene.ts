@@ -44,7 +44,10 @@ import { CONTROLS, KeyGuide } from '../ui/keyguide';
 import { KeybindMenu } from '../ui/keybind_menu';
 import { RadioModal } from '../ui/radio_modal';
 import { portraitKey, portraitSmooth } from '../ui/portrait';
-import { TIP_SEEN_KEY } from '../ui/loading';
+import { TIP_SEEN_KEY, hideMapLoading, setMapLoadProgress, showMapLoading } from '../ui/loading';
+import { BgStreamer, neighborMaps } from '../assets/bg_stream';
+import { setupTextureFilter } from './BootScene';
+import { OLD_ART } from '../assets/v3';
 import { assetUrl } from '../ui/closeup';
 import {
   CONTENT_EXPLORE, EXPLORE, EXTRAS, PHOTO_SECRETS, PHOTO_SECRET_IDS, PHOTO_SECRET_LINK, RADIO, RADIO_DEVICE_LINK, MASCOT_FRAMES, STICKERS, STICKER_ART, STICKER_VAR, TOKEN_BANK, TOKEN_SOURCES,
@@ -152,6 +155,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private insideTriggers = new Set<string>();
   checkpoint: { id: string; snap: SaveData } | null = null;
   private viewKey = '';
+  /** 整图背景按地图加载（src/assets/bg_stream.ts）；bgWaiting 时加载幕盖着画面、游戏暂停 */
+  bgs: BgStreamer | null = null;
+  private bgTok = 0;
+  bgWaiting = false;
+  private bgCurMap: string | null = null;
+  private bgPrevMap: string | null = null;
   candidate: { o: WObj; verb: string } | null = null;
   /** 互动提示三档（GDD #64），存 localStorage */
   hintMode: HintMode = readHintMode();
@@ -234,6 +243,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   // ═════════════════════════════ 启动 ═════════════════════════════
   create(): void {
     LayerTransition.register(this.game);
+    const man = this.registry.get('manifest') as import('../assets/manifest').Manifest | null;
+    this.bgs = man && !OLD_ART ? new BgStreamer(this.textures, man, (key, img) => { this.textures.addImage(key, img); setupTextureFilter(this.textures, key, man); }) : null;
     this.state = new GameState({ items: DATA.items, clues: DATA.clues, objectives: DATA.objectives, ensure: DATA.ch2_ensure });
     this.state.host = this;
     // 按键换绑：存档里的改动合到默认绑定上（未知键名丢掉）
@@ -309,6 +320,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       interactPressed: () => gs.inp.justDown('interact'), scene: gs, watcher: (id) => gs.watchers.find((x) => x.o.def.id === id),
     }, this.ch2T, this.strainT);
     this.showTitle();
+    // 标题画面时后台预取最可能先进的图：自动存档所在的图（继续）和序章的学校（新游戏）
+    const auto = this.safeRead('auto');
+    this.bgs?.prefetch([...(auto?.map ? [auto.map] : []), 'map_school', 'map_backroom']);
   }
 
   // ═════════════════════════════ 新游戏 / 地图 ═════════════════════════════
@@ -500,6 +514,40 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     // 不设新检查点的地图：如果还一个都没有（直接读档/跳段进来），仍设一个保底，免得被抓无处可回
     if (cp) this.setCheckpoint(cp);
     else if (!party && !this.checkpoint) this.setCheckpoint(`cp_${mapId.replace(/^map_/, '')}`);
+    this.streamBackgrounds(mapId);
+  }
+
+  /**
+   * 背景按地图加载：本图两层背景还没成贴图时盖上加载幕、暂停游戏，加载完补上背景再揭开。
+   * 之后释放较远地图的背景贴图（留当前图和刚离开的图），后台预取相邻地图的文件。
+   */
+  private streamBackgrounds(mapId: string): void {
+    const bs = this.bgs;
+    if (!bs) return;
+    const tok = ++this.bgTok;
+    if (this.bgCurMap !== mapId) { this.bgPrevMap = this.bgCurMap; this.bgCurMap = mapId; }
+    const after = () => {
+      bs.release([mapId, ...(this.bgPrevMap ? [this.bgPrevMap] : [])]);
+      const w = this.world;
+      if (w?.id === mapId) bs.prefetch(neighborMaps(mapId, [...w.parsed.triggers, ...w.parsed.objects]));
+    };
+    if (bs.ready(mapId)) { this.endBgWait(); after(); return; }
+    this.bgWaiting = true;
+    this.time.paused = true;
+    showMapLoading();
+    void bs.ensure(mapId, (p) => setMapLoadProgress(p)).then(() => {
+      if (tok !== this.bgTok) return; // 加载途中又换了图：由新的那次负责
+      if (this.world?.id === mapId && this.world.buildBackgrounds()) this.viewKey = '';
+      this.endBgWait();
+      after();
+    });
+  }
+
+  private endBgWait(): void {
+    if (!this.bgWaiting) return;
+    this.bgWaiting = false;
+    this.time.paused = false;
+    hideMapLoading();
   }
 
   /** 生成地图里定义的某只叠影（忽略 requires_flag，剧情脚本用） */
@@ -540,6 +588,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   update(time: number, delta: number): void {
     this.inp.menuOpen = this.modals.open;
     this.inp.update(time);
+    if (this.bgWaiting) return; // 进图背景还在加载：加载幕盖着，游戏和对白都等一等
     const dt = Math.min(delta, 50) / 1000 * this.timeScale;
     if (this.inp.justDown('debug')) this.debug.toggle();
     if (this.inp.justDown('dialogue_log') && this.canOpenOverlay() && !(this.modals.top instanceof LogModal)) { this.openLog(); this.render(); return; }

@@ -40,16 +40,18 @@ export class BootScene extends Phaser.Scene {
    */
   private setupFilters(m: Manifest | null): void {
     clearDisplays();
-    for (const key of this.textures.getTextureKeys()) {
-      if (key.startsWith('__')) continue;
-      const tex = this.textures.get(key);
-      const e = m?.byKey.get(key);
-      if (e?.display && tex.source[0]) {
-        const src = tex.source[0];
-        const fw = e.frame_width ?? src.width, fh = e.frame_height ?? src.height;
-        registerDisplay(key, e.display, fw, fh);
-        tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
-      } else tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
-    }
+    for (const key of this.textures.getTextureKeys()) if (!key.startsWith('__')) setupTextureFilter(this.textures, key, m);
   }
+}
+
+/** 单张贴图的过滤方式和显示尺寸登记（开机时逐张调用；按地图加载的背景建好贴图时也调用） */
+export function setupTextureFilter(textures: Phaser.Textures.TextureManager, key: string, m: Manifest | null): void {
+  const tex = textures.get(key);
+  const e = m?.byKey.get(key);
+  if (e?.display && tex.source[0]) {
+    const src = tex.source[0];
+    const fw = e.frame_width ?? src.width, fh = e.frame_height ?? src.height;
+    registerDisplay(key, e.display, fw, fh);
+    tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+  } else tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
 }

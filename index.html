@@ -32,6 +32,13 @@
       .bl-tip { font-size: 14px; color: #c8c0a8; min-height: 1.4em; text-align: center; padding: 0 20px; }
       .bl-tip::after { content: "▌"; animation: bl-blink 1s steps(1) infinite; color: #e0603f; }
       @keyframes bl-blink { 50% { opacity: 0 } }
+      /* 进图加载幕（背景按地图加载）：盖住还没背景的画面，同一卷录像带的进度条 */
+      #map-loader { position: fixed; inset: 0; z-index: 9998; background: #000; color: #d8d2c0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+        font-family: "Courier New", "Noto Sans SC", "Microsoft YaHei", monospace; transition: opacity .35s; }
+      #map-loader.done { opacity: 0; pointer-events: none; }
+      #map-loader .bl-tape, #map-loader .bl-pct { opacity: 0; transition: opacity .3s .4s; }
+      #map-loader.slow .bl-tape, #map-loader.slow .bl-pct { opacity: 1; }
     </style>
   </head>
   <body>

@@ -979,3 +979,39 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
   - 第 6 段 B：转旋钮真读两帧 → 两段帧对白之后播琼的引导（没看挂历版）→ 目标“好像还缺一条：看看墙上的挂历”→ 看挂历 → “线索板：周三会出什么事？”→ 进图书馆触发区时弹 `DEDUCE_HINT`。
   - 第 7 段 B：面板说明、站着的人那句提示都对。选玛琳、强制没过：“玛琳朝费恩走了过去。”→ 玛琳两句 → 费恩“……保险丝。我记下了……”→ 名片、后续剧情正常。选雷恩、强制通过：雷恩台词 → 费恩“是我多虑了”。
   - 暗面出口：撬过木板、没接电话 → “……那部电话还没人接。接了再走。”。木板没撬那句是直接调用出口判定看到的：两格碰撞挡着，人走不到出口格。暗房过曝中走到出口 → “底片还没烧完呢。再等几秒。”
+
+## 程序会话 · 加载提速：背景 WebP + 按地图加载、特写 PNG 不进部署包（2026-12-19 PST，分支 `claude/code-load-speed-1219-3f26a8`，基于 main 56b5a22）
+用户 12-19 批准三项：背景转 WebP（分辨率不变）、背景按地图加载、特写转 WebP；不做分辨率减半。**没合 main。**
+
+**结果**
+| | 之前 | 之后 |
+|---|---|---|
+| 开机下载（Phaser 队列 + JS） | 约 115 MB（素材 112.3 MB，其中背景 PNG 98.9 MB；JS 2.4 MB） | 约 16 MB（素材 13.4 MB + JS 2.4 MB） |
+| 标题画面后台预取 | 无 | 约 2 MB（自动存档那张图 + 学校 + 后屋，只下载不解码） |
+| 21 张背景 | PNG 98.9 MB | WebP 9.0 MB |
+| `dist` | 196 MB | 37 MB |
+| 背景显存 | 开机全部解码，约 750 MB | 最多两张图的 real + dark（当前图 + 刚离开的图） |
+
+**改了什么**
+- `src/tools/backgrounds_webp.py`（新）：`public/assets/backgrounds/*.png` → 同名 `.webp`（q85，暗面图 q90，method 6，sharp_yuv），并把 manifest 里背景条目改成 `.webp`。暗面图暗部用 gamma 0.4 提亮对比过，看不出色带；PSNR 都在 41 dB 以上。
+- **PNG 原图没删，留在 `public/assets/backgrounds/`、`closeups/`**：美术脚本直接在 PNG 上改（`art/bg_rollout/scripts/install.py`、`art/doors/scripts/doors.py`、`art/ch2/scripts/patch_door.py`、`cu.py fit`），删了以后就只能在有损的 WebP 上反复改。现在改成 `vite.config.ts` 的 `dropReplacedPng`：build 结束后删掉 `dist/assets/{backgrounds,closeups}` 里有同名 `.webp` 的 PNG（这次删了 105 张）。部署包里没有这些 PNG。**美术改了背景 PNG 以后要跑一次 `python src/tools/backgrounds_webp.py`**（单测会查每张 PNG 都有 WebP、manifest 指向 `.webp`）。
+- 特写：84 张原本就都有 WebP，manifest 也已经指向 `.webp`，只是 74 MB 的 PNG 一起进了部署包；现在不进了。`closeup.ts` 里 WebP 失败退回 PNG 的逻辑留着，线上只会多一次 404。
+- `src/assets/bg_stream.ts`（新）`BgStreamer`：`ensure(mapId)` 用 `<img>` + `decode()` 下载解码，建贴图后调 `setupTextureFilter`（从 BootScene 拆出来的单张版）；`prefetch` 用 `fetch` 把文件拉进 HTTP 缓存，一个接一个，有进图加载时让路；`release(keep)` 删掉其余地图的背景贴图。
+- `manifest.ts`：`bootQueued()` = 不是 DOM 专用、也不是 `backgrounds/`；开机队列只排这些。
+- `GameScene.loadMap` 最后调 `streamBackgrounds`。本图背景已经是贴图就直接过；没有就盖上加载幕（`#map-loader`，黑底，录像带进度条约 0.4 秒后才淡入，快的时候看起来就是一次黑场），`time.paused = true`，`update()` 直接返回，加载完调 `world.buildBackgrounds()` 补背景（改成可重复调用，只补没建的层），再揭开。加载途中又换图时用 token 丢掉旧的那次。所有进图路径（出入口、读档 / 继续、跳段、章节选择、回检查点）都走 `loadMap`，所以只接了这一处。
+- 显存：留当前图和上一张图（来回走不用重新解码），其余释放；同一张图里切暗面不用重新加载（两层一起加载）。
+- `public/_headers`（新）：`/build/*`（Vite 打包的 JS，文件名带哈希；`assetsDir` 从 `assets` 改成 `build`，和不带哈希的素材分开）一年 + immutable；`/assets/*` 一天 + `stale-while-revalidate` 一周；`manifest.json`、`/`、`index.html` 用 no-cache。
+- 像素美术（sprites / tiles / portraits / ui）没动。
+
+**验证**：`npx vitest run --exclude ".claude/**"` 505 项全过（新增 `bg_stream.test.ts` 6 项），`tsc`、`npm run build` 通过，剧情校验 0 ERROR / 50 WARN。在 `mistpine-preview`（构建产物）里实测，控制台没有报错：
+- 开机到标题，网络里没有任何背景请求；到标题后只预取 6 个文件。
+- 用 `loadMap` 连续进 14 次，12 张有背景的图都走到，real / dark 交替：每次两层背景都在（只有 real 的图书馆、警局、暗房显示 `R-`），贴图始终只留两张图。
+- 章节选择：第一章开头、第一章 11 个分段、第二章开头（A 线）、第二章 9 个分段，都进了正确的地图和层，背景都在，加载幕都已揭开。
+- 冷启动点“继续”：手机尺寸 844×390，自动存档在松林边缘，点了以后先黑场，然后背景出现；接着后台预取主街、北岭外围。
+- 预览窗格隐藏时 rAF 被节流，摄像机淡入淡出走不完，所以批量测试用的是 `loadMap` 而不是 `transitionTo`；淡入淡出本身没改。
+
+**后续可做（没做）**
+- sprites 有 11 MB，是开机下载的大头，可以试无损 WebP。
+- JS 2.4 MB 是一个包，可以拆分。
+- `/assets/*` 不带哈希，美术覆盖同名文件以后，回访玩家最多一天内看到旧图（`stale-while-revalidate` 会在后台更新）。要做到马上更新，可以由 build 给 manifest 里的文件加 `?v=内容哈希`。
+- 给美术会话：`cu.py fit` 写出的 manifest 条目还是 `closeups/<名字>.png`，要跑 `closeups_webp.py` 再手改成 `.webp`（单测会拦）。背景同理，跑 `backgrounds_webp.py` 会自动改 manifest。

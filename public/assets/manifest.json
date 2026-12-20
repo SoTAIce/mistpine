@@ -7125,7 +7125,7 @@
   {
    "key": "bg_map_main_street_real",
    "type": "image",
-   "file": "backgrounds/map_main_street_real.png",
+   "file": "backgrounds/map_main_street_real.webp",
    "width": 4096,
    "height": 1280,
    "layer": "real",
@@ -7138,7 +7138,7 @@
   {
    "key": "bg_map_main_street_dark",
    "type": "image",
-   "file": "backgrounds/map_main_street_dark.png",
+   "file": "backgrounds/map_main_street_dark.webp",
    "width": 4096,
    "height": 1280,
    "layer": "dark",
@@ -10045,7 +10045,7 @@
   {
    "key": "bg_map_backroom_real",
    "type": "image",
-   "file": "backgrounds/map_backroom_real.png",
+   "file": "backgrounds/map_backroom_real.webp",
    "width": 1280,
    "height": 768,
    "layer": "real",
@@ -10058,7 +10058,7 @@
   {
    "key": "bg_map_backroom_dark",
    "type": "image",
-   "file": "backgrounds/map_backroom_dark.png",
+   "file": "backgrounds/map_backroom_dark.webp",
    "width": 1280,
    "height": 768,
    "layer": "dark",
@@ -10072,7 +10072,7 @@
   {
    "key": "bg_map_photo_shop_real",
    "type": "image",
-   "file": "backgrounds/map_photo_shop_real.png",
+   "file": "backgrounds/map_photo_shop_real.webp",
    "width": 1280,
    "height": 768,
    "layer": "real",
@@ -10085,7 +10085,7 @@
   {
    "key": "bg_map_photo_shop_dark",
    "type": "image",
-   "file": "backgrounds/map_photo_shop_dark.png",
+   "file": "backgrounds/map_photo_shop_dark.webp",
    "width": 1280,
    "height": 768,
    "layer": "dark",
@@ -10099,7 +10099,7 @@
   {
    "key": "bg_map_hardware_store_real",
    "type": "image",
-   "file": "backgrounds/map_hardware_store_real.png",
+   "file": "backgrounds/map_hardware_store_real.webp",
    "width": 1280,
    "height": 768,
    "layer": "real",
@@ -10112,7 +10112,7 @@
   {
    "key": "bg_map_hardware_store_dark",
    "type": "image",
-   "file": "backgrounds/map_hardware_store_dark.png",
+   "file": "backgrounds/map_hardware_store_dark.webp",
    "width": 1280,
    "height": 768,
    "layer": "dark",
@@ -10126,7 +10126,7 @@
   {
    "key": "bg_map_gray_house_real",
    "type": "image",
-   "file": "backgrounds/map_gray_house_real.png",
+   "file": "backgrounds/map_gray_house_real.webp",
    "width": 2560,
    "height": 1664,
    "layer": "real",
@@ -10139,7 +10139,7 @@
   {
    "key": "bg_map_gray_house_dark",
    "type": "image",
-   "file": "backgrounds/map_gray_house_dark.png",
+   "file": "backgrounds/map_gray_house_dark.webp",
    "width": 2560,
    "height": 1664,
    "layer": "dark",
@@ -10153,7 +10153,7 @@
   {
    "key": "bg_map_school_real",
    "type": "image",
-   "file": "backgrounds/map_school_real.png",
+   "file": "backgrounds/map_school_real.webp",
    "width": 3584,
    "height": 2560,
    "layer": "real",
@@ -10166,7 +10166,7 @@
   {
    "key": "bg_map_school_dark",
    "type": "image",
-   "file": "backgrounds/map_school_dark.png",
+   "file": "backgrounds/map_school_dark.webp",
    "width": 3584,
    "height": 2560,
    "layer": "dark",
@@ -10180,7 +10180,7 @@
   {
    "key": "bg_map_forest_edge_real",
    "type": "image",
-   "file": "backgrounds/map_forest_edge_real.png",
+   "file": "backgrounds/map_forest_edge_real.webp",
    "width": 3072,
    "height": 2304,
    "layer": "real",
@@ -10193,7 +10193,7 @@
   {
    "key": "bg_map_forest_edge_dark",
    "type": "image",
-   "file": "backgrounds/map_forest_edge_dark.png",
+   "file": "backgrounds/map_forest_edge_dark.webp",
    "width": 3072,
    "height": 2304,
    "layer": "dark",
@@ -10207,7 +10207,7 @@
   {
    "key": "bg_map_northridge_outskirts_real",
    "type": "image",
-   "file": "backgrounds/map_northridge_outskirts_real.png",
+   "file": "backgrounds/map_northridge_outskirts_real.webp",
    "width": 2560,
    "height": 1408,
    "layer": "real",
@@ -10220,7 +10220,7 @@
   {
    "key": "bg_map_northridge_outskirts_dark",
    "type": "image",
-   "file": "backgrounds/map_northridge_outskirts_dark.png",
+   "file": "backgrounds/map_northridge_outskirts_dark.webp",
    "width": 2560,
    "height": 1408,
    "layer": "dark",
@@ -13883,7 +13883,7 @@
   {
    "key": "bg_map_river_bridge_real",
    "type": "image",
-   "file": "backgrounds/map_river_bridge_real.png",
+   "file": "backgrounds/map_river_bridge_real.webp",
    "width": 4096,
    "height": 1664,
    "layer": "real",
@@ -13896,7 +13896,7 @@
   {
    "key": "bg_map_river_bridge_dark",
    "type": "image",
-   "file": "backgrounds/map_river_bridge_dark.png",
+   "file": "backgrounds/map_river_bridge_dark.webp",
    "width": 4096,
    "height": 1664,
    "layer": "dark",
@@ -14914,7 +14914,7 @@
   {
    "key": "bg_map_police_station_real",
    "type": "image",
-   "file": "backgrounds/map_police_station_real.png",
+   "file": "backgrounds/map_police_station_real.webp",
    "width": 1792,
    "height": 1024,
    "layer": "real",
@@ -14927,7 +14927,7 @@
   {
    "key": "bg_map_library_real",
    "type": "image",
-   "file": "backgrounds/map_library_real.png",
+   "file": "backgrounds/map_library_real.webp",
    "width": 1280,
    "height": 768,
    "layer": "real",
@@ -14940,7 +14940,7 @@
   {
    "key": "bg_map_photo_darkroom_real",
    "type": "image",
-   "file": "backgrounds/map_photo_darkroom_real.png",
+   "file": "backgrounds/map_photo_darkroom_real.webp",
    "width": 768,
    "height": 512,
    "layer": "real",

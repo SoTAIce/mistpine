@@ -141,10 +141,15 @@ export class WorldMap {
     }
   }
 
-  /** 背景图：manifest 的 bg_<map_id>_real / _dark。尺寸应 = 地图格数 × 24，不一致时拉伸并警告 */
-  private buildBackgrounds(): void {
+  /**
+   * 背景图：manifest 的 bg_<map_id>_real / _dark。尺寸应 = 地图格数 × 24，不一致时拉伸并警告。
+   * 背景按地图加载（src/assets/bg_stream.ts）：贴图晚到时 GameScene 再调一次，只补还没建的层；返回是否补了新层。
+   */
+  buildBackgrounds(): boolean {
     const W = this.w * TILE, H = this.h * TILE;
+    let added = false;
     for (const lk of ['real', 'dark'] as const) {
+      if (this.bg[lk]) continue;
       let key = OLD_ART ? undefined : bgKeys(this.id, lk).find((k) => this.scene.textures.exists(k));
       if (!key && bgTestForced() && !OLD_ART) key = this.makeTestBackground(lk);
       if (!key) continue;
@@ -156,7 +161,9 @@ export class WorldMap {
       }
       img.setDisplaySize(W, H);
       this.bg[lk] = img;
+      added = true;
     }
+    return added;
   }
 
   /** ?bgtest：按碰撞图层画一张测试背景（渐变底 + 24 格网格 + 墙格），用来核对背景和碰撞是否对齐 */
