@@ -1015,3 +1015,27 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - JS 2.4 MB 是一个包，可以拆分。
 - `/assets/*` 不带哈希，美术覆盖同名文件以后，回访玩家最多一天内看到旧图（`stale-while-revalidate` 会在后台更新）。要做到马上更新，可以由 build 给 manifest 里的文件加 `?v=内容哈希`。
 - 给美术会话：`cu.py fit` 写出的 manifest 条目还是 `closeups/<名字>.png`，要跑 `closeups_webp.py` 再手改成 `.webp`（单测会拦）。背景同理，跑 `backgrounds_webp.py` 会自动改 manifest。
+
+## 程序会话 · 用户裁决 12-19：Q-12 / Q-13 / Q-14（2026-12-19 PST，分支 `claude/code-q12-14-1219-afd5c1`，基于 main b1ef385）
+12-18 连续走查（`docs/handover/playtest_2026-12-18/README.md` 第五节）留下的三条，用户 12-19 全部按推荐裁决。**没合 main。** 没碰 `src/data/dialogue/`（剧情会话同时在改对白，包括菲利克斯“那是后天”）。
+
+**改了什么**
+- **Q-12 第 7 段 B 搜查期间头痛不回落**：`strain.ts` 的 `TickEnv` 加 `hold`，为真时自然回落和休息都不降（汽水 −30、加压照常）。`Ch2Live.strainHold` = 搜查中（`fenn`）或搜查完等选人掷骰（`fennPick`）；`fennFace`（掷骰那一下）清掉 `fennPick` 后恢复回落。`GameScene.ch2Step` 把它传进 `S.tick`。休息也停：段内唯一能降的是汽水，和机制文档“唯一的资源决策”一致。
+  - **代改机制文档** `docs/mechanics/ch2_mechanics.md` §4.3.2 头痛那条下面加了一条“搜查期间头痛不回落”（注明 Q-12、程序会话代改）。
+- **Q-13 第 6 段看挂历之前不弹“线索好像能连起来了”**：`ch2_director.ts` 新增 `clueReadyMuted(flag)` = 过桥逃出来了（`flag_ch2_bridge_revealed`）且“周三满开”推论没连、`flag_library_calendar_seen` 没设。`GameScene.checkClueReady` 静音时不弹、也不记进 `announcedReady`，看过挂历后下一秒照常弹（那时能连的推论一起算）。红点角标照旧。过桥之前、连完推论之后都不受影响。
+- **Q-14 A 线过桥后“周一，上午”**：复用 B 线 R-2 的 `mondayMorning`（加了 `route`、`to` 参数）。
+  - 触发：A 线、`flag_ch2_bridge_revealed`、胶片还没读、`ch2_a_monday` 没设时，在现实层走 `exit_river_to_main_street` → 拦下出口 → 淡出 → 黑屏“周一，上午”→ 西奥当前、全员跟随 → `map_library` / `spawn_from_main_street`（和第 6 段跳段预设同一个出生点）→ 检查点 `cp_ch2_a_monday`（写自动存档）→ 淡入。选在**离开桥图时**而不是逃出对白一结束：桥上现实层还有可选的桥墩刻字（`inspect_river_pier_marks`），一出桥就跳会错过。
+  - 保底：没走桥的出口就进了别的图（地图快速移动、过桥后到读胶片之间的老存档），进图时就地播一次字卡、不换图。胶片读过的老存档不补播。
+  - 不重复：变量 `ch2_a_monday` 进存档，过场排队时就先写上；`jumpToCh2` 对带 `flag_ch2_bridge_revealed` 的预设（第 6 段起）直接写这个变量。B 线不受影响（B 线周一字卡在第 2 段车库）。
+  - 字卡文字和 B 线共用常量（`A_MONDAY_CARD = B_MONDAY_CARD`）。
+
+**测试**：新增 `src/tests/q_rulings_1219.test.ts` 12 项；`cloud_playtest_b.test.ts` 的假 state 补了 `setVar`（导演进图时会写 `ch2_a_monday`）。`npx vitest run --exclude ".claude/**"` **517 项**全过，`tsc`、`npm run build` 通过，`validate_story.mjs` 0 ERROR / 50 WARN。
+
+**预览实测**（`mistpine-dev`，`?debug&testkit`，用 `installPlaytestKit` 推帧，控制台没有报错）：
+- Q-12：第 7 段 B 预设，推掉开场对白后搜查走了 12 秒，雷恩头痛一直 82（以前约 5 秒掉到 80 以下）；喝汽水 82 → 52，之后保持 52；搜查结束 → 两段对白 → 检定面板期间仍 52；掷完（西奥出面）后每秒 −1.5。
+- Q-13：第 6 段预设（A），模拟读完胶片拿到四张卡（“桥 = 七个人”已能连）：只弹了“已钉到线索板”，没有“线索好像能连起来了”；设挂历 flag、给挂历卡后下一秒弹“📌 线索好像能连起来了——按 C 打开线索板”。
+- Q-14：第 5 段预设 → 桥上现实层 → 设逃出 flag，播了逃出、信号灯两段对白 → 走进桥西出口：黑屏“周一，上午”（截图看过）→ 图书馆 (152,168)，西奥当前、其余四人跟随，检查点和自动存档都是 `cp_ch2_a_monday`。读这份自动存档回图书馆不再播；再回桥上走出口正常到主街、不播。第 6 段跳段预设也不播。
+
+**没做 / 没测**
+- 没从第 5 段合唱、追逐、点灯一路真玩到出口（逃出 flag 是直接设的，后面的对白和走出口是真的）；没在触屏 / 手柄上看字卡。
+- 第 7 段对白开头的“周一，傍晚”、胶片“周日不开放”、菲利克斯“那是后天”归剧情会话。
