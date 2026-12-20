@@ -497,7 +497,7 @@
     "hints": [
       "阅读器在东墙。旋钮往右转，慢一点——十月，找有内容的那两帧。",
       "北墙的挂历上，有一天被人用红笔圈了。去看看是哪天。",
-      "线索板上连这四张：红灯泡、周三的试验、莉迪亚的警告、被圈起来的日子。"
+      "线索板上连这四张：红灯泡、周三的试验、别靠近水塔、被圈起来的日子。"
     ]
   },
   "obj_ch2_see_follower": {
@@ -526,7 +526,7 @@
       { "until": "seen_dlg_ch2_enlarger_loaded", "text": "烧掉底片：把底片装进放大机", "map": "map_photo_darkroom", "object": "device_enlarger" },
       {
         "until": "flag_ch2_enlarger_fixed",
-        "text": "烧掉底片：修好放大机的灯座",
+        "text": "烧掉底片：让琼修好放大机的灯座（站在放大机前，切到琼）",
         "object": "device_enlarger"
       },
       {

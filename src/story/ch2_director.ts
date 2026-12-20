@@ -54,7 +54,7 @@ export function clueReadyMuted(flag: (f: string) => boolean): boolean {
 }
 export function seg6Done(flag: (f: string) => boolean): boolean { return flag('flag_library_microfilm_read') && flag(SEG6_DONE_FLAG); }
 /** 第 6 段：线索齐了（读完胶片、看过挂历）还没连推论时提示一次（剧情定稿 ch2_q_rulings_text.md A.2） */
-export const DEDUCE_HINT = '东西齐了。打开线索板（C），把红灯泡、周三的试验、莉迪亚的警告和挂历连起来。';
+export const DEDUCE_HINT = '东西齐了。打开线索板（C），把红灯泡、周三的试验、别靠近水塔和挂历连起来。';
 /** 第 4 段暗面主街出口：木板没撬 / 电话没接不让走（P-15）。返回提示文字（剧情定稿 docs/story/ch2_q_rulings_text.md §1），null = 放行 */
 export function darkExitBlock(flag: (f: string) => boolean): string | null {
   if (!flag('flag_ch2_dark_boards_pried')) return '木板钉得死死的。这活儿得玛琳的撬棍来。';

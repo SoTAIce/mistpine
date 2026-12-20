@@ -113,7 +113,7 @@ import { bonusLabel } from '../core/d20';
 describe('P-25 检定面板：雷恩头痛 ≥ 80 的减值显示中文说明', () => {
   it('penalty:strain_wren_ge 不再原样显示；其他标签照旧', () => {
     const desc = (id: string) => ({ var_ch2_fenn_exposed: '费恩搜查暴露人数' } as Record<string, string>)[id];
-    expect(bonusLabel('penalty:strain_wren_ge', desc)).toBe('雷恩头痛 ≥ 80（耳鸣）');
+    expect(bonusLabel('penalty:strain_wren_ge', desc)).toBe('耳鸣压着：雷恩头痛 ≥ 80');
     expect(bonusLabel('penalty:unknown', desc)).toBe('场景惩罚');
     expect(bonusLabel('mark:npc_dr_fenn', desc)).toBe('西奥标记过');
     expect(bonusLabel('var_ch2_fenn_exposed', desc)).toBe('费恩搜查暴露人数');
