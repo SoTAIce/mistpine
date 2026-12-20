@@ -117,7 +117,7 @@
         },
         "n7": {
           "speaker": "npc_dr_fenn",
-          "text": "那就好。这个，请收着。如果你们见到一位穿黄雨衣的小姑娘——她病了。请打这个号码。",
+          "text": "那就好。这个，请收着。如果你们再见到一位穿黄雨衣的小姑娘——她病了。请打这个号码。",
           "emotion": "worried",
           "give": [
             "clue_fenn_card"
@@ -383,7 +383,7 @@
         },
         "fb_end": {
           "speaker": "npc_dr_fenn",
-          "text": "这个，请收着。如果你们见到一位穿黄雨衣的小姑娘——她病了。请打这个号码。周三是个重要的日子，请让孩子们早点回家。",
+          "text": "这个，请收着。如果你们再见到一位穿黄雨衣的小姑娘——她病了。请打这个号码。周三是个重要的日子，请让孩子们早点回家。",
           "emotion": "neutral",
           "set_flags": [
             "flag_ch2_fenn_visited"
@@ -431,7 +431,19 @@
             "flag_check_fenn_fail",
             "flag_fenn_saw_fingers"
           ],
-          "next": "fb_end"
+          "next": "fb_end_wren"
+        },
+        "fb_end_wren": {
+          "speaker": "npc_dr_fenn",
+          "text": "这个，请收着。这位小姐大概没见过什么。不过万一哪天……碰巧见到一位穿黄雨衣的小姑娘——她病了。请打这个号码。周三是个重要的日子，请让孩子们早点回家。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch2_fenn_visited"
+          ],
+          "give": [
+            "clue_fenn_card"
+          ],
+          "next": null
         },
         "fb_fail_marlene": {
           "speaker": "npc_dr_fenn",
@@ -533,7 +545,7 @@
         },
         "n6": {
           "speaker": "narrator",
-          "text": "菲利克斯没说话，把自己的手，放在西奥的手旁边。",
+          "text": "菲利克斯没再说什么，把自己的手，放在西奥的手旁边。",
           "set_flags": [
             "flag_theo_shows_fingers"
           ],
@@ -578,7 +590,7 @@
         },
         "n6": {
           "speaker": "narrator",
-          "text": "菲利克斯没说话，把自己的手，放在西奥的手旁边。",
+          "text": "菲利克斯没再说什么，把自己的手，放在西奥的手旁边。",
           "set_flags": [
             "flag_theo_shows_fingers"
           ],
