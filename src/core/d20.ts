@@ -93,7 +93,9 @@ export const PENALTY_LABELS: Record<string, string> = { strain_wren_ge: '耳鸣�
 export function bonusLabel(label: string, desc: (id: string) => string | undefined): string {
   if (label.startsWith('mark:')) return '西奥标记过';
   if (label.startsWith('penalty:')) return PENALTY_LABELS[label.slice('penalty:'.length)] ?? '场景惩罚';
-  return desc(label) ?? label;
+  const d = desc(label);
+  // 12-19 实机测试 P-28：flags.json 的 desc 是给开发看的说明，末尾常带"（check_fenn +1）"这类英文括注，面板上不显示
+  return d ? d.replace(/\s*[（(][^（）()]*[A-Za-z_][^（）()]*[）)]\s*$/, '') || d : label;
 }
 
 export function outcome(roll: number, total: number, dc: number): 'success' | 'fail' | 'crit' {

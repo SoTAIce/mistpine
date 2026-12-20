@@ -352,6 +352,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.checkpoint = null;
     this.dlog.clear(); this.visitedMaps.clear();
     this.allMembers.forEach((m) => { m.battery = 100; m.mode = 'follow'; m.hidden = false; m.hide_spot_id = null; m.ability_cooldown = 0; m.flashlightLent = false; m.onBike = false; m.orderPath = []; });
+    // 12-19 实机测试 P-27：上一局的层 / 跨图 / 头痛也要清。以前上一局停在暗面时"回到标题 → 选择章节 → 第 5 段"，
+    // loadMap 按"和上一局当前角色不同层"把玛琳放到现实层支援点，追逐没人领跑（雷恩头痛 100 自己跑，一直被抓）
+    this.allMembers.forEach((m) => {
+      m.layer = 'layer_real'; m.map = null; m.pendingSpawn = null; m.supportAt = null; m.autoHidden = false;
+      m.strain = 0; m.since_press = 999; m.collapse = 0; m.ability_lock = 0; m.pending_collapse = false;
+      m.switchable = true; m.grey_text = null;
+    });
   }
 
   /**
@@ -2452,7 +2459,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const items: MenuItem[] = [{ label: '新游戏', action: () => this.newGame() }, { label: '选择章节', right: '分章 / 分段测试', action: () => this.openChapterSelect() }];
       for (const slot of SAVE_SLOTS) {
         const s = this.safeRead(slot);
-        items.push({ label: slot === 'auto' ? '继续（自动存档）' : `读档 ${slot}`, right: s ? `${s.map} · ${new Date(s.saved_at).toLocaleTimeString()}` : '空', disabled: !s, action: () => { this.hud.setVisible(true); this.loadSlot(s!); } });
+        items.push({ label: slot === 'auto' ? '继续（自动存档）' : `读档 ${slot}`, right: s ? `${displayName(s.map)} · ${new Date(s.saved_at).toLocaleTimeString()}` : '空', disabled: !s, action: () => { this.hud.setVisible(true); this.loadSlot(s!); } });
       }
       return items;
     }, { title: '', cls: 'title', foot: '↑↓ 选择　E 确定', cancelable: false });
@@ -2515,7 +2522,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       }
       for (const slot of SAVE_SLOTS) {
         const s = this.safeRead(slot);
-        items.push({ label: `读取 ${slot === 'auto' ? '自动存档' : slot}`, right: s ? `${s.map}` : '空', disabled: !s, action: () => this.loadSlot(s!) });
+        items.push({ label: `读取 ${slot === 'auto' ? '自动存档' : slot}`, right: s ? displayName(s.map) : '空', disabled: !s, action: () => this.loadSlot(s!) });
       }
       items.push({ label: `目标指引：${this.guideOn ? '开' : '关'}`, desc: '箭头指向当前目标，目标在画面里时头顶有标记', action: () => { this.guideOn = !this.guideOn; writeGuideSetting(this.guideOn); } });
       items.push({ label: `互动提示：${HINT_LABEL[this.hintMode]}`, desc: HINT_DESC[this.hintMode], action: () => { this.hintMode = nextHintMode(this.hintMode); writeHintMode(this.hintMode); } });
