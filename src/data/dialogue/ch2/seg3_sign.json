@@ -492,10 +492,10 @@
           },
           "text": "请问……可以开始了吗？",
           "warn_line": {
-            "char_theo": "你的指针快到头了。……真的可以吗？",
-            "char_june": "指针……会过头。你确定？",
-            "char_felix": "它在你手上抖。……要不要先喝一口？",
-            "char_marlene": "指针要爆了。你确定？"
+            "char_theo": "你的指针快到头了。",
+            "char_june": "指针……会过头。",
+            "char_felix": "它在你手上抖。",
+            "char_marlene": "指针要爆了。"
           },
           "choices": [
             {
