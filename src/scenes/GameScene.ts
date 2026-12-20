@@ -78,7 +78,7 @@ import { ch2NpcDialogueAny } from '../game/ch2/npc_dialogue';
 import { NPC_HOOKED_DIALOGUES, pickNpcDialogue, shouldSkipNode, type NpcPick } from '../game/npc_variants';
 import { ensureClue, isCh1FinishedSave } from '../game/ch2/init';
 import { Ch2Live, FENN_FACE_PROMPT } from './ch2_live';
-import { fennFaceDialogue } from '../story/ch2_director';
+import { clueReadyMuted, fennFaceDialogue } from '../story/ch2_director';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, DialogueNode, Effect, LayerId, PartyMode, StatId } from '../types/data';
 import { HALF_TILE, SCREEN_OX, SCREEN_OY, TILE, VIEW_H, VIEW_W, ZOOM, px, snap, texScale } from '../core/units';
@@ -2778,7 +2778,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (!this.state.hasFlag('flag_clueboard_unlocked')) { this.hud.setClueBadge(false); return; }
     const ready = this.readyDeductions();
     const fresh = ready.filter((id) => !this.announcedReady.has(id));
-    if (fresh.length && !this.modals.open && this.cutscene <= 0 && !this.transitioning) {
+    // Q-13：第 6 段看挂历之前不弹（也不记为已提示，看过挂历再弹）
+    if (fresh.length && !this.modals.open && this.cutscene <= 0 && !this.transitioning && !clueReadyMuted((f) => this.state.hasFlag(f))) {
       fresh.forEach((id) => this.announcedReady.add(id));
       this.hud.toast(`📌 线索好像能连起来了——按 ${this.clueKeyName()} 打开线索板`);
     }
@@ -3520,7 +3521,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (w) {
       const resting = this.rest?.on && this.active === w ? this.rest.mul : 0;
       const wasCollapsed = w.collapse > 0;
-      S.tick(w, dt, { layer: w.layer, running: ctl, rest_mul: resting }, this.strainT);
+      S.tick(w, dt, { layer: w.layer, running: ctl, rest_mul: resting, hold: !!this.ch2live?.strainHold }, this.strainT);
       if (wasCollapsed && w.collapse <= 0) this.hud.toast('雷恩缓过来了。（能力锁 10 秒）');
       if (w.strain >= this.strainT.mild && !this.state.getVar('ev_tip_wren_soda') && this.state.hasFlag('flag_ch2_electroscope_built')) {
         this.state.setVar('ev_tip_wren_soda', 1);

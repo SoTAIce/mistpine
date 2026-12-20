@@ -45,6 +45,13 @@ export function fennFaceDialogue(face: unknown): string | null {
 export function wednesdayPrompt(calendarSeen: boolean): string {
   return calendarSeen ? 'dlg_ch2_library_wednesday_prompt_cal' : 'dlg_ch2_library_wednesday_prompt';
 }
+/**
+ * Q-13（用户裁决 2026-12-19）：第 6 段（过桥回到现实之后）"周三满开"推论还没连、挂历也还没看时，
+ * 线索板的通用提示"📌 线索好像能连起来了"先不弹（目标和琼都在让玩家去看挂历）；看过挂历再弹。
+ */
+export function clueReadyMuted(flag: (f: string) => boolean): boolean {
+  return flag('flag_ch2_bridge_revealed') && !flag(SEG6_DONE_FLAG) && !flag('flag_library_calendar_seen');
+}
 export function seg6Done(flag: (f: string) => boolean): boolean { return flag('flag_library_microfilm_read') && flag(SEG6_DONE_FLAG); }
 /** 第 6 段：线索齐了（读完胶片、看过挂历）还没连推论时提示一次（剧情定稿 ch2_q_rulings_text.md A.2） */
 export const DEDUCE_HINT = '东西齐了。打开线索板（C），把红灯泡、周三的试验、莉迪亚的警告和挂历连起来。';
@@ -77,6 +84,19 @@ export const E2_HINT_ONCE = 'ch2_chase_e2_hint';
 export const B_MONDAY_CARD = '周一，上午';
 export const B_MONDAY_VAR = 'ch2_b_monday';
 export const B_MONDAY_SPAWN = 'spawn_from_backroom';
+/**
+ * Q-14（用户裁决 2026-12-19）：A 线第 5 段过桥回到现实（周日傍晚）→ 第 6 段图书馆（周一上午）的时间过渡。
+ * 离开河湾桥时 → 淡出 → 黑屏"周一，上午"→ 直接到图书馆门口（同第 6 段跳段预设的出生点）→ 淡入 → 自动存档。
+ */
+export const A_MONDAY_CARD = B_MONDAY_CARD;
+export const A_MONDAY_VAR = 'ch2_a_monday';
+export const A_MONDAY_MAP = 'map_library';
+export const A_MONDAY_SPAWN = 'spawn_from_main_street';
+export const A_MONDAY_CP = 'cp_ch2_a_monday';
+/** A 线、过桥逃出来了、还没跳到周一、胶片也还没读（老存档已经在第 6 段以后的不补播） */
+export function aMondayDue(flag: (f: string) => boolean, getVar: (v: string) => unknown): boolean {
+  return !flag('flag_ch1_keep_secret') && flag('flag_ch2_bridge_revealed') && !flag('flag_library_microfilm_read') && !getVar(A_MONDAY_VAR);
+}
 /** 潜入格雷家时不能切到路口等着的队友 */
 export const SNEAK_SWITCH_BLOCK = '菲利克斯正一个人潜进去，大家在路口等着，现在叫不过来。';
 /** B 线潜入格雷家：琼交给菲利克斯的备用钥匙（剧情对白 dlg_ch2_gray_key_handoff 给；对白不存在 / 没给就由导演直接给 + toast） */
@@ -193,6 +213,8 @@ export class Ch2Director {
         if (this.flag('flag_negative_burned') && !this.flag('flag_ch2_lydia_ally')) { this.play('ch2_forest_wait', 'dlg_ch2_forest_wait'); this.objective('obj_ch2_lydia'); }
         break;
     }
+    // Q-14 保底：没从桥的出口走（地图快速移动、读了过桥后的老存档）→ 到了别的图就地播一次字卡，不换图
+    if (mapId !== 'map_river_bridge' && !dark && aMondayDue((f) => this.flag(f), (v) => this.st.getVar(v))) { this.st.setVar(A_MONDAY_VAR, 1); this.c.cut(() => this.mondayMorning('A', null)); }
   }
 
   /**
@@ -357,10 +379,11 @@ export class Ch2Director {
   /**
    * R-2：B 线格雷家车库拿到工作证 → 淡出 → 黑屏"周一，上午"→ 全队到白天主街（雷恩还在暗房的照旧在暗房）→ 淡入 → 自动存档。
    * 第 3 段目标（修招牌）由 flag_ch2_has_badge 加。
+   * Q-14：A 线过桥后复用这一套（route 'A'，到图书馆；to 为 null 时就地播字卡，不换图）。
    */
-  private async mondayMorning(): Promise<void> {
+  private async mondayMorning(route: 'A' | 'B' = 'B', to: [string, string] | null = ['map_main_street', B_MONDAY_SPAWN]): Promise<void> {
     const s = this.s;
-    this.st.setVar(B_MONDAY_VAR, 1);
+    this.st.setVar(route === 'A' ? A_MONDAY_VAR : B_MONDAY_VAR, 1);
     const cam = s.cameras?.main;
     cam?.fadeOut(500, 0, 0, 0);
     await s.waitSec?.(0.6);
@@ -372,8 +395,8 @@ export class Ch2Director {
     // 当前角色换回西奥（潜入时是菲利克斯）；路口等着的人跟上
     if (s.memberById?.('char_theo') && !s.memberById('char_theo')!.map) s.forceActive?.('char_theo');
     for (const m of s.members ?? []) if (!m.map && m !== s.active) { m.mode = 'follow'; m.hidden = false; }
-    s.loadMap?.('map_main_street', B_MONDAY_SPAWN, 'layer_real');
-    s.setCheckpoint?.('cp_ch2_b_monday');
+    if (to) s.loadMap?.(to[0], to[1], 'layer_real');
+    s.setCheckpoint?.(route === 'A' ? A_MONDAY_CP : 'cp_ch2_b_monday');
     s.hud?.card?.(null);
     cam?.fadeIn(500, 0, 0, 0);
     await s.waitSec?.(0.5);
@@ -431,6 +454,12 @@ export class Ch2Director {
   /** 出口：暗面主街走出口时先播"出口"对白（设 flag_dark_main_street_done，货车撤走） */
   beforeExit(id: string): boolean {
     const s = this.s;
+    // Q-14：A 线过桥逃出来后离开河湾桥 → "周一，上午"字卡 → 图书馆
+    if (id === 'exit_river_to_main_street' && s.active.layer === 'layer_real' && aMondayDue((f) => this.flag(f), (v) => this.st.getVar(v))) {
+      this.st.setVar(A_MONDAY_VAR, 1); // 先占住：过场排队期间再踩出口不重复
+      this.c.cut(() => this.mondayMorning('A', [A_MONDAY_MAP, A_MONDAY_SPAWN]));
+      return false;
+    }
     // 12-16 实机测试 P-15：出口 x4–5 两格宽，木板只钉在 x4，从 x5 能直接走出去，跳过撬木板、推开教学和以斯拉的电话
     if (id === 'exit_main_street_to_river' && s.active.layer === 'layer_dark' && !this.flag('flag_dark_main_street_done')) {
       const why = darkExitBlock((f) => this.flag(f));

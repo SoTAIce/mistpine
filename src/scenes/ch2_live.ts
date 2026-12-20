@@ -307,6 +307,9 @@ export class Ch2Live {
     this.h.toast(fennFaceToast(m?.name ?? id));
   }
 
+  /** Q-12（用户裁决 2026-12-19）：从搜查开始到 check_fenn 掷骰结算，雷恩头痛不自然回落（"耳鸣一直没停"） */
+  get strainHold(): boolean { return !!(this.fenn || this.fennPick); }
+
   /** 搜查中：已暴露的人数（HUD 用） */
   get fennExposed(): number { return this.fenn?.exposedCount ?? 0; }
 

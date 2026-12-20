@@ -6,6 +6,7 @@ import { saveToState, type SaveData } from '../core/save';
 import { ch2FromCh1, ensureClue } from '../game/ch2/init';
 import { DATA } from '../data';
 import type { GameState } from '../core/state';
+import { A_MONDAY_VAR } from './ch2_director';
 
 const CH2_START_KEY = 'ch2_seg1';
 
@@ -103,6 +104,8 @@ export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
     for (const v of done.vars ?? []) st.d.vars[v] = 1;
   }
   if (p.flags.includes('flag_marlene_joined')) st.giveItem('item_crowbar_marlene');
+  // Q-14：过桥之后的预设（第 6 段起）当作已经播过"周一，上午"字卡
+  if (flags.includes('flag_ch2_bridge_revealed')) st.d.vars[A_MONDAY_VAR] = 1;
   // 预设直接写 flag，不经过 setFlag，ch2_ensure.json 的保底补发（如玛琳入队 → 红灯泡）没触发——这里补上。
   // 用户裁决 2026-12-17 Q-5：第 6 段推论必做，第 6 段预设缺红灯泡卡就连不出"周三满开"（实机发现）
   presetEnsureClues(st);

@@ -76,6 +76,8 @@ export interface TickEnv {
   running: boolean;
   /** 本帧休息速率倍数（0 = 没在休息） */
   rest_mul: number;
+  /** Q-12（用户裁决 2026-12-19）：第 7 段 B 费恩搜查期间不回落（自然恢复和休息都停；汽水、加压照常） */
+  hold?: boolean;
 }
 
 /** 每帧推进：透支计时 → 锁计时 → 休息 → 自然恢复。返回 true 表示本帧透支刚结束。 */
@@ -89,6 +91,7 @@ export function tick(st: StrainState, dt: number, env: TickEnv, T: StrainTuning)
   }
   st.ability_lock = Math.max(0, st.ability_lock - dt);
   st.since_press += dt;
+  if (env.hold) return ended;
   if (env.rest_mul > 0) st.strain = Math.max(0, st.strain - T.rest_rate * env.rest_mul * dt);
   else if (st.since_press >= T.regen_delay) st.strain = Math.max(0, st.strain - (env.layer === 'layer_real' ? T.regen_real : T.regen_dark) * dt);
   return ended;

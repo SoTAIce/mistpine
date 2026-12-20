@@ -16,7 +16,7 @@ export function fakeCh2(flags: string[], opts: { layer?: string; mapObjs?: strin
     todOverride: null,
     watchers: [],
     world: { setObj: (id: string, p: Record<string, unknown>) => setObj.push([id, p]), removeObject: () => {}, obj: (id: string) => (opts.mapObjs ?? []).includes(id) ? { def: { id } } : undefined, parsed: { triggers: [] } },
-    state: { hasFlag: (x: string) => f.has(x), setFlag: (x: string) => f.add(x), addObjective: (o: string) => objectives.push(o), getVar: () => 0, itemCount: (i: string) => (f.has(`item:${i}`) ? 1 : 0) },
+    state: { hasFlag: (x: string) => f.has(x), setFlag: (x: string) => f.add(x), addObjective: (o: string) => objectives.push(o), getVar: () => 0, setVar: () => {}, itemCount: (i: string) => (f.has(`item:${i}`) ? 1 : 0) },
     hud: { toast: () => {} },
     canStartDialogue: () => true,
     ch2live: { startFenn: () => {} },
