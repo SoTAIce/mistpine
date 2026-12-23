@@ -227,3 +227,9 @@ PR #2 等 PR #1 合并后由总控验收。本轮收工。
 - `flag_ch3_prologue_symbols` 是关卡文档的名字，和机制的 `symbols_right/assisted` 重复，登记了，建议程序只用后两个。
 - 没登记 `fluid_front` 相关、`var_ch3_wash`、`cp_ch3_drain_mid`。
 - 七人进了 `characters.json`（`playable: false`，属性全 0，没有图）。
+
+### 追加：按关卡旧图补的 ID（2026-12-23）
+- `characters.json`：`npc_guard_security`、`npc_guard_grey`、`npc_ch3_van_driver`、`npc_ch3_kid`（都不可操作，没有图）。
+- `dlg_ch3_harvey_darkroom`：哈维的 NPC 台词，引导冲洗；胶卷冲出来以后程序要让 `dlg_ch3_pike_after` 排在它前面（`pike_after` 有 `require_flags`）。
+- `dlg_ch3_gus_street`：古斯的日常搭话，整个第三章都能重复；傍晚黑板那段仍是 `dlg_ch3_gus_board`，建议以 `flag_ch3_plan_set` 为条件排在前面。
+- 带上关卡分支（213123b）的地图跑校验：只剩 1 个错误，`radio_ch3_guard_chat` 在 `radio.json` 里没有条目（本会话任务没让改这个文件，待总控裁决）。

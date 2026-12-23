@@ -229,6 +229,21 @@
           "next": null
         }
       }
+    },
+    "dlg_ch3_harvey_darkroom": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "铁盒我不敢一个人开。东西在台子上。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "要冲就进红灯底下来。三个盘子，从左往右，急不得。",
+          "next": null
+        }
+      }
     }
   }
 }
