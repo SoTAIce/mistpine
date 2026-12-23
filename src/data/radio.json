@@ -545,5 +545,21 @@
     ],
     "channel": "normal",
     "garble": "never"
+  },
+  "radio_ch3_wren_fork_1": {
+    "speaker": "char_wren",
+    "lines": [
+      "……它一直往西拉。请走走廊那一边。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_ch3_wren_fork_2": {
+    "speaker": "char_wren",
+    "lines": [
+      "还是往西。请走大厅那一边。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
   }
 }

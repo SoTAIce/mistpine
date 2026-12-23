@@ -147,6 +147,10 @@
       {
         "type": "set_flag",
         "flag": "flag_ch3_deduced_cable"
+      },
+      {
+        "type": "start_dialogue",
+        "id": "dlg_ch3_deduce_seven_are_shutter_cable"
       }
     ],
     "hints": [
@@ -166,6 +170,10 @@
       {
         "type": "set_flag",
         "flag": "flag_ch3_deduced_close"
+      },
+      {
+        "type": "start_dialogue",
+        "id": "dlg_ch3_deduce_close_the_shutter"
       }
     ],
     "hints": [
