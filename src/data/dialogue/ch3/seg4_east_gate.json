@@ -28,10 +28,6 @@
     "npc_lydia_chen": {
       "name": "莉迪亚",
       "portrait": "portrait_lydia"
-    },
-    "radio_police": {
-      "name": "对讲机（看守频道）",
-      "portrait": null
     }
   },
   "dialogues": {
@@ -186,31 +182,6 @@
         "n3": {
           "speaker": "char_theo",
           "text": "这次一起走。",
-          "next": null
-        }
-      }
-    },
-    "dlg_ch3_guard_chat": {
-      "start": "n1",
-      "nodes": {
-        "n1": {
-          "speaker": "char_june",
-          "text": "等一下，我调到他们的频道了。",
-          "next": "n2"
-        },
-        "n2": {
-          "speaker": "radio_police",
-          "text": "……通道那个，二十一点零四分换岗。别又迟到。",
-          "next": "n3"
-        },
-        "n3": {
-          "speaker": "radio_police",
-          "text": "知道了知道了，我先去撒泡尿。",
-          "next": "n4"
-        },
-        "n4": {
-          "speaker": "char_june",
-          "text": "二十一点零四分，通道会空一小会儿。记住了。",
           "next": null
         }
       }
