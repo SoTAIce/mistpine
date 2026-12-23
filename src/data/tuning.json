@@ -216,5 +216,54 @@
   },
   "shared_noise": {
     "dark_echo": 80
+  },
+  "soft_clock": {
+    "gate_window_s": 180,
+    "seconds_per_game_minute": 18,
+    "warn_at_s": [60, 20],
+    "amber_at_s": 30,
+    "assist_after": 3,
+    "assist_bonus_s": 30
+  },
+  "seat": {
+    "pre_cue_s": 2.0,
+    "pull_speed": 40,
+    "hold_s": 0.8,
+    "hold_s_first": 1.2,
+    "hold_range_tiles": 2,
+    "max_pull_tiles": 6,
+    "practice_walk_s": 6,
+    "practice_max_tries": 3
+  },
+  "breath": {
+    "rounds": 3,
+    "pre_cue_s": 2.0,
+    "hush_s": 1.0,
+    "call_s": 3.0,
+    "grace_s": 0.25,
+    "retry_s": 1.5,
+    "auto_pass_after": 3,
+    "gauge_floor": 0.4
+  },
+  "darkroom": {
+    "develop_s": 6,
+    "develop_min": 0.6,
+    "stop_s": 1.5,
+    "fix_s": 3,
+    "demo_s": 2,
+    "assist_after": 3
+  },
+  "lock4": {
+    "hint_after": 3,
+    "auto_open_after": 6
+  },
+  "watcher_extra": {
+    "patrol_speed": 40,
+    "patrol_pause_s": 2,
+    "turn_ahead_s": 1,
+    "searchlight_range_tiles": 6,
+    "searchlight_half_angle_deg": 14,
+    "searchlight_sweep_s": 6,
+    "searchlight_off_s": 20
   }
 }
