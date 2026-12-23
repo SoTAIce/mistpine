@@ -15843,6 +15843,27 @@
    ]
   },
   {
+   "key": "prop_ch3_crate_tall",
+   "type": "image",
+   "file": "states/prop_ch3_crate_tall.png",
+   "width": 64,
+   "height": 118,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 29
+   },
+   "note": "第三章外围躲藏点的木箱，1 格宽。从 prop_ch3_crates_b 裁左半。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1504,
+    896
+   ]
+  },
+  {
    "key": "st_noise_ch3_bucket_lane_idle",
    "type": "image",
    "file": "states/st_noise_ch3_bucket_idle.png",

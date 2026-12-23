@@ -14,10 +14,12 @@ export interface Ch3DecorCtx { state: unknown; hasFlag: (f: string) => boolean; 
 const CELL = 64;
 /** 物件格的下沿中点 */
 const cell = (x: number, y: number): [number, number] => [(x + 0.5) * CELL, (y + 1) * CELL];
+/** 立高木箱的躲藏点 → 地图格（关卡 northridge_outskirts.mjs） */
+export const HIDE_CRATES: Record<string, [number, number]> = { hide_ch3_lane_a1: [23, 13], hide_ch3_lane_a2: [25, 13], hide_ch3_lane_b1: [29, 13], hide_ch3_lane_b2: [31, 13], hide_ch3_truck_back: [29, 9] };
 const PUMPKIN: Record<string, string> = { smile: 'a', tri: 'b', round: 'c' };
 
 /** 自己有图、不再画通用小图标的物件 */
-export const CH3_OWN_ART = ['inspect_hess_toolbox', 'device_pry_pump_house'];
+export const CH3_OWN_ART = ['inspect_hess_toolbox', 'device_pry_pump_house', 'hide_ch3_lane_a1', 'hide_ch3_lane_a2', 'hide_ch3_lane_b1', 'hide_ch3_lane_b2', 'hide_ch3_truck_back', 'hide_ch3_crate_1', 'hide_ch3_crate_2', 'hide_ch3_crate_3'];
 
 export function ch3Decor(id: string, props: Record<string, unknown>, c: Ch3DecorCtx): Ch3Decor[] | null {
   switch (id) {
@@ -36,6 +38,9 @@ export function ch3Decor(id: string, props: Record<string, unknown>, c: Ch3Decor
     case 'inspect_hess_ledger': return [{ key: 'st_inspect_hardware_ledger', bg: [928, 240], foot: 256 }];
     case 'inspect_photo_cabinet_ch3': return c.rollTaken ? [{ key: 'st_inspect_photo_cabinet_disassembled', bg: [672, 192] }] : [];
   }
+  // 躲藏点：通道壁龛和货车旁各立一只高木箱；场地上的三处已经有 prop_ch3_crates_* 的箱堆，不重复画
+  if (HIDE_CRATES[id]) return [{ key: 'prop_ch3_crate_tall', bg: cell(...HIDE_CRATES[id]) }];
+  if (/^hide_ch3_crate_/.test(id)) return [];
   if (/^prop_ch3_crates/.test(id)) {
     const [x, y] = String(props.span).split(',').map(Number);
     return [{ key: 'prop_ch3_crates_a', bg: [(x + 1) * CELL, (y + 1) * CELL] }];

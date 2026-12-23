@@ -39,6 +39,8 @@ export class Member {
   hide_spot_id: string | null = null;
   /** 跟随者自动躲进去的（当前角色出来时一起出来） */
   autoHidden = false;
+  /** 第三章现实潜行：没空位、原地等的跟随者（当前角色出来时自动跟上） */
+  autoWait = false;
   onBike = false;
   bikeSpeed = 0;
   flashlightOn = false;

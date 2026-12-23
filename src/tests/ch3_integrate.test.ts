@@ -11,7 +11,8 @@ import { ch2TimeOfDay } from '../game/ch2/objects';
 import { SoftClock } from '../game/ch3/soft_clock';
 import { ch3Tuning } from '../game/ch3/tuning';
 import { Watcher } from '../game/watcher';
-import { ch3Decor } from '../game/ch3/decor';
+import { CH3_OWN_ART, ch3Decor, HIDE_CRATES } from '../game/ch3/decor';
+import seg3raw from '../data/dialogue/ch3/seg3_halloween.json?raw';
 import manifestRaw from '../../public/assets/manifest.json?raw';
 import type { WObj } from '../game/world';
 import { parseTiledMap } from '../world/tiled';
@@ -306,6 +307,17 @@ describe('地图、对白、flag 对得上（§15.3-24、25）', () => {
       if (o.type === 'prop' && /ch3/.test(o.id)) expect(list, o.id).toBeTruthy();
       for (const d of list ?? []) expect(keys.has(d.key), d.key).toBe(true);
     }
+  });
+  it('东门的躲藏点都有自己的图，木箱就立在躲藏点那一格', () => {
+    const spots = outskirts.objects.filter((o) => o.type === 'hide_spot' && /^hide_ch3_/.test(o.id));
+    expect(spots.length).toBe(8);
+    for (const o of spots) {
+      expect(CH3_OWN_ART, o.id).toContain(o.id);
+      if (HIDE_CRATES[o.id]) expect([Math.floor(o.x / 16), Math.floor(o.y / 16)], o.id).toEqual(HIDE_CRATES[o.id]);
+    }
+  });
+  it('万圣夜的对白不提变装（致敬边界）', () => {
+    expect(seg3raw).not.toMatch(/床单|面具|变装|扮成|扮鬼/);
   });
   it('软时钟的窗口按地图写的 180 秒', () => {
     expect(outskirts.triggers.find((t) => t.type === 'soft_clock')?.props.window_s).toBe(180);

@@ -157,7 +157,7 @@ export class Ch3Live {
       const show = this.s.viewLayer === 'layer_real' && this.s.world!.obj(p.o.def.id) === p.o && this.s.world!.flagPresent(p.o); // 导演拿掉的物件（周二的皮卡）图也不画
       if (show) this.syncProp(p);
       for (const v of p.views) v.setVisible(show);
-      if (CH3_OWN_ART.includes(p.o.def.id) && p.views.length) p.o.sprite?.setVisible(false);
+      if (CH3_OWN_ART.includes(p.o.def.id) && (p.views.length || p.o.def.type === 'hide_spot')) p.o.sprite?.setVisible(false);
     }
     // 西奥在写字板上标出来的巡逻线（对白 dlg_ch3_gate_theo_mark）
     if (this.clock && this.s.viewLayer === 'layer_real') for (const wt of this.s.patrolRoutes()) for (let i = 1; i < wt.length; i++) {

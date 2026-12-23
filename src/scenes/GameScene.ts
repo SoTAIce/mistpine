@@ -1936,6 +1936,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const spot = [...this.world!.objects.values()].find((s) => s.def.type === 'hide_spot' && this.world!.existsIn(s, m.layer)
         && s.occupants.length < Number(s.def.props.capacity ?? 1) && Math.hypot(s.def.x - o.def.x, s.def.y - o.def.y) <= px(48));
       if (spot) { this.hideMember(f, spot); f.autoHidden = true; }
+      // 第三章的看守只看当前角色，队友没空位不要紧：不警告，出来时自动跟上
+      else if (this.director.inCh3 && m.layer === 'layer_real') { f.mode = 'wait'; f.autoWait = true; }
       else { f.mode = 'wait'; this.hud.toast(`⚠ ${f.name}没地方躲！`); }
     }
   }
@@ -1963,6 +1965,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     release(m);
     if (m.layer === 'layer_dark') this.noise.emit(m.x, m.y, 'layer_dark', TU.noise.hide, 'hide');
     for (const f of this.members) if (f.autoHidden) { release(f); f.autoHidden = false; f.mode = 'follow'; }
+    for (const f of this.members) if (f.autoWait) { f.autoWait = false; if (f !== m && f.mode === 'wait' && !f.hidden) f.mode = 'follow'; }
   }
 
   // ── 窥视（systems §1.4） ──
