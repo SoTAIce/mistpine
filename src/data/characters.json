@@ -104,5 +104,117 @@
     "has_flashlight": true,
     "body": "adult",
     "note": "第 3 段 flag_marlene_joined 后入花名册"
+  },
+  "npc_nora_winters": {
+    "name": "诺拉·温特斯",
+    "playable": false,
+    "sprite": "spr_nora_winters",
+    "portrait": "portrait_nora_winters",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章七人之一（声学工程师）。不可操作，没有立绘和精灵"
+  },
+  "npc_mark_hess": {
+    "name": "马克·赫斯",
+    "playable": false,
+    "sprite": "spr_mark_hess",
+    "portrait": "portrait_mark_hess",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章七人之一（电工，外包；玛琳的父亲）。不可操作，没有立绘和精灵"
+  },
+  "npc_roy_tucker": {
+    "name": "洛伊·塔克",
+    "playable": false,
+    "sprite": "spr_roy_tucker",
+    "portrait": "portrait_roy_tucker",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章七人之一（化学员）。不可操作，没有立绘和精灵"
+  },
+  "npc_bella_rosen": {
+    "name": "贝拉·罗森",
+    "playable": false,
+    "sprite": "spr_bella_rosen",
+    "portrait": "portrait_bella_rosen",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章七人之一（档案员）。不可操作，没有立绘和精灵"
+  },
+  "npc_toby_clay": {
+    "name": "托比·克莱",
+    "playable": false,
+    "sprite": "spr_toby_clay",
+    "portrait": "portrait_toby_clay",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章七人之一（司机）。不可操作，没有立绘和精灵"
+  },
+  "npc_ada_mason": {
+    "name": "艾达·梅森",
+    "playable": false,
+    "sprite": "spr_ada_mason",
+    "portrait": "portrait_ada_mason",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章七人之一（护士）。不可操作，没有立绘和精灵"
+  },
+  "npc_karl_walsh": {
+    "name": "卡尔·沃什",
+    "playable": false,
+    "sprite": "spr_karl_walsh",
+    "portrait": "portrait_karl_walsh",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章七人之一（保安）。不可操作，没有立绘和精灵"
   }
 }
