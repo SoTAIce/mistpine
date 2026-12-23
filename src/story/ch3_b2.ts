@@ -164,7 +164,7 @@ export class Ch3B2 {
   }
   private tunnelUpdate(): void {
     const s = this.s, a = s.active;
-    if (!this.v(TUNNEL_INTRO_VAR) || s.crossingNow) return; // 穿灯过场播完再说话
+    if (!this.v(TUNNEL_INTRO_VAR) || s.crossingNow || s.catchingNow) return; // 穿灯过场播完、没被抓住时才说话
     this.forks();
     if (s.cutscene > 0 || s.ch3live.compass.busy) return;
     const say = (k: string, id: string): void => { this.d.enter(k, async () => { await this.dlg(id); this.once(k); }); };

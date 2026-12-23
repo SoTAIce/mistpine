@@ -190,6 +190,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 最近一次通关的统计（标题画面/报告用） */
   lastRun: { sec: number; caught: number } | null = null;
   get crossingNow(): boolean { return this.crossing; }
+  /** 正被叠影抓住、马上要回检查点：这时别开新对白（回档会丢掉它，过场就收不了尾） */
+  get catchingNow(): boolean { return this.catching; }
   /** >0 时锁住玩家操作（过场） */
   cutscene = 0;
   ch2live!: Ch2Live;
