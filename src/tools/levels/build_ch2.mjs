@@ -10,6 +10,7 @@ import { buildMap } from './lib.mjs';
 import { validateAll, preview } from './validate.mjs';
 import ch2Defs from './maps/ch2_index.mjs';
 import { ch1Defs } from './maps/ch1_index.mjs';
+import ch3Defs from './maps/ch3_index.mjs';
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'maps');
 const OUT = { ch1: join(DATA, 'ch1'), ch2: join(DATA, 'ch2') };
@@ -23,12 +24,15 @@ for (const { def, dir } of all) {
   writeFileSync(join(OUT[dir], `${def.id}.json`), JSON.stringify(map));
 }
 const spawnsOf = (map) => map.layers.find((l) => l.name === 'objects').objects.filter((o) => o.type === 'spawn').map((o) => o.properties.find((p) => p.name === 'spawn_id').value);
+// 第三章的新图由 build_ch3.mjs 写，这里只拿来核对出口目标
+const external = new Map(ch3Defs.map((d) => [d.id, { map: buildMap(d) }]));
 let failed = false;
 for (const { def, map, dir } of built.values()) {
   const r = validateAll(map, def.check);
   for (const t of def.triggers.filter((x) => x.type === 'exit')) {
-    if (!built.has(t.to_map)) r.errs.push(`出口 ${t.id} 指向不存在的地图 ${t.to_map}`);
-    else if (!spawnsOf(built.get(t.to_map).map).includes(t.to_spawn)) r.errs.push(`出口 ${t.id} 指向 ${t.to_map} 不存在的出生点 ${t.to_spawn}`);
+    const target = built.get(t.to_map) ?? external.get(t.to_map);
+    if (!target) r.errs.push(`出口 ${t.id} 指向不存在的地图 ${t.to_map}`);
+    else if (!spawnsOf(target.map).includes(t.to_spawn)) r.errs.push(`出口 ${t.id} 指向 ${t.to_map} 不存在的出生点 ${t.to_spawn}`);
   }
   const ok = r.errs.length === 0;
   failed ||= !ok;

@@ -122,6 +122,7 @@ const paths = [
 const fork = (id, pull_to, x, y, w, h, call, more = {}) => ({ type: 'seat_fork', id, fork_id: id, pull_to, call_x: call[0], call_y: call[1], repeat_every_s: 45, wrong_branch_dead_end: true, layer: 'real', ...C3, x, y, w, h, ...more });
 
 const triggers = [
+  { type: 'blocker', id: 'col_tunnel_outer_door', requires_flag: 'flag_ch3_gate_entered', layer: 'real', x: 49, y: 3, w: 3, h: 1, note: '过了钥匙门，泵房外门锁死（运行时出口不认 skip_if_flag，要靠它挡）' },
   { type: 'blocker', id: 'col_tunnel_pump_door', skip_if_flag: 'flag_ch3_key_door_open', x: 45, y: 8, w: 1, h: 3, note: '钥匙铁门（两层）' },
   { type: 'blocker', id: 'col_tunnel_archive_door', skip_if_flag: 'flag_ch3_archive_door_open', x: 3, y: 7, w: 1, h: 3, note: '档案室读卡门（两层）' },
   { type: 'exit', id: 'exit_tunnel_to_outskirts_pump', layer: 'real', skip_if_flag: 'flag_ch3_gate_entered', to_map: 'map_northridge_outskirts', to_spawn: 'spawn_ch3_pump_door', x: 49, y: 3, w: 3, h: 1 },

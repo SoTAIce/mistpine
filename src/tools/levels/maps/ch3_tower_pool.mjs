@@ -64,6 +64,11 @@ const objects = [
   { type: 'camera_point', id: 'cam_pool_real_talk', layer: 'real', x: 24, y: 7, note: '谈话和对质面板期间钉镜头：费恩 (24,3) 和西奥 (24,10) 同屏' },
   { type: 'door_locked', id: 'door_pool_service', open: false, skip_if_flag: 'flag_ch3_pool_stopped', ...R, x: 44, y: 16, text: '检修门。从里面闩着。', note: '3 格门 (44,15–17)；第 8 段停池后开。出口本身第三批放' },
   { type: 'lamp', id: 'lamp_pool_gallery', state: 'on', radius: 64, ...R, x: 24, y: 6 },
+  // 可看的小物件（对白由程序按剧情挂接顺序接上；这里只放占位文字）
+  { type: 'inspect', id: 'inspect_pool_basin', tier: 'optional', ...C3, ...R, text: '显影液池盆。液面一点波纹也没有。', x: 19, y: 12, note: '站 (19,11)。dlg_ch3_pool_basin' },
+  { type: 'inspect', id: 'inspect_pool_chairs', tier: 'optional', ...C3, ...R, text: '一圈靠背椅，都朝着池子。', x: 16, y: 10, note: '椅子本身。dlg_ch3_pool_chairs' },
+  { type: 'inspect', id: 'inspect_pool_lamp', tier: 'optional', ...C3, ...R, text: '天花板上吊着一盏大灯，盖着快门罩。', x: 24, y: 20, note: '池盆南沿，站 (24,21) 抬头看。dlg_ch3_pool_lamp' },
+  { type: 'door_locked', id: 'door_pool_west', open: false, requires_flag: 'flag_ch3_fenn_met', ...R, x: 3, y: 16, text: '门在身后锁上了。', note: '谈话开始后西门。dlg_ch3_pool_door_locked' },
 ];
 
 const triggers = [

@@ -92,7 +92,8 @@ def draw(map_id, lk, title):
     for t in trigs:
         if in_layer(t, lk) and t['type'] in ('blocker', 'exit'):
             for c in t['cells']:
-                blocked = t['type'] == 'blocker' or (yellow.get(c, ('', False))[1])
+                # 带 requires_flag 的 blocker 是事后才关的门，进图时不挡
+                blocked = (t['type'] == 'blocker' and not t.get('requires_flag')) or (yellow.get(c, ('', False))[1])
                 yellow[c] = (LABEL.get(t['id'], ''), blocked)
     for o in objs:
         if not in_layer(o, lk):
