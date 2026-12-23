@@ -92,7 +92,7 @@ const objects = [
   { type: 'door', id: 'door_gray_back', open: false, skip_if_flag: 'flag_ch2_dads_called', x: 8, y: 13 },
   { type: 'door_locked', id: 'door_gray_ruth_room', layer: 'real', sync: 'layer_only', open: false, text: '露丝的房间。门关着，还是别进去了。门把手上挂着她的护士外套，口袋里插着三支笔。', x: 19, y: 9 },
   // 以斯拉卧室
-  { type: 'inspect', id: 'inspect_ezra_desk', tier: 'key', text: '书桌上摊着《灰塔编年史》主持人笔记。', on_interact: [{ type: 'give_item', item: 'item_gm_notebook' }], x: 10, y: 4 },
+  { type: 'inspect', id: 'inspect_ezra_desk', tier: 'key', skip_if_flag: 'flag_ch3_start', text: '书桌上摊着《灰塔编年史》主持人笔记。', on_interact: [{ type: 'give_item', item: 'item_gm_notebook' }], x: 10, y: 4 },
   { type: 'inspect', id: 'inspect_ezra_drawer', tier: 'key', text: '抽屉里是一叠镂空的法术卡。', on_interact: [{ type: 'give_item', item: 'item_spell_cards' }], x: 12, y: 4 },
   { type: 'inspect', id: 'inspect_ezra_wall_photo', tier: 'key', text: '墙上是以斯拉父亲的照片：他戴着北岭观测站的工作证，背后是一座水塔。', on_interact: [{ type: 'give_clue', clue: 'clue_father_badge' }], x: 14, y: 3 },
   { type: 'inspect', id: 'inspect_ezra_bed', tier: 'optional', text: '床铺得很整齐，枕头底下压着一张跑团角色卡。', x: 16, y: 6 },
@@ -126,14 +126,14 @@ const objects = [
 // ───── 第二章 B 线夜间小潜行（requires_flag: flag_ch1_keep_secret；设计 ch2_levels.md §5.6）─────
 // 夜里去车库取 item_daniel_badge；巡夜邻居被发现只是放回 spawn_from_main_street（不失败）；前门需对白给钥匙，所以后院不是唯一路径
 objects.push(
-  { type: 'npc', id: 'npc_neighbor_watcher', npc: 'npc_neighbor', body: 'adult', watcher: true, fov_deg: 60, facing_seq: 'left,down,right,down', requires_flag: 'flag_ch1_keep_secret', x: 24, y: 20,
+  { type: 'npc', id: 'npc_neighbor_watcher', npc: 'npc_neighbor', body: 'adult', watcher: true, fov_deg: 60, facing_seq: 'left,down,right,down', requires_flag: 'flag_ch1_keep_secret', skip_if_flag: 'flag_ch3_start', x: 24, y: 20,
     note: '巡夜邻居，人行道上，手里一支手电；朝向 西→南→东→南 每 3 s 转头；朝西时覆盖院门 (18–21,19)。被发现 = 放回 spawn_from_main_street' },
   { type: 'pickup', id: 'pickup_daniel_badge_garage', tier: 'key', item: 'item_daniel_badge', count: 1, requires_flag: 'flag_ch1_keep_secret', requires_char: 'char_felix', requires_char_optional: true, text: '杂物箱旁的铁皮工具箱，里面是一枚工作证。', x: 33, y: 14, note: '站 (33,13)；建议菲利克斯拾取，不强制' },
   // 夜间锁门（关卡授权 2026-12-15）：打完电话后取代 door_gray_front / door_gray_back。琼给的备用钥匙 item_gray_spare_key 在手时导演开门（event_open）；
   // 没钥匙按 E 只说 text。第一章、A 线、B 线打电话前都不出现（flag_ch2_dads_called 只在 B 线电话里设）
-  { type: 'door_locked', id: 'door_gray_front_night', open: false, event_open: true, requires_flag: 'flag_ch2_dads_called', text: '前门锁着。正门对着街，开锁太显眼。', x: 19, y: 17,
+  { type: 'door_locked', id: 'door_gray_front_night', open: false, event_open: true, requires_flag: 'flag_ch2_dads_called', skip_if_flag: 'flag_ch3_start', text: '前门锁着。正门对着街，开锁太显眼。', x: 19, y: 17,
     note: '前门：拿着 item_gray_spare_key 能开，但正对院门、在巡夜邻居视野里' },
-  { type: 'door_locked', id: 'door_gray_back_night', open: false, event_open: true, requires_flag: 'flag_ch2_dads_called', text: '后门锁着。', x: 8, y: 13,
+  { type: 'door_locked', id: 'door_gray_back_night', open: false, event_open: true, requires_flag: 'flag_ch2_dads_called', skip_if_flag: 'flag_ch3_start', text: '后门锁着。', x: 8, y: 13,
     note: '后门：拿着 item_gray_spare_key 能开；绕后院灌木过来，更隐蔽' },
 );
 const triggers = [
@@ -144,10 +144,20 @@ const triggers = [
   { type: 'trigger', id: 'trg_gray_bedroom', x: 9, y: 4, w: 9, h: 5, note: '露丝让孩子们进卧室后的提示；拍照教学' },
 ];
 
+// ───── 第三章第 2.3 段 + 尾声门廊（requires_flag: flag_ch3_start；设计 ch3_levels.md §4.5） ─────
+// 第三章是白天、不夜潜：第二章 B 线的巡夜邻居和夜间锁门在第三章用 skip_if_flag: flag_ch3_start 退场（flag_ch1_keep_secret / flag_ch2_dads_called 到第三章仍为真）。
+const C3 = { requires_flag: 'flag_ch3_start' };
+objects.push(
+  { type: 'inspect', id: 'inspect_ezra_desk_ch3', tier: 'key', ...C3, text: '书桌最底下压着一册没装订的草稿：《灰塔编年史·第二卷》。', on_interact: [{ type: 'give_clue', clue: 'clue_session_close_rule' }], x: 10, y: 4,
+    note: '站 (10,5)。同格取代第一章的 inspect_ezra_desk（item_gm_notebook 第一章已拿）；(11,4) 拍照点、(12,4) 抽屉本来就挤，不再加点。K：clue_session_close_rule。特写 cu_ezra_vol2_map / cu_ezra_close_rule（最好有）' },
+  { type: 'spawn', spawn_id: 'spawn_ch3_porch_team', layer: 'real', x: 19, y: 18, note: '尾声门廊：队伍沿小径 y18 向西排 (19,18)→(15,18)。y18 小径只有 1 格宽，所以门廊只做过场（不让玩家走）；以斯拉由玛琳背着' },
+  { type: 'spawn', spawn_id: 'spawn_ch3_porch_ruth', layer: 'real', x: 19, y: 17, note: '尾声门廊：露丝站前门格 (19,17)' },
+);
+
 export default {
   id: 'map_gray_house', w: W, h: H,
   wallFace: 'wall_face_base',
   props: { outdoor: false, time_of_day: 'noon', time_of_day_ch2: 'night', display_name: '格雷家', music_real: 'bgm_gray_house', music_dark: 'bgm_dark_house' },
   real, dark, objects, paths: [], triggers,
-  check: { played: ['real'], variants: [{ name: '第一章', flags: [] }, { name: '第二章 B 线', flags: ['flag_ch2_start', 'flag_ch1_keep_secret'] }], starts: { real: ['spawn_from_main_street'] }, spawnCheck: { real: ['spawn_gray_window_listen', 'spawn_gray_porch'] } },
+  check: { played: ['real'], variants: [{ name: '第一章', flags: [] }, { name: '第二章 B 线', flags: ['flag_ch2_start', 'flag_ch1_keep_secret'] }, { name: '第三章', flags: ['flag_ch2_start', 'flag_ch1_keep_secret', 'flag_ch2_dads_called', 'flag_ch2_complete', 'flag_ch3_start'] }], starts: { real: ['spawn_from_main_street'] }, spawnCheck: { real: ['spawn_gray_window_listen', 'spawn_gray_porch', 'spawn_ch3_porch_team'] } },
 };

@@ -173,3 +173,26 @@
 - 所有数值（看守周期、窗口、叠影线、白洞圈）是建议值，Tiled 阶段按 BFS 实测调。
 - 池厅暗面段 2 的路程只有 8～10 格（机制写约 30 格），见 `ch3_levels.md` §11 第 14 条。
 - 没有真人测过任何手感；没跑地图构建（本次不出 Tiled 图）。
+
+---
+
+# 第三章第一批地图（2026-12-23 PST，分支 `claude/level-ch3-b1-1223`，基于 main f5c038d）
+
+范围：第 1～4 段用到的旧图的第三章状态（外围、后屋、暗房、五金店、格雷家、主街）。三张新图（隧道、档案室、池厅）留第二、三批。设计依据 `docs/levels/ch3_levels.md` §4.1～§4.6（和正文不同处在文件开头"第一批地图已落地"）。
+
+## 做了什么
+- `src/tools/levels/maps/` 里 6 张旧图加第三章状态，全部新对象 `requires_flag: flag_ch3_start`（外围另加 `skip_if_flag: flag_ch3_gate_entered`，进泵房后撤掉）；JSON 由 `node src/tools/levels/build_ch2.mjs` 生成（全 12 张图自检 OK，包含新加的第三章 variants）。
+- **外围**：`spawn_ch3_east_gate` (37,16)、`spawn_ch3_pump_door`、`spawn_drain_exit` (13,19)、`spawn_ch3_lydia_wire`；东门 prop、莉迪亚/司机；集装箱墙 + 东缝 + 货车厢 + 箱堆的 `col_ch3_*` blocker；南通道看守 `npc_guard_ch3_lane`、北场地看守 `npc_guard_ch3_field`（`patrol`/`patrol_mode`/`patrol_pause_s`/`speed`）；`searchlight_ch3_yard`；`trg_gate_clock`（`soft_clock`）；两个铁桶、偷听点、11 个躲藏点；`device_pry_pump_house`；三个检查点。
+- **后屋**：5 人站位 + 练习点、A 线警长/露丝点、尾声主持人座 `chair_backroom_host` (9,7) 和 6 人站位；`chair_backroom_seat` 加 `seat_goal`。**暗房**：`inspect_darkroom_trays`（`play:darkroom`）、`inspect_photo_cabinet_ch3`、哈维。**五金店**：`inspect_hess_ledger`、`inspect_hess_toolbox`（`lock4`，1020）。**格雷家**：`inspect_ezra_desk_ch3`、门廊点。**主街**：整队 5 点、古斯和黑板、皮卡、12 盏南瓜灯、4 个小孩、`time_of_day_ch3`。
+- **第二章遗留屏蔽**（地图里能做的都做了）：后屋费恩来访 7 个对象、暗房窥视幽灵和触发区、五金店 `trg_hardware_marlene_check` 加 `skip_if_flag: flag_ch2_complete`；格雷家 B 线邻居和夜间锁门加 `skip_if_flag: flag_ch3_start`；第二章原有的同格对象（盘子、相纸、铁盒、柜台、书桌）在第三章 `skip_if_flag`/`hide_if_flag: flag_ch3_start` 退场，换同格新对象。
+- 新增工具：`check_ch3_stealth.mjs`（外围：全部 33 个起始相位都有"全程不被看见"的路线，最快 10.75 s、最慢 20.75 s，最短路 41 格）、`check_ch3_regress.mjs`（旧对象/瓦片/属性对 main 零差异）。
+
+## 要程序 / 别的会话接的
+1. **`src/tests/inspect_tier.test.ts` 第 70 行**：过滤 `flag_ch2` 的地方也要过滤 `flag_ch3`（现在 46 ≠ 42，我加了 4 个第三章调查点；不是地图错）。
+2. 主街 `trg_street_sheriff_stop`：只能挂一个 `skip_if_flag`，已经被 `flag_ch2_sheriff_cold` 占了，没法再加 `flag_ch2_complete`——第三章 B 线要靠程序判断（或把它改成多旗）。
+3. `searchlight` 的 `los_from_solid_origin`；`soft_clock` 当 triggers 层对象；`time_of_day_ch3`；`device_enlarger`（暗房）在第三章仍然存在，没屏蔽。
+4. 剧情：`clue_hess_ledger` 要写出 10 月 20 日；`dlg_ch3_lydia_gate`、`dlg_ch3_gus_street`、`dlg_ch3_harvey_darkroom`、`dlg_ch3_hardware_marlene`；`npc_guard_security`、`npc_guard_grey`、`npc_ch3_van_driver`、`npc_ch3_kid` 要进 `characters.json`（现在没有，是灰块）。
+
+## 没做 / 没验证
+- 没进游戏走过（程序的第三章对象类型还没合 main，没法在真实场景里跑）；`vite build`、`tsc` 通过，vitest 526 项里 1 项失败（上面第 1 条）。
+- `prop` 的 `art_key` 是占位名，等美术清单（`docs/art/ch3_asset_list.md`）对。

@@ -157,9 +157,22 @@ const triggers = [
   { type: 'trigger', id: 'trg_main_street_soda_peek', x: 25, y: 6, w: 5, h: 3, note: '靠近汽水招牌：提示可以窥视（X）' },
 ];
 
+// ───── 第三章第 2 段跑图 + 第 3 段傍晚（requires_flag: flag_ch3_start；设计 ch3_levels.md §4.6）：布景和站位，不改碰撞，不改背景 ─────
+// 第二章遗留 trg_street_sheriff_stop（B 线，靠 flag_ch2_sheriff_cold 防重复）：只能挂一个 skip_if_flag，没加 flag_ch2_complete → 写给程序（交接 §P9）。
+const C3 = { requires_flag: 'flag_ch3_start' };
+objects.push(
+  ...[[1, 5, 10], [2, 7, 10], [3, 9, 10], [4, 6, 12], [5, 8, 12]].map(([n, x, y]) => ({ type: 'spawn', spawn_id: `spawn_ch3_street_squad_${n}`, layer: 'real', x, y, note: '第 3 段整队站位（马路上空旷处，间隔 ≥ 1 格）' })),
+  { type: 'npc', id: 'npc_gus_albright', npc: 'npc_gus_albright', dialogue: 'dlg_ch3_gus_street', body: 'adult', ...C3, layer: 'real', sync: 'layer_only', x: 7, y: 8, note: '古斯第三章位置：在后屋门口外的马路边，离 exit_main_street_to_backroom (6,5) 3 格；对讲机基站接到后屋' },
+  { type: 'inspect', id: 'inspect_ch3_gus_board', tier: 'key', ...C3, layer: 'real', sync: 'layer_only', text: '古斯的黑板上用粉笔写着五个名字。最下面一行：今晚没人落单。', x: 4, y: 8, note: '站 (4,9)。避开 trg_main_street_bike_hint x4–8,y6–7（触发区，不挡）' },
+  { type: 'prop', id: 'prop_ch3_pickup', layer: 'real', sync: 'layer_only', ...C3, span: '11,13,13,14', art_key: 'st_prop_ch3_pickup', x: 12, y: 13, note: '玛琳的老皮卡（俯视，车斗里五个小人）。演出道具，没有碰撞' },
+  { type: 'inspect', id: 'inspect_ch3_pickup', tier: 'key', ...C3, layer: 'real', sync: 'layer_only', text: '玛琳拍了拍车斗。"上来。"', x: 12, y: 13, note: '站 (12,12)。互动 → 5 人上车 → 淡出（flag_ch3_departed）' },
+  ...[10, 13, 16, 20, 22, 30, 33, 35, 39, 42, 44, 46].map((x, i) => ({ type: 'prop', id: `prop_ch3_pumpkin_${i + 1}`, layer: 'real', sync: 'layer_only', ...C3, span: `${x},6,${x},6`, art_key: `st_prop_ch3_pumpkin_${['smile', 'tri', 'round'][i % 3]}`, x, y: 6, note: '南瓜灯（3 种脸，亮/灭）；人行道沿墙，无碰撞，不挡 y6–7 的可走宽度' })),
+  ...[['a', 14, 7], ['b', 25, 7], ['c', 33, 7], ['d', 42, 7]].map(([k, x, y]) => ({ type: 'npc', id: `npc_ch3_kid_${k}`, npc: 'npc_ch3_kid', body: 'child', decor: true, wander: true, wander_radius: 3, ...C3, layer: 'real', sync: 'layer_only', x, y, note: '装饰小孩（提小桶的普通小孩，不可交互，随机慢走；不要变装造型，致敬边界）' })),
+);
+
 export default {
   id: 'map_main_street', w: W, h: H,
-  props: { outdoor: true, time_of_day: 'morning', time_of_day_ch2: 'noon', time_of_day_ch2_seg4: 'afternoon', display_name: '主街', music_real: 'bgm_main_street', music_dark: 'bgm_dark_street' },
+  props: { outdoor: true, time_of_day: 'morning', time_of_day_ch2: 'noon', time_of_day_ch2_seg4: 'afternoon', time_of_day_ch3: 'dusk', display_name: '主街', music_real: 'bgm_main_street', music_dark: 'bgm_dark_street' },
   real, dark, objects, paths, triggers,
   check: {
     played: ['real'],
@@ -170,6 +183,8 @@ export default {
       // 第二章货车在：河湾路现实层封死，暗面从汽水招牌红光点开始，撬开木板后可走到出口（没撬时出口两格被 col_main_dark_boards 挡死）
       { name: '第二章·货车在', flags: ['flag_ch2_start', 'flag_ch1_trust_adults', 'flag_ch1_keep_secret', 'flag_soda_box_open', 'flag_ch2_dark_boards_pried'], played: ['real', 'dark'],
         exitLayers: { exit_main_street_to_river: ['dark'] }, spawnCheck: { real: ['spawn_from_photo_shop', 'spawn_from_hardware', 'spawn_from_police', 'spawn_from_library', 'spawn_main_street_sheriff_b'], dark: ['spawn_from_river', 'spawn_main_dark_pushdemo'] } },
+      { name: '第三章（傍晚）', flags: ['flag_ch2_start', 'flag_dark_main_street_done', 'flag_ch1_trust_adults', 'flag_ch1_keep_secret', 'flag_soda_box_open', 'flag_ch2_complete', 'flag_ch3_start'], played: ['real'],
+        spawnCheck: { real: ['spawn_from_river', 'spawn_from_police', 'spawn_from_library', 'spawn_ch3_street_squad_1', 'spawn_ch3_street_squad_2', 'spawn_ch3_street_squad_3', 'spawn_ch3_street_squad_4', 'spawn_ch3_street_squad_5'] } },
       { name: '第二章·货车撤走', flags: ['flag_ch2_start', 'flag_dark_main_street_done', 'flag_ch1_trust_adults', 'flag_ch1_keep_secret', 'flag_soda_box_open'], played: ['real'],
         spawnCheck: { real: ['spawn_from_river', 'spawn_from_police', 'spawn_from_library'] } },
     ],
