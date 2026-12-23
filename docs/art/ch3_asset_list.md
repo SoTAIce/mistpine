@@ -14,6 +14,8 @@
 
 ## 1. 第一批
 
+**状态（2026-12-23）**：下面 1.1～1.4 的 P0、P1 全部出图入库；1.5 的 P2 没出。总览图 `ch3_b1_overview.png`。位置字段是 manifest 的 `origin` + `bg_px`。
+
 ### 1.1 过场和界面
 
 | key | 级 | 尺寸 | 描述（英文） | 用途 |
@@ -37,7 +39,7 @@
 | `prop_ch3_container_row_back` | P0 | x20–33,y12 | 同上，一排 | 底边在 y13 线，单独排序（壁龛里的人要画在它前面） |
 | `prop_ch3_container_a` `_b` | P0 | x20–22 / x26–28，y13–14 | 同上，3×2 模块 | 底边在 y15 线 |
 | `prop_ch3_container_c` | P0 | x32–33,y13–14 | 同上，2×2 模块 | 同上 |
-| `prop_ch3_truck_box` | P0 | x30–32,y9–10 | A parked box truck, rear doors open, loading ramp, pallets. | 静态遮挡 |
+| `prop_ch3_truck_box` | P0 | x30–32,y9–10 | A parked box truck, rear doors open, loading ramp, pallets. | 静态遮挡；左右各宽出碰撞 0.5 格 |
 | `prop_ch3_crates_a` | P0 | (14,9)、(24,3)、(29,11) 起各 2×1 | Wooden crate stacks. | 三处共用 |
 | `prop_ch3_crates_b` | P1 | (27–28,11) 一带 | 2×2 木箱堆 | 备用 |
 | `st_device_pry_pump_house_closed` / `_open` | P0 | (32,5) | Pump-house steel door with a welded latch; forced open with a bent hasp. | 关卡文档里叫 `prop_ch3_pump_door_open`；按物件 id 命名。不透明补丁 |
@@ -65,7 +67,7 @@
 | `st_inspect_hess_toolbox_closed` / `_open` | P1 | 五金店 (3,8) | A battered steel toolbox with a combination lock; open: a work badge on a lanyard and a small crowbar. | |
 | `st_inspect_hardware_ledger` | P1 | 五金店 (14,3) | A thick green cloth-bound ledger open on the counter, a pencil. | 柜台上叠加 |
 | `st_inspect_photo_cabinet_disassembled` | P1 | 暗房 (10,2) | An iron box with its false bottom lifted out and a film canister with a taped label. | |
-| `st_chair_backroom_host_empty` | P1 | 后屋 (9,7) | A wooden armchair for the game host. | 坐人版 `_occupied` 归第三批（尾声，依赖以斯拉获救版） |
+| `st_chair_backroom_host_empty` | P1 | 后屋 (9,7) | A wooden armchair for the game host, seen from behind (pushed to the south side of the pool table). | 坐人版 `_occupied` 归第三批（尾声，依赖以斯拉获救版） |
 
 复用：暗房三个盘子在背景里（`cu_darkroom_trays` 可作对白特写）；座位练习的椅子沿用现有 `st_backroom_empty_chair_a/b`；对讲机沿用 `st_radio_*`；钥匙铁门等泵房内部归第二批隧道背景。
 
