@@ -7,7 +7,7 @@ import type { WObj } from '../game/world';
 import type { LayerId } from '../types/data';
 import type { EmpConfig } from '../game/ch2/emp';
 import type { Ch3Director } from './ch3_director';
-import { POOL_MAP, TUNNEL_MAP } from '../game/ch3/red_lamp';
+import { POOL_MAP, TUNNEL_MAP, sectionAt } from '../game/ch3/red_lamp';
 import { TILE } from '../core/units';
 import { DATA } from '../data';
 import { runConfront, type ConfrontCard } from '../ui/confront';
@@ -41,6 +41,13 @@ const FORKS = [
 const TALK_AT: Record<string, string> = { char_theo: 'spawn_pool_real_theo', char_june: 'spawn_pool_talk_2', char_felix: 'spawn_pool_talk_3', char_marlene: 'spawn_pool_talk_4', char_wren: 'spawn_pool_talk_5' };
 const D = (id: string): string => `dlg_ch3_${id}`;
 
+export type GuideTarget = { obj: string; map: string; object: string } | null;
+/** 走廊里下一步该去哪：现实层是本段那盏灯（段 C 是读卡门），暗面是还没走过的出口灯 */
+export function tunnelNext(layer: LayerId, tx: number, keyOpen: boolean, lamp2: { state?: unknown; charges?: unknown } | undefined): string {
+  if (!keyOpen) return 'door_pump_key';
+  if (layer === 'layer_dark') return Number(lamp2?.charges ?? 2) >= 2 ? 'lamp_red_gate_2' : 'lamp_red_gate_3';
+  return { A: 'lamp_red_gate_1', B: 'lamp_red_gate_2', C: 'door_archive_reader' }[sectionAt(tx)];
+}
 /** 进图时把第一条推论要的底片线索补上（不弹提示） */
 export function ensureBridgeFilm(clues: string[]): void { if (!clues.includes(BRIDGE_FILM)) clues.push(BRIDGE_FILM); }
 
@@ -60,6 +67,7 @@ export class Ch3B2 {
   /** 水泵房 → 隧道 */
   async toTunnel(): Promise<void> {
     const s = this.s, cam = s.cameras.main;
+    if (this.map === TUNNEL_MAP) return; // 撬门和踩出口可能前后脚各触发一次
     cam.fadeOut(400, 0, 0, 0);
     await s.waitSec(0.5);
     s.loadMap(TUNNEL_MAP, 'spawn_tunnel_a', 'layer_real');
@@ -71,6 +79,7 @@ export class Ch3B2 {
     ensureBridgeFilm(this.st.d.clues);
     if (mapId === TUNNEL_MAP) {
       this.soda();
+      if (this.st.d.objectives.active.includes('obj_ch3_gate')) this.st.completeObjective('obj_ch3_gate'); // 不然指引会指回外面的泵房
       if (!this.flag('flag_ch3_red_lamp_route_done')) this.st.addObjective('obj_ch3_tunnel');
       if (!this.v(TUNNEL_INTRO_VAR)) {
         s.setStrain('char_wren', 30, 'at_most');
@@ -179,6 +188,17 @@ export class Ch3B2 {
     if (o.def.id === 'lamp_red_gate_3') this.sub('tunnel_cp_3');
   }
   onKneel(): void { if (this.map === TUNNEL_MAP && this.once('kneel')) this.sub('tunnel_kneel', 5); }
+
+  guideTarget(t: GuideTarget): GuideTarget {
+    if (t?.obj === 'obj_ch3_tunnel' && this.map === TUNNEL_MAP) { const a = this.s.active; return { ...t, object: tunnelNext(a.layer, Math.floor(a.x / TILE), this.flag('flag_ch3_key_door_open'), this.s.world?.obj('lamp_red_gate_2')?.s) }; }
+    if (t?.obj === 'obj_ch3_archive' && this.map === ARCHIVE_MAP) {
+      const c = (x: string) => this.st.hasClue(x);
+      const next = !c('clue_trial_record_open') ? 'inspect_archive_trial_record' : !c('clue_fade_index') ? 'inspect_archive_fade_index' : !c('clue_transfer_forms') ? 'inspect_archive_transfer_forms'
+        : !this.flag('flag_ch3_archive_tapes_seen') ? 'inspect_archive_tape_rack' : !c('clue_nora_tape') ? 'device_archive_reel_deck' : !this.flag('flag_ch3_ezra_call_done') ? 'device_archive_red_phone' : null;
+      return next ? { ...t, object: next } : null; // 剩下的在线索板上做
+    }
+    return t;
+  }
 
   // ═════════ 看守、切人、窥视 ═════════
   watcherEnabled(): boolean { const L = this.s.ch3live; return this.map === TUNNEL_MAP && this.s.active.layer === 'layer_real' && !L.compass.busy && !L.lamps.graceOn && !this.s.crossingNow; }

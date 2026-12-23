@@ -21,6 +21,7 @@ export const CLOCK_LEFT_VAR = 'var_ch3_gate_seconds_left';
 export const CLOCK_CAUGHT_VAR = 'var_ch3_gate_caught';
 export const SEAT_ID = 'chair_backroom_seat';
 
+const B2_LIT_MAPS = ['map_station_tunnel', 'map_station_archive', 'map_tower_pool'];
 const HIDE_GENERIC = ['hide_spot', 'door_locked', 'device'];
 
 export class Ch3Live {
@@ -169,6 +170,8 @@ export class Ch3Live {
       for (const v of p.views) v.setVisible(show);
       if (CH3_OWN_ART.includes(p.o.def.id) && (p.views.length || HIDE_GENERIC.includes(p.o.def.type))) p.o.sprite?.setVisible(false);
     }
+    // 第二批三张图的灯都画在背景里，通用小灯图不再叠
+    if (B2_LIT_MAPS.includes(this.s.world!.id)) for (const o of this.s.world!.objects.values()) if (o.def.type === 'lamp' && o.sprite?.texture.key.startsWith('obj_lamp')) o.sprite.setVisible(false);
     // 西奥在写字板上标出来的巡逻线（对白 dlg_ch3_gate_theo_mark）
     if (this.clock && this.s.viewLayer === 'layer_real') for (const wt of this.s.patrolRoutes()) for (let i = 1; i < wt.length; i++) {
       const a = wt[i - 1], b = wt[i], n = Math.max(1, Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / px(8)));

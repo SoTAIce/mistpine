@@ -14,7 +14,7 @@ import * as S from '../game/ch2/strain';
 import { parseTiledMap } from '../world/tiled';
 import { CH3_PRESETS } from '../story/ch3_segments';
 import { ch3ExitBlock } from '../story/ch3_director';
-import { TUNNEL_HINTS } from '../story/ch3_b2';
+import { TUNNEL_HINTS, tunnelNext } from '../story/ch3_b2';
 import { CH3_TEXT } from '../story/ch3_text';
 import worldSrc from '../game/world.ts?raw';
 import manifestRaw from '../../public/assets/manifest.json?raw';
@@ -202,6 +202,12 @@ describe('地图、章节选择、贴图', () => {
     const c = (open: boolean) => ({ state: null, hasFlag: () => open, lit: true, rollTaken: false });
     for (const id of ['door_pump_key', 'door_archive_reader', 'prop_tunnel_shutter_s1', 'prop_tunnel_shutter_s2']) for (const o of [true, false]) for (const d of ch3Decor(id, {}, c(o))!) expect(manifestRaw.includes(`"${d.key}"`), d.key).toBe(true);
     for (const id of ['door_tunnel_boiler_locked', 'door_tunnel_dead_end_locked', 'door_tunnel_annex_locked']) expect(ch3Decor(id, {}, c(false))).toEqual([]);
+  });
+  it('走廊的指引跟着进度走，不会指回走过的灯', () => {
+    expect(tunnelNext('layer_real', 50, false, undefined)).toBe('door_pump_key');
+    expect([40, 24, 10].map((x) => tunnelNext('layer_real', x, true, {}))).toEqual(['lamp_red_gate_1', 'lamp_red_gate_2', 'door_archive_reader']);
+    expect(tunnelNext('layer_dark', 38, true, { state: 'on', charges: 2 })).toBe('lamp_red_gate_2');
+    expect(tunnelNext('layer_dark', 24, true, { state: 'spent', charges: 0 })).toBe('lamp_red_gate_3');
   });
   it('能力提示的对白都在', () => { for (const d of Object.values(TUNNEL_HINTS)) expect(DATA.dialogues[`dlg_ch3_${d}`], d).toBeTruthy(); });
 });

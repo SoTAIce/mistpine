@@ -3,6 +3,7 @@
 // 剧情没交付的 ID 自动用占位）。这里负责：什么时候播哪段对白、事件顺序、站位、过场、目标推进、系统联动。
 import type { GameScene } from '../scenes/GameScene';
 import type { Member } from '../game/member';
+import type { GuideTarget } from './ch3_b2';
 import type { WObj } from '../game/world';
 import type { Watcher } from '../game/watcher';
 import type { LayerId } from '../types/data';
@@ -631,6 +632,7 @@ export class Director {
   seatSwitchBlock(target: string): string | null { return this.inCh3 ? this.ch3.b2.switchBlock(target) : null; }
   /** 琼调频完（第三章：开盘机、红色电话）；返回 true = 已经处理，不再报"只有杂音" */
   onTuned(m: Member): boolean { return this.inCh3 && this.busy === 0 && this.ch3.b2.onTuned(m); }
+  guideTarget(t: GuideTarget): GuideTarget { return this.inCh3 ? this.ch3.b2.guideTarget(t) : t; }
   /** 走进检查点、存快照之前 */
   beforeCheckpoint(id: string): void { if (this.inCh3) this.ch3.b2.beforeCheckpoint(id); }
   /** 剧情没让过的红灯：只能看 */

@@ -8,7 +8,7 @@ import { findPath } from '../world/pathfinding';
 import type { GameScene } from '../scenes/GameScene';
 import { jumpToSegment } from '../story/segments';
 import { HALF_TILE, TILE } from '../core/units';
-import { currentTarget, guidePoint } from '../game/guide_runtime';
+import { guidePoint } from '../game/guide_runtime';
 
 const KC: Record<string, number> = {
   W: 87, A: 65, S: 83, D: 68, E: 69, F: 70, R: 82, G: 71, B: 66, X: 88, Q: 81, C: 67, I: 73, P: 80, V: 86, L: 76, M: 77, N: 78, CTRL: 17,
@@ -127,7 +127,7 @@ export function installTestkit(game: Phaser.Game): void {
   const caught = () => Number(S().state.d.vars.var_catch_count ?? 0);
   /** 当前目标的指引点（目标物件或通往它的出口），格坐标 */
   const target = () => {
-    const s = S(); const t = currentTarget(s.state.d.objectives.active, s.objDone);
+    const s = S(); const t = s.guideTarget();
     const gp = s.world ? guidePoint(s.world.id, t, (f) => s.state.hasFlag(f)) : null;
     return { obj: t?.obj ?? null, map: t?.map ?? null, object: t?.object ?? null, kind: gp?.kind ?? null, tx: gp ? Math.floor(gp.x / TILE) : null, ty: gp ? Math.floor(gp.y / TILE) : null };
   };

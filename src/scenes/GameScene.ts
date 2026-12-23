@@ -202,6 +202,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private clueCheckT = 0;
   /** 分步目标的完成判断：flag 已设或变量非 0 */
   readonly objDone = (k: string): boolean => this.state.hasFlag(k) || !!this.state.getVar(k);
+  /** 指引箭头指谁：目标自己的 target，第三章的几张图按进度换（走廊的下一盏灯、档案室的下一件东西） */
+  guideTarget(): ReturnType<typeof currentTarget> { return this.director.guideTarget(currentTarget(this.state.d.objectives.active, this.objDone)); }
   private idleT = 0;
   private idleGap = 0;
   private idlePos = { x: 0, y: 0 };
@@ -1386,7 +1388,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   inspectBang(o: WObj): boolean {
     const p = o.def.props;
     if (String(o.s.state ?? '').startsWith('ring')) return this.hintMode !== 'minimal'; // D8 来电：唯一一次电话亭上有"!"
-    const t = currentTarget(this.state.d.objectives.active, this.objDone);
+    const t = this.guideTarget();
     const isTarget = !!t && t.object === o.def.id;
     return showBang(this.hintMode, tierOf(p, this.state.d.objectives.active), {
       // 看过 = 调查过，或（标记类目标步骤）被西奥标记过
@@ -2372,7 +2374,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   openMap(): void {
     if (!this.world) return;
-    const t = currentTarget(this.state.d.objectives.active, this.objDone);
+    const t = this.guideTarget();
     this.modals.push(new SketchMapModal(this.modals, {
       curMap: this.world.id, dark: this.active.layer === 'layer_dark', player: { x: this.active.x, y: this.active.y },
       visited: new Set([...this.visitedMaps, this.world.id]), target: t ? { map: t.map, object: t.object } : null,
@@ -2418,7 +2420,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (!shown || !this.minimap.on) return;
     const m = allParsed().get(this.world!.id);
     if (!m) return;
-    const t = currentTarget(this.state.d.objectives.active, this.objDone);
+    const t = this.guideTarget();
     const gp = guidePoint(this.world!.id, t, (f) => this.state.hasFlag(f));
     this.minimap.update(dt, {
       map: m, dark: this.viewLayer === 'layer_dark', player: { x: this.active.x, y: this.active.y },
@@ -2435,7 +2437,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 目标指引箭头（GDD §11 #46）：屏幕边缘指向目标；目标在别的地图时指向出口；靠近后消失 */
   private drawGuideArrow(g: Phaser.GameObjects.Graphics): void {
     if (!this.guideOn || !this.world || this.cutscene > 0 || this.cameraUp || this.aim || this.transitioning) return;
-    const t = currentTarget(this.state.d.objectives.active, this.objDone);
+    const t = this.guideTarget();
     const gp = guidePoint(this.world.id, t, (f) => this.state.hasFlag(f));
     if (!gp) return;
     const a = this.active;
