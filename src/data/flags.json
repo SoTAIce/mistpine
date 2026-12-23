@@ -739,6 +739,10 @@
     "desc": "第三章：莉迪亚刷卡，东门打开，软时钟开始",
     "owner": "story"
   },
+  "flag_ch3_pump_door_open": {
+    "desc": "第三章：撬开了水泵房铁门（device_pry_pump_house 的 on_pry）",
+    "owner": "level"
+  },
   "flag_ch3_gate_entered": {
     "desc": "第三章：进了水泵房铁门",
     "owner": "code"

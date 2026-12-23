@@ -120,6 +120,8 @@ export function createPlaceholders(scene: Phaser.Scene, m: Manifest | null = nul
   // 第二章 NPC：world.ts 先按无后缀 key 找贴图，再换成 _c，所以这里也要占位
   person(scene, 'spr_npc_june_mother', adult('spr_npc_june_mother'), '#e0d0b0', '#2a1a10');
   person(scene, 'spr_npc_neighbor_watcher', adult('spr_npc_neighbor_watcher'), '#a05a4a', '#4a2f1c');
+  // 过节的小孩：披白床单（美术没出，先用这个）
+  make(scene, 'spr_ch3_kid', 24, 32, (g) => { rect(g, 'rgba(0,0,0,0.35)', 5, 30, 14, 2); g.fillStyle = '#d8d4cc'; g.beginPath(); g.arc(12, 13, 7, Math.PI, 0); g.lineTo(20, 28); g.lineTo(16, 26); g.lineTo(12, 29); g.lineTo(8, 26); g.lineTo(4, 28); g.closePath(); g.fill(); rect(g, '#1a1a20', 9, 11, 2, 3); rect(g, '#1a1a20', 14, 11, 2, 3); rect(g, '#2b2b3a', 8, 28, 3, 3); rect(g, '#2b2b3a', 13, 28, 3, 3); });
   make(scene, 'obj_device', 16, 16, (g) => { rect(g, '#222', 3, 6, 10, 7); rect(g, '#555', 6, 8, 4, 4); rect(g, '#888', 7, 9, 2, 2); rect(g, '#a33', 3, 5, 3, 1); });
   make(scene, 'actor_van', 40, 20, (g) => { rect(g, '#e8e8e8', 0, 2, 32, 14); rect(g, '#d0d0d0', 30, 6, 10, 10); rect(g, '#334', 32, 8, 6, 4); rect(g, '#111', 4, 15, 6, 5); rect(g, '#111', 26, 15, 6, 5); });
   make(scene, 'actor_guardian', 96, 140, (g) => { const gr = g.createLinearGradient(0, 0, 0, 140); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.4, 'rgba(10,12,20,0.85)'); gr.addColorStop(1, 'rgba(10,12,20,0.9)'); g.fillStyle = gr; g.beginPath(); g.ellipse(48, 70, 40, 70, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(220,230,255,0.6)'; g.fillRect(36, 40, 4, 4); g.fillRect(56, 40, 4, 4); });

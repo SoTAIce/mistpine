@@ -353,9 +353,21 @@ html, body { touch-action: manipulation; overscroll-behavior: none; }
 .c3 .c3-print-img { width: 100%; height: 100%; object-fit: cover; opacity: var(--dev); }
 .c3 .c3-lockbox { display: flex; gap: calc(var(--z) * 12px); align-items: center; }
 .c3 .c3-lockfoot { max-width: calc(var(--z) * 110px); }
-.c3 .c3-digits { font-family: monospace; font-size: calc(var(--z) * 16px); color: #ffd84a; background: #14140f; padding: calc(var(--z) * 3px) calc(var(--z) * 6px); border: 1px solid #77705c; white-space: pre; }
-.c3 .c3-pad { display: grid; grid-template-columns: repeat(3, auto); gap: calc(var(--z) * 2px); }
-.c3 .c3-key { min-width: max(56px, calc(var(--z) * 30px)); min-height: max(48px, calc(var(--z) * 24px)); }
+/* 有美术底图的面板：按钮按图里的矩形绝对定位，见 ch3_modals.ts place() */
+.c3 .c3-stage { position: relative; flex: none; height: calc(var(--z) * 172px); overflow: hidden; border-radius: calc(var(--z) * 3px); background: #241416; }
+.c3 .c3-dark { aspect-ratio: 1536 / 1024; }
+.c3 .c3-locker { aspect-ratio: 636 / 820; background: #6a1c1c; }
+.c3 .c3-stage-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.c3 .c3-locker .c3-stage-bg { height: calc(100% * 1024 / 820); top: calc(-100% * 90 / 820); }
+.c3 .c3-stage > .c3-btn { position: absolute; min-width: 0; min-height: 0; padding: 0; background: transparent; border: 2px solid transparent; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.c3 .c3-stage > .c3-tray.on { border-color: #ffb060; background: rgba(255, 150, 70, 0.12); }
+.c3 .c3-stage > .c3-btn.sel { border-color: #ffd84a; box-shadow: none; }
+.c3 .c3-stage .c3-print { position: absolute; left: 50%; top: 3%; height: 32%; width: auto; aspect-ratio: 4 / 3; transform: translateX(-50%); }
+.c3 .c3-low { position: absolute; left: 0; right: 0; bottom: 1.5%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--z) * 1.5px); }
+.c3 .c3-low .c3-ok { min-height: 48px; }
+.c3 .c3-stage > .c3-key { color: #1c1a1a; text-shadow: none; font-weight: bold; font-size: max(16px, calc(var(--z) * 9px)); }
+.c3 .c3-stage > .c3-key:active { background: rgba(0, 0, 0, 0.25); }
+.c3 .c3-digit { position: absolute; display: flex; align-items: center; justify-content: center; font-family: monospace; font-weight: bold; font-size: calc(var(--z) * 13px); color: #2a1a10; }
 .hud-top .extra.amber { color: #ffb040; }
 .hud-top .extra.late { color: #ff6a5a; }
 .hud-top .extra.clock { font-size: max(14px, 1em); }

@@ -18,6 +18,13 @@ const button = (cls: string, text: string, fn: () => void): HTMLElement => {
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
   return b;
 };
+type Rect = readonly [number, number, number, number];
+/** 按美术图里的像素矩形摆按钮（manifest 的 trays / digits / keys），用百分比，图怎么缩放都对得上 */
+const place = (el: HTMLElement, [x, y, w, hh]: Rect, W: number, H: number): void => { Object.assign(el.style, { left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, height: `${(hh / H) * 100}%` }); };
+const stageBg = (name: string): HTMLElement[] => { const i = closeupImg(name, 'c3-stage-bg'); return i ? [i] : []; };
+const TRAYS: Rect[] = [[42, 375, 484, 322], [550, 375, 438, 322], [1010, 375, 486, 322]];
+/** 密码锁图 636×1024，只显示 y 90～910 这一段 */
+const LOCK_CROP = 90, LOCK_H = 820;
 const BREATH_MODE_KEY = 'mistpine_breath_mode';
 const readToggle = (): boolean => { try { return localStorage.getItem(BREATH_MODE_KEY) === 'toggle'; } catch { return false; } };
 
@@ -122,6 +129,7 @@ export class DarkroomModal implements Modal {
   private sel = -1;
   private trays: HTMLElement[];
   private give: HTMLElement;
+  private quit = button('c3-ok', '先不洗', () => this.stack.close(this));
   private print = h('div', { class: 'c3-print' });
   private bar = h('div', { class: 'c3-fill' });
   private line = h('div', { class: 'c3-line' });
@@ -132,7 +140,8 @@ export class DarkroomModal implements Modal {
     this.give = button('c3-ok', X.darkroom_give, () => { this.run.giveUp(); this.finish(); });
     const img = closeupImg('ui_darkroom_print', 'c3-print-img');
     if (img) this.print.append(img);
-    this.el = h('div', { class: 'closeup c3 c3-darkroom' }, h('div', { class: 'c3-col' }, this.print, this.line, h('div', { class: 'c3-gauge' }, this.bar), h('div', { class: 'c3-row' }, ...this.trays, this.give), h('div', { class: 'cu-foot' }, '点盘子　｜　←→ 选 E 放进去　Esc 先不洗')));
+    this.el = h('div', { class: 'closeup c3 c3-darkroom' }, h('div', { class: 'c3-stage c3-dark' }, ...stageBg('ui_darkroom_trays'), this.print, ...this.trays, h('div', { class: 'c3-low' }, this.line, h('div', { class: 'c3-gauge' }, this.bar), h('div', { class: 'c3-row' }, this.give, this.quit))));
+    TRAYS.forEach((r, i) => place(this.trays[i], r, 1536, 1024));
     this.render();
   }
   private tap(i: number): void {
@@ -172,7 +181,7 @@ export class LockModal implements Modal {
   readonly lock: Lock4;
   private sel = -1;
   private keys: HTMLElement[];
-  private disp = h('div', { class: 'c3-digits' });
+  private disp = [0, 1, 2, 3].map(() => h('div', { class: 'c3-digit' }));
   private foot = h('div', { class: 'c3-line c3-lockfoot' }, X.lock_foot);
   private onKey = (e: KeyboardEvent) => {
     if (/^\d$/.test(e.key)) { this.press(e.key); e.preventDefault(); e.stopPropagation(); }
@@ -181,7 +190,10 @@ export class LockModal implements Modal {
   constructor(private stack: ModalStack, code: string, T: Lock4T, private onOpen: (auto: boolean) => void) {
     this.lock = new Lock4(code, T);
     this.keys = DIAL_LABELS.map((k) => (k === '*' ? '⌫' : k === '#' ? '离开' : k)).map((k) => button('c3-key', k, () => this.press(k)));
-    this.el = h('div', { class: 'closeup c3 c3-lock' }, h('div', { class: 'c3-lockbox' }, h('div', { class: 'c3-col' }, this.disp, this.foot), h('div', { class: 'c3-pad' }, ...this.keys)));
+    this.el = h('div', { class: 'closeup c3 c3-lock' }, h('div', { class: 'c3-lockbox' }, this.foot, h('div', { class: 'c3-stage c3-locker' }, ...stageBg('ui_lock_toolbox'), ...this.disp, ...this.keys)));
+    // 图上下各裁掉一条（螺丝边框），按钮才够大；按键的点击范围铺满格距
+    this.disp.forEach((d, i) => place(d, [53 + i * 141.7, 118 - LOCK_CROP, 104, 83], 636, LOCK_H));
+    this.keys.forEach((k, i) => place(k, [60 + (i % 3) * 171.5, 251 + Math.floor(i / 3) * 161 - LOCK_CROP, 171, 160], 636, LOCK_H));
     window.addEventListener('keydown', this.onKey, true);
     this.render();
   }
@@ -197,7 +209,7 @@ export class LockModal implements Modal {
     this.render();
   }
   private render(): void {
-    this.disp.textContent = this.lock.digits.padEnd(this.lock.code.length, '_').split('').join(' ');
+    this.disp.forEach((d, i) => { d.textContent = this.lock.digits[i] ?? ''; });
     this.keys.forEach((b, i) => b.classList.toggle('sel', i === this.sel));
   }
   onClose(): void { window.removeEventListener('keydown', this.onKey, true); }

@@ -654,29 +654,28 @@
   },
   "obj_ch3_gate": {
     "text": "周三夜里：从东门进北岭",
-    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
     "target": {
       "map": "map_northridge_outskirts",
-      "object": "spawn_from_forest"
+      "object": "device_pry_pump_house"
     },
     "steps": [
       {
         "until": "flag_ch3_departed",
         "text": "傍晚到主街集合，坐玛琳的皮卡出发",
         "map": "map_main_street",
-        "object": "exit_main_street_to_forest"
+        "object": "inspect_ch3_pickup"
       },
       {
         "until": "flag_ch3_gate_open_card",
         "text": "到北岭东门找莉迪亚",
         "map": "map_northridge_outskirts",
-        "object": "spawn_from_forest"
+        "object": "npc_lydia_chen"
       },
       {
         "until": "flag_ch3_gate_entered",
         "text": "趁窗口开着，躲开看守，到水泵房去",
         "map": "map_northridge_outskirts",
-        "object": "spawn_from_forest"
+        "object": "device_pry_pump_house"
       }
     ],
     "complete_when": {

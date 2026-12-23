@@ -3,7 +3,8 @@ import type Phaser from 'phaser';
 import type { GameScene } from './GameScene';
 import { TILE, px, texScale } from '../core/units';
 import type { WObj } from '../game/world';
-
+import type { Manifest } from '../assets/manifest';
+import { ch3Decor, CH3_OWN_ART, type Ch3Decor } from '../game/ch3/decor';
 import { SoftClock } from '../game/ch3/soft_clock';
 import { practiceSeat, type SeatPull } from '../game/ch3/seat';
 import { ch3Tuning } from '../game/ch3/tuning';
@@ -25,22 +26,38 @@ export class Ch3Live {
   private get st() { return this.s.state; }
   private get T() { return ch3Tuning(); }
 
-  // ── 布景：有图用图，没图画灰盒子（集装箱、货车厢、箱堆是实心的，不能看不见） ──
-  private props: { o: WObj; view: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle }[] = [];
+  // ── 布景（game/ch3/decor.ts 的表）；表里没有、又是实心的，画灰盒子，不能看不见 ──
+  private props: { o: WObj; sig: string; views: (Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle)[] }[] = [];
+  private decorOf(o: WObj): Ch3Decor[] | null {
+    return ch3Decor(o.def.id, o.def.props, {
+      state: o.s.state, hasFlag: (f) => this.st.hasFlag(f),
+      lit: this.s.watchers.find((w) => w.o === o)?.lit ?? true,
+      rollTaken: this.st.hasFlag('flag_ch3_roll_developed') || this.st.itemCount('item_daniel_last_roll') > 0,
+    });
+  }
   private buildProps(): void {
-    this.props.forEach((p) => p.view.destroy());
+    this.props.forEach((p) => p.views.forEach((v) => v.destroy()));
     this.props = [];
     for (const o of this.s.world?.objects.values() ?? []) {
-      if (o.def.type !== 'prop' || !/ch3/.test(o.def.id) || !o.def.props.span) continue;
-      const [x0, y0, x1, y1] = String(o.def.props.span).split(',').map(Number);
-      const x = x0 * TILE, w = (x1 - x0 + 1) * TILE, bottom = (y1 + 1) * TILE, h = (y1 - y0 + 1) * TILE;
-      const key = [String(o.def.props.art_key ?? ''), `st_${o.def.id}`].find((k) => k && this.s.textures.exists(k));
-      const view = key
-        ? this.s.add.image(x + w / 2, bottom, key).setOrigin(0.5, 1).setScale(texScale(key))
-        : this.s.add.rectangle(x + w / 2, bottom, w - 2, h - 2, 0x4a5058, 0.85).setOrigin(0.5, 1).setStrokeStyle(1, 0x9aa4ae, 0.9);
-      view.setDepth(bottom - px(8)).setVisible(false);
-      this.props.push({ o, view });
+      if (this.decorOf(o) || (o.def.type === 'prop' && /ch3/.test(o.def.id) && o.def.props.span)) this.props.push({ o, sig: '', views: [] });
     }
+  }
+  /** 状态变了（门开、灯灭、箱子开）才重建图 */
+  private syncProp(p: (typeof this.props)[number]): void {
+    const list = this.decorOf(p.o), sig = list?.map((d) => d.key).join() ?? 'box';
+    if (sig === p.sig) return;
+    p.sig = sig;
+    p.views.forEach((v) => v.destroy());
+    const tex = this.s.textures, add = this.s.add;
+    p.views = (list ?? []).filter((d) => tex.exists(d.key)).map((d) => {
+      const org = (this.s.registry.get('manifest') as Manifest | null)?.byKey.get(d.key)?.origin ?? [0.5, 1];
+      return add.image((d.bg[0] / 64) * TILE, (d.bg[1] / 64) * TILE, d.key).setOrigin(org[0], org[1]).setScale(texScale(d.key)).setDepth(d.patch ? 0.8 : ((d.foot ?? d.bg[1]) / 64) * TILE - px(8));
+    });
+    if (p.views.length || (list && !p.o.def.props.span)) return;
+    if (!p.o.def.props.span) return;
+    const [x0, y0, x1, y1] = String(p.o.def.props.span).split(',').map(Number);
+    const w = (x1 - x0 + 1) * TILE, bottom = (y1 + 1) * TILE, h = (y1 - y0 + 1) * TILE;
+    p.views = [add.rectangle(x0 * TILE + w / 2, bottom, w - 2, h - 2, 0x4a5058, 0.85).setOrigin(0.5, 1).setStrokeStyle(1, 0x9aa4ae, 0.9).setDepth(bottom - px(8))];
   }
 
   onMapLoad(): void {
@@ -135,7 +152,13 @@ export class Ch3Live {
   }
 
   render(g: Phaser.GameObjects.Graphics): void {
-    for (const p of this.props) p.view.setVisible(this.s.viewLayer === 'layer_real' && this.s.world!.flagPresent(p.o) && p.o.s.state !== 'closed');
+    for (const p of this.props) {
+      // chair_backroom_host 地图初始是 absent（终局的状态），椅子本身从第三章开始就摆着
+      const show = this.s.viewLayer === 'layer_real' && this.s.world!.flagPresent(p.o);
+      if (show) this.syncProp(p);
+      for (const v of p.views) v.setVisible(show);
+      if (CH3_OWN_ART.includes(p.o.def.id) && p.views.length) p.o.sprite?.setVisible(false);
+    }
     // 西奥在写字板上标出来的巡逻线（对白 dlg_ch3_gate_theo_mark）
     if (this.clock && this.s.viewLayer === 'layer_real') for (const wt of this.s.patrolRoutes()) for (let i = 1; i < wt.length; i++) {
       const a = wt[i - 1], b = wt[i], n = Math.max(1, Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / px(8)));
