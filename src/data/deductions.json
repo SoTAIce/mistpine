@@ -112,5 +112,62 @@
       "桥上有人。",
       "桥是人 + 眼睛加断桥。"
     ]
+  },
+  "deduce_stop_not_fix": {
+    "title": "池子要“停”，不要“定”",
+    "inputs": [
+      "clue_stop_not_fix",
+      "clue_daniel_roll_names"
+    ],
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "flag_ch3_deduced_stop"
+      }
+    ],
+    "hints": [
+      "停和定，不是一回事。",
+      "丹尼尔要的是让那七个人下来，不是让一切永远不变。",
+      "连这两张：停显不是定影、丹尼尔的最后一卷。"
+    ]
+  },
+  "deduce_seven_are_shutter_cable": {
+    "title": "七个人是“快门线”",
+    "inputs": [
+      "clue_1982_bridge_film",
+      "clue_daniel_roll_names",
+      "clue_nora_tape",
+      "clue_trial_record_open"
+    ],
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "flag_ch3_deduced_cable"
+      }
+    ],
+    "hints": [
+      "七个人扛着电缆上了桥。他们手里到现在还握着什么？",
+      "试验开始的时候点过名。结束的时候呢？",
+      "连这四张：晾着的底片、丹尼尔的最后一卷、第三盘录音带、1982 年的试验记录。"
+    ]
+  },
+  "deduce_close_the_shutter": {
+    "title": "关快门：先停，再替他们答到，最后休会",
+    "inputs": [
+      "deduce_seven_are_shutter_cable",
+      "clue_session_close_rule",
+      "deduce_stop_not_fix"
+    ],
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "flag_ch3_deduced_close"
+      }
+    ],
+    "hints": [
+      "一局怎么才算结束？以斯拉写过。",
+      "在答到之前，池子得先停下来。",
+      "连这三张：七个人是快门线、以斯拉的收尾规则、池子要停不要定。"
+    ]
   }
 }

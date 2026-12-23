@@ -602,5 +602,186 @@
       "警长会来，把他请到前厅。你们只要别出声。",
       "五个人，五个躲藏点，至少留一个人不躲。头痛高的人先喝汽水。选谁出面，谁走出来。"
     ]
+  },
+  "obj_ch3_prepare": {
+    "text": "周三之前：照相馆、五金店、以斯拉的房间",
+    "target": {
+      "map": "map_backroom",
+      "object": "inspect_backroom_clue_board"
+    },
+    "steps": [
+      {
+        "until": "flag_ch3_roll_developed",
+        "text": "去照相馆的暗房：哈维把那只铁盒拆开了",
+        "map": "map_photo_darkroom",
+        "object": "inspect_photo_cabinet"
+      },
+      {
+        "until": "flag_ch3_marlene_father_known",
+        "text": "去赫斯五金店找玛琳",
+        "map": "map_hardware_store",
+        "object": "npc_marlene"
+      },
+      {
+        "until": "flag_ch3_ezra_rule_found",
+        "text": "去格雷家：看看以斯拉的书桌",
+        "map": "map_gray_house",
+        "object": "inspect_ezra_desk"
+      },
+      {
+        "until": "flag_ch3_deduced_stop",
+        "text": "回后屋：在线索板上连线",
+        "map": "map_backroom",
+        "object": "inspect_backroom_clue_board"
+      },
+      {
+        "until": "flag_ch3_plan_set",
+        "text": "和大家把周三的计划定下来",
+        "map": "map_backroom",
+        "object": "inspect_backroom_clue_board"
+      }
+    ],
+    "complete_when": {
+      "flag": "flag_ch3_plan_set"
+    },
+    "hints": [
+      "照相馆后面的暗房。哈维先生在等你们。",
+      "玛琳今天没开店，人坐在柜台后面，手里是一本旧账。",
+      "以斯拉房间的书桌，最底下还压着一本。",
+      "把哈维说的“停显”和丹尼尔留下的话连起来。",
+      "线索连好了，回到线索板前，大家把话说定。"
+    ]
+  },
+  "obj_ch3_gate": {
+    "text": "周三夜里：从东门进北岭",
+    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "target": {
+      "map": "map_northridge_outskirts",
+      "object": "spawn_from_forest"
+    },
+    "steps": [
+      {
+        "until": "flag_ch3_departed",
+        "text": "傍晚到主街集合，坐玛琳的皮卡出发",
+        "map": "map_main_street",
+        "object": "exit_main_street_to_forest"
+      },
+      {
+        "until": "flag_ch3_gate_open_card",
+        "text": "到北岭东门找莉迪亚",
+        "map": "map_northridge_outskirts",
+        "object": "spawn_from_forest"
+      },
+      {
+        "until": "flag_ch3_gate_entered",
+        "text": "趁窗口开着，躲开看守，到水泵房去",
+        "map": "map_northridge_outskirts",
+        "object": "spawn_from_forest"
+      }
+    ],
+    "complete_when": {
+      "flag": "flag_ch3_gate_entered"
+    },
+    "hints": [
+      "主街上，古斯在后屋门口等你们。人齐了就上车。",
+      "东门里面停着一辆白色货车，莉迪亚就在车旁边。",
+      "看守转过身再走，箱子后面能躲人。让菲利克斯打响铁桶，能把看守引开。迟了也进得去，只是里面会更难走。"
+    ]
+  },
+  "obj_ch3_tunnel": {
+    "text": "走过红灯走廊",
+    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "target": {
+      "map": "map_northridge_outskirts",
+      "object": "spawn_from_forest"
+    },
+    "complete_when": {
+      "flag": "flag_ch3_red_lamp_route_done"
+    },
+    "hints": [
+      "红灯是门。暗掉的灯，要有人把它点亮。",
+      "让雷恩点亮暗着的红灯，她会头痛。先看看指针，附近有能休息的地方。",
+      "让雷恩先休息到头不疼，再去点灯。过灯的时候，这边要留一个人。"
+    ]
+  },
+  "obj_ch3_archive": {
+    "text": "查清 1982 年那一夜，给以斯拉打电话",
+    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "target": {
+      "map": "map_northridge_outskirts",
+      "object": "spawn_from_forest"
+    },
+    "complete_when": {
+      "flag": "flag_ch3_deduced_close"
+    },
+    "hints": [
+      "桌上的记录、墙上的表、柜子里的单子、架子上的录音带，都看一看。",
+      "红色电话没有接线。让琼调频，让雷恩把线路接通。",
+      "线索板上先连出“快门线”，再用它、以斯拉的收尾规则和“停不要定”连出办法。"
+    ]
+  },
+  "obj_ch3_pool_talk": {
+    "text": "池厅：听费恩把话说完",
+    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "target": {
+      "map": "map_northridge_outskirts",
+      "object": "spawn_from_forest"
+    },
+    "complete_when": {
+      "flag": "flag_ch3_split"
+    },
+    "hints": [
+      "费恩在等你们。先听他说。",
+      "他说丹尼尔同意过。哪一张线索能说明不是这样？",
+      "把“丹尼尔的最后一卷”或者“褪色指数表”拿给他看。"
+    ]
+  },
+  "obj_ch3_pool_stop": {
+    "text": "让池子停下来",
+    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "target": {
+      "map": "map_northridge_outskirts",
+      "object": "spawn_from_forest"
+    },
+    "complete_when": {
+      "flag": "flag_ch3_pool_stopped"
+    },
+    "hints": [
+      "阀门有四道关节：回声、铁钩、阀轮、电机。",
+      "琼找回声，菲利克斯打铁钩，玛琳撬阀轮，雷恩管电机。",
+      "看看谁的头像还没打勾，切到那个人，走到发亮的地方。"
+    ]
+  },
+  "obj_ch3_roll_call": {
+    "text": "点名：替他们答“到”",
+    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "target": {
+      "map": "map_northridge_outskirts",
+      "object": "spawn_from_forest"
+    },
+    "complete_when": {
+      "flag": "flag_ch3_shutter_closed"
+    },
+    "hints": [
+      "池子停了。现在可以答了。",
+      "谁手里有这个人的线索，谁替他答。",
+      "看名牌下面的小字，想想那张线索是谁找到的。选错了就再选一次。"
+    ]
+  },
+  "obj_ch3_exit": {
+    "text": "带以斯拉出去",
+    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "target": {
+      "map": "map_northridge_outskirts",
+      "object": "spawn_from_forest"
+    },
+    "complete_when": {
+      "flag": "flag_ch3_drain_exit"
+    },
+    "hints": [
+      "回头的路不用找了，走池厅的检修门。",
+      "以斯拉走不快，大家跟紧。",
+      "穿过检修门，外面就是排水口。"
+    ]
   }
 }

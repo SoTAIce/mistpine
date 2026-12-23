@@ -155,5 +155,25 @@
       "type": "reference",
       "image": "photo_marlene_ezra"
     }
+  },
+  "item_daniel_last_roll": {
+    "name": "丹尼尔的胶卷罐",
+    "desc": "铁盒底板的夹层里找到的。没有标签，只有一行字：“给哈维——D.G.”",
+    "category": "key"
+  },
+  "item_daniel_last_prints": {
+    "name": "丹尼尔的最后一卷",
+    "desc": "冲出来了：七张肖像和一张纸条。底片套上写着七个名字。",
+    "category": "key"
+  },
+  "item_hess_badge": {
+    "name": "马克的工作证",
+    "desc": "赫斯工具箱里的北岭工作证：“外包电工　M. Hess”。照片上那个人的下巴，和玛琳一模一样。",
+    "category": "key"
+  },
+  "item_ezra_pool_map": {
+    "name": "照着电话画的地图",
+    "desc": "以斯拉一句一句说，你们一笔一笔画。他说，新一章的第一页要先画地图。",
+    "category": "key"
   }
 }

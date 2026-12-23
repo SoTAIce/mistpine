@@ -654,5 +654,326 @@
     "desc": "桥上合唱结束（唱完或有人应答），call_bridge 不再启动",
     "owner": "code"
   },
-  "flag_ch2_river_arrived": {"desc":"第二章：到了河湾铁路桥（暗面，桥头对白后）","owner":"story"}
+  "flag_ch2_river_arrived": {"desc":"第二章：到了河湾铁路桥（暗面，桥头对白后）","owner":"story"},
+  "flag_ch3_start": {
+    "desc": "第三章：第三章开始（第 1 段后屋开场）",
+    "owner": "story"
+  },
+  "flag_ch3_prologue_done": {
+    "desc": "第三章：序章（以斯拉第十九夜）完成",
+    "owner": "story"
+  },
+  "flag_ch3_symbols_right": {
+    "desc": "第三章：序章符号牌自己选对了（钥匙 + 手 + 灯）",
+    "owner": "code"
+  },
+  "flag_ch3_symbols_assisted": {
+    "desc": "第三章：序章符号牌第三次自动画对",
+    "owner": "code"
+  },
+  "flag_ch3_prologue_symbols": {
+    "desc": "第三章：序章符号牌已选过（关卡文档用名；对错以 symbols_right / symbols_assisted 为准）",
+    "owner": "code"
+  },
+  "flag_ch3_seat_practice_done": {
+    "desc": "第三章：第 1 段牵手练习结束（不论成败）",
+    "owner": "code"
+  },
+  "flag_ch3_theo_fade_root": {
+    "desc": "第三章：西奥右手灰到指根",
+    "owner": "story"
+  },
+  "flag_ch3_guardian_signed": {
+    "desc": "第三章：A 线：露丝以临时监护人身份签字",
+    "owner": "story"
+  },
+  "flag_ch3_no_guardian": {
+    "desc": "第三章：B 线：没有大人替雷恩签字",
+    "owner": "story"
+  },
+  "flag_ch3_roll_developed": {
+    "desc": "第三章：丹尼尔最后一卷冲出来了（小冲洗或对白）",
+    "owner": "story"
+  },
+  "flag_ch3_marlene_father_known": {
+    "desc": "第三章：知道玛琳的父亲是七人之一",
+    "owner": "story"
+  },
+  "flag_ch3_toolbox_open": {
+    "desc": "第三章：赫斯的工具箱打开了",
+    "owner": "code"
+  },
+  "flag_ch3_ezra_rule_found": {
+    "desc": "第三章：在以斯拉房间读到收尾规则",
+    "owner": "story"
+  },
+  "flag_ch3_deduced_stop": {
+    "desc": "第三章：推论：停，不要定",
+    "owner": "story"
+  },
+  "flag_ch3_deduced_cable": {
+    "desc": "第三章：推论：七个人是快门线",
+    "owner": "story"
+  },
+  "flag_ch3_deduced_close": {
+    "desc": "第三章：推论：关快门的办法",
+    "owner": "story"
+  },
+  "flag_ch3_plan_set": {
+    "desc": "第三章：周三的计划定下来（三处调查 + 推论之后）",
+    "owner": "code"
+  },
+  "flag_ch3_departed": {
+    "desc": "第三章：从主街出发去北岭",
+    "owner": "story"
+  },
+  "flag_ch3_roadblock_passed": {
+    "desc": "第三章：B 线：路障检定通过",
+    "owner": "story"
+  },
+  "flag_ch3_roadblock_failed": {
+    "desc": "第三章：B 线：路障检定失败，绕路",
+    "owner": "story"
+  },
+  "flag_ch3_gate_open_card": {
+    "desc": "第三章：莉迪亚刷卡，东门打开，软时钟开始",
+    "owner": "story"
+  },
+  "flag_ch3_gate_entered": {
+    "desc": "第三章：进了水泵房铁门",
+    "owner": "code"
+  },
+  "flag_ch3_gate_on_time": {
+    "desc": "第三章：在交接窗口内进门",
+    "owner": "code"
+  },
+  "flag_ch3_gate_late": {
+    "desc": "第三章：迟到（超时，或 B 线绕路）",
+    "owner": "code"
+  },
+  "flag_ch3_key_door_open": {
+    "desc": "第三章：钥匙符号铁门打开，工作证用掉",
+    "owner": "code"
+  },
+  "flag_ch3_lamp_1_on": {
+    "desc": "第三章：隧道第一盏红灯点亮",
+    "owner": "level"
+  },
+  "flag_ch3_pa_call_1": {
+    "desc": "第三章：广播第一次叫“回到座位”",
+    "owner": "code"
+  },
+  "flag_ch3_wren_used_reflex_compass": {
+    "desc": "第三章：用座位反射认过路",
+    "owner": "code"
+  },
+  "flag_ch3_red_lamp_route_done": {
+    "desc": "第三章：红灯走廊走完",
+    "owner": "code"
+  },
+  "flag_ch3_archive_door_open": {
+    "desc": "第三章：档案室门打开",
+    "owner": "level"
+  },
+  "flag_ch3_archive_tapes_seen": {
+    "desc": "第三章：看过档案室磁带架",
+    "owner": "level"
+  },
+  "flag_ch3_archive_done": {
+    "desc": "第三章：档案室调查完",
+    "owner": "code"
+  },
+  "flag_ch3_ezra_call_done": {
+    "desc": "第三章：和以斯拉通完电话",
+    "owner": "story"
+  },
+  "flag_ch3_pa_call_2": {
+    "desc": "第三章：广播第二次叫“回到座位”",
+    "owner": "story"
+  },
+  "flag_ch3_fenn_met": {
+    "desc": "第三章：在池厅见到费恩",
+    "owner": "story"
+  },
+  "flag_ch3_fenn_offer_refused": {
+    "desc": "第三章：拒绝费恩的交易",
+    "owner": "story"
+  },
+  "flag_ch3_demo_rebuttal_done": {
+    "desc": "第三章：第 7 段示范对质完成",
+    "owner": "code"
+  },
+  "flag_ch3_theo_held_wren": {
+    "desc": "第三章：西奥握住了雷恩",
+    "owner": "code"
+  },
+  "flag_ch3_theo_vote_called": {
+    "desc": "第三章：西奥叫大家投票",
+    "owner": "story"
+  },
+  "flag_ch3_split": {
+    "desc": "第三章：分队：西奥留现实层，四人进暗面",
+    "owner": "code"
+  },
+  "flag_ch3_round_1_first_try": {
+    "desc": "第三章：第 1 轮对质一次选对",
+    "owner": "code"
+  },
+  "flag_ch3_round_1_b": {
+    "desc": "第三章：第 1 轮对质错过至少 1 次（多一只叠影）",
+    "owner": "code"
+  },
+  "flag_ch3_round_1_x": {
+    "desc": "第三章：第 1 轮对质错 2 次以上（再多一只）",
+    "owner": "code"
+  },
+  "flag_ch3_round_2_first_try": {
+    "desc": "第三章：第 2 轮对质一次选对",
+    "owner": "code"
+  },
+  "flag_ch3_round_2_b": {
+    "desc": "第三章：第 2 轮对质错过至少 1 次",
+    "owner": "code"
+  },
+  "flag_ch3_round_2_x": {
+    "desc": "第三章：第 2 轮对质错 2 次以上",
+    "owner": "code"
+  },
+  "flag_ch3_theo_hand_refused": {
+    "desc": "第三章：西奥没让费恩洗他的手",
+    "owner": "code"
+  },
+  "flag_ch3_pool_responded": {
+    "desc": "第三章：停池前应答过广播",
+    "owner": "code"
+  },
+  "flag_ch3_valve_echo": {
+    "desc": "第三章：阀门第一步：回声",
+    "owner": "code"
+  },
+  "flag_ch3_valve_hook": {
+    "desc": "第三章：阀门第二步：铁钩",
+    "owner": "code"
+  },
+  "flag_ch3_valve_wheel": {
+    "desc": "第三章：阀门第三步：阀轮",
+    "owner": "code"
+  },
+  "flag_ch3_valve_motor": {
+    "desc": "第三章：阀门第四步：电机",
+    "owner": "code"
+  },
+  "flag_ch3_pool_stopped": {
+    "desc": "第三章：池子停了（停显）",
+    "owner": "code"
+  },
+  "flag_ch3_roll_complete": {
+    "desc": "第三章：七个名字都答得很好",
+    "owner": "code"
+  },
+  "flag_ch3_felix_joke": {
+    "desc": "第三章：菲利克斯给卡尔讲了笑话",
+    "owner": "story"
+  },
+  "flag_ch3_ezra_adjourned": {
+    "desc": "第三章：以斯拉宣布休会",
+    "owner": "story"
+  },
+  "flag_ch3_shutter_closed": {
+    "desc": "第三章：快门关上",
+    "owner": "code"
+  },
+  "flag_ch3_ezra_freed": {
+    "desc": "第三章：以斯拉出来了",
+    "owner": "code"
+  },
+  "flag_ch3_drain_exit": {
+    "desc": "第三章：从排水口撤出",
+    "owner": "code"
+  },
+  "flag_ch3_complete": {
+    "desc": "第三章：第三章通关",
+    "owner": "code"
+  },
+  "flag_ch3_final_photo": {
+    "desc": "第三章：拍了最后一张照片",
+    "owner": "story"
+  },
+  "flag_ch3_photo_fixed": {
+    "desc": "第三章：选择把这一张定下来",
+    "owner": "story"
+  },
+  "flag_ch3_gates_dead": {
+    "desc": "第三章：红光点失效（尾声后）",
+    "owner": "code"
+  },
+  "flag_ch3_darkroom_light_on": {
+    "desc": "第三章：学校暗房的红灯又亮了",
+    "owner": "code"
+  },
+  "var_ch3_theo_fade_steps": {
+    "desc": "第三章：西奥手上的灰：0 指尖 / 1 指根 / 2 手腕 / 3 留疤",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_seat_tries": {
+    "desc": "第三章：牵手练习试了几次",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_symbols": {
+    "desc": "第三章：序章实际选的符号",
+    "owner": "code",
+    "type": "string"
+  },
+  "var_ch3_gate_seconds_left": {
+    "desc": "第三章：东门交接窗口剩余秒数",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_theo_dark_entries": {
+    "desc": "第三章：西奥在隧道进暗面的次数",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_pool_phase": {
+    "desc": "第三章：池厅阶段 0～10",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_rebuttals": {
+    "desc": "第三章：两轮对质成功的轮数",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_round_1_misses": {
+    "desc": "第三章：第 1 轮对质失误数",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_round_2_misses": {
+    "desc": "第三章：第 2 轮对质失误数",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_pool_responses": {
+    "desc": "第三章：停池前应答次数",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_valve_mask": {
+    "desc": "第三章：阀门四步完成位",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_roll_index": {
+    "desc": "第三章：点名进行到第几个",
+    "owner": "code",
+    "type": "int"
+  },
+  "var_ch3_roll_answered": {
+    "desc": "第三章：点名答得好的名字数 0～7",
+    "owner": "code",
+    "type": "int"
+  }
 }
