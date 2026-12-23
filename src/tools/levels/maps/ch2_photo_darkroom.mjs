@@ -29,11 +29,11 @@ const objects = [
     emp: { class: 'large', effect: 'power_on', to_state: 'overbright', requires_state: 'lamp_weak', consent: 'dlg_ch2_wren_consent_enlarger', consent_decline: true, ignore_lock: false },
     text: '一台放大机，灯座裂了。', x: 8, y: 2,
     note: '站 (8,3)。第 8 段：琼修 3 s → lamp_weak；装 item_negative_registered；雷恩大型干扰 → overbright 6 s；曝光 ≥ 4 s 完成。错序不惩罚，目标不画圈' },
-  { type: 'inspect', id: 'inspect_photo_trays', tier: 'optional', text: '显影盘，药水早已倒空。', x: 3, y: 2, note: '站 (3,3)' },
-  { type: 'inspect', id: 'inspect_photo_print_line', tier: 'optional', text: '晾着的相纸：全是雾，只有最左边一张有一个人形。', x: 5, y: 2, note: '站 (5,3)' },
-  { type: 'inspect', id: 'inspect_photo_cabinet', tier: 'key', requires_flag: 'flag_negative_burned', text: '一只旧铁盒，哈维说他没打开过。',
+  { type: 'inspect', id: 'inspect_photo_trays', tier: 'optional', skip_if_flag: 'flag_ch3_start', text: '显影盘，药水早已倒空。', x: 3, y: 2, note: '站 (3,3)' },
+  { type: 'inspect', id: 'inspect_photo_print_line', tier: 'optional', hide_if_flag: 'flag_ch3_start', text: '晾着的相纸：全是雾，只有最左边一张有一个人形。', x: 5, y: 2, note: '站 (5,3)' },
+  { type: 'inspect', id: 'inspect_photo_cabinet', tier: 'key', requires_flag: 'flag_negative_burned', skip_if_flag: 'flag_ch3_start', text: '一只旧铁盒，哈维说他没打开过。',
     on_interact: [{ type: 'give_item', item: 'item_daniel_plates' }, { type: 'set_flag', flag: 'flag_has_daniel_plates' }], x: 10, y: 2, note: '站 (10,3)。第 8 段曝光成功后才可用' },
-  { type: 'peek_ghost', id: 'peek_ghost_follower', layer: 'real', sync: 'layer_only', follow: 'char_theo', seen_flag: 'flag_ch2_follower_seen', gone_flag: 'flag_afterimage_follower_gone', x: 6, y: 5,
+  { type: 'peek_ghost', id: 'peek_ghost_follower', layer: 'real', sync: 'layer_only', skip_if_flag: 'flag_ch2_complete', follow: 'char_theo', seen_flag: 'flag_ch2_follower_seen', gone_flag: 'flag_afterimage_follower_gone', x: 6, y: 5,
     note: '程序整合加（目标 obj_ch2_see_follower 的 target）。运行时画在西奥身后，只在雷恩窥视时可见；坐标只是目标箭头的落点' },
 ];
 
@@ -41,12 +41,22 @@ const triggers = [
   { type: 'exit', id: 'exit_photo_darkroom_to_shop', to_map: 'map_photo_shop', to_spawn: 'spawn_from_photo_darkroom', x: 6, y: 7, w: 1, h: 1 },
   { type: 'checkpoint', cp_id: 'cp_photo_darkroom', id: 'cp_photo_darkroom', x: 1, y: 2, w: 10, h: 5 },
   { type: 'trigger', id: 'trg_photo_darkroom', x: 1, y: 2, w: 10, h: 5, dark_room_circuit: 'circuit_photo_dark', note: '局部暗房遮罩（systems.md §3.5）；电路关着时只有红灯圈' },
-  { type: 'trigger', id: 'trg_photo_darkroom_ghost', x: 1, y: 2, w: 10, h: 5, peek_ghost_area: true, note: 'peek_ghost_follower（程序按 follow: char_theo 生成，只在雷恩窥视时画出）的可见范围；雷恩距西奥 ≤ 6 格（本图最远 ≈ 9 格，实测调）' },
+  { type: 'trigger', id: 'trg_photo_darkroom_ghost', skip_if_flag: 'flag_ch2_complete', x: 1, y: 2, w: 10, h: 5, peek_ghost_area: true, note: 'peek_ghost_follower（程序按 follow: char_theo 生成，只在雷恩窥视时画出）的可见范围；雷恩距西奥 ≤ 6 格（本图最远 ≈ 9 格，实测调）' },
 ];
+
+// ───── 第三章第 2.1 段（requires_flag: flag_ch3_start；设计 ch3_levels.md §4.3）：小冲洗 + 铁盒夹层 + 哈维 ─────
+// 同格叠放：第二章的 inspect_photo_trays / inspect_photo_cabinet 在第三章 skip_if_flag 退场，换成 inspect_darkroom_trays / inspect_photo_cabinet_ch3（互斥）。
+const C3 = { requires_flag: 'flag_ch3_start' };
+objects.push(
+  { type: 'inspect', id: 'inspect_darkroom_trays', tier: 'key', present: 'play:darkroom', requires_item: 'item_daniel_last_roll', ...C3, text: '三个显影盘并排：显影、停显、定影。', x: 3, y: 2,
+    note: '站 (3,3)。小冲洗（机制 §1.1 #18 / §11.1）：一个对象三步 Modal（显影→停显→定影），不是三个互动点（三个盘子背景里相邻，间隔不够 2 格）。完成：item_daniel_last_roll → item_daniel_last_prints，clue_daniel_roll_names、clue_stop_not_fix。没有胶卷时走 text' },
+  { type: 'inspect', id: 'inspect_photo_cabinet_ch3', tier: 'key', ...C3, text: '哈维拆开铁盒的底板，夹层里躺着一只胶卷罐。', on_interact: [{ type: 'give_item', item: 'item_daniel_last_roll' }], x: 10, y: 2, note: '站 (10,3)。K：item_daniel_last_roll（第二章的 inspect_photo_cabinet 同格，第三章退场）' },
+  { type: 'npc', id: 'npc_harvey_pike', npc: 'npc_harvey_pike', dialogue: 'dlg_ch3_harvey_darkroom', body: 'adult', ...C3, x: 6, y: 4, note: '暗房里的哈维（围裙）：离冲洗盘站位 (3,3) 3 格、离冰箱 (10,5) 4 格，不挡出口 (6,7) 的路；台词引导小冲洗' },
+);
 
 export default {
   id: 'map_photo_darkroom', w: W, h: H,
   props: { outdoor: false, time_of_day: 'noon', display_name: '派克照相馆·暗房', music_real: 'bgm_main_street', dark_unplayable: true, chapter: 2 },
   real, dark, objects, paths: [], triggers,
-  check: { played: ['real'], starts: { real: ['spawn_from_photo_shop'] }, gateStarts: false, flags: ['flag_ch2_start', 'flag_ch2_follower_seen', 'flag_negative_burned'] },
+  check: { played: ['real'], starts: { real: ['spawn_from_photo_shop'] }, gateStarts: false, variants: [{ name: '第二章', flags: ['flag_ch2_start', 'flag_ch2_follower_seen', 'flag_negative_burned'] }, { name: '第三章', flags: ['flag_ch2_start', 'flag_ch2_follower_seen', 'flag_negative_burned', 'flag_ch2_complete', 'flag_ch3_start'] }] },
 };
