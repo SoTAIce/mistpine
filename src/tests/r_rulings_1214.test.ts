@@ -8,7 +8,7 @@ import { activeObjective } from '../game/guide_runtime';
 import { AfterimageBrain } from '../systems/afterimage';
 import { CallZoneRun, parseCallZone } from '../game/ch2/call_zone';
 import {
-  B_MONDAY_CARD, B_MONDAY_SPAWN, B_MONDAY_VAR, BELL_LURE_S, BRIDGE_BELL_TILE, BRIDGE_CHASERS, CHASE_E1_TILE, Ch2Director, E1_HINT, E2_HINT,
+  B_MONDAY_CARD, B_MONDAY_SPAWN, B_MONDAY_VAR, BELL_LURE_S, BRIDGE_BELL_TILE, BRIDGE_CHASERS, CHASE_E1_TILE, Ch2Director, E1_HINT, E2_HINT, LAMP_GUARD_TILE, LAMP_GUARD_WAKE_PX,
   ENLARGER_REST_TOAST, SNEAK_SWITCH_BLOCK, lydiaBadgeDialogue, type Ch2DirectorCtx,
 } from '../story/ch2_director';
 import { PRESETS } from '../story/segments';
@@ -316,6 +316,45 @@ describe('R-5 第 5 段追逐 E2：菲利克斯用对讲机打桥头的铃，引
     t.d.update('map_river_bridge');
     t.d.update('map_river_bridge');
     expect(t.toasts.filter((x) => x === E2_HINT).length).toBe(1);
+  });
+
+  it('Q-15：打铃前 2 号守在信号灯前不上桥；玛琳走近 4 格才扑上来', () => {
+    const t = bridge();
+    t.d.onFlag('flag_ch2_bridge_chase');
+    const b2 = t.s.monsters[1].brain, m = t.members.find((x) => x.id === 'char_marlene')!;
+    t.d.update('map_river_bridge');
+    for (let i = 0; i < 60; i++) { b2.update(0.1, inpAt({ x: m.x, y: m.y }), env); t.d.update('map_river_bridge'); }
+    const post = { x: LAMP_GUARD_TILE.x * T + 8, y: LAMP_GUARD_TILE.y * T + 8 };
+    expect(Math.hypot(b2.x - post.x, b2.y - post.y)).toBeLessThan(T);
+    expect(b2.scriptedLure).not.toBeNull();
+    m.x = post.x + LAMP_GUARD_WAKE_PX - 8; m.y = post.y;
+    t.d.update('map_river_bridge');
+    expect(b2.scriptedLure).toBeNull();
+    const d0 = Math.hypot(b2.x - m.x, b2.y - m.y);
+    for (let i = 0; i < 5; i++) { b2.update(0.1, inpAt({ x: m.x, y: m.y }), env); t.d.update('map_river_bridge'); }
+    expect(Math.hypot(b2.x - m.x, b2.y - m.y)).toBeLessThan(d0);
+  });
+
+  it('Q-15：守着灯的时候打铃 → 去铃下，BELL_LURE_S 秒后接着追，不再回去守灯；没石子时兜底给一颗', () => {
+    const t = bridge({ spawns: { device_bridge_bell: { x: 11 * T + 8, y: 5 * T + 8 } } });
+    expect(t.st.itemCount('item_pebble')).toBe(0);
+    t.d.onFlag('flag_ch2_bridge_chase');
+    expect(t.st.itemCount('item_pebble')).toBe(1);
+    t.d.update('map_river_bridge');
+    const b2 = t.s.monsters[1].brain;
+    t.d.onNoiseHit('noise_river_rail_bell');
+    expect(b2.scriptedLure!.t).toBe(BELL_LURE_S);
+    for (let i = 0; i < BELL_LURE_S * 10 + 2; i++) { b2.update(0.1, inpAt({ x: 24 * T, y: 16 * T }), env); t.d.update('map_river_bridge'); }
+    expect(b2.scriptedLure).toBeNull();
+  });
+
+  it('Q-15：第一趟追逐三只也从出生点起追（3 号不会停在梯口），1 号照旧摆到 E1', () => {
+    const t = bridge();
+    (t.s.world.parsed.objects as unknown[]).push(...BRIDGE_CHASERS.map((id, i) => ({ id, type: 'monster', x: [26, 9, 28][i] * T, y: [12, 18, 12][i] * T, props: {} })));
+    t.s.monsters[2].brain.teleport({ x: 18 * T, y: 12 * T });
+    t.d.onFlag('flag_ch2_bridge_chase');
+    expect([t.s.monsters[2].brain.x, t.s.monsters[2].brain.y]).toEqual([28 * T, 12 * T]);
+    expect([t.s.monsters[0].brain.x, t.s.monsters[0].brain.y]).toEqual([CHASE_E1_TILE.x * T + 8, CHASE_E1_TILE.y * T + 8]);
   });
 
   it('GameScene：弹弓 / 对讲机指令命中 noise_target 后通知导演', async () => {
