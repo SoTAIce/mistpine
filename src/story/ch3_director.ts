@@ -340,7 +340,6 @@ export class Ch3Director {
     const s = this.s;
     this.enter('spotted', async () => {
       s.hud.subtitle(dlgText(`dlg_ch3_gate_spotted_${Math.min(3, Number(this.st.getVar(CLOCK_CAUGHT_VAR) ?? 0) + 1)}`), 4);
-      s.cameras.main.shake(200, 0.003);
       await s.waitSec(1.5);
       s.cameras.main.fadeOut(200, 0, 0, 0);
       await s.waitSec(0.3);

@@ -154,7 +154,7 @@ export class Ch3Live {
   render(g: Phaser.GameObjects.Graphics): void {
     for (const p of this.props) {
       // chair_backroom_host 地图初始是 absent（终局的状态），椅子本身从第三章开始就摆着
-      const show = this.s.viewLayer === 'layer_real' && this.s.world!.flagPresent(p.o);
+      const show = this.s.viewLayer === 'layer_real' && this.s.world!.obj(p.o.def.id) === p.o && this.s.world!.flagPresent(p.o); // 导演拿掉的物件（周二的皮卡）图也不画
       if (show) this.syncProp(p);
       for (const v of p.views) v.setVisible(show);
       if (CH3_OWN_ART.includes(p.o.def.id) && p.views.length) p.o.sprite?.setVisible(false);

@@ -42,7 +42,7 @@ export function ch3Decor(id: string, props: Record<string, unknown>, c: Ch3Decor
   }
   if (/^prop_ch3_pumpkin/.test(id)) {
     const [x, y] = String(props.span).split(',').map(Number);
-    return [{ key: `prop_ch3_pumpkin_${PUMPKIN[String(props.art_key).split('_').pop()!] ?? 'a'}_on`, bg: cell(x, y) }];
+    return [{ key: `prop_ch3_pumpkin_${PUMPKIN[String(props.art_key).split('_').pop()!] ?? 'a'}_${c.hasFlag('flag_ch3_plan_set') ? 'on' : 'off'}`, bg: cell(x, y) }];
   }
   return null;
 }

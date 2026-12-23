@@ -352,7 +352,7 @@ html, body { touch-action: manipulation; overscroll-behavior: none; }
 .c3 .c3-print:has(img)::after { display: none; }
 .c3 .c3-print-img { width: 100%; height: 100%; object-fit: cover; opacity: var(--dev); }
 .c3 .c3-lockbox { display: flex; gap: calc(var(--z) * 12px); align-items: center; }
-.c3 .c3-lockfoot { max-width: calc(var(--z) * 110px); }
+.c3 .c3-lockfoot { max-width: calc(var(--z) * 110px); padding: calc(var(--z) * 3px) calc(var(--z) * 5px); background: rgba(10, 8, 8, 0.85); border-radius: calc(var(--z) * 2px); }
 /* 有美术底图的面板：按钮按图里的矩形绝对定位，见 ch3_modals.ts place() */
 .c3 .c3-stage { position: relative; flex: none; height: calc(var(--z) * 172px); overflow: hidden; border-radius: calc(var(--z) * 3px); background: #241416; }
 .c3 .c3-dark { aspect-ratio: 1536 / 1024; }
