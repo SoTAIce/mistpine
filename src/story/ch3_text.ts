@@ -1,5 +1,6 @@
 // 第三章第一批：小互动和提示里的短句。能用剧情对白的地方一律读对白（dlgText），这里只放没有对白 ID 的界面提示。
 import { DATA } from '../data';
+import { speakerLabel } from '../game/speaker_name';
 
 /** 把一段对白压成一行字幕 / 面板提示（不暂停、不弹对白框）：说话人一样的连着写 */
 export function dlgText(id: string): string {
@@ -8,7 +9,7 @@ export function dlgText(id: string): string {
   const out: string[] = [];
   let last = '';
   for (let k: string | null | undefined = d.start, n = 0; k && d.nodes[k] && n < 8; k = d.nodes[k].next, n++) {
-    const v = d.nodes[k], name = v.speaker === 'narrator' || v.speaker === 'system' ? '' : DATA.characters[v.speaker]?.name ?? DATA.speakers[v.speaker]?.name ?? '';
+    const v = d.nodes[k], name = speakerLabel(v.speaker, id, true);
     out.push(`${name && v.speaker !== last ? `${name}：` : ''}${v.text}`);
     last = v.speaker;
   }

@@ -353,7 +353,7 @@ export class Ch3B2 {
     if (!def) return 0;
     const cards = (): ConfrontCard[] => [
       ...this.st.d.clues.map((c) => { const t = this.st.clueDetail(c); return { id: c, title: t.title, type: '线索', summary: t.summary, detail: t.detail, image: DATA.clues[c]?.image }; }),
-      ...this.st.d.deductions.filter((x) => DATA.deductions[x]).map((x) => ({ id: x, title: DATA.deductions[x].title, type: '推论', summary: '推论', detail: '' })),
+      ...this.st.d.deductions.filter((x) => DATA.deductions[x]).map((x) => ({ id: x, title: DATA.deductions[x].title, type: '推论', summary: '你们自己连出来的。', detail: '' })),
     ].reverse(); // 新拿到的排前面：第三章的卡不用翻过前两章的
     return runConfront({
       modals: s.modals, cards, play: (d) => this.d.c.dlg(d), line: dlgText, ensureClue: (c) => this.d.clue(c), toast: (t) => s.hud.toast(t), setVar: (k, n) => this.st.setVar(k, n),
