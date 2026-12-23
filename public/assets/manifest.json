@@ -15643,6 +15643,1188 @@
     "h": 44
    },
    "note": "费恩的随行人员 npc_fenn_aide（a/b 两个实例共用）。炭灰西装、白衬衫黑领带、胸前挂白色工作证、右手黑色公文包，表情克制。96×176 帧（display 24×44），脚底在帧内 (48,174)，帧号 = 方向行×5+列，行顺序 down/left/right/up，第 0 列站立，1–4 列行走。NPC 只有现实层，不出暗面版（同其他成年 NPC）。"
+  },
+  {
+   "key": "cg_ch3_prologue_membrane",
+   "type": "image",
+   "file": "closeups/cg_ch3_prologue_membrane.webp",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "第三章序章：以斯拉在薄膜里往外看；薄膜上 18 道记数线；七条胶片带上有站立人影，第八条空着。左下以斯拉拿粉笔。"
+  },
+  {
+   "key": "prop_ch3_container_a",
+   "type": "image",
+   "file": "states/prop_ch3_container_a.png",
+   "width": 192,
+   "height": 139,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 34
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。集装箱 x20–22,y13–14（3×2 格）。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1376,
+    960
+   ]
+  },
+  {
+   "key": "prop_ch3_container_b",
+   "type": "image",
+   "file": "states/prop_ch3_container_b.png",
+   "width": 192,
+   "height": 139,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 34
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。集装箱 x26–28,y13–14（3×2 格）。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1760,
+    960
+   ]
+  },
+  {
+   "key": "prop_ch3_container_c",
+   "type": "image",
+   "file": "states/prop_ch3_container_c.png",
+   "width": 128,
+   "height": 139,
+   "layer": "real",
+   "display": {
+    "w": 32,
+    "h": 34
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。集装箱 x32–33,y13–14（2×2 格）。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2112,
+    960
+   ]
+  },
+  {
+   "key": "prop_ch3_container_row_back",
+   "type": "image",
+   "file": "states/prop_ch3_container_row_back.png",
+   "width": 896,
+   "height": 111,
+   "layer": "real",
+   "display": {
+    "w": 224,
+    "h": 27
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。集装箱长排 x20–33,y12（1 格进深）。底边在 y13 线：壁龛（y13–14）里的人要画在它前面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1728,
+    832
+   ]
+  },
+  {
+   "key": "prop_ch3_container_west",
+   "type": "image",
+   "file": "states/prop_ch3_container_west.png",
+   "width": 896,
+   "height": 223,
+   "layer": "real",
+   "display": {
+    "w": 224,
+    "h": 55
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。集装箱西块 x1–14,y12–14。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    512,
+    960
+   ]
+  },
+  {
+   "key": "prop_ch3_truck_box",
+   "type": "image",
+   "file": "states/prop_ch3_truck_box.png",
+   "width": 256,
+   "height": 134,
+   "layer": "real",
+   "display": {
+    "w": 64,
+    "h": 33
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。停着的厢式货车（后门开、搭板）x30–32,y9–10，左右各宽出碰撞 0.5 格。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2016,
+    704
+   ]
+  },
+  {
+   "key": "prop_ch3_pallets",
+   "type": "image",
+   "file": "states/prop_ch3_pallets.png",
+   "width": 112,
+   "height": 36,
+   "layer": "real",
+   "display": {
+    "w": 28,
+    "h": 9
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。装饰托盘（P2，可不放）。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2176,
+    704
+   ]
+  },
+  {
+   "key": "prop_ch3_crates_a",
+   "type": "image",
+   "file": "states/prop_ch3_crates_a.png",
+   "width": 128,
+   "height": 74,
+   "layer": "real",
+   "display": {
+    "w": 32,
+    "h": 18
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。木箱堆 2×1 格；三处共用：(14,9)、(24,3)、(29,11) 起，bg_px 给的是第一处。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    960,
+    640
+   ]
+  },
+  {
+   "key": "prop_ch3_crates_b",
+   "type": "image",
+   "file": "states/prop_ch3_crates_b.png",
+   "width": 128,
+   "height": 118,
+   "layer": "real",
+   "display": {
+    "w": 32,
+    "h": 29
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。高一点的 2×2 木箱堆（备用）。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1792,
+    768
+   ]
+  },
+  {
+   "key": "st_noise_ch3_bucket_lane_idle",
+   "type": "image",
+   "file": "states/st_noise_ch3_bucket_idle.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。铁桶噪音目标，ring = 被打中晃动。两处同图。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2272,
+    1088
+   ]
+  },
+  {
+   "key": "st_noise_ch3_bucket_lane_ring",
+   "type": "image",
+   "file": "states/st_noise_ch3_bucket_ring.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。铁桶噪音目标，ring = 被打中晃动。两处同图。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2272,
+    1088
+   ]
+  },
+  {
+   "key": "st_noise_ch3_bucket_field_idle",
+   "type": "image",
+   "file": "states/st_noise_ch3_bucket_idle.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。铁桶噪音目标，ring = 被打中晃动。两处同图。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1312,
+    448
+   ]
+  },
+  {
+   "key": "st_noise_ch3_bucket_field_ring",
+   "type": "image",
+   "file": "states/st_noise_ch3_bucket_ring.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。铁桶噪音目标，ring = 被打中晃动。两处同图。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1312,
+    448
+   ]
+  },
+  {
+   "key": "st_searchlight_ch3_yard_on",
+   "type": "image",
+   "file": "states/st_searchlight_ch3_yard_on.png",
+   "width": 62,
+   "height": 96,
+   "layer": "real",
+   "display": {
+    "w": 15,
+    "h": 24
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。水泵房屋顶探照灯，origin = 灯头中心 = pivot (30,4) 格中心；光束程序画。",
+   "origin": [
+    0.5,
+    0.28
+   ],
+   "bg_px": [
+    1952,
+    288
+   ]
+  },
+  {
+   "key": "st_searchlight_ch3_yard_off",
+   "type": "image",
+   "file": "states/st_searchlight_ch3_yard_off.png",
+   "width": 62,
+   "height": 96,
+   "layer": "real",
+   "display": {
+    "w": 15,
+    "h": 24
+   },
+   "note": "第三章外围现实层叠加（flag_ch3_start 期间显示）。水泵房屋顶探照灯，origin = 灯头中心 = pivot (30,4) 格中心；光束程序画。",
+   "origin": [
+    0.5,
+    0.28
+   ],
+   "bg_px": [
+    1952,
+    288
+   ]
+  },
+  {
+   "key": "st_gate_ch3_east_closed",
+   "type": "image",
+   "file": "states/st_gate_ch3_east_closed.png",
+   "width": 122,
+   "height": 352,
+   "layer": "real",
+   "display": {
+    "w": 30,
+    "h": 88
+   },
+   "note": "第三章外围局部补丁（左上锚定，和背景逐像素对齐，边缘羽化）。东门 x39,y15–17 + 门岗亭、栏杆。",
+   "origin": [
+    0,
+    0
+   ],
+   "bg_px": [
+    2438,
+    832
+   ]
+  },
+  {
+   "key": "st_gate_ch3_east_open",
+   "type": "image",
+   "file": "states/st_gate_ch3_east_open.png",
+   "width": 122,
+   "height": 352,
+   "layer": "real",
+   "display": {
+    "w": 30,
+    "h": 88
+   },
+   "note": "第三章外围局部补丁（左上锚定，和背景逐像素对齐，边缘羽化）。东门 x39,y15–17 + 门岗亭、栏杆。",
+   "origin": [
+    0,
+    0
+   ],
+   "bg_px": [
+    2438,
+    832
+   ]
+  },
+  {
+   "key": "st_device_pry_pump_house_closed",
+   "type": "image",
+   "file": "states/st_device_pry_pump_house_closed.png",
+   "width": 84,
+   "height": 116,
+   "layer": "real",
+   "display": {
+    "w": 21,
+    "h": 29
+   },
+   "note": "第三章外围局部补丁（左上锚定，和背景逐像素对齐，边缘羽化）。水泵房外门 (32,5)：关 = 焊了锁扣；开 = 撬开见向下台阶。",
+   "origin": [
+    0,
+    0
+   ],
+   "bg_px": [
+    2016,
+    288
+   ]
+  },
+  {
+   "key": "st_device_pry_pump_house_open",
+   "type": "image",
+   "file": "states/st_device_pry_pump_house_open.png",
+   "width": 84,
+   "height": 116,
+   "layer": "real",
+   "display": {
+    "w": 21,
+    "h": 29
+   },
+   "note": "第三章外围局部补丁（左上锚定，和背景逐像素对齐，边缘羽化）。水泵房外门 (32,5)：关 = 焊了锁扣；开 = 撬开见向下台阶。",
+   "origin": [
+    0,
+    0
+   ],
+   "bg_px": [
+    2016,
+    288
+   ]
+  },
+  {
+   "key": "prop_ch3_drain_open",
+   "type": "image",
+   "file": "states/prop_ch3_drain_open.png",
+   "width": 84,
+   "height": 94,
+   "layer": "real",
+   "display": {
+    "w": 21,
+    "h": 23
+   },
+   "note": "第三章外围局部补丁（左上锚定，和背景逐像素对齐，边缘羽化）。铁丝网 (13,18) 的排水口栅板掀开。",
+   "origin": [
+    0,
+    0
+   ],
+   "bg_px": [
+    792,
+    1142
+   ]
+  },
+  {
+   "key": "spr_npc_guard_grey",
+   "type": "spritesheet",
+   "file": "sprites/spr_npc_guard_grey.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_npc_guard_grey_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_grey_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_grey_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_grey_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_grey_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_grey_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_grey_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_grey_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "第三章灰西装看守（拿手电）。帧号 = 方向行 × 5 + 列，行 down/left/right/up；第 0 列站立，1–4 行走。脚底在 (48,174)。",
+   "body": {
+    "x": 28,
+    "y": 150,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_npc_guard_security",
+   "type": "spritesheet",
+   "file": "sprites/spr_npc_guard_security.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_npc_guard_security_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_security_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_security_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_security_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_security_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_security_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_security_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_npc_guard_security_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 8,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "第三章深蓝制服保安（拿手电）。帧号 = 方向行 × 5 + 列，行 down/left/right/up；第 0 列站立，1–4 行走。脚底在 (48,174)。",
+   "body": {
+    "x": 28,
+    "y": 150,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_npc_van_driver",
+   "type": "spritesheet",
+   "file": "sprites/spr_npc_van_driver.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_npc_van_driver_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "第三章东门货车司机，只有朝下站立 1 帧。",
+   "body": {
+    "x": 28,
+    "y": 150,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "ui_symbol_card_key",
+   "type": "image",
+   "file": "closeups/ui_symbol_card_key.webp",
+   "width": 128,
+   "height": 160,
+   "layer": "ui",
+   "note": "第三章序章符号牌（SymbolPickModal），透明底牛皮纸卡。"
+  },
+  {
+   "key": "ui_symbol_card_lamp",
+   "type": "image",
+   "file": "closeups/ui_symbol_card_lamp.webp",
+   "width": 128,
+   "height": 160,
+   "layer": "ui",
+   "note": "第三章序章符号牌（SymbolPickModal），透明底牛皮纸卡。"
+  },
+  {
+   "key": "ui_symbol_card_hand",
+   "type": "image",
+   "file": "closeups/ui_symbol_card_hand.webp",
+   "width": 128,
+   "height": 160,
+   "layer": "ui",
+   "note": "第三章序章符号牌（SymbolPickModal），透明底牛皮纸卡。"
+  },
+  {
+   "key": "ui_symbol_card_tower",
+   "type": "image",
+   "file": "closeups/ui_symbol_card_tower.webp",
+   "width": 128,
+   "height": 160,
+   "layer": "ui",
+   "note": "第三章序章符号牌（SymbolPickModal），透明底牛皮纸卡。"
+  },
+  {
+   "key": "ui_symbol_card_eye",
+   "type": "image",
+   "file": "closeups/ui_symbol_card_eye.webp",
+   "width": 128,
+   "height": 160,
+   "layer": "ui",
+   "note": "第三章序章符号牌（SymbolPickModal），透明底牛皮纸卡。"
+  },
+  {
+   "key": "ui_symbol_card_bear",
+   "type": "image",
+   "file": "closeups/ui_symbol_card_bear.webp",
+   "width": 128,
+   "height": 160,
+   "layer": "ui",
+   "note": "第三章序章符号牌（SymbolPickModal），透明底牛皮纸卡。"
+  },
+  {
+   "key": "ui_darkroom_trays",
+   "type": "image",
+   "file": "closeups/ui_darkroom_trays.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "小冲洗界面底图（DarkroomModal）。trays = 三个盘子液面矩形，左到右：显影 / 停显 / 定影。",
+   "trays": [
+    [
+     42,
+     375,
+     484,
+     322
+    ],
+    [
+     550,
+     375,
+     438,
+     322
+    ],
+    [
+     1010,
+     375,
+     486,
+     322
+    ]
+   ]
+  },
+  {
+   "key": "ui_darkroom_print",
+   "type": "image",
+   "file": "closeups/ui_darkroom_print.webp",
+   "width": 768,
+   "height": 576,
+   "layer": "ui",
+   "note": "丹尼尔最后一卷的联系印样（七张肖像，黑白）。小冲洗里从 0 透明度渐显到 1；停显前放着不管 = 叠一层泛黄。"
+  },
+  {
+   "key": "ui_lock_toolbox",
+   "type": "image",
+   "file": "closeups/ui_lock_toolbox.webp",
+   "width": 636,
+   "height": 1024,
+   "layer": "ui",
+   "note": "工具箱密码锁面板（LockModal），透明底。digits = 4 个数字窗，keys = 12 个按键，顺序 1 2 3 / 4 5 6 / 7 8 9 / * 0 #；键面空白，数字由程序叠。",
+   "digits": [
+    [
+     53,
+     118,
+     104,
+     83
+    ],
+    [
+     194,
+     118,
+     105,
+     83
+    ],
+    [
+     336,
+     118,
+     105,
+     83
+    ],
+    [
+     478,
+     118,
+     106,
+     83
+    ]
+   ],
+   "keys": [
+    [
+     83,
+     275,
+     125,
+     112
+    ],
+    [
+     255,
+     275,
+     125,
+     112
+    ],
+    [
+     426,
+     275,
+     125,
+     112
+    ],
+    [
+     83,
+     436,
+     125,
+     112
+    ],
+    [
+     255,
+     436,
+     124,
+     112
+    ],
+    [
+     426,
+     436,
+     125,
+     112
+    ],
+    [
+     83,
+     597,
+     124,
+     112
+    ],
+    [
+     255,
+     597,
+     123,
+     112
+    ],
+    [
+     426,
+     597,
+     124,
+     112
+    ],
+    [
+     83,
+     758,
+     123,
+     112
+    ],
+    [
+     255,
+     758,
+     123,
+     112
+    ],
+    [
+     426,
+     758,
+     125,
+     112
+    ]
+   ]
+  },
+  {
+   "key": "prop_ch3_pickup",
+   "type": "image",
+   "file": "states/prop_ch3_pickup.png",
+   "width": 336,
+   "height": 132,
+   "layer": "real",
+   "display": {
+    "w": 84,
+    "h": 33
+   },
+   "note": "第三章主街玛琳的旧皮卡（车头朝右）：空车。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    800,
+    896
+   ]
+  },
+  {
+   "key": "prop_ch3_pickup_loaded",
+   "type": "image",
+   "file": "states/prop_ch3_pickup_loaded.png",
+   "width": 336,
+   "height": 132,
+   "layer": "real",
+   "display": {
+    "w": 84,
+    "h": 33
+   },
+   "note": "第三章主街玛琳的旧皮卡（车头朝右）：玛琳开车、斗里坐四人。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    800,
+    896
+   ]
+  },
+  {
+   "key": "prop_ch3_pumpkin_a_on",
+   "type": "image",
+   "file": "states/prop_ch3_pumpkin_a_on.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章主街南瓜灯（三种脸），贴着建筑一侧的人行道摆，无碰撞；bg_px 只是示例位置。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    672,
+    420
+   ]
+  },
+  {
+   "key": "prop_ch3_pumpkin_a_off",
+   "type": "image",
+   "file": "states/prop_ch3_pumpkin_a_off.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章主街南瓜灯（三种脸），贴着建筑一侧的人行道摆，无碰撞；bg_px 只是示例位置。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    672,
+    420
+   ]
+  },
+  {
+   "key": "prop_ch3_pumpkin_b_on",
+   "type": "image",
+   "file": "states/prop_ch3_pumpkin_b_on.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章主街南瓜灯（三种脸），贴着建筑一侧的人行道摆，无碰撞；bg_px 只是示例位置。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1056,
+    420
+   ]
+  },
+  {
+   "key": "prop_ch3_pumpkin_b_off",
+   "type": "image",
+   "file": "states/prop_ch3_pumpkin_b_off.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章主街南瓜灯（三种脸），贴着建筑一侧的人行道摆，无碰撞；bg_px 只是示例位置。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1056,
+    420
+   ]
+  },
+  {
+   "key": "prop_ch3_pumpkin_c_on",
+   "type": "image",
+   "file": "states/prop_ch3_pumpkin_c_on.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章主街南瓜灯（三种脸），贴着建筑一侧的人行道摆，无碰撞；bg_px 只是示例位置。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2016,
+    420
+   ]
+  },
+  {
+   "key": "prop_ch3_pumpkin_c_off",
+   "type": "image",
+   "file": "states/prop_ch3_pumpkin_c_off.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章主街南瓜灯（三种脸），贴着建筑一侧的人行道摆，无碰撞；bg_px 只是示例位置。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2016,
+    420
+   ]
+  },
+  {
+   "key": "st_inspect_ch3_gus_board_idle",
+   "type": "image",
+   "file": "states/st_inspect_ch3_gus_board_idle.png",
+   "width": 96,
+   "height": 112,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 28
+   },
+   "note": "古斯的人行道黑板（五行粉笔涂写，无可读文字）。主街 (4,8)。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    288,
+    576
+   ]
+  },
+  {
+   "key": "st_chair_backroom_host_empty",
+   "type": "image",
+   "file": "states/st_chair_backroom_host_empty.png",
+   "width": 96,
+   "height": 112,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 28
+   },
+   "note": "后屋主持人椅子（空），在台球桌南侧 (9,7)、面朝球桌，看到椅背。坐人版归第三批。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    608,
+    512
+   ]
+  },
+  {
+   "key": "st_inspect_hess_toolbox_closed",
+   "type": "image",
+   "file": "states/st_inspect_hess_toolbox_closed.png",
+   "width": 96,
+   "height": 96,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 24
+   },
+   "note": "赫斯工具箱（密码锁，关）。五金店 (3,8)。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    224,
+    576
+   ]
+  },
+  {
+   "key": "st_inspect_hess_toolbox_open",
+   "type": "image",
+   "file": "states/st_inspect_hess_toolbox_open.png",
+   "width": 96,
+   "height": 96,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 24
+   },
+   "note": "赫斯工具箱打开：工作证 + 小撬棍。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    224,
+    576
+   ]
+  },
+  {
+   "key": "st_inspect_hardware_ledger",
+   "type": "image",
+   "file": "states/st_inspect_hardware_ledger.png",
+   "width": 96,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 16
+   },
+   "note": "柜台上摊开的绿布账本。五金店 (14,3)。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    928,
+    240
+   ]
+  },
+  {
+   "key": "st_inspect_photo_cabinet_disassembled",
+   "type": "image",
+   "file": "states/st_inspect_photo_cabinet_disassembled.png",
+   "width": 80,
+   "height": 80,
+   "layer": "real",
+   "display": {
+    "w": 20,
+    "h": 20
+   },
+   "note": "铁盒底板掀开，露出胶卷罐。暗房 (10,2)。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    672,
+    192
+   ]
   }
  ],
  "named_frames": {
