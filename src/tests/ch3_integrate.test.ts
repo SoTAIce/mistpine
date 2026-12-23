@@ -11,6 +11,8 @@ import { ch2TimeOfDay } from '../game/ch2/objects';
 import { SoftClock } from '../game/ch3/soft_clock';
 import { ch3Tuning } from '../game/ch3/tuning';
 import { Watcher } from '../game/watcher';
+import { ch3Decor } from '../game/ch3/decor';
+import manifestRaw from '../../public/assets/manifest.json?raw';
 import type { WObj } from '../game/world';
 import { parseTiledMap } from '../world/tiled';
 import { CH2_LEFTOVERS, ch3Active, ch3ExitBlock, Ch3Director, DLG, GATE_HINTS, HALLOWEEN_IDS, isCh2FinishedSave, PRY_DOOR_FLAG, PUMP_EXIT, seg2Done } from '../story/ch3_director';
@@ -269,9 +271,9 @@ describe('地图、对白、flag 对得上（§15.3-24、25）', () => {
     for (const id of Object.values(DLG).flat()) expect(DATA.dialogues[`dlg_ch3_${id}`], id).toBeTruthy();
     for (const id of [...Object.values(GATE_HINTS).filter(Boolean), 'dlg_ch3_gate_spotted_1', 'dlg_ch3_gate_spotted_2', 'dlg_ch3_gate_spotted_3', 'dlg_ch3_gate_warn_60', 'dlg_ch3_gate_warn_20', 'dlg_ch3_toolbox_hint']) expect(dlgText(id), id).not.toBe('');
   });
-  it('代码里写到的 flag 都注册了（水泵房门的 flag 是地图起的，待剧情补）', () => {
+  it('代码里写到的 flag 都注册了', () => {
     const used = new Set([...(dsrc + ssrc + lsrc).matchAll(/'(flag_[a-z0-9_]+)'/g)].map((x) => x[1]));
-    expect([...used].filter((f) => !DATA.flags[f] && f !== PRY_DOOR_FLAG)).toEqual([]);
+    expect([...used].filter((f) => !DATA.flags[f])).toEqual([]);
   });
   it('跳段预设：地图、出生点、flag、目标、道具都存在', () => {
     for (const [k, p] of Object.entries(CH3_PRESETS)) {
@@ -296,6 +298,14 @@ describe('地图、对白、flag 对得上（§15.3-24、25）', () => {
     expect(empValid(cfg, '', () => false)).toBe(true);
     light.turnOff(cfg.duration_s!);
     expect(light.lit).toBe(false);
+  });
+  it('布景表：每个第三章布景都有图，图都在 manifest 里（有状态的两态都有）', () => {
+    const keys = new Set((manifestRaw.match(/"key":\s*"[^"]+"/g) ?? []).map((x) => x.split('"')[3]));
+    for (const m of ['map_northridge_outskirts', 'map_main_street', 'map_backroom', 'map_hardware_store', 'map_photo_darkroom']) for (const o of parseTiledMap(DATA.maps[m], m).objects) for (const on of [true, false]) {
+      const list = ch3Decor(o.id, o.props, { state: on ? 'open' : 'closed', hasFlag: () => on, lit: on, rollTaken: on });
+      if (o.type === 'prop' && /ch3/.test(o.id)) expect(list, o.id).toBeTruthy();
+      for (const d of list ?? []) expect(keys.has(d.key), d.key).toBe(true);
+    }
   });
   it('软时钟的窗口按地图写的 180 秒', () => {
     expect(outskirts.triggers.find((t) => t.type === 'soft_clock')?.props.window_s).toBe(180);

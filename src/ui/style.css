@@ -132,6 +132,7 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .hud-minimap .mm-label { margin-top: calc(var(--z) * 1px); text-align: right; font-size: calc(var(--z) * 6px); color: #ffd0c0; text-shadow: 0 0 calc(var(--z) * 1px) #000; min-height: calc(var(--z) * 7px); }
 .hud-minimap.negative .mm-canvas { filter: invert(1) hue-rotate(180deg) contrast(0.6) brightness(0.85); }
 .hud-minimap.hidden { display: none; }
+.hud-minimap.faint { opacity: 0.25; }
 
 /* 触屏操作层（GDD §11 #57）。按钮尺寸用屏幕像素（手指大小和画面缩放无关），铅笔手绘风 */
 .touch-root { position: fixed; inset: 0; z-index: 50; pointer-events: none; font-family: inherit; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -335,7 +336,7 @@ html, body { touch-action: manipulation; overscroll-behavior: none; }
 .c3 .c3-btn.dim { opacity: 0.5; }
 .c3 .c3-btn.hidden { display: none; }
 .c3 .c3-hold { min-width: max(160px, calc(var(--z) * 90px)); }
-.c3 .c3-mode { font-size: max(12px, calc(var(--z) * 5px)); opacity: 0.8; }
+.c3 .c3-mode { font-size: max(14px, calc(var(--z) * 6px)); opacity: 0.85; }
 .c3 .c3-gauge { width: calc(var(--z) * 130px); height: calc(var(--z) * 4px); background: rgba(0, 0, 0, 0.6); border: 1px solid #77705c; }
 .c3 .c3-fill { height: 100%; background: #c9d8c8; }
 .c3 .c3-membrane { width: calc(var(--z) * 56px); height: calc(var(--z) * 56px); border-radius: 50%; border: calc(var(--z) * 2px) solid #8fa39a; background: radial-gradient(circle, rgba(150, 170, 160, 0.1), rgba(150, 170, 160, 0.35)); transition: transform 0.6s; }
@@ -364,7 +365,7 @@ html, body { touch-action: manipulation; overscroll-behavior: none; }
 .c3 .c3-stage > .c3-btn.sel { border-color: #ffd84a; box-shadow: none; }
 .c3 .c3-stage .c3-print { position: absolute; left: 50%; top: 3%; height: 32%; width: auto; aspect-ratio: 4 / 3; transform: translateX(-50%); }
 .c3 .c3-low { position: absolute; left: 0; right: 0; bottom: 1.5%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--z) * 1.5px); }
-.c3 .c3-low .c3-ok { min-height: 48px; }
+.c3 .c3-low .c3-ok { min-height: 64px; }
 .c3 .c3-stage > .c3-key { color: #1c1a1a; text-shadow: none; font-weight: bold; font-size: max(16px, calc(var(--z) * 9px)); }
 .c3 .c3-stage > .c3-key:active { background: rgba(0, 0, 0, 0.25); }
 .c3 .c3-digit { position: absolute; display: flex; align-items: center; justify-content: center; font-family: monospace; font-weight: bold; font-size: calc(var(--z) * 13px); color: #2a1a10; }

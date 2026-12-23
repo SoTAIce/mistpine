@@ -658,7 +658,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (this.inp.justDown('switch_prev')) this.trySwitch((this.activeIdx + this.members.length - 1) % this.members.length);
       (['switch_1', 'switch_2', 'switch_3', 'switch_4', 'switch_5'] as const).forEach((k, i) => { if (this.inp.justDown(k)) this.trySwitch(i); });
       if (this.inp.justDown('party_wait')) this.toggleWait();
-      if (this.inp.justDown('bike')) this.toggleBike();
+      if (this.inp.justDown('bike')) { if (this.bikeLeft) this.hud.toast('自行车没带来。'); else this.toggleBike(); }
       if (this.inp.justDown('ability')) this.useAbility();
       this.updatePeek(dt);
       this.updateInteract(dt);
@@ -2372,7 +2372,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       camera: !!a && this.state.itemCount('item_dad_camera') > 0 && a.layer === 'layer_real',
       ability: ab ? ({ ability_mark: '标记', ability_tune: '调频', ability_slingshot: '弹弓', ability_emp: '干扰', ability_crowbar: '撬棍' } as Record<string, string>)[ab] ?? '能力' : null,
       peek: nearGate || !!this.peek,
-      bike: !!a && a.layer === 'layer_real' && !!this.world?.outdoor,
+      bike: !!a && a.layer === 'layer_real' && !!this.world?.outdoor && !this.bikeLeft,
       onBike: !!a?.onBike,
       wait: this.members.length > 1,
       // 12-16 实机测试 P-21：键盘 V 在有人待命时开对讲机菜单（第 5 段 E2 叫菲利克斯打铃、开关灯、叫回来），触屏按钮以前只在静音 / 有排队时显示，手机上没有入口
@@ -2380,6 +2380,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       target: this.candidate ? (this.candidate.o.def.type === 'inspect' ? 'lens' : 'hand') : null,
     });
   }
+
+  /** 第三章坐皮卡去北岭，自行车没带 */
+  private get bikeLeft(): boolean { return this.state.hasFlag('flag_ch3_departed'); }
 
   /** 悬浮小地图（GDD §11 #56）：有地图、HUD 可见、没有菜单/过场/切图时显示 */
   private updateMinimap(dt: number): void {
@@ -2396,6 +2399,11 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       guide: gp ? { x: gp.x, y: gp.y, kind: gp.kind, label: gp.label } : null,
       exits: allEdges().filter((e) => e.from === m.id), name: displayName, visited: this.visitedMaps,
     });
+    // 角色走到小地图底下（手机横屏贴着右墙时）：小地图变淡，看得见自己
+    const root = document.getElementById('ui')?.getBoundingClientRect(), r = this.minimap.el.getBoundingClientRect(), v = this.cameras.main.worldView;
+    if (!root?.width || !v.width) return;
+    const x = root.left + ((this.active.x - v.x) / v.width) * root.width, foot = root.top + ((this.active.y + px(8) - v.y) / v.height) * root.height, tall = (this.active.height / v.height) * root.height;
+    this.minimap.el.classList.toggle('faint', x > r.left - 8 && x < r.right + 8 && foot > r.top && foot - tall < r.bottom);
   }
 
   /** 目标指引箭头（GDD §11 #46）：屏幕边缘指向目标；目标在别的地图时指向出口；靠近后消失 */
