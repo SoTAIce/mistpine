@@ -207,6 +207,17 @@ def props():
                          note + "水泵房屋顶探照灯，origin = 灯头中心 = pivot (30,4) 格中心；光束程序画。", origin=(0.5, round(cy, 3))))
     mf.add(out)
 
+def pumpkin_orange(im):
+    """果身的红橙调成南瓜橙：只挪色相 0～32° 的高饱和像素，灯芯黄、瓜柄绿不动。"""
+    hsv = np.asarray(im.convert("RGB").convert("HSV")).astype(np.float32)
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    body = ((h < 23) | (h > 242)) & (s > 110)
+    h[body] = (h[body] + 7) % 256
+    v[body] = np.minimum(v[body] * 1.15, 255)
+    out = Image.fromarray(hsv.astype(np.uint8), "HSV").convert("RGB").convert("RGBA")
+    out.putalpha(im.getchannel("A"))
+    return out
+
 def street():
     out = []
     empty, loaded = parts("pickup", 2, minsize=8000)
@@ -222,7 +233,7 @@ def street():
         lit = (a[..., 0] > 200) & (a[..., 1] > 165) & (a[..., 2] < 200) & (a[..., 3] > 0)
         a[lit, :3] *= np.array([0.28, 0.2, 0.2])
         off = Image.fromarray(a.astype(np.uint8), "RGBA")
-        for st, im in (("on", on), ("off", off)):
+        for st, im in (("on", pumpkin_orange(on)), ("off", pumpkin_orange(off))):
             out.append(state(f"prop_ch3_pumpkin_{n}_{st}", im, (at[0] * T + 32, at[1] * T + 36),
                              "第三章主街南瓜灯（三种脸），贴着建筑一侧的人行道摆，无碰撞；bg_px 只是示例位置。"))
     out.append(state("st_inspect_ch3_gus_board_idle", C.fit_into(tall(board, 108), 96, 112, scale=1), bottom(4, 8),
