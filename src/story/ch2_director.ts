@@ -337,7 +337,11 @@ export class Ch2Director {
     mo.brain.teleport(s.world?.spawn?.(CHASE_E1_MARK) ?? tileCenter(CHASE_E1_TILE));
   }
 
-  /** 第 5 段追逐中的两句教学：1 号挡路时"R 推开"（E1），快到桥头时"叫菲利克斯打铃"（E2）；各只提示一次 */
+  /**
+   * 第 5 段追逐中的两句教学，各只提示一次：1 号挡路时"R 推开"（E1）；2 号一开始追就"叫菲利克斯打铃"（E2）。
+   * Q-15（用户裁决 2026-12-22）：E2 以前要玛琳跑到 x ≤ 18 才弹，那时 2 号已经追到桥面中段，去铃下的路正好穿过玩家的走廊，照提示做也会被抓。
+   * 现在追逐一开始就弹（排在"玛琳拽起雷恩"那句后面）。
+   */
   private chaseHints(): void {
     const s = this.s, a = s.active;
     if (!this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed') || a?.id !== 'char_marlene' || a.layer !== 'layer_dark') return;
@@ -345,7 +349,7 @@ export class Ch2Director {
     if (near('afterimage_bridge_1', 4 * TILE) && this.c.once('ch2_chase_e1_hint')) s.hud?.toast?.(E1_HINT);
     const f = s.memberById?.('char_felix');
     const lured = !!s.monsters?.find((m) => m.id === 'afterimage_bridge_2')?.brain.scriptedLure;
-    if (a.x <= 18 * TILE && !lured && f && !f.map && f.layer === 'layer_real' && near('afterimage_bridge_2', 12 * TILE) && this.c.once(E2_HINT_ONCE)) s.hud?.toast?.(E2_HINT);
+    if (this.chaseToastWait <= 0 && !lured && f && !f.map && f.layer === 'layer_real' && near('afterimage_bridge_2', Infinity) && this.c.once(E2_HINT_ONCE)) s.hud?.toast?.(E2_HINT);
   }
 
   /** 弹弓 / 对讲机打中了会响的东西：第 5 段 E2，桥头的铃把 2 号叠影引过去（剧本追逐本来不听声音） */

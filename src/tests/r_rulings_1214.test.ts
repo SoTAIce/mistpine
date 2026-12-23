@@ -310,9 +310,9 @@ describe('R-5 第 5 段追逐 E2：菲利克斯用对讲机打桥头的铃，引
     expect(v.s.monsters[1].brain.scriptedLure).toBeNull();
   });
 
-  it('快到桥头时提示一次"叫菲利克斯打铃"', () => {
-    const t = bridge({ marlene: { x: 16 * T, y: 12 * T } });
-    t.s.monsters[1].brain.teleport({ x: 11 * T, y: 10 * T });
+  it('Q-15：追逐一开始（玛琳还在起点、2 号还在西岸）就提示一次"叫菲利克斯打铃"', () => {
+    const t = bridge({ marlene: { x: 24 * T, y: 16 * T } });
+    t.s.monsters[1].brain.teleport({ x: 9 * T, y: 18 * T });
     t.d.update('map_river_bridge');
     t.d.update('map_river_bridge');
     expect(t.toasts.filter((x) => x === E2_HINT).length).toBe(1);
