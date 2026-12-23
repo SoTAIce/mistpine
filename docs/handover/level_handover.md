@@ -196,3 +196,26 @@
 ## 没做 / 没验证
 - 没进游戏走过（程序的第三章对象类型还没合 main，没法在真实场景里跑）；`vite build`、`tsc` 通过，vitest 526 项里 1 项失败（上面第 1 条）。
 - `prop` 的 `art_key` 是占位名，等美术清单（`docs/art/ch3_asset_list.md`）对。
+
+---
+
+# 第三章第二批地图（2026-12-23 PST，分支 `claude/level-ch3-b2-1223`，基于 main a7ecc9a）
+
+## 做了什么
+- 三张新图：`map_station_tunnel`（56×14，现实 + 暗面）、`map_station_archive`（26×14）、`map_tower_pool`（48×34）。脚本 `maps/ch3_*.mjs` + `build_ch3.mjs`。
+- 外围加 `exit_outskirts_pump_to_tunnel` (32,5)。`build_ch2.mjs` 只改了一处：核对出口目标时认第三章的图。
+- 布局色块图 `layout_ch3.py` → `docs/levels/ch3_b2_layout/`（坐标、和设计草图不同处、宽度例外都在 README.md；给程序的说明在 objects.md）。
+- `check_ch3_b2.mjs`：可达、3 格宽、出生点、互动间隔、离图边、红灯换乘全部状态、看守和叠影在每个起始相位的安全路线、座位反射直线。全部通过。
+- 同时通过：`check_ch3_regress`、`check_ch3_stealth`、`tsc --noEmit`、vitest 576 项。
+
+## 要程序接的
+见 `docs/levels/ch3_b2_layout/objects.md` 开头 5 条（第 4 段结尾改进隧道、钥匙门无卡情况、出口不认 `skip_if_flag`、第一二章的泵房门提示、检查点登记）。
+
+## 待主会话裁决
+1. 剧情交接提到 `objectives.json` 里 `obj_ch3_tunnel / archive / pool_talk` 的目标还是占位：建议改到 `lamp_red_gate_1` / `inspect_archive_trial_record` / `npc_dr_fenn_pool`（不在关卡目录，我没改）。`check_guides.mjs` 目前只读 ch1、ch2 的图。
+2. 池厅加了设计草图里没有的几个小物件（剧情写了对白）：`inspect_pool_basin / chairs / lamp`、`door_pool_west`。不挡路，不要就删。
+
+## 没做 / 没验证
+- 没进游戏走过（红灯、读卡门、座位岔口这些类型代码还没有）。看守窗口只用脚本算过，没有真人手感。
+- 第 8 段的阀门、叠影、对质点、胶片带、躲藏点，第 9 段的检修门出口：第三批。
+- `prop` 的 `art_key` 是占位名。

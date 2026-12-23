@@ -141,6 +141,7 @@ triggers.push(
   { type: 'checkpoint', cp_id: 'cp_ch3_gate', id: 'cp_ch3_gate', layer: 'real', ...C3Y, x: 33, y: 15, w: 6, h: 3, note: '东门；被发现后的第一个落点' },
   { type: 'checkpoint', cp_id: 'cp_ch3_gate_mid', id: 'cp_ch3_gate_mid', layer: 'real', ...C3Y, x: 15, y: 10, w: 5, h: 5, note: '西缺口（南通道走完）：x15–19,y10–14' },
   { type: 'checkpoint', cp_id: 'cp_ch3_yard_3', id: 'cp_ch3_yard_3', layer: 'real', ...C3Y, x: 16, y: 6, w: 7, h: 4, note: '北场地西段 x16–22,y6–9' },
+  { type: 'exit', id: 'exit_outskirts_pump_to_tunnel', layer: 'real', requires_flag: 'flag_ch3_pump_door_open', skip_if_flag: 'flag_ch3_gate_entered', to_map: 'map_station_tunnel', to_spawn: 'spawn_tunnel_a', x: 32, y: 5, w: 1, h: 1, note: '撬开的水泵房门 → 隧道（第三章第 5 段）。过了隧道钥匙门就不再回来' },
 );
 
 export default {
