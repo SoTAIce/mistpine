@@ -14,11 +14,11 @@ import { px } from '../core/units';
 export const DLG = {
   prologue: ['prologue_membrane', 'prologue_breath'], breath_pass: 'prologue_breath_pass', symbols: 'prologue_symbols', symbols_right: 'prologue_symbols_right', symbols_assisted: 'prologue_symbols_assisted', prologue_end: 'prologue_end',
   backroom_open: 'backroom_open', remember: ['wren_remember_theo', 'wren_remember_june', 'wren_remember_felix', 'wren_remember_marlene'], seat_start: 'seat_start', seat_retry: 'seat_retry', seat_held: 'seat_held', decide: 'backroom_decide', backroom_a: 'backroom_a', backroom_b: 'backroom_b',
-  cabinet: 'pike_cabinet', darkroom_teach: 'darkroom_teach', darkroom_result: 'darkroom_result', pike_after: 'pike_after',
+  cabinet: 'pike_cabinet', darkroom_teach: 'darkroom_teach', darkroom_result: 'darkroom_result', pike_after: 'pike_after', pike_wait: 'harvey_darkroom',
   hardware: 'hardware_marlene', toolbox_locked: 'toolbox_locked', toolbox_auto: 'toolbox_auto', toolbox_open: 'toolbox_open', marlene_after: 'marlene_after',
   ruth_a: 'gray_ruth_a', ruth_b: 'gray_ruth_b', desk: 'ezra_desk', gloves: 'gray_gloves', plan: 'backroom_plan',
-  gus: 'gus_board', theo_stay: 'theo_stay', pickup: 'pickup', road_a: 'road_a', road_b: 'road_block_b',
-  lydia: 'lydia_gate', late: 'gate_late', guard_chat: 'guard_chat', pump_badge: 'pump_door_badge', pump_nobadge: 'pump_door_nobadge', pump_late: 'pump_door_nobadge_late', entered: 'gate_entered',
+  gus: 'gus_board', gus_talk: 'gus_street', theo_stay: 'theo_stay', pickup: 'pickup', road_a: 'road_a', road_b: 'road_block_b',
+  lydia: 'lydia_gate', late: 'gate_late', pump_badge: 'pump_door_badge', pump_nobadge: 'pump_door_nobadge', pump_late: 'pump_door_nobadge_late', entered: 'gate_entered',
 } as const;
 const D3 = (id: string): string => `dlg_ch3_${id}`;
 /** 东门：第一次操作到谁，就提醒一句他能做什么 */
@@ -219,6 +219,7 @@ export class Ch3Director {
       if (id === 'npc_harvey_pike' || id === 'inspect_photo_cabinet_ch3') {
         if (!roll && !done) this.c.cut(async () => { await this.dlg(DLG.cabinet); this.item('item_daniel_last_roll'); });
         else if (id === 'npc_harvey_pike' && done) this.c.cut(async () => { await this.dlg(DLG.pike_after); });
+        else if (id === 'npc_harvey_pike') this.c.cut(async () => { await this.dlg(DLG.pike_wait); });
         else s0(this.s, done ? '铁盒空了。底板还翘着。' : X.trays_next);
         return true;
       }
@@ -262,7 +263,11 @@ export class Ch3Director {
       });
       return true;
     }
-    if (map === 'map_main_street' && this.flag('flag_ch3_plan_set') && (id === 'npc_gus_albright' || id === 'inspect_ch3_gus_board')) { s0(this.s, id === 'npc_gus_albright' ? '敲三下，我听着。' : '今晚没人落单。', id === 'npc_gus_albright' ? id : undefined); return true; }
+    if (map === 'map_main_street' && this.flag('flag_ch3_plan_set') && (id === 'npc_gus_albright' || id === 'inspect_ch3_gus_board')) {
+      if (id === 'npc_gus_albright') this.c.cut(async () => { await this.dlg(DLG.gus_talk); });
+      else s0(this.s, '今晚没人落单。');
+      return true;
+    }
     if (id === 'inspect_ch3_pickup' && this.flag('flag_ch3_plan_set') && !this.flag('flag_ch3_departed')) { this.enter('depart', () => this.depart()); return true; }
     return false;
   }
@@ -386,7 +391,8 @@ export class Ch3Director {
     if (this.s.world?.id === 'map_backroom') this.maybePlan((f) => this.c.later(f));
     else this.siteDone();
   }
-  onEcho(o: WObj): void { if (o.def.id.endsWith('_ch3_guard_chat')) this.c.cut(async () => { await this.dlg(DLG.guard_chat); }); }
+  /** 东门偷听点自己带对讲机消息（radio_ch3_guard_chat），导演不用再接 */
+  onEcho(_o: WObj): void { /* 无 */ }
   onCheckpointRestored(): void { this.s.ch3live.onCheckpointRestored(); }
   /** 每帧（没有过场、没有弹窗时） */
   update(): void {

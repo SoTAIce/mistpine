@@ -1040,7 +1040,7 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 没从第 5 段合唱、追逐、点灯一路真玩到出口（逃出 flag 是直接设的，后面的对白和走出口是真的）；没在触屏 / 手柄上看字卡。
 - 第 7 段对白开头的“周一，傍晚”、胶片“周日不开放”、菲利克斯“那是后天”归剧情会话。
 
-## 程序会话 · 第三章第一批：序章、第 1～4 段（2026-12-23 PST，分支 `claude/code-ch3-b1-1223-1b4848`，基于 main f5c038d，已合剧情 44c7b85、关卡 213123b，未合 main）
+## 程序会话 · 第三章第一批：序章、第 1～4 段（2026-12-23 PST，分支 `claude/code-ch3-b1-1223-1b4848`，基于 main f5c038d，已合剧情 aa18b51、关卡 213123b，未合 main）
 
 **停在哪**：代码接完、自动检查过了，5 小时用量到 68% 按规矩停。**A / B 线还没有在浏览器里从头实走**，新面板一张截图都没看过。
 
@@ -1060,9 +1060,7 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 主街的皮卡、古斯、孩子按 `flag_ch3_start` 出现，导演在周二把它们收起来。
 
 **实测（2026-12-23，都是脚本推帧、按 E）**
-- `vitest` 573 项通过（基线 526）；最后只改了一行对象 ID 判断，之后跑了 `tsc`（通过），没再跑全套。
-- `npm run build`：上次失败在测试文件的一个类型错误，已修，`tsc` 通过，**build 没重跑**。
-- `validate_story`：剩 2 个错误，都是缺数据（见下）；代码引起的第 3 个已改，没重跑。
+- 合入剧情 aa18b51 之后重跑：`vitest` 573 项通过（基线 526），`npm run build` 通过，`validate_story` 0 错误、105 警告。
 - 浏览器，A 线，从第 3 段预设起：整队 → 上车 → 东门对白 → 时钟走 → 把西奥放到看守面前被发现 → 回检查点（已用 7 s 回到 1.4 s，次数 1）→ 直接调用撬门完成 → 进门 → 回标题。没有报错。
 
 **没测**
@@ -1070,8 +1068,8 @@ src/data 里的 clues/objectives/radio 等是程序占位，剧情/机制会话�
 - 真人手感：躲看守的路线、探照灯、铁桶、关灯、偷听、60 / 20 秒提示、超时。
 - 四个面板和 HUD 时钟的样子，手机横屏、触屏、手柄。
 
-**下次先做**：重跑 build、validate、vitest → 从章节选择走 A、B 各一遍 → 手机横屏看四个面板 → 修问题 → 接美术图（布景现在是灰盒子，有 `art_key` 或 `st_<id>` 的图会自动用）。
+**下次先做**：从章节选择走 A、B 各一遍 → 手机横屏看四个面板 → 修问题 → 接美术图（布景现在是灰盒子，有 `art_key` 或 `st_<id>` 的图会自动用）。
 
 **要别的会话改**
-- 剧情：`flags.json` 登记 `flag_ch3_pump_door_open`；`objectives.json` 的 `obj_ch3_gate` 三步现在指向错的地方，改成 `inspect_ch3_pickup`、`npc_lydia_chen`、`device_pry_pump_house`；`characters.json` 加 `npc_guard_security`、`npc_guard_grey`、`npc_ch3_van_driver`、`npc_ch3_kid`。
-- 剧情或关卡：`radio.json` 缺 `radio_ch3_guard_chat`；古斯的 `dlg_ch3_gus_street` 不存在（代码先用一句短句顶着）。
+- 剧情：`flags.json` 登记 `flag_ch3_pump_door_open`；`objectives.json` 的 `obj_ch3_gate` 三步现在指向错的地方，改成 `inspect_ch3_pickup`、`npc_lydia_chen`、`device_pry_pump_house`。
+- 角色、对讲机消息 `radio_ch3_guard_chat`、古斯和哈维的对白剧情会话已补齐并接上（合入后只跑了自动检查，没在浏览器里看）。
