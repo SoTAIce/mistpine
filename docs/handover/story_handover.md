@@ -233,3 +233,78 @@ PR #2 等 PR #1 合并后由总控验收。本轮收工。
 - `dlg_ch3_harvey_darkroom`：哈维的 NPC 台词，引导冲洗；胶卷冲出来以后程序要让 `dlg_ch3_pike_after` 排在它前面（`pike_after` 有 `require_flags`）。
 - `dlg_ch3_gus_street`：古斯的日常搭话，整个第三章都能重复；傍晚黑板那段仍是 `dlg_ch3_gus_board`，建议以 `flag_ch3_plan_set` 为条件排在前面。
 - 带上关卡分支（213123b）的地图跑校验：0 错误（108 个警告）。
+
+## 2026-12-23（PST）· 本地剧情会话：第三章第二批对白和数据（分支 `claude/story-ch3-b2-1223-34085f`，基于 a7ecc9a，未合 main）
+
+- **提交**：7d6d97c 第 5 段 → 4ee7086 第 6 段 → 3d75446 第 7 段 → 587a56d 数据。
+- **对白**：`dialogue/ch3/seg5_tunnel.json`（48 段）、`seg6_archive.json`（20 段）、`seg7_pool.json`（35 段）。
+- **数据**：新文件 `confrontations.json`（只有示范 `confront_demo`）；`deductions.json` 两条推论各加 `start_dialogue`；`clues.json` 5 张卡补 `image`（`cu_tunnel_whiteboard`、`cu_trial_record`、`cu_fade_index`、`cu_transfer_forms`、`cu_tape_rack`）；`radio.json` 加两条。线索、推论、目标、flag、道具的条目第一批已经登记好，文字没改。
+- **校验**：`validate_story` 0 错误 205 警告（原 104，多出的 101 个是新对白还没挂接）；`vitest` 576 项通过；`tsc --noEmit` 通过。没有在浏览器里看过。
+
+### 交给程序：挂接顺序（对白 ID 省略前缀 `dlg_ch3_`）
+
+同一时机列了几段时按表里顺序播；带 `require_flags` 的条件不满足就跳过。
+
+**第 5 段 `map_station_tunnel`**
+
+| 时机 | 对白 | 设置 / 给予 | 接什么 |
+|---|---|---|---|
+| 进图 | `tunnel_enter` → `tunnel_radio_a`（A）或 `tunnel_radio_b`（B）→ `tunnel_plates`（有底板） | — | `set_strain at_most 30`、`cp_tunnel_1`、`tunnel_cp_1` |
+| `trg_tunnel_fork_1`（泵房铁门外，灯 1 之前） | `pa_call_1`（菲利克斯拉住她、雷恩提出“请让它拉”） | `flag_ch3_pa_call_1`、`flag_ch3_wren_used_reflex_compass` | 开始被拉。玩家按住牵手：`compass_hold_<theo/june/felix/marlene>`（按按键的人）+ `pa_hold`；45 秒后再响 `pa_repeat`；走到点 `pa_arrived`；叫满 3 次发 `radio_ch3_wren_fork_1` |
+| 雷恩第一次走近灯 1（点亮之前） | `tunnel_lamp_teach` | — | 之后开分队面板；选定留守者播 `tunnel_keeper_<theo/june/felix/marlene>`（默认菲利克斯） |
+| 第一次进暗面 | `tunnel_cross_first`；西奥也进了再播 `tunnel_theo_dark` | — | 面板里西奥灰掉的那一行用 `tunnel_theo_limit` 的文字 |
+| 暗面点灯 2（第一次） | `tunnel_lamp_dark` → 出灯后 `tunnel_lamp_two` | — | `cp_tunnel_2`、`tunnel_cp_2` |
+| 段 B 白板 `inspect_tunnel_whiteboard` | `tunnel_whiteboard` | 给 `clue_wed_schedule`（可选） | — |
+| `trg_tunnel_fork_2` | `pa_fork_2` | — | 牵手、重复同上；叫满发 `radio_ch3_wren_fork_2` |
+| 灯 3 出灯后 | `tunnel_cp_3` | — | `cp_tunnel_3` |
+| 进段 C | `tunnel_late_guard`（迟到） | — | — |
+| 进大厅 | `tunnel_b_guard`（B） | — | — |
+| 读卡门 `door_archive_reader` | `archive_door_badge`（要 `flag_ch3_toolbox_open`），否则 `archive_door_june` | `flag_ch3_archive_door_open`、`flag_ch3_red_lamp_route_done`、`clue_tunnel_route`、加 `obj_ch3_archive` | → `map_station_archive` |
+
+- 死路和可看的东西：F1 尽头 `door_boiler`、F2 尽头 `door_f2`、大厅假门 `door_annex`、`tunnel_pump_room`、`tunnel_pipes`。
+- 能力提示（第一次操作到谁播一次，做法同 `GATE_HINTS`）：`tunnel_theo_mark`、`tunnel_june_hint`、`tunnel_felix_barrel`、`tunnel_marlene_bulb`、`tunnel_wren_lamp`；第一次休息 `tunnel_rest`。
+- 失败：被看守发现 `tunnel_spotted_1/2/3`（按次数）；被叠影抓 `tunnel_caught_1/2`；过灯后跪下 `tunnel_kneel`。
+
+**第 6 段 `map_station_archive`**
+
+| 时机 | 对白 | 设置 / 给予 | 接什么 |
+|---|---|---|---|
+| 进图 | `archive_enter` → `archive_cp` | — | `set_strain at_most 40`、`cp_archive` |
+| 试验记录 | `trial_record` | `clue_trial_record_open` | — |
+| 褪色指数表 | `fade_index` → `fade_theo_known`（要 `flag_theo_shows_fingers`），否则 `fade_theo_hidden`，两段只播一段 | `clue_fade_index` | — |
+| 调动单 | `transfer_forms` | `clue_transfer_forms` | — |
+| 磁带架 | `tape_rack` | `flag_ch3_archive_tapes_seen` | 解锁开盘机；没看过就点开盘机：`deck_locked` |
+| 开盘机（琼调频） | `nora_tape` | `clue_nora_tape` | 解锁电话；没听过就点电话：`phone_locked` |
+| 调频点 `echo_archive_line_zero` | `line_zero` | — | — |
+| 电话（琼调频 + 雷恩干扰 +20） | `phone_connect` → `ezra_call`（画面切暗面插图） | `flag_ch3_ezra_call_done`、`item_ezra_pool_map`、`clue_ezra_pool_map` | 之后再点电话：`phone_after` |
+| 四张输入卡齐了 | `archive_deduce_prompt`（播一次） | — | 线索板 |
+| 两条推论 | `deduce_seven_are_shutter_cable`、`deduce_close_the_shutter` 由推论自动播 | `flag_ch3_deduced_cable` / `_close` | 第二条播完接 `pa_call_2` |
+| 第二次口令（不被拉，无输入） | `pa_call_2` | `flag_ch3_pa_call_2`、`flag_ch3_archive_done`、加 `obj_ch3_pool_talk` | 开 `door_archive_to_pool`。门没开时点它：`archive_door_locked` |
+
+**第 7 段 `map_tower_pool`（现实层）**
+
+| 时机 | 对白 | 设置 | 接什么 |
+|---|---|---|---|
+| 进图 | `pool_arrive` → `pool_cp` | — | `set_strain at_most 30`、`cp_pool_real` |
+| `trg_pool_fenn_talk` | `fenn_talk` → `fenn_offer` → `fenn_hand_again`（要 `flag_fenn_saw_fingers`），否则 `fenn_hand_first` → `fenn_daniel` | `flag_ch3_fenn_met` | 开示范对质 |
+| 示范对质 | `conf_demo_intro` → 面板（`confrontations.json` 的 `confront_demo`） | 成功设 `flag_ch3_demo_rebuttal_done` | 面板关掉接 `fenn_codeword` |
+| 费恩念口令 | `fenn_codeword` → 玩家控西奥按住牵手（雷恩走向 `seat_goal_pool`） | — | 牵住 `seat_theo_held`（程序设 `flag_ch3_theo_held_wren`）→ `seat_theo_felix` / `seat_theo_again`（按第二章谁握过，可能都不播）；约 4 秒没牵住 `seat_theo_unheld` |
+| 两条路汇合 | `seat_no` → `seat_no_card` → `seat_no_trade` | — | `fenn_minute` |
+| 一分钟 | `pool_vote` → `pool_move` → `pool_refuse` | `flag_ch3_theo_vote_called`、`flag_ch3_fenn_offer_refused` | 队伍站到 `spawn_pool_vote_1..5` |
+| 分队 | `pool_split` | `flag_ch3_split`、加 `obj_ch3_pool_stop` | 四人过 `lamp_red_gate_pool`。第二批到这里为止 |
+
+- 可看的东西：`pool_basin`、`pool_chairs`、`pool_lamp`、`pool_red_lamp`、入口门 `pool_door_locked`。
+- 西奥禁入的提示文字：`pool_theo_forbid`；他试图窥视：`pool_theo_no_peek`。
+
+### 程序要注意
+
+- **`clue_1982_bridge_film` 要保底**：第二章桥上调查才给，第 6 段第一条推论要它。进第三章或进档案室时 `ensure_clue`，章节选择的预设也要带上。
+- `flag_ch3_archive_done` 登记的归属是 code，这里由 `pa_call_2` 设（门在第二次广播之后开）；导演不要在推论那一刻提前设。
+- `confrontations.json` 比机制 §4.2 多两个字段：`intro`（开面板前的讲解）、`hint`（错两次后琼那句）。
+- 广播用说话人 `radio_police`（本文件里叫“广播里的费恩”），录音带用 `phone_voice`（叫“录音带”）：两个都没有头像，已在头像白名单里，所以没有新建说话人。
+- 短句（能力、检查点、失败）每段一到两个节点，可以用 `dlgText` 压成字幕。
+
+### 交给关卡 / 总控
+
+- 目标 `obj_ch3_tunnel`、`obj_ch3_archive`、`obj_ch3_pool_talk` 的 `target` 仍是占位（本分支上没有新地图）。地图合并后建议改到：`lamp_red_gate_1` → `inspect_archive_trial_record` → `npc_dr_fenn_pool`。
+- **待主会话裁决**：`explore_log.json` 这一批没加条目。每个 key 都要有代码触发点（`interactions2.test.ts` 会查），两份设计文档也没要求。想加的话，候选是锅炉房门后的说话声、“资料附楼”假门，需要程序一起挂。
