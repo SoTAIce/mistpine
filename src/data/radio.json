@@ -535,5 +535,15 @@
     ],
     "channel": "whisper",
     "garble": "never"
+  },
+  "radio_ch3_guard_chat": {
+    "speaker": "npc_guard_security",
+    "lines": [
+      "……通道那个，二十一点零四分换岗。别又迟到。",
+      "——知道了知道了，我先去撒泡尿。",
+      "（琼：二十一点零四分，通道会空一小会儿。记住了。）"
+    ],
+    "channel": "normal",
+    "garble": "never"
   }
 }

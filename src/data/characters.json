@@ -216,5 +216,69 @@
     "can_repair": false,
     "has_flashlight": false,
     "note": "第三章七人之一（保安）。不可操作，没有立绘和精灵"
+  },
+  "npc_guard_security": {
+    "name": "安保看守",
+    "playable": false,
+    "sprite": "spr_guard_security",
+    "portrait": "portrait_guard_security",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章看守（深蓝制服）。不可操作，没有立绘和精灵"
+  },
+  "npc_guard_grey": {
+    "name": "灰西装看守",
+    "playable": false,
+    "sprite": "spr_guard_grey",
+    "portrait": "portrait_guard_grey",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章看守（灰西装）。不可操作，没有立绘和精灵"
+  },
+  "npc_ch3_van_driver": {
+    "name": "货车司机",
+    "playable": false,
+    "sprite": "spr_ch3_van_driver",
+    "portrait": "portrait_ch3_van_driver",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章东门司机。不可操作，没有立绘和精灵"
+  },
+  "npc_ch3_kid": {
+    "name": "过节的小孩",
+    "playable": false,
+    "sprite": "spr_ch3_kid",
+    "portrait": "portrait_ch3_kid",
+    "stats": {
+      "stat_nerve": 0,
+      "stat_speech": 0,
+      "stat_wits": 0,
+      "stat_agility": 0
+    },
+    "ability": null,
+    "can_repair": false,
+    "has_flashlight": false,
+    "note": "第三章万圣夜主街背景小孩，不做任何装扮造型。不可操作，没有立绘和精灵"
   }
 }

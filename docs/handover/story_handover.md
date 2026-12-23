@@ -208,7 +208,7 @@ PR #2 等 PR #1 合并后由总控验收。本轮收工。
 | 线索板 | 推论 `deduce_stop_not_fix` 自动播同名对白；**四个 flag 齐了（`deduced_stop`、`roll_developed`、`marlene_father_known`、`ezra_rule_found`）回到后屋时要播 `backroom_plan`**，它设 `flag_ch3_plan_set`、加 `obj_ch3_gate`。不挂这一步，第 2 段目标完不成 |
 | 第 3 段 | 黑板 `gus_board` → `theo_stay` → 上车 `pickup`（设 `flag_ch3_departed`）→ `road_a` 或 `road_block_b`（失败节点设 `flag_ch3_roadblock_failed`、`flag_ch3_gate_late`，之后黑屏到东门） |
 | 第 4 段 | `lydia_gate`（设 `flag_ch3_gate_open_card`，软时钟开始）；铁门：有 `flag_ch2_has_badge` 播 `pump_door_badge`，否则按时 `pump_door_nobadge`、迟到 `pump_door_nobadge_late`；进门 `gate_entered` |
-| 第 4 段提示 | 能力：`guard_chat`、`gate_felix_bucket`、`gate_marlene_pry`、`gate_wren_light`、`gate_theo_mark`；被发现 `gate_spotted_1/2/3`（按次数）；时钟 `gate_warn_60`、`gate_warn_20`、`gate_late`。B 线绕路时已设 `gate_late`，**不要再播 `gate_late` 对白**（里面有莉迪亚离开，按超时那一刻写的） |
+| 第 4 段提示 | 能力（琼偷听改走对讲机 `radio_ch3_guard_chat`，没有对白）：`gate_felix_bucket`、`gate_marlene_pry`、`gate_wren_light`、`gate_theo_mark`；被发现 `gate_spotted_1/2/3`（按次数）；时钟 `gate_warn_60`、`gate_warn_20`、`gate_late`。B 线绕路时已设 `gate_late`，**不要再播 `gate_late` 对白**（里面有莉迪亚离开，按超时那一刻写的） |
 
 其他：
 - `darkroom_result` 只给照片道具，不扣胶卷罐；`item_daniel_last_roll` 由程序拿掉。
@@ -218,7 +218,7 @@ PR #2 等 PR #1 合并后由总控验收。本轮收工。
 
 ### 交给关卡 / 总控
 - **目标占位**：`obj_ch3_gate` 及之后 7 个目标（东门的分步也是）指在 `map_northridge_outskirts/spawn_from_forest`。地图合并后，东门分步改到第三章的出生点 / 泵房门，后面几个改到各自地图的物件（`_note` 已标）。
-- **`radio_ch3_guard_chat`**：关卡文档引用了这个对讲机 ID，`radio.json` 不归本会话，没加。台词可照 `dlg_ch3_guard_chat`；地图如果挂了它而 `radio.json` 没有，校验会报错。
+- **`radio_ch3_guard_chat`**：已加进 `radio.json`（总控确认这个文件的文本归剧情）。说话人 `npc_guard_security`，`channel: normal`、`garble: never`，都是现有取值；原 `dlg_ch3_guard_chat` 已删。
 - 线索配图用了 `cu_hess_ledger`、`cu_ezra_close_rule`（关卡文档的命名），过场图 `cg_ch3_prologue_membrane`。
 - 第二章的工作证判断用 `flag_ch2_has_badge`（和机制、大纲一致）。
 
@@ -227,3 +227,9 @@ PR #2 等 PR #1 合并后由总控验收。本轮收工。
 - `flag_ch3_prologue_symbols` 是关卡文档的名字，和机制的 `symbols_right/assisted` 重复，登记了，建议程序只用后两个。
 - 没登记 `fluid_front` 相关、`var_ch3_wash`、`cp_ch3_drain_mid`。
 - 七人进了 `characters.json`（`playable: false`，属性全 0，没有图）。
+
+### 追加：按关卡旧图补的 ID（2026-12-23）
+- `characters.json`：`npc_guard_security`、`npc_guard_grey`、`npc_ch3_van_driver`、`npc_ch3_kid`（都不可操作，没有图）。
+- `dlg_ch3_harvey_darkroom`：哈维的 NPC 台词，引导冲洗；胶卷冲出来以后程序要让 `dlg_ch3_pike_after` 排在它前面（`pike_after` 有 `require_flags`）。
+- `dlg_ch3_gus_street`：古斯的日常搭话，整个第三章都能重复；傍晚黑板那段仍是 `dlg_ch3_gus_board`，建议以 `flag_ch3_plan_set` 为条件排在前面。
+- 带上关卡分支（213123b）的地图跑校验：0 错误（108 个警告）。

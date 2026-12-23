@@ -255,6 +255,21 @@
           "next": null
         }
       }
+    },
+    "dlg_ch3_gus_street": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_gus_albright",
+          "text": "基站我盯着，天线拉到门口了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "你们出门带上对讲机。饿了就回来，薯条管够。",
+          "next": null
+        }
+      }
     }
   }
 }
