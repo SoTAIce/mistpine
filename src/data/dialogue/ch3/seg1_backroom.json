@@ -41,7 +41,7 @@
       "name": "露丝",
       "portrait": "portrait_ruth"
     },
-    "pa_tape": {
+    "radio_police": {
       "name": "录音里的费恩",
       "portrait": null
     }
@@ -203,7 +203,7 @@
           "next": "n6"
         },
         "n6": {
-          "speaker": "pa_tape",
+          "speaker": "radio_police",
           "text": "……雷恩。请回到座位。",
           "next": "n7"
         },

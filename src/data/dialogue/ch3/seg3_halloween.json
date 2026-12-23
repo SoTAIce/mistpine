@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "npc_gus_albright": {
+      "name": "古斯",
+      "portrait": "portrait_gus"
+    },
+    "npc_sheriff_caldwell": {
+      "name": "考德威尔警长",
+      "portrait": "portrait_sheriff_caldwell"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_gus_board": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "周三傍晚。主街挂满了南瓜灯，孩子们挨家敲门讨糖。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "后屋门口支着一块黑板。古斯用粉笔一笔一画写下五个名字。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_gus_albright",
+          "text": "今晚没人落单。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "他把对讲机基站拖到门边，拉长了天线。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_gus_albright",
+          "text": "敲三下，我听着。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "请问，是敲什么？",
+          "emotion": "worried",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "npc_gus_albright",
+          "text": "什么都行。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_theo_stay": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "西奥。昨晚我看过您。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "池子认识您。您一进去，它就会点您的名。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "西奥低头看着写字板上的清单。第一行是“我带队进去”。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "……好。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "那我留下来说话。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_june",
+          "text": "你？跟费恩？",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_theo",
+          "text": "我有清单。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_felix",
+          "text": "他完了。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pickup": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "玛琳发动皮卡。四个人挤在车斗里，膝盖顶着膝盖。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "南瓜灯一盏一盏往后退。有个披着床单的小孩朝他们挥手。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "指针二十。今天很乖。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "请问，那些小朋友为什么要扮成别的东西？",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "一年就这一晚，可以不当自己。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "……我想当自己。",
+          "set_flags": [
+            "flag_ch3_departed"
+          ],
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_marlene",
+          "text": "坐稳。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_road_a": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "北岭路上横着一辆警车，车顶灯转着。两辆白色货车停在路肩，司机在翻驾驶证。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "例行检查。九十分钟。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "她没有看皮卡，只抬了抬手。玛琳一脚油门过去了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_road_block_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "北岭路上，两辆白色货车一前一后，把路封死了。一个穿灰西装的人举起了手。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "下车说话。想好谁开口。",
+          "emotion": "worried",
+          "next": "ask"
+        },
+        "ask": {
+          "speaker": "narrator",
+          "text": "司机：“这条路今晚不通。几个小孩，上山干什么？”",
+          "check": {
+            "id": "check_roadblock",
+            "stat": "stat_speech",
+            "dc": 13,
+            "retry": "none",
+            "success": "ok",
+            "fail": "no"
+          }
+        },
+        "ok": {
+          "speaker": "narrator",
+          "text": "“送货的。五金店的灯泡，周三的单子。”玛琳把账本拍在车门上。那人翻了两页，让开了。",
+          "set_flags": [
+            "flag_ch3_roadblock_passed"
+          ],
+          "next": "ok2"
+        },
+        "ok2": {
+          "speaker": "char_felix",
+          "text": "我这辈子没这么像一箱灯泡。",
+          "emotion": "happy",
+          "next": null
+        },
+        "no": {
+          "speaker": "narrator",
+          "text": "司机：“周三的货下午就送过了。掉头。”",
+          "emotion": "angry",
+          "next": "no2"
+        },
+        "no2": {
+          "speaker": "char_marlene",
+          "text": "……抓紧。走林子。",
+          "emotion": "angry",
+          "next": "no3"
+        },
+        "no3": {
+          "speaker": "narrator",
+          "text": "皮卡熄了车灯，拐进伐木土路。树枝刮着车门。绕出林子的时候，已经晚了。",
+          "set_flags": [
+            "flag_ch3_roadblock_failed",
+            "flag_ch3_gate_late"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}
