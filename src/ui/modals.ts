@@ -1,6 +1,6 @@
 // 模态界面：对白、d20 检定、通用列表菜单。打开时暂停游戏逻辑（controls §7）。
 import type { InputMap } from '../core/input';
-import type { DialogueRunner, DialogueView } from '../core/dialogue';
+import { pauseOver, type DialogueRunner, type DialogueView } from '../core/dialogue';
 import type { CheckPreview, CheckResult } from '../core/d20';
 import type { DialogueCheck, DialogueChoice } from '../types/data';
 import { h, uiRoot } from './dom';
@@ -75,6 +75,8 @@ export class DialogueModal implements Modal {
   private full = '';
   private sel = 0;
   private waitingCheck = false;
+  /** pause_before_s：这一句出来之前已经停了几秒；null = 不用停 */
+  private pauseT: number | null = null;
   private shownChoices: DialogueChoice[] = [];
   static CPS = 40;
 
@@ -108,6 +110,7 @@ export class DialogueModal implements Modal {
     this.shown = 0;
     this.sel = 0;
     this.choicesEl.innerHTML = '';
+    this.pauseT = v.node.pause_before_s ? 0 : null;
     this.renderText();
   }
 
@@ -145,6 +148,12 @@ export class DialogueModal implements Modal {
 
   update(inp: InputMap, dt: number): void {
     if (this.waitingCheck) return;
+    if (this.pauseT !== null) {
+      this.pauseT += dt;
+      if (!pauseOver(this.view.kind === 'end' ? 0 : this.view.node.pause_before_s, this.pauseT, inp.justDown('interact') || inp.justDown('cancel'))) return;
+      this.pauseT = null;
+      return;
+    }
     if (this.shown < this.full.length) {
       this.shown = Math.min(this.full.length, this.shown + DialogueModal.CPS * dt);
       this.renderText();

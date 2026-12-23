@@ -2,7 +2,7 @@
 import type { CollapseMode } from './strain';
 
 export type EmpClass = 'small' | 'large';
-export type EmpEffect = 'toggle' | 'flicker' | 'blast' | 'mute' | 'unlock' | 'power_on' | 'repair_to' | 'overbright';
+export type EmpEffect = 'toggle' | 'flicker' | 'blast' | 'mute' | 'unlock' | 'power_on' | 'repair_to' | 'overbright' | 'off';
 
 export interface EmpConfig {
   class: EmpClass;
@@ -18,6 +18,8 @@ export interface EmpConfig {
   collapse_mode?: CollapseMode | null;
   invalid_bark?: string | null;
   channel_s?: number | null;
+  /** effect: off（探照灯）灭多久 */
+  duration_s?: number | null;
 }
 
 /** 表 §1.1 默认值：type / device_type → class + effect */

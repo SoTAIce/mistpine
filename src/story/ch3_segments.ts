@@ -1,6 +1,7 @@
 // 第三章开局和跳段预设（章节选择、第二章通关后接续）。第二章的状态直接复用 ch2_segments 的最后一段预设。
 import type { GameScene } from '../scenes/GameScene';
 import { saveToState, type SaveData } from '../core/save';
+import type { StateData } from '../core/state';
 import { DATA } from '../data';
 import { CH2_PRESETS, ROUTE_SEG2_DONE, SEG6_DEDUCTION, presetEnsureClues, routeFlags } from './ch2_segments';
 import { DUSK_VAR, PROLOGUE_VAR, SEG1_DONE_VAR, TEAM4, TEAM5 } from './ch3_director';
@@ -27,6 +28,12 @@ function closeOldObjectives(s: GameScene): void {
   const o = s.state.d.objectives;
   for (const id of o.active) if (!o.done.includes(id)) o.done.push(id);
   o.active = [];
+}
+
+/** 旧地图的物件状态重置（第三章按自己的初始状态摆），只记住捡过的东西，免得能再捡一次；第一章红光门的电量也不带过来 */
+export function resetWorldForCh3(d: { world: StateData['world']; vars: StateData['vars'] }): void {
+  for (const m of Object.values(d.world)) for (const [id, o] of Object.entries(m.objects)) if (o.taken) m.objects[id] = { taken: true }; else delete m.objects[id];
+  delete d.vars.var_gate_power;
 }
 
 export function jumpToCh3(s: GameScene, key: string, route?: 'A' | 'B'): void {
@@ -63,6 +70,8 @@ export function jumpToCh3(s: GameScene, key: string, route?: 'A' | 'B'): void {
 /** 第二章刚演完：状态原样接过来，直接进第三章序章 */
 export function enterCh3(s: GameScene): void {
   s.state.d.vars[PROLOGUE_VAR] = 1;
+  resetWorldForCh3(s.state.d);
+  s.gatePowerLocked = false;
   closeOldObjectives(s);
   s.setRoster(TEAM5, 'char_theo');
   for (const m of s.members) { m.map = null; m.hidden = false; m.hide_spot_id = null; m.switchable = true; m.grey_text = null; if (m !== s.active) m.mode = 'follow'; }

@@ -690,9 +690,10 @@ export class Ch2Director {
     await s.playRecap?.('ch2');
     const mins = Math.floor(s.playTime / 60), secs = Math.floor(s.playTime % 60);
     const caught = Number(this.st.getVar('var_catch_count') ?? 0);
-    await s.titleCard?.(`第二章　完\n\n游戏时间 ${mins} 分 ${secs} 秒　·　被抓 ${caught} 次\n\n感谢游玩`, 6);
+    await s.titleCard?.(`第二章　完\n\n游戏时间 ${mins} 分 ${secs} 秒　·　被抓 ${caught} 次`, 5);
     s.modals?.closeAll();
-    s.showTitle?.();
+    // 接第三章（等这段过场收尾后再换图，免得两段过场叠在一起）
+    s.time?.delayedCall(0, () => s.startCh3());
   }
 
   /** 第 2 段：雷恩留在暗房（跨图成员，进暗房时站在那里待命；不能切换到她） */

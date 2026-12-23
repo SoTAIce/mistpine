@@ -187,7 +187,7 @@ describe('潜入格雷家：菲利克斯独自潜入期间不能切到路口等�
     const body = src.slice(src.indexOf('switchBlockReason(i: number)'), src.indexOf('private nearOpenGate'));
     expect(body).toContain('this.director.switchBlock(t.id)');
     const dsrc = (await import('../story/director.ts?raw')).default as string;
-    expect(dsrc).toMatch(/switchBlock\(target: string\): string \| null \{ return this\.inCh2 \? this\.ch2\.switchBlock\(target\) : null; \}/);
+    expect(dsrc).toMatch(/switchBlock\(target: string\): string \| null \{ return this\.inCh2 && !this\.inCh3 \? this\.ch2\.switchBlock\(target\) : null; \}/);
   });
 });
 

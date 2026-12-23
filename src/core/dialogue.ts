@@ -90,3 +90,10 @@ export class DialogueRunner {
     this.state.applyEffects(n.effects);
   }
 }
+
+export const PAUSE_NO_SKIP_S = 1;
+/** pause_before_s 等完了没有：t = 已等秒数；前 1 s 按确认无效，之后按了就过；最多 4 s */
+export function pauseOver(pause: number | undefined, t: number, pressed: boolean): boolean {
+  const p = Math.min(4, Math.max(0, pause ?? 0));
+  return t >= p || (pressed && t >= PAUSE_NO_SKIP_S);
+}

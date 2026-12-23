@@ -57,3 +57,13 @@ export function followsAcrossLayer(followerLayer: LayerId, activeLayer: LayerId)
 export function onExitTile(triggers: { type: string; left: number; top: number; w: number; h: number }[], p: { x: number; y: number }): boolean {
   return triggers.some((t) => t.type === 'exit' && p.x >= t.left && p.x < t.left + t.w && p.y >= t.top && p.y < t.top + t.h);
 }
+
+/**
+ * 叠影追谁（ch3_mechanics §15.2 #14）：当前角色在暗面就追当前角色（第一、二章的行为不变）；
+ * 当前角色在现实层时追暗面里离它最近的、没躲起来的队员，不再追现实层的坐标。暗面没人时仍返回当前角色。
+ */
+export function monsterTarget<T extends { x: number; y: number; layer: string; hidden: boolean; map?: string | null }>(active: T, members: T[], from: { x: number; y: number }): T {
+  if (active.layer === 'layer_dark') return active;
+  const d = (m: T) => Math.hypot(m.x - from.x, m.y - from.y);
+  return members.filter((m) => m.layer === 'layer_dark' && !m.hidden && !m.map).sort((a, b) => d(a) - d(b))[0] ?? active;
+}

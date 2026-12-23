@@ -1,4 +1,20 @@
-// 第三章第一批：小互动和提示里的短句（程序占位，剧情可直接改文字）。对白本体在 src/data/dialogue/ch3/。
+// 第三章第一批：小互动和提示里的短句。能用剧情对白的地方一律读对白（dlgText），这里只放没有对白 ID 的界面提示。
+import { DATA } from '../data';
+
+/** 把一段对白压成一行字幕 / 面板提示（不暂停、不弹对白框）：说话人一样的连着写 */
+export function dlgText(id: string): string {
+  const d = DATA.dialogues[id];
+  if (!d) return '';
+  const out: string[] = [];
+  let last = '';
+  for (let k: string | null | undefined = d.start, n = 0; k && d.nodes[k] && n < 8; k = d.nodes[k].next, n++) {
+    const v = d.nodes[k], name = v.speaker === 'narrator' || v.speaker === 'system' ? '' : DATA.characters[v.speaker]?.name ?? DATA.speakers[v.speaker]?.name ?? '';
+    out.push(`${name && v.speaker !== last ? `${name}：` : ''}${v.text}`);
+    last = v.speaker;
+  }
+  return out.join(' ');
+}
+
 export const CH3_TEXT = {
   card_title: '雾 松 镇\n\n第三章　点名',
   card_tuesday: '周二，早上六点半',
@@ -10,28 +26,23 @@ export const CH3_TEXT = {
   breath_pre: '薄膜起了涟漪……按住，别出声。',
   breath_hush: '……',
   breath_call: '“……以斯拉……以斯拉……”',
-  breath_answered: '他应了一声。薄膜收紧了一圈。',
   breath_auto: '他撑过去了。',
   symbols_title: '给来的人留三个符号',
   symbols_redo: '不对。他用袖子擦掉，重画。',
   darkroom: ['先放进显影盘，等图像出来。', '图像在慢慢浮出来……', '够清楚了。取出来，浸进停显盘。', '停显……图像不再变了。', '停显之后，放着不管：边缘慢慢泛黄。', '再放进定影盘。', '定影……', '这一张再放多久都不会变了。', '好了。'],
-  darkroom_wrong: ['先显影。', '该停显了。', '该定影了。'],
+  breath_answered: '他答了一声。薄膜收紧了一圈。再来。',
+  darkroom_wrong: ['先放显影盘。', '该停显了。', '该定影了。'],
   darkroom_wait: '再等等，还没出来。',
   darkroom_give: '交给哈维',
   lock_foot: '账本第一页：82.10.20',
-  lock_hint: '玛琳：……是账本第一页那天。',
-  lock_auto: '玛琳：……算了，撬。',
-  seat_cue: '录音机：滋——“雷恩，请回到座位。”',
-  seat_pull: '走到雷恩身边，按住 E 牵住她的手！',
-  seat_miss: '她坐下了。菲利克斯：再来一次。',
-  spotted: '看守：谁在那儿！——警报响了，你们退了回去。',
+  seat_cue: '录音机：滋——“……雷恩。请回到座位。”',
+  seat_pull: '她站起来了——走到她身边，按住互动键牵住！',
   hear: '看守：……什么动静？',
-  clock_60: '📻 琼：……还剩一分钟。',
-  clock_20: '莉迪亚在看表。',
   clock_0: '窗口关了。里面会更难走，但还进得去。',
   plan_block: '三个地方还没跑完，先不急着走。',
   link_hint: '东西齐了。打开线索板（C），把哈维说的“停显”和丹尼尔的最后一卷连起来。',
   back_hint: '都问到了。回后屋，和大家把计划定下来。',
+  trays_next: '胶卷拿到了。去水槽边的三个盘子那里冲出来。',
   roll_first: '先去柜子那边，看看哈维拆开的铁盒。',
   gate_closed: '东门已经关上了。只能往里走。',
 } as const;

@@ -8,7 +8,10 @@ import { DIAL_LABELS, dialMove, tone } from './dial';
 import { BreathRun, SYMBOL_CARDS, SymbolPick, type SymbolCard } from '../game/ch3/prologue';
 import { DarkroomRun, Lock4, type DarkroomPhase } from '../game/ch3/darkroom';
 import type { BreathT, DarkroomT, Lock4T } from '../game/ch3/tuning';
-import { CH3_TEXT as X, SYMBOL_GLYPH, SYMBOL_NAMES } from '../story/ch3_text';
+import { CH3_TEXT as X, SYMBOL_GLYPH, SYMBOL_NAMES, dlgText } from '../story/ch3_text';
+
+/** 在面板上面叠一段对白（对白框开着时面板自动暂停） */
+export type Play = (id: string) => void;
 
 const button = (cls: string, text: string, fn: () => void): HTMLElement => {
   const b = h('div', { class: `c3-btn ${cls}` }, text);
@@ -30,7 +33,7 @@ export class BreathModal implements Modal {
   private holdBtn: HTMLElement;
   private modeBtn: HTMLElement;
   private up = () => { this.down = false; };
-  constructor(private stack: ModalStack, T: BreathT, private onDone: (answers: number) => void) {
+  constructor(private stack: ModalStack, T: BreathT, private onDone: (answers: number) => void, private play: Play = () => {}) {
     this.run = new BreathRun(T);
     this.holdBtn = button('c3-hold', '', () => { this.down = true; if (this.toggle) this.latched = !this.latched; });
     this.modeBtn = button('c3-mode', '', () => { this.toggle = !this.toggle; this.latched = false; try { localStorage.setItem(BREATH_MODE_KEY, this.toggle ? 'toggle' : 'hold'); } catch { /* 只在本次生效 */ } this.render(); });
@@ -58,6 +61,7 @@ export class BreathModal implements Modal {
       if (e === 'pre') tone([110], 1.6, 0.03);
       if (e === 'call') tone([196, 207], 2.6, 0.03);
       if (e === 'done') { this.stack.close(this); this.onDone(this.run.answers); return; }
+      if (e === 'answered' && this.run.answers === 1) { this.latched = false; this.down = false; this.play('dlg_ch3_prologue_breath_fail'); }
     }
     this.render(held);
   }
@@ -80,7 +84,7 @@ export class SymbolPickModal implements Modal {
   private cards: HTMLElement[];
   private ok: HTMLElement;
   private line = h('div', { class: 'c3-line' }, X.symbols_title);
-  constructor(private stack: ModalStack, private onDone: (r: 'right' | 'assisted', first: SymbolCard[]) => void) {
+  constructor(private stack: ModalStack, private onDone: (r: 'right' | 'assisted', first: SymbolCard[]) => void, private play: Play = () => {}) {
     this.cards = SYMBOL_CARDS.map((c) => {
       const b = button('c3-card', '', () => this.tap(c));
       const img = closeupImg(`ui_symbol_card_${c}`, 'c3-card-img');
@@ -95,7 +99,7 @@ export class SymbolPickModal implements Modal {
   private confirm(): void {
     const r = this.pick.confirm();
     if (r === 'need_more') this.line.textContent = '选三个。';
-    else if (r === 'redo') this.line.textContent = X.symbols_redo;
+    else if (r === 'redo') { this.line.textContent = X.symbols_redo; this.play('dlg_ch3_prologue_symbols_redo'); }
     else { this.stack.close(this); this.onDone(r, this.pick.first ?? []); return; }
     this.render();
   }
@@ -122,7 +126,7 @@ export class DarkroomModal implements Modal {
   private bar = h('div', { class: 'c3-fill' });
   private line = h('div', { class: 'c3-line' });
   private said = 0;
-  constructor(private stack: ModalStack, T: DarkroomT, private onDone: () => void) {
+  constructor(private stack: ModalStack, T: DarkroomT, private onDone: () => void, private play: Play = () => {}) {
     this.run = new DarkroomRun(T);
     this.trays = ['显影', '停显', '定影'].map((n, i) => button(`c3-tray t${i}`, `${'①②③'[i]} ${n}`, () => this.tap(i)));
     this.give = button('c3-ok', X.darkroom_give, () => { this.run.giveUp(); this.finish(); });
@@ -134,7 +138,10 @@ export class DarkroomModal implements Modal {
   private tap(i: number): void {
     const r = this.run.tray(i);
     if (r === 'ok') tone([330], 0.08, 0.04);
-    else { this.said = 1.6; this.line.textContent = r === 'wait' ? X.darkroom_wait : X.darkroom_wrong[this.run.want ?? 0]; }
+    else {
+      if (r === 'wrong' && this.run.wrong === 1 && this.run.want === 0) this.play('dlg_ch3_darkroom_wrong_order');
+      this.said = 1.6; this.line.textContent = r === 'wait' ? X.darkroom_wait : X.darkroom_wrong[this.run.want ?? 0];
+    }
     this.render();
   }
   private finish(): void { this.stack.close(this); this.onDone(); }
@@ -152,7 +159,9 @@ export class DarkroomModal implements Modal {
     this.said = Math.max(0, this.said - dt);
     this.sel = moveSel(inp, this.sel, this.run.assist ? 4 : 3, 9);
     if (inp.justDown('interact') && this.sel >= 0) { if (this.sel === 3) { this.run.giveUp(); this.finish(); return; } this.tap(this.sel); }
-    if (this.run.step(dt) === 'done') { this.finish(); return; }
+    const p = this.run.step(dt);
+    if (p === 'want_fix') this.play('dlg_ch3_darkroom_after_stop');
+    if (p === 'done') { this.finish(); this.play('dlg_ch3_darkroom_after_fix'); return; }
     this.render();
     if (inp.justDown('cancel') || inp.justDown('pause')) this.stack.close(this);
   }
@@ -183,7 +192,7 @@ export class LockModal implements Modal {
       const r = this.lock.press(k);
       tone(r === 'wrong' ? [140] : [620], r === 'wrong' ? 0.35 : 0.05, 0.05);
       if (r === 'open' || r === 'auto_open') { this.stack.close(this); this.onOpen(r === 'auto_open'); return; }
-      if (this.lock.hint) { this.foot.textContent = `${X.lock_hint}\n${X.lock_foot}`; this.foot.classList.add('hot'); }
+      if (this.lock.hint) { this.foot.textContent = `${dlgText('dlg_ch3_toolbox_hint')}\n${X.lock_foot}`; this.foot.classList.add('hot'); }
     }
     this.render();
   }

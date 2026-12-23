@@ -257,6 +257,8 @@ export interface DialogueNode {
   effects?: Effect[];
   /** 过场插图（GDD #59）：从这一句起显示，写 null 收起；对白结束自动收起 */
   cg?: string | null;
+  /** 这一句出来之前先停几秒（0–4，电话那头的沉默）：前 1 s 不能跳，之后按确认跳过（ch3_mechanics §12） */
+  pause_before_s?: number;
 }
 export interface DialogueDef {
   start: string;

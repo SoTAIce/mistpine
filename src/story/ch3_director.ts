@@ -3,21 +3,26 @@
 // 过场的"做完没有"一律看 flag 或过场末尾才写的变量：进图自动存档在过场之前，用 once 会读档后不再开始（P-18）。
 import type { GameScene } from '../scenes/GameScene';
 import type { WObj } from '../game/world';
-import type { Watcher } from '../game/watcher';
-import { FENN_NPCS, GRAY_NIGHT_DOORS, type Ch2DirectorCtx } from './ch2_director';
+import { FENN_NPCS, type Ch2DirectorCtx } from './ch2_director';
 import { CLOCK_CAUGHT_VAR, GATE_MAP } from '../scenes/ch3_live';
-import { CH3_TEXT as X } from './ch3_text';
+import { CH3_TEXT as X, dlgText } from './ch3_text';
 import { DATA } from '../data';
+import { px } from '../core/units';
 
 
+/** 对白 ID（剧情交接备忘"第三章第一批"的挂接表） */
 export const DLG = {
-  prologue_open: 'dlg_ch3_prologue_open', prologue_names: 'dlg_ch3_prologue_names', symbols_right: 'dlg_ch3_prologue_symbols_right', symbols_assisted: 'dlg_ch3_prologue_symbols_assisted', prologue_end: 'dlg_ch3_prologue_end',
-  backroom_open: 'dlg_ch3_backroom_open', seat_intro: 'dlg_ch3_seat_intro', seat_miss: 'dlg_ch3_seat_miss', seat_held: 'dlg_ch3_seat_held', backroom_a: 'dlg_ch3_backroom_a', backroom_b: 'dlg_ch3_backroom_b', backroom_plan: 'dlg_ch3_backroom_plan',
-  cabinet: 'dlg_ch3_photo_cabinet', darkroom_intro: 'dlg_ch3_darkroom_intro', darkroom_after: 'dlg_ch3_darkroom_after',
-  hardware: 'dlg_ch3_hardware_marlene', toolbox: 'dlg_ch3_toolbox_open', desk: 'dlg_ch3_ezra_desk', gloves: 'dlg_ch3_ruth_gloves', plan: 'dlg_ch3_plan_set',
-  gus: 'dlg_ch3_dusk_gus', squad: 'dlg_ch3_squad', pickup: 'dlg_ch3_pickup', road_a: 'dlg_ch3_road_a', roadblock: 'dlg_ch3_roadblock_b',
-  lydia: 'dlg_ch3_lydia_gate', key_door: 'dlg_ch3_key_door', key_door_nobadge: 'dlg_ch3_key_door_nobadge',
+  prologue: ['prologue_membrane', 'prologue_breath'], breath_pass: 'prologue_breath_pass', symbols: 'prologue_symbols', symbols_right: 'prologue_symbols_right', symbols_assisted: 'prologue_symbols_assisted', prologue_end: 'prologue_end',
+  backroom_open: 'backroom_open', remember: ['wren_remember_theo', 'wren_remember_june', 'wren_remember_felix', 'wren_remember_marlene'], seat_start: 'seat_start', seat_retry: 'seat_retry', seat_held: 'seat_held', decide: 'backroom_decide', backroom_a: 'backroom_a', backroom_b: 'backroom_b',
+  cabinet: 'pike_cabinet', darkroom_teach: 'darkroom_teach', darkroom_result: 'darkroom_result', pike_after: 'pike_after',
+  hardware: 'hardware_marlene', toolbox_locked: 'toolbox_locked', toolbox_auto: 'toolbox_auto', toolbox_open: 'toolbox_open', marlene_after: 'marlene_after',
+  ruth_a: 'gray_ruth_a', ruth_b: 'gray_ruth_b', desk: 'ezra_desk', gloves: 'gray_gloves', plan: 'backroom_plan',
+  gus: 'gus_board', theo_stay: 'theo_stay', pickup: 'pickup', road_a: 'road_a', road_b: 'road_block_b',
+  lydia: 'lydia_gate', late: 'gate_late', guard_chat: 'guard_chat', pump_badge: 'pump_door_badge', pump_nobadge: 'pump_door_nobadge', pump_late: 'pump_door_nobadge_late', entered: 'gate_entered',
 } as const;
+const D3 = (id: string): string => `dlg_ch3_${id}`;
+/** 东门：第一次操作到谁，就提醒一句他能做什么 */
+export const GATE_HINTS: Record<string, string> = { char_theo: 'dlg_ch3_gate_theo_mark', char_june: '', char_felix: 'dlg_ch3_gate_felix_bucket', char_wren: 'dlg_ch3_gate_wren_light', char_marlene: 'dlg_ch3_gate_marlene_pry' };
 
 export const TEAM5 = ['char_theo', 'char_june', 'char_felix', 'char_wren', 'char_marlene'];
 export const TEAM4 = TEAM5.slice(0, 4);
@@ -27,8 +32,10 @@ export const DUSK_VAR = 'ch3_dusk';
 export const SQUAD_VAR = 'ch3_squad_done';
 export const TOOLBOX_CODE = '1020';
 export const PUMP_EXIT = 'exit_outskirts_pump_to_tunnel';
-const TOOLBOX_IDS = ['inspect_hess_toolbox', 'device_hess_toolbox'];
-const COUNTER_IDS = ['npc_marlene', 'inspect_hardware_counter', 'inspect_hardware_ledger'];
+const COUNTER_IDS = ['npc_marlene', 'inspect_hess_ledger'];
+/** 周三晚上才该出现在主街上的东西（地图只按 flag_ch3_start 门控，周二先收起来） */
+export const HALLOWEEN_IDS = ['npc_gus_albright', 'inspect_ch3_gus_board', 'prop_ch3_pickup', 'inspect_ch3_pickup', 'npc_ch3_kid_a', 'npc_ch3_kid_b', 'npc_ch3_kid_c', 'npc_ch3_kid_d'];
+export const PRY_DOOR_FLAG = 'flag_ch3_pump_door_open';
 /** 第 2 段能去的地方：三处调查、后屋（格雷家在主街东端） */
 const SEG2_EXITS = ['exit_main_street_to_backroom', 'exit_main_street_to_photo_shop', 'exit_main_street_to_hardware', 'exit_main_street_to_gray_house'];
 /** 第二章留在旧图上、第三章不该再出现的对象（关卡 §9.2 P9） */
@@ -55,12 +62,15 @@ export function ch3ExitBlock(id: string, flag: Has): string | null {
   return null;
 }
 
+const s0 = (s: GameScene, text: string, who?: string): void => s.say(text, who);
+
 export class Ch3Director {
   constructor(private c: Ch2DirectorCtx) {}
   private get s(): GameScene { return this.c.s; }
   private get st() { return this.c.s.state; }
   private flag = (f: string): boolean => this.st.hasFlag(f);
   private get route(): 'A' | 'B' { return this.flag('flag_ch1_keep_secret') ? 'B' : 'A'; }
+  private dlg = (id: string): Promise<boolean> => this.c.dlg(D3(id));
   private set(f: string): void { if (!this.flag(f)) this.st.setFlag(f); }
   private clue(id: string): void { if (!this.st.hasClue(id)) this.st.giveClue(id); }
   private item(id: string): void { if (this.st.itemCount(id) <= 0) this.st.giveItem(id); }
@@ -87,6 +97,7 @@ export class Ch3Director {
     s.forceRoster(undefined, undefined);
     for (const id of CH2_LEFTOVERS) if (s.world?.obj(id)) s.world.removeObject(id);
     s.rebuildWatchers();
+    if (mapId === 'map_main_street' && !this.flag('flag_ch3_plan_set')) for (const id of HALLOWEEN_IDS) if (s.world?.obj(id)) s.world.removeObject(id);
     // 上车以前停在别的图、或者读了定计划那一刻的档：接着去傍晚
     if (this.flag('flag_ch3_plan_set') && !this.flag('flag_ch3_departed') && !(mapId === 'map_main_street' && this.st.getVar(DUSK_VAR))) { this.enter('dusk', () => this.dusk()); return; }
     if (this.flag('flag_ch3_departed') && mapId !== GATE_MAP) { this.enter('north', () => this.toGate()); return; }
@@ -96,15 +107,23 @@ export class Ch3Director {
         if (!this.st.getVar(SEG1_DONE_VAR)) this.enter('seg1', () => this.opening());
         else this.maybePlan((f) => this.c.cut(f));
         break;
+      case 'map_hardware_store': {
+        // 玛琳这天自己待在店里（对白"坐在柜台后面"）：第二章入队后收起来的那个 NPC 放回来
+        const m = s.world?.obj('npc_marlene');
+        if (m) { delete m.def.props.skip_if_flag; s.world!.refreshSprite(m, s.viewLayer); }
+        break;
+      }
       case 'map_gray_house':
-        // B 线夜里锁的门在第三章白天是开着的
-        for (const id of Object.keys(GRAY_NIGHT_DOORS)) if (s.world?.obj(id)) s.world.setObj(id, { open: true });
+        if (!this.st.getVar('ch3_gray_ruth')) this.enter('ruth', async () => { await this.dlg(this.route === 'A' ? DLG.ruth_a : DLG.ruth_b); this.st.setVar('ch3_gray_ruth', 1); });
         break;
       case 'map_main_street':
         if (this.flag('flag_ch3_plan_set')) { s.todOverride = 'dusk'; this.objective('obj_ch3_gate'); if (!this.st.getVar(SQUAD_VAR)) this.enter('squad', () => this.squad()); }
         break;
       case GATE_MAP:
+        s.todOverride = 'night';
+        this.lydiaLeaves();
         if (this.flag('flag_ch3_gate_entered')) this.enter('batch_end', () => this.batchEnd());
+        else if (this.flag(PRY_DOOR_FLAG)) this.enter('pump', () => this.enterPump());
         else if (!this.flag('flag_ch3_gate_open_card')) this.enter('lydia', () => this.lydia());
         break;
     }
@@ -116,15 +135,15 @@ export class Ch3Director {
     if (!this.flag('flag_ch3_prologue_done')) {
       cam.fadeOut(0, 0, 0, 0);
       s.hud.setVisible(false);
-      await this.c.dlg(DLG.prologue_open);
+      for (const d of DLG.prologue) await this.dlg(d);
       await s.ch3live.breath();
-      await this.c.dlg(DLG.prologue_names);
+      await this.dlg(DLG.breath_pass);
+      await this.dlg(DLG.symbols);
       const { r, first } = await s.ch3live.symbols();
       this.st.setVar('var_ch3_symbols', first.join(','));
       this.set(r === 'right' ? 'flag_ch3_symbols_right' : 'flag_ch3_symbols_assisted');
-      this.set('flag_ch3_prologue_symbols');
-      await this.c.dlg(r === 'right' ? DLG.symbols_right : DLG.symbols_assisted);
-      await this.c.dlg(DLG.prologue_end);
+      await this.dlg(r === 'right' ? DLG.symbols_right : DLG.symbols_assisted);
+      await this.dlg(DLG.prologue_end);
       this.set('flag_ch3_prologue_done');
       s.hud.setVisible(true);
       await s.titleCard(X.card_title, 3.5);
@@ -135,20 +154,24 @@ export class Ch3Director {
     for (const id of TEAM5) s.placeMember(id, `spawn_ch3_backroom_${id.slice(5)}`, 'wait');
     s.forceActive('char_theo');
     s.setStrain('char_wren', 70, 'set');
-    await this.c.dlg(DLG.backroom_open);
+    await this.dlg(DLG.backroom_open);
+    await this.c.dlg(...DLG.remember.map(D3));
     this.set('flag_ch3_theo_fade_root');
     if (!this.flag('flag_ch3_seat_practice_done')) {
-      await this.c.dlg(DLG.seat_intro);
+      await this.dlg(DLG.seat_start);
       s.forceActive('char_theo');
-      const r = await this.handOver(() => s.ch3live.practice(() => this.c.dlg(DLG.seat_miss).then(() => {})));
+      const r = await this.handOver(() => s.ch3live.practice(() => this.dlg(DLG.seat_retry).then(() => {})));
       this.st.setVar('var_ch3_seat_tries', r.tries);
-      await this.c.dlg(DLG.seat_held);
+      await this.dlg(DLG.seat_held);
       this.set('flag_ch3_seat_practice_done');
     }
-    await this.c.dlg(this.route === 'A' ? DLG.backroom_a : DLG.backroom_b);
-    this.set(this.route === 'A' ? 'flag_ch3_guardian_signed' : 'flag_ch3_no_guardian');
-    await this.c.dlg(DLG.backroom_plan);
-    // 第 2 段：玛琳先回五金店，工具箱打开后再入队
+    await this.dlg(DLG.decide);
+    const A = this.route === 'A';
+    if (A) for (const [k, tex, at] of [['ch3_sheriff', 'spr_npc_sheriff_caldwell', 'spawn_ch3_sheriff'], ['ch3_ruth', 'spr_npc_ruth_gray', 'spawn_ch3_ruth']] as const) { const p = s.world?.spawn(at); if (p) s.addActor(k, tex, { x: p.x, y: p.y + px(8) }); }
+    await this.dlg(A ? DLG.backroom_a : DLG.backroom_b);
+    s.removeActor('ch3_sheriff'); s.removeActor('ch3_ruth');
+    this.set(A ? 'flag_ch3_guardian_signed' : 'flag_ch3_no_guardian');
+    // 第 2 段：玛琳先回五金店（对白里她一个人在店里翻旧账），定计划时再入队
     s.setRoster(TEAM4, 'char_theo');
     for (const m of s.members) if (m !== s.active) m.mode = 'follow';
     s.setStrain('char_wren', 20, 'at_most');
@@ -160,7 +183,7 @@ export class Ch3Director {
   // ═════════ 第 2 段 ═════════
   private maybePlan(run: (fn: () => Promise<void>) => void): void {
     if (this.s.world?.id !== 'map_backroom' || !seg2Done(this.flag) || this.flag('flag_ch3_plan_set')) return;
-    this.enter('plan', async () => { await this.c.dlg(DLG.plan); this.set('flag_ch3_plan_set'); await this.dusk(); }, run);
+    this.enter('plan', async () => { this.marleneBack(); await this.dlg(DLG.plan); this.set('flag_ch3_plan_set'); await this.dusk(); }, run);
   }
   /** 一处做完：三处都齐了就提示下一步 */
   private siteDone(): void {
@@ -172,18 +195,17 @@ export class Ch3Director {
     s.setRoster(TEAM5, s.active.id);
     const m = s.memberById('char_marlene')!, q = s.world!.nearestFree(s.active.layer, { x: s.active.x, y: s.active.y + 8 }, 3);
     m.map = null; m.hidden = false; m.hide_spot_id = null; m.layer = s.active.layer; m.x = q.x; m.y = q.y; m.mode = 'follow';
-    if (s.world!.obj('npc_marlene')) s.world!.removeObject('npc_marlene');
   }
   private async ledger(): Promise<void> {
     if (this.st.hasClue('clue_hess_ledger')) return;
-    await this.c.dlg(DLG.hardware);
+    await this.dlg(DLG.hardware);
     this.clue('clue_hess_ledger');
   }
   private develop(): void {
     this.s.ch3live.openDarkroom(() => this.c.later(async () => {
       if (this.st.itemCount('item_daniel_last_roll') > 0) this.st.removeItem('item_daniel_last_roll');
       this.item('item_daniel_last_prints');
-      await this.c.dlg(DLG.darkroom_after);
+      await this.dlg(DLG.darkroom_result);
       this.clue('clue_stop_not_fix'); this.clue('clue_daniel_roll_names');
       this.set('flag_ch3_roll_developed');
       this.siteDone();
@@ -193,46 +215,54 @@ export class Ch3Director {
   onInteract(o: WObj): boolean {
     const id = o.def.id, map = this.s.world?.id;
     if (map === 'map_photo_darkroom') {
-      if (id === 'inspect_photo_cabinet' && !this.flag('flag_ch3_roll_developed') && this.st.itemCount('item_daniel_last_roll') <= 0) {
-        this.c.cut(async () => { await this.c.dlg(DLG.cabinet); this.item('item_daniel_last_roll'); });
+      const roll = this.st.itemCount('item_daniel_last_roll') > 0, done = this.flag('flag_ch3_roll_developed');
+      if (id === 'npc_harvey_pike' || id === 'inspect_photo_cabinet_ch3') {
+        if (!roll && !done) this.c.cut(async () => { await this.dlg(DLG.cabinet); this.item('item_daniel_last_roll'); });
+        else if (id === 'npc_harvey_pike' && done) this.c.cut(async () => { await this.dlg(DLG.pike_after); });
+        else s0(this.s, done ? '铁盒空了。底板还翘着。' : X.trays_next);
         return true;
       }
-      if ((id === 'inspect_darkroom_trays' || id === 'inspect_photo_trays') && !this.flag('flag_ch3_roll_developed')) {
-        if (this.st.itemCount('item_daniel_last_roll') <= 0) { this.s.say(X.roll_first); return true; }
-        const seen = !!this.st.getVar(`seen_${DLG.darkroom_intro}`);
-        this.c.cut(async () => { if (!seen) await this.c.dlg(DLG.darkroom_intro); this.develop(); });
+      if (id === 'inspect_darkroom_trays') {
+        if (done) { s0(this.s, '三只盘子都倒空了。'); return true; }
+        if (!roll) { s0(this.s, X.roll_first); return true; }
+        const seen = !!this.st.getVar(`seen_${D3(DLG.darkroom_teach)}`);
+        this.c.cut(async () => { if (!seen) await this.dlg(DLG.darkroom_teach); this.develop(); });
         return true;
       }
     }
     if (map === 'map_hardware_store') {
-      if (COUNTER_IDS.includes(id) && !this.st.hasClue('clue_hess_ledger')) { this.c.cut(() => this.ledger()); return true; }
-      if (TOOLBOX_IDS.includes(id) && !this.flag('flag_ch3_toolbox_open')) {
+      if (COUNTER_IDS.includes(id)) {
+        const open = this.flag('flag_ch3_toolbox_open');
+        this.c.cut(async () => { if (!this.st.hasClue('clue_hess_ledger')) await this.ledger(); else await this.dlg(open ? DLG.marlene_after : DLG.toolbox_locked); });
+        return true;
+      }
+      if (id === 'inspect_hess_toolbox' && !this.flag('flag_ch3_toolbox_open')) {
         this.c.cut(async () => {
           await this.ledger();
+          if (this.c.once('ch3_toolbox_locked')) await this.dlg(DLG.toolbox_locked);
           this.s.ch3live.openLock(String(o.def.props.code ?? TOOLBOX_CODE), (auto) => this.c.later(async () => {
-            if (auto) this.s.hud.toast(X.lock_auto);
+            if (auto) await this.dlg(DLG.toolbox_auto);
             this.s.world?.setObj(id, { state: 'open' }, this.s.viewLayer);
-            await this.c.dlg(DLG.toolbox);
+            await this.dlg(DLG.toolbox_open);
             this.item('item_hess_badge'); this.item('item_crowbar_marlene');
             this.set('flag_ch3_marlene_father_known');
             this.set('flag_ch3_toolbox_open');
-            this.marleneBack();
             this.siteDone();
           }));
         });
         return true;
       }
     }
-    if (map === 'map_gray_house' && id === 'inspect_ezra_desk' && !this.flag('flag_ch3_ezra_rule_found')) {
+    if (map === 'map_gray_house' && id === 'inspect_ezra_desk_ch3' && !this.flag('flag_ch3_ezra_rule_found')) {
       this.c.cut(async () => {
-        await this.c.dlg(DLG.desk);
+        await this.dlg(DLG.desk);
         this.clue('clue_session_close_rule');
-        if (this.route === 'A') await this.c.dlg(DLG.gloves);
         this.set('flag_ch3_ezra_rule_found');
         this.siteDone();
       });
       return true;
     }
+    if (map === 'map_main_street' && this.flag('flag_ch3_plan_set') && (id === 'npc_gus_albright' || id === 'inspect_ch3_gus_board')) { s0(this.s, id === 'npc_gus_albright' ? '敲三下，我听着。' : '今晚没人落单。', id === 'npc_gus_albright' ? id : undefined); return true; }
     if (id === 'inspect_ch3_pickup' && this.flag('flag_ch3_plan_set') && !this.flag('flag_ch3_departed')) { this.enter('depart', () => this.depart()); return true; }
     return false;
   }
@@ -243,7 +273,7 @@ export class Ch3Director {
     cam.fadeOut(500, 0, 0, 0);
     await s.waitSec(0.6);
     await s.titleCard(card, 2.2);
-    s.setBikeOff();
+    s.setBike(false);
     const raw = JSON.stringify(DATA.maps[map] ?? '');
     s.loadMap(map, spawns.find((x) => raw.includes(`"${x}"`)) ?? null, 'layer_real');
     cam.fadeIn(500, 0, 0, 0);
@@ -257,18 +287,17 @@ export class Ch3Director {
   private async squad(): Promise<void> {
     const s = this.s;
     [s.active, ...s.members.filter((m) => m !== s.active)].forEach((m, i) => s.placeMember(m.id, `spawn_ch3_street_squad_${i + 1}`));
-    await this.c.dlg(DLG.gus);
-    await this.c.dlg(DLG.squad);
+    await this.dlg(DLG.gus);
+    await this.dlg(DLG.theo_stay);
     this.st.setVar(SQUAD_VAR, 1);
     s.setCheckpoint('cp_main_street');
     if (!s.world?.obj('inspect_ch3_pickup')) await this.depart(); // 地图还没有皮卡时直接出发，不卡住
   }
   private async depart(): Promise<void> {
-    await this.c.dlg(DLG.pickup);
-    if (this.route === 'A') await this.c.dlg(DLG.road_a);
+    await this.dlg(DLG.pickup);
+    if (this.route === 'A') await this.dlg(DLG.road_a);
     else if (!this.flag('flag_ch3_roadblock_passed') && !this.flag('flag_ch3_roadblock_failed')) {
-      await this.c.dlg(DLG.roadblock);
-      if (this.st.getVar('check_roadblock_result') === 'fail') this.set('flag_ch3_roadblock_failed');
+      await this.dlg(DLG.road_b); // check_roadblock 和两个 flag 在对白节点里
       if (!this.flag('flag_ch3_roadblock_failed')) this.set('flag_ch3_roadblock_passed');
     }
     if (this.flag('flag_ch3_roadblock_failed')) this.set('flag_ch3_gate_late');
@@ -286,18 +315,26 @@ export class Ch3Director {
     s.setStrain('char_wren', 20, 'at_most');
     for (const [item, count] of [['item_soda', 1], ['item_pebble', 3], ['item_battery', 2]] as const) this.st.applyEffect({ type: 'ensure_item', item, count });
     this.objective('obj_ch3_gate');
-    await this.c.dlg(DLG.lydia);
+    await this.dlg(DLG.lydia);
     this.set('flag_ch3_gate_open_card');
     s.ch3live.startClock();
     s.setCheckpoint('cp_ch3_gate');
   }
+  /** 窗口关上以后莉迪亚被叫走，东门关了（B 线绕路迟到的不算：那时她还在等） */
+  private lydiaLeaves(): void {
+    const w = this.s.world;
+    if (this.flag('flag_ch3_roadblock_failed') || this.s.ch3live.clock?.status !== 'late_running') return;
+    if (w?.obj('npc_lydia_chen')) w.removeObject('npc_lydia_chen');
+    if (w?.obj('gate_ch3_east')) w.setObj('gate_ch3_east', { state: 'closed' }, this.s.viewLayer);
+  }
+  onClockLate(): void { this.c.cut(async () => { await this.dlg(DLG.late); this.lydiaLeaves(); }); }
   watcherEnabled(): boolean { return this.s.world?.id === GATE_MAP && this.flag('flag_ch3_gate_open_card') && !this.flag('flag_ch3_gate_entered') && this.s.active.layer === 'layer_real'; }
   /** 跟随的队友位置由 AI 决定、玩家管不了，只判当前角色（机制 §12.2，同 GDD §11 #41） */
   watcherExempt(id: string): boolean { return id !== this.s.active.id; }
-  onSpotted(_w: Watcher): void {
+  onSpotted(): void {
     const s = this.s;
     this.enter('spotted', async () => {
-      s.hud.subtitle(X.spotted, 3);
+      s.hud.subtitle(dlgText(`dlg_ch3_gate_spotted_${Math.min(3, Number(this.st.getVar(CLOCK_CAUGHT_VAR) ?? 0) + 1)}`), 4);
       s.cameras.main.shake(200, 0.003);
       await s.waitSec(1.5);
       s.cameras.main.fadeOut(200, 0, 0, 0);
@@ -309,9 +346,10 @@ export class Ch3Director {
   }
   private async enterPump(): Promise<void> {
     this.s.ch3live.stopClock();
-    await this.c.dlg(this.flag('flag_ch2_has_badge') ? DLG.key_door : DLG.key_door_nobadge);
+    await this.dlg(this.flag('flag_ch2_has_badge') ? DLG.pump_badge : this.flag('flag_ch3_gate_late') ? DLG.pump_late : DLG.pump_nobadge);
     for (const it of ['item_daniel_badge_active', 'item_daniel_badge']) if (this.st.itemCount(it) > 0) this.st.removeItem(it);
     this.set('flag_ch3_key_door_open');
+    await this.dlg(DLG.entered);
     this.set('flag_ch3_gate_entered');
     await this.batchEnd();
   }
@@ -324,6 +362,7 @@ export class Ch3Director {
     await s.titleCard(X.card_batch_end, 6);
     s.modals.closeAll();
     s.showTitle();
+    s.cameras.main.resetFX();
   }
 
   // ═════════ 其余挂接 ═════════
@@ -332,18 +371,29 @@ export class Ch3Director {
     const why = ch3ExitBlock(id, this.flag);
     if (why) { this.s.hud.toast(why); return false; }
     if (id === PUMP_EXIT) { this.enter('pump', () => this.enterPump()); return false; }
+    // A 线：读过书桌之后出门，露丝递手套
+    if (id === 'exit_gray_house_to_main_street' && this.route === 'A' && this.flag('flag_ch3_ezra_rule_found') && this.c.once('ch3_gloves')) {
+      const t = this.s.world?.parsed.triggers.find((z) => z.id === id);
+      this.c.cut(async () => { await this.dlg(DLG.gloves); if (t) await this.s.transitionTo(String(t.props.to_map), String(t.props.to_spawn), this.s.active.layer); });
+      return false;
+    }
     return true;
   }
   onFlag(id: string): void {
+    // 水泵房的门撬开了：直接进去（隧道地图是第二批，出口还没放）
+    if (id === PRY_DOOR_FLAG && this.flag(id) && !this.flag('flag_ch3_gate_entered')) { this.enter('pump', () => this.enterPump()); return; }
     if (id !== 'flag_ch3_deduced_stop') return;
     if (this.s.world?.id === 'map_backroom') this.maybePlan((f) => this.c.later(f));
     else this.siteDone();
   }
-  switchBlock(target: string): string | null { return this.s.ch3live.seatBusy && target === 'char_wren' ? '她现在听不见你。去牵她的手。' : null; }
+  onEcho(o: WObj): void { if (o.def.id.endsWith('_ch3_guard_chat')) this.c.cut(async () => { await this.dlg(DLG.guard_chat); }); }
   onCheckpointRestored(): void { this.s.ch3live.onCheckpointRestored(); }
-  onGateCrossed(): void { /* 本批不进暗面 */ }
-  onNoiseHit(_id: string): void { /* 铁桶只引看守，在 GameScene.alertWatchers */ }
-  update(): void { /* 本批没有逐帧剧情 */ }
-
-
+  /** 每帧（没有过场、没有弹窗时） */
+  update(): void {
+    if (!this.s.ch3live.clock) return;
+    const id = this.s.active.id, key = `ch3_gate_hint_${id}`;
+    if (this.st.getVar(key)) return;
+    this.st.setVar(key, 1);
+    if (GATE_HINTS[id]) this.s.hud.subtitle(dlgText(GATE_HINTS[id]), 5);
+  }
 }

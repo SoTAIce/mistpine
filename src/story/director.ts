@@ -8,7 +8,9 @@ import type { LayerId } from '../types/data';
 import { DATA, isPlaceholderDialogue } from '../data';
 import { HALF_TILE, TILE, px } from '../core/units';
 import { garageEnlarger, garageTray } from '../game/puzzles';
-import { Ch2Director, ch2Active } from './ch2_director';
+import { Ch2Director, ch2Active, type Ch2DirectorCtx } from './ch2_director';
+import { Ch3Director, ch3Active } from './ch3_director';
+import { CH3_TEXT } from './ch3_text';
 
 const T = (x: number, y: number) => ({ x: x * TILE + HALF_TILE, y: y * TILE + HALF_TILE });
 /** 序章暗房唯一的光：水槽上方的红色安全灯 */
@@ -31,11 +33,16 @@ export class Director {
 
   /** 第二章导演（第二章状态下接管地图进入 / 触发区 / 出口 / 互动 / flag） */
   readonly ch2: Ch2Director;
+  /** 第三章导演：第二章的 flag 在第三章仍然为真，所以每处都要先问它 */
+  readonly ch3: Ch3Director;
   constructor(private s: GameScene) {
-    this.ch2 = new Ch2Director({ s, once: (k) => this.once(k), cut: (fn) => this.cut(fn), dlg: (...ids) => this.dlg(...ids), later: (fn) => this.pending.push(() => this.cut(fn)) });
+    const ctx: Ch2DirectorCtx = { s, once: (k) => this.once(k), cut: (fn) => this.cut(fn), dlg: (...ids) => this.dlg(...ids), later: (fn) => this.pending.push(() => this.cut(fn)) };
+    this.ch2 = new Ch2Director(ctx);
+    this.ch3 = new Ch3Director(ctx);
   }
   /** 第二章状态（含序章） */
   get inCh2(): boolean { return ch2Active((f) => this.flag(f)); }
+  get inCh3(): boolean { return ch3Active((f) => this.flag(f), (v) => this.st.getVar(v)); }
 
   private get st() { return this.s.state; }
   private flag(f: string): boolean { return this.st.hasFlag(f); }
@@ -176,6 +183,7 @@ export class Director {
       s.extraLights = pro ? [prologueLight()] : [];
       if (pro) s.todOverride = 'prologue';
     }
+    if (this.inCh3) { this.ch3.onMapLoaded(mapId); return; }
     if (this.inCh2) { this.ch2.onMapLoaded(mapId); return; }
     // 冲洗：交胶卷后下一次换场景即洗好
     const film = this.st.d.film;
@@ -241,6 +249,7 @@ export class Director {
   beforeExit(id: string): boolean {
     const s = this.s;
     if (this.busy > 0) return false;
+    if (this.inCh3) return this.ch3.beforeExit(id);
     if (this.inCh2) return this.ch2.beforeExit(id);
     if (id === 'exit_backroom_to_main_street' && !this.flag('flag_backroom_door_open')) return false;
     if (id === 'exit_gray_house_to_main_street') {
@@ -281,6 +290,7 @@ export class Director {
 
   onTrigger(id: string, _type: string): void {
     const s = this.s;
+    if (this.inCh3) { this.ch3.onTrigger(id); return; }
     if (this.inCh2) { this.ch2.onTrigger(id); return; }
     switch (id) {
       case 'trg_gray_garage':
@@ -409,6 +419,7 @@ export class Director {
 
   onInteract(o: WObj): boolean {
     const s = this.s, id = o.def.id;
+    if (this.inCh3) return this.ch3.onInteract(o);
     if (this.inCh2) return this.ch2.onInteract(o);
     if (this.inPrologue()) return this.prologueInteract(o);
     if (id === 'inspect_gray_garage_enlarger' || id === 'inspect_gray_garage_tray') { this.garageInteract(id); return true; }
@@ -540,6 +551,7 @@ export class Director {
 
   onGateCrossed(o: WObj, to: LayerId): void {
     const s = this.s;
+    if (this.inCh3) return;
     if (this.inCh2) { this.ch2.onGateCrossed(this.mapId, to); return; }
     if (o.def.id === 'gate_school_darkroom') {
       if (to === 'layer_dark') {
@@ -612,11 +624,11 @@ export class Director {
   }
 
   /** 切人的剧情限制：返回不能切的原因 */
-  switchBlock(target: string): string | null { return this.inCh2 ? this.ch2.switchBlock(target) : null; }
+  switchBlock(target: string): string | null { return this.inCh2 && !this.inCh3 ? this.ch2.switchBlock(target) : null; }
   /** 弹弓 / 对讲机打中会响的东西（第二章第 5 段桥头的铃） */
-  onNoiseHit(id: string): void { if (this.inCh2) this.ch2.onNoiseHit(id); }
+  onNoiseHit(id: string): void { if (this.inCh2 && !this.inCh3) this.ch2.onNoiseHit(id); }
   /** 放大机过曝结束、底片没烧完（第二章第 8 段） */
-  onEnlargerFizzled(): void { if (this.inCh2) this.ch2.onEnlargerFizzled(); }
+  onEnlargerFizzled(): void { if (this.inCh2 && !this.inCh3) this.ch2.onEnlargerFizzled(); }
 
   /** 对讲机指令让待命队员开关了灯（systems §9.3）。P5：琼守门时叫她合上探照灯电闸 */
   onCommandLight(_who: string, obj: string, on: boolean): void {
@@ -677,6 +689,7 @@ export class Director {
 
   onFlag(id: string, value: boolean): void {
     if (!value) return;
+    if (this.inCh3) { this.ch3.onFlag(id); return; }
     if (this.inCh2) { this.ch2.onFlag(id); return; }
     const s = this.s;
     switch (id) {
@@ -702,12 +715,14 @@ export class Director {
   // ═════════════════════════════ 4.1 奥蒂斯（人类看守） ═════════════════════════════
   watcherEnabled(_id: string): boolean {
     // 第二章：只有 B 线格雷家的邻居看守用视野（费恩随行只做扫视，ch2_mechanics §4.3.1）
+    if (this.inCh3) return this.busy === 0 && this.ch3.watcherEnabled();
     if (this.inCh2) return _id === 'npc_neighbor_watcher' && this.s.active.layer === 'layer_real' && this.busy === 0;
     return this.mapId === 'map_school' && !this.inPrologue() && !this.flag('flag_otis_let_in') && !this.flag('flag_entered_school') && this.s.active.layer === 'layer_real' && this.busy === 0;
   }
 
   /** GDD §11 #32：满足说服条件（有相机、有灰斑照片）且在 trg_school_otis_zone 里时，不算被发现 */
-  watcherExempt(_id: string, t: { x: number; y: number }): boolean {
+  watcherExempt(_id: string, t: { id?: string; x: number; y: number }): boolean {
+    if (this.inCh3) return this.ch3.watcherExempt(t.id ?? '');
     const canPersuade = this.flag('flag_has_camera') && this.flag('flag_has_gray_spot_photos');
     const zone = this.s.world?.parsed.triggers.find((z) => z.id === 'trg_school_otis_zone');
     const inZone = !!zone && t.x >= zone.left && t.x < zone.left + zone.w && t.y >= zone.top && t.y < zone.top + zone.h;
@@ -716,6 +731,7 @@ export class Director {
 
   onSpotted(w: Watcher, _who: string): void {
     const s = this.s;
+    if (this.inCh3) { this.ch3.onSpotted(); return; }
     if (this.inCh2) { this.ch2.onSpotted(w); return; } // 第二章 B 线格雷家巡夜邻居（以前播的是第一章奥蒂斯的对白）
     this.cut(async () => {
       // 被抓次数越多，奥蒂斯越不耐烦（GDD #61）
@@ -732,7 +748,7 @@ export class Director {
     });
   }
 
-  onWatcherHear(_w: Watcher): void { this.s.hud.subtitle(this.inCh2 ? '巡夜的邻居：嗯？……谁在那边？' : '奥蒂斯：嗯？……谁在那边？', 3); }
+  onWatcherHear(_w: Watcher): void { if (this.inCh3) { this.s.hud.subtitle(CH3_TEXT.hear, 3); return; } this.s.hud.subtitle(this.inCh2 ? '巡夜的邻居：嗯？……谁在那边？' : '奥蒂斯：嗯？……谁在那边？', 3); }
 
   private otisStepAside(): void {
     const s = this.s, w = s.world;
@@ -755,6 +771,7 @@ export class Director {
   }
 
   onEcho(o: WObj): void {
+    if (this.inCh3) { this.ch3.onEcho(o); return; }
     if (o.def.id === 'echo_school_darkroom') this.cut(async () => {
       await this.s.waitSec(3.5);
       await this.dlg(this.flag('flag_theo_guilt_hint') ? 'dlg_ch1_school_echo_glance' : 'dlg_ch1_school_echo_plain', 'dlg_ch1_darkroom_echo_reaction');
@@ -965,6 +982,7 @@ export class Director {
   }
 
   onCheckpointRestored(): void {
+    if (this.inCh3) { this.ch3.onCheckpointRestored(); return; }
     if (this.inCh2) this.ch2.onCheckpointRestored(this.mapId);
     if (this.mapId === 'map_school' && this.flag('flag_school_chase_started') && !this.flag('flag_school_dark_done')) this.pending.push(() => this.startSchoolChase(false));
     if (this.mapId === 'map_northridge_outskirts' && this.flag('flag_found_ezra') && !this.flag('flag_ch1_escape_done')) this.pending.push(() => this.startOutskirtsChase(false));
@@ -1014,6 +1032,7 @@ export class Director {
       const fn = this.pending.shift()!;
       void fn();
     }
+    if (this.inCh3) { if (this.busy === 0 && !s.modals.open && !s.transitioning) this.ch3.update(); return; }
     if (this.inCh2) { if (this.busy === 0 && !s.modals.open && !s.transitioning) this.ch2.update(this.mapId); return; } // 以下全是第一章的逐帧事件
     // 4.3c 躲柜子示范
     if (this.hideDemo && this.busy === 0) {
@@ -1077,6 +1096,7 @@ export class Director {
   /** 跳段/新游戏：作废旧过场（epoch），清空过场队列，并清掉上一段的补间、相机效果、穿越过场（GameScene.clearTransient） */
   reset(): void {
     this.epoch++;
+    this.ch3.reset();
     this.pending = []; this.busy = 0; this.s.cutscene = 0; this.hideDemo = null; this.stunHintShown = false;
     this.s.clearTransient();
   }

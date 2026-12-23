@@ -62,6 +62,8 @@ export function ch2Text(props: Record<string, unknown>, hasFlag: (f: string) => 
 export function ch2TimeOfDay(mapProps: Record<string, unknown>, hasFlag: (f: string) => boolean): string {
   const base = String(mapProps.time_of_day ?? 'noon');
   if (hasFlag('flag_ch2_prologue_active') && mapProps.time_of_day_prologue) return String(mapProps.time_of_day_prologue);
+  // 第三章：主街整队那晚是傍晚；其他时候按地图原来的时段（周二白天）
+  if (hasFlag('flag_ch3_start')) return hasFlag('flag_ch3_plan_set') && mapProps.time_of_day_ch3 ? String(mapProps.time_of_day_ch3) : base;
   if (!hasFlag('flag_ch2_start')) return base;
   if (mapProps.time_of_day_ch2_seg4 && hasFlag('flag_ch2_gate_soda_open') && !hasFlag('flag_dark_main_street_done')) return String(mapProps.time_of_day_ch2_seg4);
   return mapProps.time_of_day_ch2 ? String(mapProps.time_of_day_ch2) : base;

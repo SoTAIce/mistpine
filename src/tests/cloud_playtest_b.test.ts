@@ -280,14 +280,14 @@ describe('第 9 段 → 尾声', () => {
 });
 
 describe('第二章结束', () => {
-  it('尾声之后播回顾、"第二章 完"，回到标题', async () => {
+  it('尾声之后播回顾、"第二章 完"，接第三章（2026-12-23 起不再回标题）', async () => {
     const t = fakeCh2(['flag_ch2_start', 'flag_ch2_wren_terms', 'flag_ch2_fenn_visited', 'flag_ch2_lydia_ally', 'flag_ch1_trust_adults']);
     const calls: string[] = [];
-    Object.assign(t.s, { playTime: 125, playRecap: async (c: string) => { calls.push(`recap:${c}`); }, titleCard: async (x: string) => { calls.push(x.split('\n')[0]); }, modals: { closeAll: () => {} }, showTitle: () => calls.push('title') });
+    Object.assign(t.s, { playTime: 125, playRecap: async (c: string) => { calls.push(`recap:${c}`); }, titleCard: async (x: string) => { calls.push(x.split('\n')[0]); }, modals: { closeAll: () => {} }, startCh3: () => calls.push('ch3'), time: { delayedCall: (_: number, fn: () => void) => fn() } });
     t.d.onMapLoaded('map_backroom');
     await new Promise((r) => setTimeout(r, 0));
     expect(t.played.slice(0, 3)).toEqual(['dlg_ch2_epilogue_chips', 'dlg_ch2_epilogue_card', 'dlg_ch2_epilogue_radio']);
-    expect(calls).toEqual(['recap:ch2', '第二章　完', 'title']);
+    expect(calls).toEqual(['recap:ch2', '第二章　完', 'ch3']);
   });
 });
 

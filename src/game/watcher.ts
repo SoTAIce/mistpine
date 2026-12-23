@@ -108,6 +108,15 @@ export class Watcher {
     if (this.pauseT >= this.pause) { this.leg = this.nextLeg(); this.pauseT = 0; }
   }
 
+  /** 巡逻路线离某点最近的距离（铁桶引谁过去） */
+  routeDist(p: Pt): number {
+    return this.patrol.slice(1).reduce((m, b, i) => {
+      const a = this.patrol[i], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
+      return Math.min(m, Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y));
+    }, Infinity);
+  }
+
   /** 关灯：雷恩干扰 sec 秒后自己亮回来；电闸传 Infinity */
   turnOff(sec: number): void { this.offT = Math.max(this.offT, sec); this.spot = 0; }
   get lit(): boolean { return !!this.light && this.offT <= 0; }

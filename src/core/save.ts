@@ -116,6 +116,12 @@ export function saveToState(save: SaveData): StateData {
   }));
 }
 
+/** 随检查点回滚的变量（其余变量被抓后保留）：红光门电量、第三章东门软时钟已用的秒数 */
+export const ROLLBACK_VARS = ['var_gate_power', 'var_ch3_gate_used', 'var_ch3_gate_seconds_left'] as const;
+export function rollbackVars(vars: SaveData['vars']): SaveData['vars'] {
+  return Object.fromEntries(ROLLBACK_VARS.filter((k) => vars[k] !== undefined).map((k) => [k, vars[k]]));
+}
+
 /**
  * 被抓回检查点用的快照：flag 并集、变量取当前（var_gate_power 取快照）——和 restoreCheckpoint 载入后补回的一致，
  * 只是提前放进快照，让进图时导演判断"播过没有"（ev_* 变量）读到的是当前值。
@@ -123,7 +129,6 @@ export function saveToState(save: SaveData): StateData {
  */
 export function checkpointRestoreSnap(snap: SaveData, curFlags: SaveData['flags'], curVars: SaveData['vars']): SaveData {
   const vars = { ...curVars };
-  if (snap.vars.var_gate_power !== undefined) vars.var_gate_power = snap.vars.var_gate_power;
-  else delete vars.var_gate_power;
+  for (const k of ROLLBACK_VARS) if (snap.vars[k] !== undefined) vars[k] = snap.vars[k]; else delete vars[k];
   return { ...snap, flags: { ...snap.flags, ...curFlags }, vars };
 }

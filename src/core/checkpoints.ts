@@ -13,3 +13,12 @@ export const mapCheckpointId = (mapId: string, layer: LayerId = 'layer_real'): s
   const v = MAP_CP[mapId];
   return v === null || typeof v === 'string' ? v : v[layer] ?? null;
 };
+
+/**
+ * 地图上的检查点按 flag 是否存在：skip_if_flag 满足、或第三章专用的（requires_flag: flag_ch3_*）还没到时候，就当没有这个检查点。
+ * 第一、二章的 requires_flag 检查点保持原来的行为（走进去提示"现在还不能去那里"）。
+ */
+export function checkpointLive(props: Record<string, unknown>, hasFlag: (f: string) => boolean): boolean {
+  const req = String(props.requires_flag ?? '');
+  return !(req.startsWith('flag_ch3_') && !hasFlag(req)) && !(String(props.skip_if_flag ?? '').startsWith('flag_ch3_') && hasFlag(String(props.skip_if_flag)));
+}
