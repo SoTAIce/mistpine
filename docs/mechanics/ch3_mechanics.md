@@ -79,4 +79,412 @@
 
 ---
 
+## 2. 代码现状：能复用什么，缺什么
+
+> 2026-12-23 在 `claude/mech-ch3-design-1223-f1a106`（基于 main `cc40988`）里逐项确认。下表"现状"列的文件和函数名都真实存在；"缺口"列是本章要新做的。
+
+| 需求 | 现状（可复用） | 缺口 |
+|---|---|---|
+| 两层同图、每人有自己的层 | `Member.layer`（`game/member.ts`）；`GameScene.members`、`loadMap`；队员各自留在原层，只有当前角色动 | — |
+| 另一层继续跑 | `GameScene.updateMonsters`（约 1090 行）每帧无条件更新叠影，**不看当前角色在哪一层**；对话和菜单暂停全局逻辑 | 当前角色在现实层时，叠影的 `player` 输入仍是 `this.active` 的坐标（`AfterimageBrain.update` 的 `inp.player`，`SCRIPTED_CHASE` 和 `RETREAT` 用它）。**本章方案 A 不会让西奥当 `active`**，所以不触发；红灯换乘里现实层的人当 `active` 时只有巡逻，也无影响。仍建议顺手修（S，§15 #3） |
+| 抓人判定 | `updateMonsters` 对**所有暗面成员**判抓（`catch_radius` 12 px、不在安全区、不躲藏），不只是当前角色；`caught()` → `restoreCheckpoint` | — |
+| 切人 | `switchBlockReason`：对话 / 瞄准 / 骑车 / 被追禁止；跨层要在 `open` 红光点 8 格内（`canSwitchAcross`，`game/party_rules.ts`）；`Member.switchable` + `grey_text`（`game/ch2/party.ts` `switchBlock`）；`Director.switchBlock` | 无"整图放行跨层切换"的开关；方案 A 不需要 |
+| 分队 | `planCross`、`defaultPicks`、`togglePick`、`recallList`（`game/ch2/party.ts`）；层上限 `party.layer_cap` 现实 5 / 暗面 4；effect `force_roster`、`force_active`、`relocate_member`（`core/state.ts` 约 216–222 行） | 按地图禁入某人（`dark_forbid`）、限次（`dark_entry_limit`） |
+| 红光点 | `gate` 对象 + `game/ch2/objects.ts`（`gatePeekable`、状态转移 `crossed_done → spent`，第 36 行）；`gate_river_signal` 的读条点亮 + 自动穿越 | `charges`（多次穿越）、`variant: red_lamp`、全局失效态 |
+| 不要应答 | `game/ch2/call_zone.ts`（`CallZoneRun`、`parseCallZone`）；`Ch2Live.respond()`（`scenes/ch2_live.ts` 约 157 行） | `callZoneAllowed` 只认 `map_river_bridge`；每声叫名的短窗口；"追逐一小段"收尾 |
+| 雷恩 | `game/ch2/strain.ts`（`press`、`startCollapse`、`tick`、`abilityBlock`、`CollapseMode` 含 `kneel_after_cross`）、`game/ch2/emp.ts`（`defaultEmp`、`EmpConfig`，含 `channel_s`、`consent`、`ignore_lock`）；`tuning.strain`、`tuning.emp` | — |
+| 座位反射 | `Ch2Live.startFenn` / `wrenWalk` / `held`（`ch2_live.ts` 约 214–290 行）：一次性 3 s 走向 `chair_backroom_seat`，菲利克斯**点按** `interact` 握手；`flag_ch2_wren_held_by_<char>` | 本章要**按住**牵手、口令响起时被"拉向"某个目标、两个岔路当罗盘；要抽成通用的 `seat_pull` |
+| 现实层看守 | `game/watcher.ts`：视野扇形 60° / 5 格、累计 0.8 s 发现；`hear()` 被噪声引去查看 10 s 再回家；`rebuildWatchers` | **没有巡逻路线**；**没有摆动探照灯**（第一章 P5 的"探照灯"是暗面里一盏灯泡计时：`GameScene` 约 3263 行 `💡 探照灯`，不是光束）。§12 |
+| 线索板 | `GameScene.openClueBoard`（约 2701 行，`ListMenu`）、`clueCards()`、`tryDeduce`、`readyDeductions`；`ListMenu` 支持点按 | "出示"模式：选一张卡立刻判定，不连线（§4） |
+| 小互动 Modal | `MicrofilmModal`（`ui/microfilm.ts`）、`DialModal`（`ui/dial.ts`：`dialMove`、`dialKey`、`DIAL_KEYS`）、`ListMenu` | 新 Modal：`ConfrontModal`、`RollCallModal`、`BreathModal`（序章）、`DarkroomModal`（小冲洗）、`LockModal`（四位密码，可复用 `DialModal` 的键盘布局） |
+| HUD | `hud.setTop(layerDark, mapName, objective, extra, side)`、`setGateBar`、`toast`、`subtitle`、`card` | 软时钟用 `extra` 字段显示，不用新控件（§6） |
+| 触屏 | `ui/touch.ts` 的 `TouchControls`：左摇杆 + 大"互动"键 + 能力 / 手电 / 相机 / 窥视 / 等待 / 骑车 / 对讲机 + 菜单；"互动"可长按（`held` 表） | **本章不新增触屏按钮**：所有新操作都落在"互动"键的点按 / 长按和菜单点选上 |
+| 叠影出现条件 | `loadMap`（约 459 行）：带 `requires_flag` 的叠影在 flag 满足时生成；flag 刚设时也会生成（约 301 行） | **`skip_if_flag` 对 `monster` 目前不生效**（`world.ts` 的 `objectPresent` 管对象，叠影在 `loadMap` 里只看 `requires_flag`）。所以本文用**只靠 `requires_flag` 的正向写法**（§4.4），不依赖 `skip_if_flag` |
+| 检查点 | `core/checkpoints.ts` `MAP_CP`（新图要登记）、`restoreCheckpoint`（电量保底 40、头痛回快照） | 新图 3 张登记进 `MAP_CP`；快照要含红灯的 `state`/`charges`、`var_ch3_*` |
+| 剧本 effect | `set_strain`、`ensure_item`、`ensure_clue`、`force_active`、`force_roster`、`relocate_member`、`scripted_chase`（`core/state.ts`、`game/ch2/init.ts`） | `open_confront`、`start_soft_clock`、`seat_call`、`start_roll_call`、`set_gates_dead`（§15） |
+
+---
+
+## 3. 【分层同步】（风险最大的一项）
+
+### 3.1 问题与结论
+
+大纲 §7.1 写的是"一人在现实、四人在暗面**同时**进行，可以在两边切换，需要两边计时器联动（M）"。代码现状（§2）是：**引擎本来就是"一个当前角色 + 其他人原地等着 + 叠影照常跑"**，没有任何"两边各自有进度"的东西。把它做成真并行，要改切人规则、叠影目标、对话与计时的联动，还要保证切走的那一边不会白白被抓，工作量和风险都在 L，而且手机上要在两边来回点头像、还要在谈话上限时，**和"凡是限时应对至少 2 秒、先低风险处教一次"的教训正面冲突**。
+
+**所以本文给三个方案，推荐方案 A（"轮换"）：最省、能玩、不依赖改引擎核心。**
+
+| | 方案 F：真并行（大纲原意） | **方案 A：轮换（推荐）** | 方案 D：降级（串行） |
+|---|---|---|---|
+| 玩家感受 | 两边同时有事，自己决定看哪边 | 暗面是实时玩法；每到一个节点，对讲机里西奥开口，画面切到对质面板；谈完回到暗面。**两边的内容互相影响**（谈得好，暗面叠影少） | 先把两轮对质一次谈完，再全程暗面 |
+| 切走时另一边 | 继续 | **暂停**（对话式暂停，沿用现有"对话暂停全局逻辑"） | 不存在 |
+| 怎么切 | 玩家点头像 | **节点自动触发**（暗面队伍走进 `trg_pool_talk_N`，且附近没有叠影在警觉 / 追击） | 不切 |
+| 被抓 | 要分别处理两边 | 只会在暗面被抓，回 `cp_pool_dark_N`；**对质结果保留，不重谈** | 同 A |
+| 新代码 | 改切人、叠影目标、两边计时、对质限时：L | `ConfrontModal` + `confront_node` + 2 个 effect + 叠影生成 flag：**M** | 同上，少两个节点：**S～M** |
+| 风险 | 高：手机上两边切换、限时谈话、切走时队员被抓 | **低**：没有限时，没有并发 | 最低 |
+| 丢掉的 | — | "同时进行"变成"交替进行"，靠对讲机旁白和结果联动撑起"同步"的感觉 | "西奥在拖时间"的节奏感，暗面段连成 3.5 分钟 |
+
+### 3.2 方案 A 的规则
+
+**阵容**
+- 第 7 段末分队：`force_roster { dark: [char_june, char_felix, char_wren, char_marlene], stay: [char_theo] }`，通过 `lamp_red_gate_pool`（池厅现实层边缘的红灯，已点亮，`charges: 1`）穿过去。西奥留在现实层 `spawn_pool_real_theo`，**不可走动、不可切换**：`switchable: false`，`grey_text: "西奥在和费恩说话。"`（头像灰）。
+- 暗面当前角色 = 穿越时的当前角色，之后玩家可以在四人之间照常 Tab / 点头像切换（暗面内部切换沿用现有规则，没有新限制）。
+- 西奥对质时，**费恩站着不动**（NPC 在操作廊上），**不抓西奥、不动手**（大纲：费恩不提高音量、真心相信自己在救人）。所以现实层没有"被抓"这种事。
+
+**节点与流程（状态机 `var_ch3_pool_phase`，存档）**
+
+| 值 | 阶段 | 进入条件 | 做什么 | 离开 |
+|---|---|---|---|---|
+| 0 | `real_intro` | 进图 | 第 7 段对话（费恩提议） | 对话结束 → 1 |
+| 1 | `talk_demo` | `open_confront confront_demo`（对话末尾 effect） | **示范对质**（§4.2），不计时、无后果 | 面板成功 → 2 |
+| 2 | `split` | 投票后 | 分队 + 穿越；`cp_pool_real` 在 0 就已设 | 全队到暗面 → 3 |
+| 3 | `round_1` | 暗面队伍走进 `trg_pool_talk_1`（落地点旁，在白洞里） | 对讲机"西奥：他开口了，我来拖。" → **第 1 轮对质面板** | 面板结束 → 设 `cp_pool_dark_1` → 4 |
+| 4 | `dark_1` | | 暗面段 1：池沿；停池前广播（§5.2） | 走进 `trg_pool_talk_2`（坡道口白洞）→ 5 |
+| 5 | `round_2` | | **第 2 轮对质面板** + "你的手"一幕（脚本，不可选） | 结束 → 设 `cp_pool_dark_2` → 6 |
+| 6 | `dark_2` | | 下坡道、池底；阀门四步（§10） | 四步齐 → `flag_ch3_pool_stopped` → 7 |
+| 7 | `stopped` | | 一切声音停；`call_zone` 停用 | 走进 `trg_pool_roll_call` → 8 |
+| 8 | `roll_call` | | 点名面板（§5.3） | 7 个名字答完 → 9 |
+| 9 | `adjourn` | | 休会（脚本）；西奥隔着两层答"到"；快门关上；曝光灯照空池 | 演出结束 → 10 |
+| 10 | `done` | | 设 `flag_ch3_shutter_closed`、`flag_ch3_ezra_freed`；换场 | |
+
+**节点触发的安全规则（避免"潜行时突然弹面板"）**
+1. `trg_pool_talk_1/2` 都放在**白洞安全区里**（关卡约束，§1.3 加一条）。
+2. 进入触发区时若 **8 格内有叠影处于 `ALERT` / `CHASE`**，**不弹**，对讲机轻声一句"西奥：……等一下，你们那边在忙。"，等叠影回到 `PATROL` 再弹。
+3. 弹出前先 **1.5 s 的预告**：对讲机里西奥的声音渐强 + 屏幕边缘一圈白（沿用 `layer_fx`）；这 1.5 s 不能移动但不是危险时刻（在白洞里）。
+4. 面板期间暗面全局暂停，面板结束时玩家落回**原位置、原朝向、原手电状态**；没有时间损失。
+
+**两边"同步"的表现（不新增机制，只是数据）**
+- 暗面行进中，对讲机按**暗面行走计时**（`timed_radio`，每 25 s、最多 4 条，**不在叠影警觉 / 追击时播**）放西奥与费恩的对话片段，字幕条显示，不暂停：
+  `西奥：……请问，池子关了，小镇会怎样？`／`费恩：……会被浸没。`
+  这些是**纯旁白**，玩家不需要回答，也不会因为没看见而错过线索。
+- 对质结果实际影响暗面（§4.4），所以玩家能体会到"西奥谈得好，我这边更好走"。
+
+**被抓 / 检查点**
+- `cp_pool_dark_1`（对质第 1 轮**之后**）、`cp_pool_dark_2`（第 2 轮之后）。被抓回的是**面板之后**的位置，所以**不会重谈**；对质的 flag 和叠影生成 flag 不回滚（flag 本来就不回滚）。
+- 回滚时叠影回到出生点（现有行为）；电量保底 40；雷恩 `strain` 回快照（沿用 ch2 §1.2）。
+- 停池之后（阶段 7～9）被抓的可能性为 0：`call_zone` 停用，叠影在停池那一刻**定住并散开**（`harmless` + 渐隐），所以没有检查点要设。
+
+**对讲机提示的用途**（文案由剧情写）
+1. 预告：节点前 1.5 s 的"西奥开口了"；
+2. 旁白：`timed_radio` 的片段，让玩家知道另一边在发生什么；
+3. 琼的一次性教学："用线索板上的卡反驳他。"（示范前）；"广播在叫代号，别答。"（段 1 起点，一次）。
+
+**三种输入**
+
+| | 键盘 | 手柄 | 触屏 |
+|---|---|---|---|
+| 暗面里的切换 | 现有（Tab / 1–5 / 点头像） | 现有（LB / RB） | 现有（点头像） |
+| 触发对质 | 无（自动） | 无 | 无 |
+| 对质面板 | ↑↓ 选卡，`E` 选中 → 确认框 `E` / `Esc` | 十字键 / A / B | **点卡 → 点"出示"**，单指，每个按键 ≥ 48 px |
+
+### 3.3 降级方案 D（"串行"）
+
+- 第 7 段末分队后，**先连续打完两轮对质**（面板连着，中间只有费恩的两句话），再让暗面四人从池沿走到池底，**不再切回西奥**。
+- 叠影数量由两轮**总失误数**决定：总失误 0 → 段 1、段 2 各 1 只（`_1a`、`_2a`）；1～2 → 各 2 只；≥ 3 → 各 2 只 + `_1x`、`_2x`（共 4）……（具体见 §4.4 表的"D 列"）。
+- 对讲机里西奥只剩 `timed_radio` 旁白；休会时西奥隔着两层答"到"保留。
+- **砍掉后怎么走**：西奥在暗面段全程"在谈话"（旁白），不会有被打断的感觉；段落总时长不变（面板反而更短），不影响后面的任何 flag。
+- 切换时机只剩一个（暗面开始前），所以**不再需要** `trg_pool_talk_1/2` 的"叠影警觉不弹"规则。
+
+### 3.4 方案 F（真并行）为什么不推荐
+
+1. 要给 `switchBlockReason` 加"整图放行跨层切换"，同时保证切到西奥时暗面队员不被抓（要么强制进安全区，要么自动躲藏），改动面大；
+2. `updateMonsters` 的 `player` 目标要换成"暗面里最近的未躲藏成员"，否则追逐会追现实层的西奥；
+3. 对质要限时才有"同时"的压力，而手机单手要在两边来回点头像 + 点出示，一定会撞上"0.3 秒反应"那类返工（ch2 第 5 段）；
+4. 测试面倍增：任何一边的任何状态都要和另一边的任何状态组合。
+
+如果用户一定要"能随时切到西奥"，可以在 A 上加一个**可选增强 A+**：暗面当前角色在白洞里、附近无叠影警觉时，V 菜单多一项"叫西奥：补一句"，打开一次**额外的短对质**（只有 1 张该出示的卡、成功给一只叠影的 `retreat`），**不推荐**，见 §16 #1。
+
+---
+
+## 4. 【拖延对质】
+
+### 4.1 界面：复用线索板的 `ListMenu`
+
+- 新 `ConfrontModal`（`ui/confront.ts`），内部用 `ListMenu`，样式沿用 `cls: 'clueboard'`；**不新做列表控件**。
+- 布局（上到下）：① 费恩的论点（一至两行，头像 + 文字）；② 西奥的卡片列表（`clueCards()`，**包含推论卡**，不含 `item_` 道具卡）；③ 最后一项固定：**"【再听他说一句】"**（回到论点、无后果，防止玩家以为必须马上选）。
+- 选中一张卡 → 弹确认框：**"出示：《卡名》？"** `[出示]` `[换一张]`。两个按钮 ≥ 48 px，单指。键盘 `E` 出示、`Esc` 换一张。
+- 卡片 `type` 标签沿用线索板（证词 / 物证 / 推论…）。**不显示内部 ID**（教训：ch2 P-28 检定面板露内部 ID）。
+- 面板打开时游戏暂停（和线索板一致）；**没有任何计时**。
+
+### 4.2 数据：`src/data/confrontations.json`（新）
+
+```json
+{
+  "confront_demo": {
+    "mode": "demo",
+    "fenn_line": "dlg_ch3_conf_demo_fenn",
+    "accept": ["clue_daniel_roll_names", "clue_fade_index"],
+    "wrong_generic": "dlg_ch3_conf_demo_wrong",
+    "wrong_by_card": {},
+    "ok": "dlg_ch3_conf_demo_ok",
+    "hint_after_wrong": 2,
+    "hint_by": "char_june",
+    "counts_misses": false,
+    "on_ok": [ { "type": "set_flag", "flag": "flag_ch3_demo_rebuttal_done" } ]
+  },
+  "confront_1": {
+    "mode": "round",
+    "fenn_line": "dlg_ch3_conf_1_fenn",
+    "accept": ["deduce_stop_not_fix", "clue_stop_not_fix"],
+    "wrong_generic": "dlg_ch3_conf_1_wrong",
+    "wrong_by_card": { "clue_wed_schedule": "dlg_ch3_conf_1_wrong_schedule" },
+    "ok": "dlg_ch3_conf_1_ok",
+    "hint_after_wrong": 2,
+    "hint_by": "char_june",
+    "counts_misses": true,
+    "miss_var": "var_ch3_round_1_misses",
+    "on_ok": [ { "type": "confront_result", "round": 1 } ]
+  },
+  "confront_2": {
+    "mode": "round",
+    "accept": ["deduce_seven_are_shutter_cable", "clue_trial_record_open"],
+    "miss_var": "var_ch3_round_2_misses",
+    "on_ok": [ { "type": "confront_result", "round": 2 } ]
+  }
+}
+```
+（`confront_2` 其余字段同 `confront_1`，对白 ID 换成 `_2_`。）
+
+**判定规则**
+1. 出示的卡 ∈ `accept`（任一张）= **成功**；否则 = **失败一次**。
+2. `accept` 里有两张是为了不卡关：线索卡和推论卡都能用（大纲第 1 轮 `deduce_stop_not_fix` / `clue_stop_not_fix`，第 2 轮 `deduce_seven_are_shutter_cable` / `clue_trial_record_open`）。
+3. 失败：播 `wrong_by_card[卡]`（有特写的错误卡）或 `wrong_generic`；费恩多说一句（对话由剧情写）。**回到列表，西奥再选**，次数不限。
+4. **失败 ≥ `hint_after_wrong`（2）次**：`hint_by`（琼）经对讲机轻声提示一句（"西奥，丹尼尔最后写的那张。"），同时**正确的卡在列表里加一圈高亮**（`hint_glow`）。之后再选错也**不再增加失误数**（失误数封顶 2）。
+5. 保底：面板打开时若玩家一张 `accept` 的卡都没有（跳过过必做项的存档不会发生，但脏存档可能）→ 自动 `ensure_clue accept[0]` + toast"线索板上多了一张卡"（沿用 `ch2_ensure`）。
+6. 示范（`confront_demo`）：不记失误数、不影响后面任何东西，**不计时**，错 2 次后同样提示；成功后设 `flag_ch3_demo_rebuttal_done` 并继续第 7 段对话。
+
+### 4.3 为什么这是"先低风险处教一次"
+
+1. 第 7 段示范：西奥身边有四个队友、没有叠影、没有计时、失败无后果；
+2. 第 8 段第 1 轮：面板打开时暗面暂停，且结果只是"叠影多 / 少一只"，玩家有 `hint_glow` 兜底；
+3. 第 8 段第 2 轮：同样结构，只是内容换了线索。
+**没有任何一步要求玩家在 2 秒内反应。**
+
+### 4.4 选对 / 选错对暗面的具体影响（给数值）
+
+**以对质的"失误数" m（0、1、2，封顶 2）决定下一段暗面叠影的数量。** 全部用**只靠 `requires_flag` 的正向写法**生成（§2 的 `skip_if_flag` 缺口）：
+
+| 对质结果 | 失误数 m | 设置的 flag | 下一段叠影（段 1 为 `_1a/_1b/_1x`，段 2 为 `_2a/_2b/_2x`） | 备注 |
+|---|---|---|---|---|
+| 一次选对 | 0 | `flag_ch3_round_N_first_try` | **1 只**（`_Na`） | 西奥一次说中，费恩的人手被拖在谈话里 |
+| 错 1 次后选对 | 1 | `flag_ch3_round_N_b` | **2 只**（`_Na` + `_Nb`） | 基线难度 |
+| 错 ≥ 2 次 | 2 | `flag_ch3_round_N_b` + `flag_ch3_round_N_x` | **3 只**（`_Na` + `_Nb` + `_Nx`） | 大纲："选错叠影多一只"；仍可过 |
+
+- `_Nb` 带 `requires_flag: flag_ch3_round_N_b`，`_Nx` 带 `requires_flag: flag_ch3_round_N_x`；`_Na` 不带条件（必有）。flag 在面板结果那一刻设置，**叠影当场生成**（`loadMap` 约 301 行已有"flag 刚设时生成"的路径）。
+- **叠影速度不变**。"暗面时间"的表现只做一件事：**数量**。（流速 5 倍的设定落在叙事和对讲机旁白里，不是一个要玩家管的数字。）
+- 关卡必须保证 **m = 2 的版本（3 只）也能不被抓地走过去**：段 1、段 2 各有 ≥ 2 个 `hide_spot` / 白洞，3 只巡逻线不会同时堵死同一条路（§1.3）；现有 `assist` 规则（被抓 3 次后叠影速度 ×0.8、声波 ×0.75，`tuning.catch.assist_*`）继续生效，也是兜底。
+- 方案 D 的列：两轮总失误 M = m₁ + m₂ → M = 0：段 1、2 各 1 只；M = 1～2：各 2 只；M ≥ 3：各 3 只。（A 的逐段规则更贴大纲，D 只是简化。）
+
+### 4.5 第 2 轮之后的"你的手"一幕（脚本，不是机制）
+
+费恩给西奥个人的一条路（"你的手，我现在就能洗好"）→ 西奥对讲机问"……你们说。" → 暗面队"不。" → 西奥"不用。"。**纯演出**，对讲机三句 + 一句，不需要玩家选。设 `flag_ch3_theo_hand_refused`。
+
+---
+
+## 5. 【点名应答】
+
+### 5.1 停池前后规则相反：玩家怎么分得清
+
+| | **停池前**（`flag_ch3_pool_stopped` 未设） | **停池后** |
+|---|---|---|
+| 被叫的是 | **代号**（"鹪鹩""候选""窗口"…，文案剧情定）；机器的循环广播 | **本名**（七个人的全名），来自带子里的人声 |
+| 玩家该做什么 | **什么都不做**：叫名窗口里不要对话、不要 `E`、不要用对讲机回话 | **答**：在点名面板里选谁替谁答 |
+| 答了 / 答错了 | 叠影转头对焦 1 s、最近一只追 ≤ 10 s、雷恩 +20 头痛（若在区内）；不死 | 选错人：带子抖一下，"……不是你。"，重选；**无惩罚** |
+| 不答 | 正确 | 面板一直等；不会因为不答而失败 |
+| 声音 | 电话音质（`audio`：窄带 + 轻微失真）、红灯闪 | 干净的合成人声、红灯灭、带子发暖白光 |
+| HUD 图标 | 右上 **🚫 嘴**（`ui_no_reply_icon`，红）；每声叫名前 3 s 变亮 | 右上 **✋ 手**（`ui_reply_hand_icon`，白）；面板标题"点名" |
+| 琼的一句话 | 段 1 起点一次："广播在叫代号，别答。" | 停池后第一声一次："现在……可以答了。" |
+
+**一个保险**：停池那一刻（`valve_pool_done`）有一次**全场静音 + 红灯灭 + 图标由🚫换成✋ + 琼那句话**，且之后的第一个名字永远是"诺拉 → 雷恩"，面板上雷恩头像带高亮（"这一个该她答"）。玩家在停池后的第 1 个名字就学会规则。
+
+### 5.2 停池前：`call_zone`（`trg_pool_no_reply_zone`）
+
+沿用 ch2 `call_zone`（`parseCallZone` / `CallZoneRun`），改动：
+
+| 项目 | 规则 |
+|---|---|
+| 位置 | `map_tower_pool` 暗面，覆盖段 1 和段 2（到阀门区外沿）；**阀门区的粉笔安全区内不生效**（广播"听不清"），所以修阀门时按 `E`、读条、对白都不算应答 |
+| 叫名 | 循环：从 `enter` 起 **8 s** 第一声，之后每 **14 s** 一声，名单循环（4 个代号）。每声有 **4 s 应答窗口**（`calls[].window_s`） |
+| 预警 | 每声前 **3 s**：图标变亮 + 广播的"滋——"前奏（`audio`）；第一声前琼耳语一次。**从预警到窗口开始 ≥ 3 s** |
+| 算应答 | **窗口内**（不是整个区）：对话、`E`、对讲机回话 / 指令。**不算**：移动 / 奔跑、手电、能力、窥视、喝汽水、拍照 |
+| 应答后果 | 叠影对焦 1 s（`call.response_focus_s`）；最近一只 `scripted_chase` ≤ **10 s**（速度取 `scripted_chase.retry_speed` 64），到时回 `PATROL`；雷恩（在区内）头痛 **+20**（`call.pool_response_strain`）；`var_ch3_pool_responses += 1`。**不额外判被抓**，追逐里被追上才走检查点 |
+| 不应答 | 无事发生 |
+| 停用 | `flag_ch3_pool_stopped` 一设，`CallZoneRun.over = 'finished'`，图标换手 |
+
+**为什么不会让人"手滑"**：窗口只有 4 s，平时在潜行里 `E` 本来就很少按；而且预警 ≥ 3 s；而且后果只是一小段追逐。**验证**：脚本在窗口里按一次 `E`，断言：对焦 + 追逐开始、强度 +20、10 s 后回巡逻（§18）。
+
+### 5.3 停池后：点名面板（`RollCallModal`）
+
+- 数据 `src/data/roll_call.json`（新）。七项固定顺序：
+
+| # | 名字（`npc_*`） | 职务 | 谁答才对（`answer_by`） | 面板上的关联线索（名牌小字） | 答完的带子 |
+|---|---|---|---|---|---|
+| 1 | 诺拉·温特斯 `npc_nora_winters` | 声学工程师 | **雷恩**（`char_wren`） | `clue_nora_tape` | `ribbon_nora` |
+| 2 | 马克·赫斯 `npc_mark_hess` | 电工（外包） | **玛琳**（`char_marlene`） | `clue_hess_ledger` | `ribbon_mark` |
+| 3 | 洛伊·塔克 `npc_roy_tucker` | 化学员 | **琼**（`char_june`） | `clue_transfer_forms` | `ribbon_roy` |
+| 4 | 贝拉·罗森 `npc_bella_rosen` | 档案员 | **琼** | `clue_transfer_forms` | `ribbon_bella` |
+| 5 | 托比·克莱 `npc_toby_clay` | 司机 | **琼** | `clue_transfer_forms` | `ribbon_toby` |
+| 6 | 艾达·梅森 `npc_ada_mason` | 护士 | **琼** | `clue_transfer_forms` | `ribbon_ada` |
+| 7 | 卡尔·沃什 `npc_karl_walsh` | 保安 | **琼**；答完后接**菲利克斯的笑话**（脚本收尾，他不在选项里） | `clue_daniel_roll_names` | `ribbon_karl` |
+
+- **规则（给玩家的一句话）**："谁手里有这个人的线索，谁替他答。"名牌小字显示关联线索卡名，选项是四张暗面队员头像。
+- **流程（每个名字约 12 s，七个约 85 s）**：
+  1. 名牌淡入 + 带子微亮 + 人声问一句（`ask` 对白）；
+  2. 底部四个头像（雷恩 / 玛琳 / 琼 / 菲利克斯），**点头像 = 作答**，不需要二次确认（选错没有代价）；
+  3. 选对 → 作答台词（`answer` 对白）→ 带子 `tied → lifting → released`（2 s 动画）→ 下一个；
+  4. 选错 → 带子抖一下，一句"……不是你。"，重选；**失误数记在该名字上**（`roll_miss_<n>`）；
+  5. 同一名字**错 2 次**：正确头像加高亮（`hint_glow`），琼耳语一句；之后选对照样放手，但这一项**不计入完成度**。
+- **完成度**：`var_ch3_roll_answered` = 失误 ≤ 1 次就答对的名字数（0–7）。7 = `flag_ch3_roll_complete`。**漏的也会松开**（大纲：留一句没答完的话），只是文字差异。面板**不会因没答完而卡住**：七个名字全部过完就结束。
+- 第 1 个名字永远是"诺拉 → 雷恩"，且雷恩头像带高亮（教学），所以**第一个答案不用猜**。
+- 菲利克斯的笑话在第 7 个名字之后，纯脚本；`flag_ch3_felix_joke` 只用于尾声对白条件，可砍。
+- 输入：键盘 ←→ 选头像、`E` 作答；手柄 十字键 / A；触屏**直接点头像**（单指，头像 ≥ 48 px）。**没有限时**。
+
+### 5.4 状态机（点名）
+
+`idle → asking(n) → choosing(n) → answered(n) → lifting(n) → asking(n+1) … → done`；`choosing` 里 `misses(n)` 累加，≥ 2 时 `hint(n)`。存档只存 `var_ch3_roll_answered` 和 `var_ch3_roll_index`（中途读档回到该名字的 `asking`）。
+
+---
+
+## 6. 【软时钟】东门 10 分钟
+
+| 项目 | 规则 |
+|---|---|
+| 对象 | `soft_clock`（§1.1 #4）：`clock_gate`，`window_s: 180`，`start_when: flag_ch3_gate_open_card`（莉迪亚刷卡之后），`warn_at_s: "60,20"` |
+| 现实时长 | **180 s**（游戏内 10 分钟 = 现实 3 分钟，1 游戏分钟 = 18 现实秒）。关卡 par 60–80 s（§1.3），窗口是 par 的 2.2–3 倍 |
+| 计时器 | **只在游戏运行时走**：对话、菜单、过场、`ListMenu`、小互动都暂停；`var_ch3_gate_seconds_left`（整数秒）每秒写一次，进存档 |
+| HUD | 复用 `hud.setTop(..., extra, ...)` 的 `extra`：顶部一行 `🕘 21:03 / 21:10`（游戏内时间 = 21:00 + 已用 ÷ 18 s）；最后 30 s 变琥珀色；**超时后继续显示 `21:10 已超时 +0:42`（红）**，让玩家知道是"迟了多少"而不是"失败" |
+| 提示 | 剩 60 s：对讲机琼"……还剩一分钟。"；剩 20 s：toast"莉迪亚在看表。"；到 0：toast"窗口关了。"。**提示到后果的间隔 ≥ 20 s**，且后果本身不致命 |
+| 检查点 | 被看守发现 → 回 `cp_ch3_gate`（或 `cp_ch3_gate_mid`）；**时钟回到检查点快照值**（和电量、头痛一样回滚）。所以反复失败会越来越紧，但**只会变成"迟到"，不会卡关**；被抓 3 次后窗口 +30 s（`soft_clock.assist_after: 3`，沿用 `catch.assist_after` 的思路） |
+| 按时 | `flag_ch3_gate_entered` 时剩余 > 0：设 `flag_ch3_gate_on_time` |
+| 超时（`on_late`） | 到 0 那一刻（只触发一次）：设 `flag_ch3_gate_late`；莉迪亚被另一名看守叫走（`skip_if_flag` 隐藏 NPC `npc_lydia_gate`，台词级）；**第 5 段多 1 名看守**（`requires_flag: flag_ch3_gate_late`）；**第一次口令广播提前**（`seat_fork` 的 `requires_flag` 改为进段即响，剧情决定是否台词化）。**不失败、不回滚** |
+| 之后 | `stop_flag: flag_ch3_gate_entered`：进水泵房铁门那一刻时钟停止并结算，HUD 清掉 |
+| 三种输入 | 无输入；纯 HUD。触屏顶部字号 ≥ 14 px（`hud` 现有 `extra` 的字号，程序自检） |
+
+**检验**：脚本从 `spawn_ch3_east_gate` 出发，按 par 路线走完，断言 `gate_on_time`；原地不动 181 s，断言 `gate_late` 恰好触发一次、没有结算失败；被抓回 `cp_ch3_gate` 后时钟等于快照值。
+
+---
+
+## 7. 【红灯换乘】`lamp_red_gate`
+
+### 7.1 对象与状态机
+
+对象：`gate` + `variant: red_lamp`（§1.1 #1）。两层同一个物件（`sync: shared`）。
+
+| 状态 | 现实层美术 | 暗面层美术 | 可穿越 | 可窥视起点 |
+|---|---|---|---|---|
+| `off`（初始） | 暗掉的红灯 | 一团不动的暗红雾 | 否 | 否 |
+| `powering`（显示过渡，不是数据状态） | 点亮 | 红雾忽明忽暗（`flicker`，不发引诱脉冲） | — | — |
+| `on` | 稳定红光 | 红雾变亮，半径 24 px 安全区 | **是** | 是 |
+| `spent`（`charges` 用完 3 s 后） | 复用 `broken` 图 | 复用 `broken` 图 | 否 | 否（`gatePeekable` 已排除 `spent`） |
+
+- 转移：`off` —[雷恩干扰成功]→ `on`；`on` —[全队过完，`charges -= 1`]→ 若 `charges == 0` 则 3 s 后 `spent`，否则保持 `on`。
+- `charges`：`lamp_red_gate_1` = 1，`lamp_red_gate_2` = **2**，`lamp_red_gate_3` = 1。**共 4 次穿越（现实→暗面→现实→暗面→现实），但只点亮 3 盏灯**，这就是大纲写的"头痛总预算 +105"（3 × 35）。
+- 路线：段 A 现实 → [灯 1] → 暗面（走到灯 2）→ [灯 2] → 段 B 现实 → [灯 2，第二次] → 暗面（走到灯 3）→ [灯 3] → 段 C 现实。
+
+### 7.2 点亮（复用 `emp`）
+
+- `emp.class: large`、`effect: repair_to`、`to_state: on`、`requires_state: off`、**`channel_s: 2.0`**、`consent: null`（不弹"可以吗？"，三盏灯重复三次，会拖节奏；"可以吗？"只留给阀门，§10）、`collapse_mode: kneel_after_cross`、`ignore_lock: false`。
+- 头痛 +35，西奥标记在该灯上 −10（标记 30 s 内有效）。预览指针（`hud_electroscope`）照常显示。
+- 点亮后**自动穿越**（沿用 `gate_river_signal` 的做法）：全队 `cross_time` 1.5 s 过灯，不判被抓；若此时头痛 ≥ 100，雷恩**过灯后跪下 4 s**（`kneel_after_cross`），之后头痛设 70、`ability_lock` 10 s。**不会在暗面里喊出 96 px 声波**，所以点亮不会引来叠影。
+
+### 7.3 分队与"留 1 人"
+
+- 现实 → 暗面时，沿用 ch2 §3.2 的分队面板；本章在 `lamp_red_gate_1/3`、`lamp_red_gate_2` 的两次入暗面处 `force_roster`：**默认留守菲利克斯**（弹弓适合在现实层引开看守）。
+- **西奥入暗面一次**：`map_station_tunnel` 的 `dark_entry_limit: {"char_theo": 1}`。面板里西奥是普通可勾选项；他第一次进暗面后，`var_ch3_theo_dark_entries = 1`，**之后面板里西奥灰掉**（`dark_forbid_text`："他的手已经灰到手腕了。"，台词由剧情写）。西奥进暗面时留守**固定菲利克斯**（面板锁定），不进时玩家可以改选。
+- 暗面队伍 ≤ 4：5 人在现实时，必有 1 人留守。留守的人**自动躲进灯旁 3 格内的 `hide_spot`**（沿用跟随者自动躲藏，§1.3 要求关卡每盏灯旁 3 格内有躲藏点），现实层看守看不到躲着的人。
+- **留守的人怎么到下一段**：段 A 的留守者在段 B 看不到（中间有铁闸）。规则：暗面队伍从灯 2 出现在段 B 现实层 **3 s 后**，留守者通过 `relocate_member`（同图，`spawn_tunnel_b_support`）出现在段 B 的支援出生点，`mode: wait`，对讲机"X：我跟上了。"（沿用 `support_spawn` 的台词；要确认 `relocate_member` 同图可用，§15 #6）。段 C 同理。
+- 灯 2 第二次入暗面：段 B 现实层此时有全部 5 人，玩家用分队面板重新选（默认还是菲利克斯）。
+
+### 7.4 头痛预算（给数值，规划出来的）
+
+起点：进入 `map_station_tunnel` 时 `set_strain at_most 30`（保证起点确定，不受第 4 段雷恩关探照灯的影响，沿用 ch2 §7"脚本头痛基线"）。
+
+| 方案 | 点灯顺序（头痛） | 结果 |
+|---|---|---|
+| **稳妥** | 灯 1（现实，30→65，西奥标记 55）→ `rest_tunnel_1` 休息到 0 → 暗面走到灯 2 → 灯 2（暗面，0→35）→ 段 B `rest_tunnel_2` → 灯 2 再入暗面 → 灯 3（暗面，0→35） | 全程 ≤ 70，不透支；休息约 2 × 5 s |
+| 省时 | 灯 1（30→65）→ 汽水 −30（35）→ 灯 2（70）→ 汽水（40）→ 灯 3（75） | 用 2 瓶汽水，不透支 |
+| 贪心 | 不休息不喝水：灯 1（65）→ 灯 2（100，**透支**，过灯后跪 4 s）→ 灯 3（70+35，再透支，跪 4 s） | **能过**：效果先生效、过灯后才跪，代价只是 8 s 和 `var_ch2_wren_collapses += 2` |
+
+- 自然恢复（现实 −1.5 / s、暗面 −0.5 / s，3 s 延迟）和红灯下休息 ×1.5（`strain.rest_red_light_mul`）照常。
+- **无法卡死**的三道保险：① 透支不是失败，`kneel_after_cross` 保证效果生效；② 两处休息 + 每段一瓶汽水 + `ensure_item item_soda ≥ 2`（进每段检查点时）；③ `ability_lock` 只有 10 s，且灯旁有白洞安全区，等待是安全的。
+
+### 7.5 暗面叠影和现实看守怎么"互相掩护"
+
+- 现实看守听不到暗面，叠影听不到现实（沿用）。真正的"掩护"是：**留守的菲利克斯在现实层弹弓引开看守**（`item_pebble`，已有射程 8 格、`noise_target` 机制），让暗面队伍出灯时现实层这一侧没人。
+- **可选增强 `echo_link`**（最好有，可砍）：暗面里弄响的 `noise_target`（`sync: dark_to_real`）在现实同位置让 `Watcher.hear()` 响应。砍掉后怎么走：看守只被现实层的石子引开，不影响通关。
+
+### 7.6 失败处理与检查点
+
+| 情况 | 回到哪 | 备注 |
+|---|---|---|
+| 现实层被看守发现 | 最近的 `cp_tunnel_N`（每次换乘成功后设） | 灯的状态在快照里 |
+| 暗面被叠影抓 | 本段暗面入口的 `cp_tunnel_N`；电量保底 40；头痛回快照 | |
+| 点亮读条被打断（被抓、`cancel`） | 只取消，不加头痛、不进冷却（沿用 ch2 §1.1） | |
+| 头痛爆表 | **不失败**：过灯后跪 4 s | §7.2 |
+| 进段汽水不够 | `ensure_item item_soda ≥ 2` | 兜底 |
+
+### 7.7 提示（`obj_ch3_tunnel`，3 级，文案由剧情写）
+
+1. "红灯是门。暗掉的灯，要有人把它点亮。" 2. "让雷恩对暗着的红灯按 R（会头痛，注意指针；休息点在……）。" 3. 具体顺序：先在休息点把头痛降下来，再点灯；过灯前用分队面板留一个人守着。灯旁 `bark`：`lamp_red_gate` 在 `off` 且雷恩在 8 格内时触发一次"灯丝是凉的"。
+
+### 7.8 三种输入
+
+| | 键盘 | 手柄 | 触屏 |
+|---|---|---|---|
+| 点亮 | 雷恩按 `R` 瞄准 → `R` / `E` 确认（读条 2 s） | X → X / A | 能力键 → 点能力键或互动键确认 |
+| 穿越 | 灯 1.5 格内 `E` | A | 互动键 |
+| 分队面板 | ↑↓ / `E` / `Esc` | 十字键 / A / B | 点头像勾选、点"确定"（单指，≥ 48 px） |
+| 休息 | 按住 `E` 0.5 s | 按住 A | 按住互动键 |
+
+---
+
+## 8. 【座位反射】
+
+### 8.1 通用机制：`seat_pull`（抽象 ch2 的一次性握手）
+
+| 项目 | 规则 |
+|---|---|
+| 触发 | effect `seat_call { target: <seat_goal id>, mode: practice | compass | scripted }`；口令响起前有 **2.0 s 前奏**（广播"滋——" / 费恩吸气 / 菲利克斯放磁带的按键声）+ 雷恩一句"……它在拉我。"（气泡，非必须） |
+| 被拉 | 雷恩进入 `pulled`：以 **40 px/s**（`seat.pull_speed`，低于步行 64）朝 `seat_goal` 自己走。队友照常跟随（`follow`）。`pulled` 期间她**不能被玩家操控**（如果她是当前角色，输入被忽略但可以**切走**） |
+| 牵手 | 任一队友在她 **2 格**内（`seat.hold_range_tiles`）**按住 `interact`**，累计 **0.8 s**（`seat.hold_s`；练习第一次 1.2 s）→ 她停下。头顶进度圈（沿用撬 / 修理的进度圈）。**松手进度归零** |
+| 走到 | 到 `seat_goal`（或 `seat.max_pull_tiles`，罗盘模式 6 格）→ 她停下，`pulled` 结束。**没人牵手也不会失败**（见各模式） |
+| 谁能牵 | 任意非雷恩队员。当前角色是雷恩时，先切到别人（切人冷却 1 s） |
+| 不可操作期间的危险 | **不存在**：口令只在安全位置响（§8.2～8.4 的每个触发点都在白洞 / 无看守区 / 无叠影处，关卡约束 §1.3） |
+| 单手 | 只用"互动"键的**长按**，一个手指 |
+| 提示的用途 | 前奏 2 s 的"滋——"和雷恩的"它在拉我"让玩家知道要找人牵手；头顶圈告诉玩家"按住" |
+
+### 8.2 第 1 段：练习（`mode: practice`）
+
+1. 菲利克斯放磁带，口令响起；雷恩站起来朝空椅子 `chair_backroom_seat`（ch2 已有）走。
+2. 玩家控制**西奥或菲利克斯**（谁离得近），**按住互动键牵手**。第一次需要 1.2 s（脚本让她"挣"一下，演出），松手 / 不够长则她继续走。
+3. 她走到椅子（约 6 s，`seat.practice_walk_s`）没被拦下 → 坐下，菲利克斯"再来一次"，**最多 3 次**；第 3 次自动成功（辅助）。**不论怎样都设 `flag_ch3_seat_practice_done`**，只改对白（`var_ch3_seat_tries`）。
+4. 第二次起需要 0.8 s。成功后雷恩那句"……如果这句话每次都要有人拉我……"。
+
+### 8.3 第 5 段：罗盘（`mode: compass`，`seat_fork`）
+
+| 项目 | 规则 |
+|---|---|
+| 岔路 | `trg_tunnel_fork_1/2`：玩家带着雷恩走进岔路口触发区（`flag_ch3_pa_call_1` / 后续由本区发出口令）→ 广播口令（前奏 2 s）。**口令只在雷恩和至少一名队友在同一层时响** |
+| 被拉的方向 | 雷恩朝 `seat_fork.pull_to`（正确分支的落点 `seat_goal_tunnel_N`）走，最多 **6 格**（`max_pull_tiles`） |
+| 玩家的两个选择 | ① **不牵手**：她走完 6 格，玩家**跟着她走**，就知道正确方向；② **牵手**：她停下，口令在 `repeat_every_s`（45 s）后再响一次（最多 3 次）。"请让它拉，但请拉住我的手"——菲利克斯**跟在她身边**（`follow`，2 格内）即可防止她"被拉走太远"：规则上她只会走 6 格 |
+| 错误分支 | 死路 ≤ 8 格，没有敌人（§1.3）。走错只浪费几秒，**不失败**，自己退回岔口即可 |
+| 兜底 | 若 3 次口令后玩家仍没找到路：雷恩在对讲机里说出方向（`flag_ch3_wren_used_reflex_compass` 照设） |
+| 有底板 | `flag_has_daniel_plates`：地图（M 键）上第 1 个岔口的方向已画出，罗盘只做确认 |
+| 设置 | 第一次口令 `flag_ch3_pa_call_1`；用了罗盘 `flag_ch3_wren_used_reflex_compass` |
+
+### 8.4 第 6 段、第 7 段、第 8 段
+
+- **第 6 段 第二次口令**（`mode: scripted`）：`flag_ch3_pa_call_2`。她**不被拉**，原地答"……请再说一遍。"，纯脚本，无输入。
+- **第 7 段 西奥握手**（`mode: scripted`，**玩家可参与**）：费恩当面说口令，雷恩站起来朝费恩（`seat_goal_pool` 窗口座）走；玩家控制西奥，**按住互动键**牵手 0.8 s（西奥紧挨着她，进度圈）。**成功**：设 `flag_ch3_theo_held_wren`，台词"请放开……我要自己说。"→ 她自己停下说"不可以"。**不牵**：她自己在 4 s（脚本）后停下，台词少一句。**两者殊途同归**，雷恩的"不可以"永远会说，所以不卡关。
+- **第 8 段 休会后费恩念口令**：纯脚本，没有人站起来，无输入。
+
+### 8.5 三种输入
+
+| | 键盘 | 手柄 | 触屏 |
+|---|---|---|---|
+| 牵手（按住） | 按住 `E` | 按住 A | **按住互动键**（单指） |
+| 切到能牵手的人 | 数字键 / Tab | LB / RB | 点头像 |
+| 提示图标 | 头顶"按住 E 牵手"（触屏显示"按住"手势图标，`touchPrompt` 已有按键→文字转换） | 同 | 同 |
+
+---
+
 （以下章节随后补齐。）
