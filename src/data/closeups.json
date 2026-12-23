@@ -209,5 +209,11 @@
     "title": "暗面里的听筒",
     "text": "听筒悬在半空，线绳在轻轻晃。没有人碰它。听筒里，有很轻的呼吸声。",
     "once": true
-  }
+  },
+  "inspect_tunnel_whiteboard": {"image": "cu_tunnel_whiteboard", "title": "值班室的白板", "text": "红色圆点从周三一直贴到午夜。", "once": true},
+  "inspect_archive_trial_record": {"image": "cu_trial_record", "title": "1982 年的试验记录", "text": "开始点名那一栏填着：在席 7 人。", "once": true},
+  "inspect_archive_fade_index": {"image": "cu_fade_index", "title": "褪色指数表", "text": "一行一个名字，一行一根横条。", "once": true},
+  "inspect_archive_transfer_forms": {"image": "cu_transfer_forms", "title": "人事调动单", "text": "厚厚一叠，页脚是同一个签名。", "once": true},
+  "inspect_archive_tape_rack": {"image": "cu_tape_rack", "title": "录音带架", "text": "七卷开盘带，七个标签。", "once": true},
+  "device_archive_red_phone": {"image": "cu_red_phone", "title": "红色电话", "text": "没有拨号盘，也没有接线。", "once": true}
 }

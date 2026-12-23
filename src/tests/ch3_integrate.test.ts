@@ -47,7 +47,7 @@ function fake(mapId: string, flags: string[] = [], vars: Record<string, number |
     loadMap: (m: string) => { load(m); log.push(`map:${m}`); d.onMapLoaded(m); },
     cameras: { main: { fadeOut: () => {}, fadeIn: () => {}, shake: () => {}, resetFX: () => {} } }, modals: { closeAll: () => {}, open: false },
     hud: { toast: (t: string) => toasts.push(t), subtitle: (t: string) => toasts.push(t), setVisible: () => {} },
-    world: { id: mapId, obj: (id: string) => objs.get(id), setObj: (id: string, p: object) => Object.assign(objs.get(id)!.s, p), removeObject: (id: string) => objs.delete(id), refreshSprite: () => {}, spawn: () => null, nearestFree: (_: string, p: object) => p, parsed: { triggers: [] } },
+    world: { id: mapId, obj: (id: string) => objs.get(id), safeZones: () => [], setObj: (id: string, p: object) => Object.assign(objs.get(id)!.s, p), removeObject: (id: string) => objs.delete(id), refreshSprite: () => {}, spawn: () => null, nearestFree: (_: string, p: object) => p, parsed: { triggers: [] } },
     ch3live: { clock: null as { status: string } | null, seatBusy: false, breath: async () => 0, symbols: async () => ({ r: 'right' as const, first: ['key', 'hand', 'lamp'] }), practice: async () => ({ tries: 2, held: true }), startClock: () => log.push('clock'), stopClock: () => { log.push('clock_stop'); st.setFlag('flag_ch3_gate_on_time'); }, openLock: (_: string, done: (a: boolean) => void) => done(false), openDarkroom: (done: () => void) => done(), onCheckpointRestored: () => {} },
   };
   let busy: Promise<void> = Promise.resolve();
@@ -168,14 +168,17 @@ describe('从序章走到水泵房（导演，A / B 线）', () => {
 
     t.st.setFlag(PRY_DOOR_FLAG);
     await flush();
-    expect(t.st.hasFlag('flag_ch3_gate_entered')).toBe(true);
-    expect(t.st.itemCount('item_daniel_badge_active')).toBe(0);
-    expect(t.log.slice(-4)).toEqual(['clock_stop', 'cp:cp_ch3_batch1_end', 'card:第三章　第一批到此为止', 'title']);
-    // 再读这个档：还是这张收尾卡，不会停在没有出路的地方
-    const u = fake('map_northridge_outskirts', Object.keys(t.st.d.flags));
+    // 泵房门撬开：时钟结算、进隧道；卡和 gate_entered 留到里面的钥匙门
+    expect(t.log).toContain('clock_stop');
+    expect(t.s.world.id).toBe('map_station_tunnel');
+    expect(t.st.hasFlag('flag_ch3_gate_entered')).toBe(false);
+    // 第一批的结尾存档（钥匙门已经开过、卡没了）：接着进隧道，开场对白照播
+    const u = fake('map_northridge_outskirts', [...Object.keys(t.st.d.flags), 'flag_ch3_key_door_open', 'flag_ch3_gate_entered']);
     u.d.onMapLoaded('map_northridge_outskirts');
     await flush();
-    expect(u.log.slice(-1)).toEqual(['title']);
+    expect(u.s.world.id).toBe('map_station_tunnel');
+    expect(u.played).toContain('dlg_ch3_tunnel_enter');
+    expect(u.st.getVar('ch3_tunnel_intro')).toBe(1);
   });
 
   it('B 线路障没过：设 gate_late、播绕路字卡，照样到东门；不经过松林', async () => {

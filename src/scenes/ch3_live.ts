@@ -10,6 +10,8 @@ import { practiceSeat, type SeatPull } from '../game/ch3/seat';
 import { ch3Tuning } from '../game/ch3/tuning';
 import type { SymbolCard } from '../game/ch3/prologue';
 import { BreathModal, DarkroomModal, LockModal, SymbolPickModal } from '../ui/ch3_modals';
+import { Ch3Lamps } from './ch3_lamps';
+import { Ch3Compass } from './ch3_compass';
 import { CH3_TEXT as X, dlgText } from '../story/ch3_text';
 
 export const GATE_MAP = 'map_northridge_outskirts';
@@ -19,10 +21,14 @@ export const CLOCK_LEFT_VAR = 'var_ch3_gate_seconds_left';
 export const CLOCK_CAUGHT_VAR = 'var_ch3_gate_caught';
 export const SEAT_ID = 'chair_backroom_seat';
 
+const HIDE_GENERIC = ['hide_spot', 'door_locked', 'device'];
+
 export class Ch3Live {
   clock: SoftClock | null = null;
   seat: { pull: SeatPull; from: { x: number; y: number }; tryNo: number; done: (tries: number, held: boolean) => void; miss: () => Promise<void>; waiting: boolean } | null = null;
-  constructor(private s: GameScene) {}
+  readonly lamps: Ch3Lamps;
+  readonly compass: Ch3Compass;
+  constructor(private s: GameScene) { this.lamps = new Ch3Lamps(s); this.compass = new Ch3Compass(s); }
   private get st() { return this.s.state; }
   private get T() { return ch3Tuning(); }
 
@@ -64,6 +70,7 @@ export class Ch3Live {
     this.buildProps();
     this.seat = null;
     this.clock = null;
+    this.lamps.reset(); this.compass.reset();
     const f = (x: string) => this.st.hasFlag(x);
     if (this.s.world?.id === GATE_MAP && f('flag_ch3_gate_open_card') && !f('flag_ch3_gate_entered')) this.makeClock();
   }
@@ -117,18 +124,21 @@ export class Ch3Live {
     this.s.hud.subtitle(X.seat_cue, 2.5);
   }
   /** 口令响起到结束：互动键只用来牵手，不触发别的互动 */
-  get seatBusy(): boolean { return !!this.seat; }
+  get seatBusy(): boolean { return !!this.seat || this.compass.busy; }
   private near(): boolean {
     const w = this.s.memberById('char_wren'), a = this.s.active;
     return !!w && a !== w && a.layer === w.layer && Math.hypot(a.x - w.x, a.y - w.y) <= this.T.seat.hold_range_tiles * TILE;
   }
   get seatPrompt(): string | null {
+    if (this.compass.busy) return this.compass.prompt;
     if (!this.seat || this.seat.waiting) return null;
     return this.near() ? '按住 <b>E</b> 牵住她的手' : '走到雷恩身边';
   }
 
   /** 每帧（游戏在跑、玩家能操作时） */
   update(dt: number, holding: boolean): void {
+    this.lamps.update(dt);
+    this.compass.update(dt, holding);
     const c = this.clock;
     if (c) {
       for (const e of c.step(dt)) {
@@ -157,7 +167,7 @@ export class Ch3Live {
       const show = this.s.viewLayer === 'layer_real' && this.s.world!.obj(p.o.def.id) === p.o && this.s.world!.flagPresent(p.o); // 导演拿掉的物件（周二的皮卡）图也不画
       if (show) this.syncProp(p);
       for (const v of p.views) v.setVisible(show);
-      if (CH3_OWN_ART.includes(p.o.def.id) && (p.views.length || p.o.def.type === 'hide_spot')) p.o.sprite?.setVisible(false);
+      if (CH3_OWN_ART.includes(p.o.def.id) && (p.views.length || HIDE_GENERIC.includes(p.o.def.type))) p.o.sprite?.setVisible(false);
     }
     // 西奥在写字板上标出来的巡逻线（对白 dlg_ch3_gate_theo_mark）
     if (this.clock && this.s.viewLayer === 'layer_real') for (const wt of this.s.patrolRoutes()) for (let i = 1; i < wt.length; i++) {
@@ -165,6 +175,7 @@ export class Ch3Live {
       g.lineStyle(1, 0xffe9a8, 0.55);
       for (let k = 0; k < n; k++) g.lineBetween(a.x + ((b.x - a.x) * k) / n, a.y + ((b.y - a.y) * k) / n, a.x + ((b.x - a.x) * (k + 0.5)) / n, a.y + ((b.y - a.y) * (k + 0.5)) / n);
     }
+    this.compass.render(g);
     const z = this.seat, w = this.s.memberById('char_wren');
     if (!z || z.waiting || !w || z.pull.phase !== 'pulled') return;
     const y = w.y - px(40);

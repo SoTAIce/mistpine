@@ -15,10 +15,10 @@ export function objectPresent(type: string, props: Record<string, unknown>, hasF
 }
 
 // ── 红光点 ──
-/** 可用（能穿、算安全区）的红光点状态。spent 等同 closed（§4.6.2）。 */
-export function gateUsable(state: unknown): boolean { return state === 'open'; }
+/** 可用（能穿）的红光点状态。spent 等同 closed（§4.6.2）。第三章的红灯叫 on，趟数用完就不能穿 */
+export function gateUsable(state: unknown, charges?: unknown): boolean { return state === 'open' || (state === 'on' && (charges === undefined || Number(charges) > 0)); }
 /** 能当窥视起点的状态（第一章：只要不是 closed；第二章：spent 也不行） */
-export function gatePeekable(state: unknown): boolean { return state !== 'closed' && state !== 'spent'; }
+export function gatePeekable(state: unknown): boolean { return state !== 'closed' && state !== 'spent' && state !== 'off'; }
 
 /**
  * gate_river_signal 显示图：state == open → lit；暗面且 transition == powering → flicker；
@@ -118,6 +118,8 @@ export function monsterSprite(id: string, props: Record<string, unknown>): strin
 
 /** 地图 npc 属性和美术贴图名不一致的 NPC */
 const NPC_TEX_ALIAS: Record<string, string> = { npc_neighbor: 'spr_npc_neighbor_watcher', npc_ch3_van_driver: 'spr_npc_van_driver' };
+/** 同一个 npc 属性的几个人要用不同配色：按对象 ID 指定（第三章的孩子和技术员） */
+export const NPC_OBJ_TEX: Record<string, string> = { npc_ch3_kid_b: 'spr_ch3_kid2_c', npc_ch3_kid_c: 'spr_ch3_kid3_c', npc_fenn_tech_b: 'spr_npc_technician_b' };
 
 /** NPC 贴图候选（按顺序取第一个存在的）：别名、spr_<npc>、characters.json 的 sprite、去掉 npc_/char_ 前缀的 spr_<名>。npc_fenn_aide → spr_fenn_aide */
 export function npcTexCandidates(npcId: string, charSprite?: string): string[] {

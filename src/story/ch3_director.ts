@@ -1,4 +1,4 @@
-// 第三章剧情导演（第一批：序章、第 1～4 段）。依据 ch3_mechanics §6、§8.2、§11、§12、§15.2，ch3_levels §4.1～§4.6、§9.2。
+// 第三章剧情导演（序章、第 1～4 段；第 5～7 段在 ch3_b2.ts，由这里转发）。依据 ch3_mechanics §6、§8.2、§11、§12、§15.2，ch3_levels §4.1～§4.6、§9.2。
 // 对白 ID 见 DLG；没有交付的 ID 自动跳过，关键 flag / 线索 / 道具由导演补设，所以缺对白也走得通。
 // 过场的"做完没有"一律看 flag 或过场末尾才写的变量：进图自动存档在过场之前，用 once 会读档后不再开始（P-18）。
 import type { GameScene } from '../scenes/GameScene';
@@ -8,6 +8,7 @@ import { CLOCK_CAUGHT_VAR, GATE_MAP } from '../scenes/ch3_live';
 import { CH3_TEXT as X, dlgText } from './ch3_text';
 import { DATA } from '../data';
 import { px } from '../core/units';
+import { B2_EXITS, B2_MAPS, Ch3B2 } from './ch3_b2';
 
 
 /** 对白 ID（剧情交接备忘"第三章第一批"的挂接表） */
@@ -18,7 +19,7 @@ export const DLG = {
   hardware: 'hardware_marlene', toolbox_locked: 'toolbox_locked', toolbox_auto: 'toolbox_auto', toolbox_open: 'toolbox_open', marlene_after: 'marlene_after',
   ruth_a: 'gray_ruth_a', ruth_b: 'gray_ruth_b', desk: 'ezra_desk', gloves: 'gray_gloves', plan: 'backroom_plan',
   gus: 'gus_board', gus_talk: 'gus_street', theo_stay: 'theo_stay', pickup: 'pickup', road_a: 'road_a', road_b: 'road_block_b',
-  lydia: 'lydia_gate', late: 'gate_late', pump_badge: 'pump_door_badge', pump_nobadge: 'pump_door_nobadge', pump_late: 'pump_door_nobadge_late', entered: 'gate_entered',
+  lydia: 'lydia_gate', late: 'gate_late',
 } as const;
 const D3 = (id: string): string => `dlg_ch3_${id}`;
 /** 东门：第一次操作到谁，就提醒一句他能做什么 */
@@ -55,7 +56,7 @@ export function seg2Sites(flag: Has): boolean { return flag('flag_ch3_roll_devel
 export function seg2Done(flag: Has): boolean { return seg2Sites(flag) && flag('flag_ch3_deduced_stop'); }
 /** 出口拦不拦：返回提示；null = 放行 */
 export function ch3ExitBlock(id: string, flag: Has): string | null {
-  if (flag('flag_ch3_departed')) return id === PUMP_EXIT ? null : X.gate_closed;
+  if (flag('flag_ch3_departed')) return id === PUMP_EXIT || B2_EXITS.includes(id) ? null : id === 'exit_tunnel_to_outskirts_pump' ? X.key_door_back : X.gate_closed;
   if (flag('flag_ch3_plan_set')) return '大家都在等着上车。';
   if (id === 'exit_backroom_to_main_street') return seg2Sites(flag) && !flag('flag_ch3_deduced_stop') ? X.link_hint : null;
   if (id.startsWith('exit_main_street_') && !SEG2_EXITS.includes(id)) return X.plan_block;
@@ -65,26 +66,27 @@ export function ch3ExitBlock(id: string, flag: Has): string | null {
 const s0 = (s: GameScene, text: string, who?: string): void => s.say(text, who);
 
 export class Ch3Director {
-  constructor(private c: Ch2DirectorCtx) {}
-  private get s(): GameScene { return this.c.s; }
-  private get st() { return this.c.s.state; }
+  readonly b2: Ch3B2;
+  constructor(readonly c: Ch2DirectorCtx) { this.b2 = new Ch3B2(this); }
+  get s(): GameScene { return this.c.s; }
+  get st() { return this.c.s.state; }
   private flag = (f: string): boolean => this.st.hasFlag(f);
-  private get route(): 'A' | 'B' { return this.flag('flag_ch1_keep_secret') ? 'B' : 'A'; }
-  private dlg = (id: string): Promise<boolean> => this.c.dlg(D3(id));
-  private set(f: string): void { if (!this.flag(f)) this.st.setFlag(f); }
-  private clue(id: string): void { if (!this.st.hasClue(id)) this.st.giveClue(id); }
-  private item(id: string): void { if (this.st.itemCount(id) <= 0) this.st.giveItem(id); }
-  private objective(id: string): void { if (DATA.objectives[id]) this.st.addObjective(id); }
+  get route(): 'A' | 'B' { return this.flag('flag_ch1_keep_secret') ? 'B' : 'A'; }
+  dlg = (id: string): Promise<boolean> => this.c.dlg(D3(id));
+  set(f: string): void { if (!this.flag(f)) this.st.setFlag(f); }
+  clue(id: string): void { if (!this.st.hasClue(id)) this.st.giveClue(id); }
+  item(id: string): void { if (this.st.itemCount(id) <= 0) this.st.giveItem(id); }
+  objective(id: string): void { if (DATA.objectives[id]) this.st.addObjective(id); }
   /** 正在跑的入场过场（只在内存里，读档后能重新开始） */
   private entering = new Set<string>();
   reset(): void { this.entering.clear(); }
-  private enter(key: string, fn: () => Promise<void>, run: (fn: () => Promise<void>) => void = (f) => this.c.cut(f)): void {
+  enter(key: string, fn: () => Promise<void>, run: (fn: () => Promise<void>) => void = (f) => this.c.cut(f)): void {
     if (this.entering.has(key)) return;
     this.entering.add(key);
     run(async () => { try { await fn(); } finally { this.entering.delete(key); } });
   }
   /** 过场中间的一段可操作（练习牵手）：放开操作，导演仍算忙，出口不放行 */
-  private async handOver<T>(fn: () => Promise<T>): Promise<T> {
+  async handOver<T>(fn: () => Promise<T>): Promise<T> {
     this.s.cutscene = Math.max(0, this.s.cutscene - 1);
     const r = await fn();
     this.s.cutscene++;
@@ -100,6 +102,7 @@ export class Ch3Director {
     if (mapId === 'map_main_street' && !this.flag('flag_ch3_plan_set')) for (const id of HALLOWEEN_IDS) if (s.world?.obj(id)) s.world.removeObject(id);
     // 上车以前停在别的图、或者读了定计划那一刻的档：接着去傍晚
     if (this.flag('flag_ch3_plan_set') && !this.flag('flag_ch3_departed') && !(mapId === 'map_main_street' && this.st.getVar(DUSK_VAR))) { this.enter('dusk', () => this.dusk()); return; }
+    if (B2_MAPS.includes(mapId)) { this.b2.onMapLoaded(mapId); return; }
     if (this.flag('flag_ch3_departed') && mapId !== GATE_MAP) { this.enter('north', () => this.toGate()); return; }
     switch (mapId) {
       case 'map_backroom':
@@ -122,7 +125,8 @@ export class Ch3Director {
       case GATE_MAP:
         s.todOverride = 'night';
         this.lydiaLeaves();
-        if (this.flag('flag_ch3_gate_entered')) this.enter('batch_end', () => this.batchEnd());
+        // 第一批的结尾存档停在这里（钥匙门已经开过）：接着进隧道
+        if (this.flag('flag_ch3_gate_entered')) this.enter('pump', () => this.b2.toTunnel());
         else if (this.flag(PRY_DOOR_FLAG)) this.enter('pump', () => this.enterPump());
         else if (!this.flag('flag_ch3_gate_open_card')) this.enter('lydia', () => this.lydia());
         break;
@@ -214,6 +218,7 @@ export class Ch3Director {
 
   onInteract(o: WObj): boolean {
     const id = o.def.id, map = this.s.world?.id;
+    if (this.b2.onInteract(o)) return true;
     if (map === 'map_photo_darkroom') {
       const roll = this.st.itemCount('item_daniel_last_roll') > 0, done = this.flag('flag_ch3_roll_developed');
       if (id === 'npc_harvey_pike' || id === 'inspect_photo_cabinet_ch3') {
@@ -333,11 +338,12 @@ export class Ch3Director {
     if (w?.obj('gate_ch3_east')) w.setObj('gate_ch3_east', { state: 'closed' }, this.s.viewLayer);
   }
   onClockLate(): void { this.c.cut(async () => { await this.dlg(DLG.late); this.lydiaLeaves(); }); }
-  watcherEnabled(): boolean { return this.s.world?.id === GATE_MAP && this.flag('flag_ch3_gate_open_card') && !this.flag('flag_ch3_gate_entered') && this.s.active.layer === 'layer_real'; }
+  watcherEnabled(): boolean { return this.b2.watcherEnabled() || (this.s.world?.id === GATE_MAP && this.flag('flag_ch3_gate_open_card') && !this.flag('flag_ch3_gate_entered') && this.s.active.layer === 'layer_real'); }
   /** 跟随的队友位置由 AI 决定、玩家管不了，只判当前角色（机制 §12.2，同 GDD §11 #41） */
   watcherExempt(id: string): boolean { return id !== this.s.active.id; }
   onSpotted(): void {
     const s = this.s;
+    if (B2_MAPS.includes(s.world?.id ?? '')) { this.b2.onSpotted(); return; }
     this.enter('spotted', async () => {
       s.hud.subtitle(dlgText(`dlg_ch3_gate_spotted_${Math.min(3, Number(this.st.getVar(CLOCK_CAUGHT_VAR) ?? 0) + 1)}`), 4);
       await s.waitSec(1.5);
@@ -348,29 +354,15 @@ export class Ch3Director {
       s.cameras.main.fadeIn(300, 0, 0, 0);
     });
   }
+  /** 泵房门开了：结算软时钟，进隧道。丹尼尔的卡留到里面的钥匙门再用 */
   private async enterPump(): Promise<void> {
     this.s.ch3live.stopClock();
-    await this.dlg(this.flag('flag_ch2_has_badge') ? DLG.pump_badge : this.flag('flag_ch3_gate_late') ? DLG.pump_late : DLG.pump_nobadge);
-    for (const it of ['item_daniel_badge_active', 'item_daniel_badge']) if (this.st.itemCount(it) > 0) this.st.removeItem(it);
-    this.set('flag_ch3_key_door_open');
-    await this.dlg(DLG.entered);
-    this.set('flag_ch3_gate_entered');
-    await this.batchEnd();
-  }
-  /** 第一批的结尾：存档 → 字卡 → 标题。读这个档会再看到这张字卡，不会停在没有出路的地方 */
-  private async batchEnd(): Promise<void> {
-    const s = this.s;
-    s.cameras.main.fadeOut(500, 0, 0, 0);
-    await s.waitSec(0.6);
-    s.setCheckpoint('cp_ch3_batch1_end');
-    await s.titleCard(X.card_batch_end, 6);
-    s.modals.closeAll();
-    s.showTitle();
-    s.cameras.main.resetFX();
+    await this.b2.toTunnel();
   }
 
   // ═════════ 其余挂接 ═════════
-  onTrigger(_id: string): void { /* 第二章的触发区（街口拦截、回后屋）在这里全部落空 */ }
+  /** 第二章的触发区（街口拦截、回后屋）在这里全部落空 */
+  onTrigger(id: string): void { this.b2.onTrigger(id); }
   beforeExit(id: string): boolean {
     const why = ch3ExitBlock(id, this.flag);
     if (why) { this.s.hud.toast(why); return false; }
@@ -384,17 +376,19 @@ export class Ch3Director {
     return true;
   }
   onFlag(id: string): void {
-    // 水泵房的门撬开了：直接进去（隧道地图是第二批，出口还没放）
+    this.b2.onFlag(id);
+    // 水泵房的门撬开了：直接进去
     if (id === PRY_DOOR_FLAG && this.flag(id) && !this.flag('flag_ch3_gate_entered')) { this.enter('pump', () => this.enterPump()); return; }
     if (id !== 'flag_ch3_deduced_stop') return;
     if (this.s.world?.id === 'map_backroom') this.maybePlan((f) => this.c.later(f));
     else this.siteDone();
   }
   /** 东门偷听点自己带对讲机消息（radio_ch3_guard_chat），导演不用再接 */
-  onEcho(_o: WObj): void { /* 无 */ }
-  onCheckpointRestored(): void { this.s.ch3live.onCheckpointRestored(); }
+  onEcho(o: WObj): void { this.b2.onEcho(o); }
+  onCheckpointRestored(caught: string | null = null): void { this.s.ch3live.onCheckpointRestored(); this.b2.onCheckpointRestored(caught); }
   /** 每帧（没有过场、没有弹窗时） */
   update(): void {
+    this.b2.update();
     if (!this.s.ch3live.clock) return;
     const id = this.s.active.id, key = `ch3_gate_hint_${id}`;
     if (this.st.getVar(key)) return;

@@ -11,11 +11,12 @@ import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
 import { npcPose, propFacing } from './facing';
 import { darkScenery, inspectMarks, inspectStateName } from './inspect_hint';
 import type { Facing } from '../types/data';
-import { ch2PropDefaults, ch2TimeOfDay, npcTexCandidates, objectPresent } from './ch2/objects';
+import { NPC_OBJ_TEX, ch2PropDefaults, ch2TimeOfDay, npcTexCandidates, objectPresent } from './ch2/objects';
 import { ch2Decor, envDecor } from './ch2/decor';
+import { isRedLamp } from './ch3/red_lamp';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
-const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned', 'off_at', 'loaded'];
+const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned', 'off_at', 'loaded', 'charges'];
 
 export interface WObj {
   def: MapObject;
@@ -222,6 +223,7 @@ export class WorldMap {
     if ('open' in p) defaults.open = !!p.open;
     if ('state' in p) defaults.state = p.state;
     if ('on' in p) defaults.on = !!p.on;
+    if (isRedLamp(def)) defaults.charges = Number(p.charges ?? 1);
     if (def.type === 'pickup') defaults.taken = false;
     if (p.hidden) defaults.revealed = false;
     const diff = this.state.objectDiff(this.id, def.id) ?? {};
@@ -235,6 +237,8 @@ export class WorldMap {
     if (def.type === 'npc') {
       const npcId = String(p.npc ?? def.id);
       const cand = npcTexCandidates(npcId, DATA.characters[npcId]?.sprite); // npc_fenn_aide → spr_fenn_aide（美术出图后直接生效，没图时灰块）
+      const own = NPC_OBJ_TEX[def.id];
+      if (own) cand.unshift(own); // 同一种 npc 的几个人各用各的配色
       const tex = pickTex(this.scene, cand.find((k) => this.scene.textures.exists(k)) ?? 'spr_npc_generic');
       o.sprite = this.scene.add.sprite(def.x, def.y + px(8), tex).setOrigin(0.5, 1).setScale(texScale(tex));
       o.facing = propFacing(p);
@@ -333,7 +337,9 @@ export class WorldMap {
     }
     if (t === 'prop') { sp.setVisible(false); return; }
     switch (t) {
-      case 'gate': tex = view === 'layer_dark' ? 'obj_gate_dark' : o.s.state === 'open' || o.s.state === 'unstable' ? 'obj_gate' : 'obj_gate_broken'; break;
+      case 'gate':
+        if (isRedLamp(o.def)) { this.lampSprite(o, sp, visible); return; }
+        tex = view === 'layer_dark' ? 'obj_gate_dark' : o.s.state === 'open' || o.s.state === 'unstable' ? 'obj_gate' : 'obj_gate_broken'; break;
       case 'lamp': case 'lamp_faulty': {
         const st = String(o.s.state);
         tex = st === 'on' || (st === 'faulty' && o.flicker > 0 && Math.floor(this.time * 8) % 2 === 0) ? 'obj_lamp_on' : st === 'broken' ? 'obj_lamp_broken' : 'obj_lamp_off';
@@ -377,6 +383,17 @@ export class WorldMap {
       const top = sp.y - sp.displayHeight * sp.originY + sp.displayHeight * this.opaqueTop(own!);
       o.bang.setPosition(o.def.x, top - px(1)).setDepth(sp.depth + 1).setVisible(true);
     } else o.bang?.setVisible(false);
+  }
+
+  /** 红灯换乘的灯（第三章）：亮 / 灭两张图，两层共用 */
+  private lampSprite(o: WObj, sp: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, visible: boolean): void {
+    const key = `st_${o.def.id}_${o.s.state === 'on' ? 'on' : 'off'}`;
+    const tex = this.scene.textures.exists(key) ? key : pickTex(this.scene, o.s.state === 'on' ? 'obj_gate' : 'obj_gate_broken');
+    if (sp.texture.key !== tex) {
+      const org = (this.scene.registry.get('manifest') as Manifest | null)?.byKey.get(tex)?.origin ?? [0.5, 0.5];
+      sp.setTexture(tex).setScale(texScale(tex)).setOrigin(org[0], org[1]).setPosition(o.def.x, o.def.y);
+    }
+    sp.setVisible(visible).setDepth(sp.y - px(8));
   }
 
   private opaqueTopCache = new Map<string, number>();
@@ -526,7 +543,7 @@ export class WorldMap {
         if (this.existsIn(o, layer)) out.push({ x: o.def.x, y: o.def.y, r, kind: 'lamp' });
         else if (layer === 'layer_dark' && o.def.sync === 'real_to_dark') out.push({ x: o.def.x, y: o.def.y, r, kind: 'white_hole' });
       }
-      if (t === 'gate' && (o.s.state === 'open' || o.s.state === 'unstable')) {
+      if (t === 'gate' && (o.s.state === 'open' || o.s.state === 'unstable' || (o.s.state === 'on' && isRedLamp(o.def) && this.existsIn(o, layer)))) {
         out.push({ x: o.def.x, y: o.def.y, r: DATA.tuning.gate.radius, kind: 'gate' });
       }
     }

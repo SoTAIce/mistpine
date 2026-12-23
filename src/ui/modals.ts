@@ -262,6 +262,8 @@ export interface MenuItem {
   desc?: string;
   disabled?: boolean;
   picked?: boolean;
+  /** 提示高亮（对质错两次后，正确的卡） */
+  glow?: boolean;
   /** 说明栏里配的图（线索卡配图，GDD #59） */
   image?: string | null;
   /** 说明栏里配的界面图地址（贴纸图标这类不在 closeups/ 下的图） */
@@ -304,7 +306,7 @@ export class ListMenu implements Modal {
     this.sel = Math.min(this.sel, Math.max(0, this.items.length - 1));
     this.listEl.innerHTML = '';
     this.items.forEach((it, i) => {
-      const cls = ['item', i === this.sel ? 'sel' : '', it.disabled ? 'disabled' : '', it.picked ? 'picked' : ''].join(' ');
+      const cls = ['item', i === this.sel ? 'sel' : '', it.disabled ? 'disabled' : '', it.picked ? 'picked' : '', it.glow ? 'glow' : ''].join(' ');
       const el = h('div', { class: cls }, h('span', {}, it.label), it.right ? h('span', {}, it.right) : null);
       el.addEventListener('click', () => { this.sel = i; this.activate(); });
       el.addEventListener('mouseenter', () => { this.sel = i; this.renderSel(); });

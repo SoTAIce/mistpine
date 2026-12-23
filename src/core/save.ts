@@ -116,8 +116,8 @@ export function saveToState(save: SaveData): StateData {
   }));
 }
 
-/** 随检查点回滚的变量（其余变量被抓后保留）：红光门电量、第三章东门软时钟已用的秒数 */
-export const ROLLBACK_VARS = ['var_gate_power', 'var_ch3_gate_used', 'var_ch3_gate_seconds_left'] as const;
+/** 随检查点回滚的变量（其余变量被抓后保留）：红光门电量、第三章东门软时钟已用的秒数、西奥进过几次暗面 */
+export const ROLLBACK_VARS = ['var_gate_power', 'var_ch3_gate_used', 'var_ch3_gate_seconds_left', 'var_ch3_theo_dark_entries'] as const;
 export function rollbackVars(vars: SaveData['vars']): SaveData['vars'] {
   return Object.fromEntries(ROLLBACK_VARS.filter((k) => vars[k] !== undefined).map((k) => [k, vars[k]]));
 }

@@ -689,10 +689,9 @@
   },
   "obj_ch3_tunnel": {
     "text": "走过红灯走廊",
-    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
     "target": {
-      "map": "map_northridge_outskirts",
-      "object": "spawn_from_forest"
+      "map": "map_station_tunnel",
+      "object": "lamp_red_gate_1"
     },
     "complete_when": {
       "flag": "flag_ch3_red_lamp_route_done"
@@ -705,10 +704,9 @@
   },
   "obj_ch3_archive": {
     "text": "查清 1982 年那一夜，给以斯拉打电话",
-    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
     "target": {
-      "map": "map_northridge_outskirts",
-      "object": "spawn_from_forest"
+      "map": "map_station_archive",
+      "object": "inspect_archive_trial_record"
     },
     "complete_when": {
       "flag": "flag_ch3_deduced_close"
@@ -721,10 +719,9 @@
   },
   "obj_ch3_pool_talk": {
     "text": "池厅：听费恩把话说完",
-    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
     "target": {
-      "map": "map_northridge_outskirts",
-      "object": "spawn_from_forest"
+      "map": "map_tower_pool",
+      "object": "npc_dr_fenn_pool"
     },
     "complete_when": {
       "flag": "flag_ch3_split"

@@ -2,6 +2,7 @@
 // 对白文本在剧情会话的 src/data/dialogue/ch1/*.json（ID 与 src/data/placeholder/dialogue_ch1.json 一致，
 // 剧情没交付的 ID 自动用占位）。这里负责：什么时候播哪段对白、事件顺序、站位、过场、目标推进、系统联动。
 import type { GameScene } from '../scenes/GameScene';
+import type { Member } from '../game/member';
 import type { WObj } from '../game/world';
 import type { Watcher } from '../game/watcher';
 import type { LayerId } from '../types/data';
@@ -524,6 +525,7 @@ export class Director {
 
   onRepaired(o: WObj): void {
     const s = this.s;
+    if (this.inCh3) { this.ch3.b2.onEmp(o); return; }
     if (o.def.id === 'switch_forest_cabin_breaker') {
       // 对白 dlg_ch1_breaker_fixed 也会 set_flags flag_breaker_repaired；这里先设上，对白缺失时目标照样完成
       this.st.setFlag('flag_breaker_repaired');
@@ -551,7 +553,7 @@ export class Director {
 
   onGateCrossed(o: WObj, to: LayerId): void {
     const s = this.s;
-    if (this.inCh3) return;
+    if (this.inCh3) { this.ch3.b2.onGateCrossed(o, to); return; }
     if (this.inCh2) { this.ch2.onGateCrossed(this.mapId, to); return; }
     if (o.def.id === 'gate_school_darkroom') {
       if (to === 'layer_dark') {
@@ -625,6 +627,16 @@ export class Director {
 
   /** 切人的剧情限制：返回不能切的原因 */
   switchBlock(target: string): string | null { return this.inCh2 && !this.inCh3 ? this.ch2.switchBlock(target) : null; }
+  /** 第三章：雷恩正被口令拉着走时，不能换成她；池厅握手只能是西奥 */
+  seatSwitchBlock(target: string): string | null { return this.inCh3 ? this.ch3.b2.switchBlock(target) : null; }
+  /** 琼调频完（第三章：开盘机、红色电话）；返回 true = 已经处理，不再报"只有杂音" */
+  onTuned(m: Member): boolean { return this.inCh3 && this.busy === 0 && this.ch3.b2.onTuned(m); }
+  /** 走进检查点、存快照之前 */
+  beforeCheckpoint(id: string): void { if (this.inCh3) this.ch3.b2.beforeCheckpoint(id); }
+  /** 剧情没让过的红灯：只能看 */
+  lampLocked(o: WObj): boolean { return this.ch3.b2.lampLocked(o); }
+  /** 不让窥视的原因（西奥在池厅） */
+  peekBlock(m: Member): string | null { return this.inCh3 ? this.ch3.b2.peekBlock(m) : null; }
   /** 弹弓 / 对讲机打中会响的东西（第二章第 5 段桥头的铃） */
   onNoiseHit(id: string): void { if (this.inCh2 && !this.inCh3) this.ch2.onNoiseHit(id); }
   /** 放大机过曝结束、底片没烧完（第二章第 8 段） */
@@ -981,8 +993,8 @@ export class Director {
     s.time.delayedCall(first ? 600 : 1200, () => { if (this.mapId === 'map_northridge_outskirts') s.scriptedChase(['afterimage_outskirts_a', 'afterimage_outskirts_b']); });
   }
 
-  onCheckpointRestored(): void {
-    if (this.inCh3) { this.ch3.onCheckpointRestored(); return; }
+  onCheckpointRestored(caught: string | null = null): void {
+    if (this.inCh3) { this.ch3.onCheckpointRestored(caught); return; }
     if (this.inCh2) this.ch2.onCheckpointRestored(this.mapId);
     if (this.mapId === 'map_school' && this.flag('flag_school_chase_started') && !this.flag('flag_school_dark_done')) this.pending.push(() => this.startSchoolChase(false));
     if (this.mapId === 'map_northridge_outskirts' && this.flag('flag_found_ezra') && !this.flag('flag_ch1_escape_done')) this.pending.push(() => this.startOutskirtsChase(false));

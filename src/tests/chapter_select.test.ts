@@ -9,7 +9,7 @@ const mem = (init: Record<string, string> = {}) => { const d = { ...init }; retu
 
 describe('选择章节', () => {
   it('三章，标题和用户给的一致；第二章从第 1 段预设开始', () => {
-    expect(CHAPTERS.map((c) => c.label)).toEqual(['第一章：没有主持人的周六', '第二章：不在名单上的玩家', '第三章：点名（第一批：到东门）']);
+    expect(CHAPTERS.map((c) => c.label)).toEqual(['第一章：没有主持人的周六', '第二章：不在名单上的玩家', '第三章：点名（第二批：到池厅分队）']);
     expect(CH3_PRESETS[CH3_START_SEGMENT]).toBeTruthy();
     expect(CH2_PRESETS[CH2_START_SEGMENT]).toBeTruthy();
   });

@@ -6,6 +6,7 @@ const MAP_CP: Record<string, string | null | Partial<Record<LayerId, string | nu
   map_photo_shop: null, map_hardware_store: null,
   map_school: 'cp_school_yard', map_northridge_outskirts: 'cp_outskirts_tower',
   map_forest_edge: { layer_real: 'cp_forest_road', layer_dark: null },
+  map_station_tunnel: 'cp_tunnel_1', map_station_archive: 'cp_archive', map_tower_pool: 'cp_pool_real',
 };
 /** 进图检查点 ID；表里没有的地图（测试地图）用 cp_<map>；返回 null 表示不设 */
 export const mapCheckpointId = (mapId: string, layer: LayerId = 'layer_real'): string | null => {
@@ -21,4 +22,9 @@ export const mapCheckpointId = (mapId: string, layer: LayerId = 'layer_real'): s
 export function checkpointLive(props: Record<string, unknown>, hasFlag: (f: string) => boolean): boolean {
   const req = String(props.requires_flag ?? '');
   return !(req.startsWith('flag_ch3_') && !hasFlag(req)) && !(String(props.skip_if_flag ?? '').startsWith('flag_ch3_') && hasFlag(String(props.skip_if_flag)));
+}
+
+/** 第三章专用的东西（flag_ch3_*）还没到第三章：出口、触发区一律静默，第一、二章走过去什么都不提示 */
+export function ch3Silent(props: Record<string, unknown>, hasFlag: (f: string) => boolean): boolean {
+  return String(props.requires_flag ?? '').startsWith('flag_ch3_') && !hasFlag('flag_ch3_start');
 }

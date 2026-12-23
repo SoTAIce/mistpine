@@ -22,6 +22,9 @@ export function allEdges(): ExitEdge[] {
   return edgeCache;
 }
 
+/** 第三章才能去的图（地图属性 chapter: 3）：不画进小镇总览，第一、二章指路也不经过它们 */
+export const isCh3Map = (id: string): boolean => Number(allParsed().get(id)?.props.chapter ?? 0) === 3;
+
 export function displayName(mapId: string): string {
   const m = allParsed().get(mapId);
   return String(m?.props.display_name ?? mapId);
@@ -84,6 +87,11 @@ export function currentTarget(active: string[], done: (key: string) => boolean):
 
 export interface GuidePoint { x: number; y: number; kind: 'target' | 'exit'; exit?: ExitEdge; label: string }
 
+/** 两头都不是第三章的图时，第三章的出口不参加寻路 */
+function routeEdges(from: string, to: string): ExitEdge[] {
+  return isCh3Map(from) || isCh3Map(to) ? allEdges() : allEdges().filter((e) => !isCh3Map(e.from) && !isCh3Map(e.to));
+}
+
 /** 在当前地图上该往哪指：目标就在这张图上 → 目标本身；否则 → 通往目标地图的出口 */
 export function guidePoint(curMap: string, target: { map: string; object: string } | null, hasFlag: (f: string) => boolean): GuidePoint | null {
   if (!target) return null;
@@ -92,15 +100,16 @@ export function guidePoint(curMap: string, target: { map: string; object: string
     const p = m && findObject(m, target.object);
     return p ? { x: p.x, y: p.y, kind: 'target', label: '' } : null;
   }
-  const e = nextExitToward(allEdges(), curMap, target.map, hasFlag);
+  const e = nextExitToward(routeEdges(curMap, target.map), curMap, target.map, hasFlag);
   return e ? { x: e.x, y: e.y, kind: 'exit', exit: e, label: displayName(e.to) } : null;
 }
 
 /** 小镇总览布局：以主街为中心（当前地图不在主街那一片时以当前地图为中心） */
 export function overviewLayout(curMap: string): Map<string, MapRect> {
-  const parsed = [...allParsed().values()];
-  const edges = allEdges();
-  let root = 'map_main_street';
+  const ch3 = isCh3Map(curMap);
+  const parsed = [...allParsed().values()].filter((m) => isCh3Map(m.id) === ch3);
+  const edges = allEdges().filter((e) => isCh3Map(e.from) === ch3 && isCh3Map(e.to) === ch3);
+  let root = ch3 ? curMap : 'map_main_street';
   if (!allParsed().has(root)) root = curMap;
   let lay = layoutCache.get(root);
   if (!lay) { lay = layoutOverview(parsed, edges, root); layoutCache.set(root, lay); }

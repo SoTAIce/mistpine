@@ -26,6 +26,7 @@ import phoneJson from './phone_numbers.json';
 import ch2EnsureJson from './ch2_ensure.json';
 import ch2InspectTextJson from './ch2_inspect_text.json';
 import microfilmJson from './microfilm.json';
+import confrontationsJson from './confrontations.json';
 import { parsePhoneBook } from '../game/phone';
 import { TIERS, tierIfIds, type BarkDef } from '../game/inspect_hint';
 import type { InspectVariant } from '../story/inspect_variants';
@@ -133,6 +134,8 @@ export const DATA = {
   ch2_inspect_text: strip<import('../game/ch2/objects').Ch2InspectText>(ch2InspectTextJson),
   /** 缩微胶片卷（ch2_mechanics §9.3） */
   microfilm: strip<import('../game/ch2/scenes').MicrofilmReel>(microfilmJson),
+  /** 第三章拖延对质（ch3_mechanics §4.2），以 confront_id 为键 */
+  confrontations: strip<import('../game/ch3/confront').ConfrontDef>(confrontationsJson),
   dialogues,
   speakers,
   dialogue_speakers: dialogueSpeakers,

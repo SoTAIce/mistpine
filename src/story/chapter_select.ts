@@ -9,13 +9,13 @@ export interface ChapterEntry { kind: 'chapter' | 'segment'; chapter: 1 | 2 | 3;
 export const CHAPTERS: ChapterEntry[] = [
   { kind: 'chapter', chapter: 1, key: 'ch1', label: '第一章：没有主持人的周六' },
   { kind: 'chapter', chapter: 2, key: 'ch2', label: '第二章：不在名单上的玩家' },
-  { kind: 'chapter', chapter: 3, key: 'ch3', label: '第三章：点名（第一批：到东门）' },
+  { kind: 'chapter', chapter: 3, key: 'ch3', label: '第三章：点名（第二批：到池厅分队）' },
 ];
 /** 章节说明（菜单右侧小字） */
 export const CHAPTER_DESC: Record<1 | 2 | 3, string> = {
   1: '从序章开始。',
   2: '从第 1 段（后屋）开始；接着选第一章的结局（相信大人 / 保守秘密）。',
-  3: '从序章开始；接着选第一章的结局（相信大人 / 保守秘密）。目前做到第 4 段：进北岭东门。',
+  3: '从序章开始；接着选第一章的结局（相信大人 / 保守秘密）。目前做到第 7 段：池厅分队。',
 };
 export const CH3_START_SEGMENT = 'ch3_prologue';
 

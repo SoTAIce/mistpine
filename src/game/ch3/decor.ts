@@ -19,7 +19,11 @@ export const HIDE_CRATES: Record<string, [number, number]> = { hide_ch3_lane_a1:
 const PUMPKIN: Record<string, string> = { smile: 'a', tri: 'b', round: 'c' };
 
 /** 自己有图、不再画通用小图标的物件 */
-export const CH3_OWN_ART = ['inspect_hess_toolbox', 'device_pry_pump_house', 'hide_ch3_lane_a1', 'hide_ch3_lane_a2', 'hide_ch3_lane_b1', 'hide_ch3_lane_b2', 'hide_ch3_truck_back', 'hide_ch3_crate_1', 'hide_ch3_crate_2', 'hide_ch3_crate_3'];
+export const CH3_OWN_ART = ['inspect_hess_toolbox', 'device_pry_pump_house', 'hide_ch3_lane_a1', 'hide_ch3_lane_a2', 'hide_ch3_lane_b1', 'hide_ch3_lane_b2', 'hide_ch3_truck_back', 'hide_ch3_crate_1', 'hide_ch3_crate_2', 'hide_ch3_crate_3',
+  // 第二批：读卡门有自己的开关图；隧道三扇锁着的门、开盘机、红色电话画在背景里
+  'door_pump_key', 'door_archive_reader', 'door_tunnel_boiler_locked', 'door_tunnel_dead_end_locked', 'door_tunnel_annex_locked', 'device_archive_reel_deck', 'device_archive_red_phone'];
+/** 竖着的 3 格门：锚点在中间那格的中心；开着的图画在人下面 */
+const vdoor = (name: string, open: boolean, x: number, y: number): Ch3Decor[] => [{ key: `st_door_${name}_${open ? 'open' : 'closed'}`, bg: [(x + 0.5) * CELL, (y + 0.5) * CELL], patch: open, foot: (y + 2) * CELL }];
 
 export function ch3Decor(id: string, props: Record<string, unknown>, c: Ch3DecorCtx): Ch3Decor[] | null {
   switch (id) {
@@ -36,6 +40,11 @@ export function ch3Decor(id: string, props: Record<string, unknown>, c: Ch3Decor
     case 'chair_backroom_host': return [{ key: 'st_chair_backroom_host_empty', bg: [608, 512] }];
     case 'inspect_hess_toolbox': return [{ key: `st_inspect_hess_toolbox_${c.hasFlag('flag_ch3_toolbox_open') ? 'open' : 'closed'}`, bg: [224, 576] }];
     case 'inspect_hess_ledger': return [{ key: 'st_inspect_hardware_ledger', bg: [928, 240], foot: 256 }];
+    case 'door_pump_key': return vdoor('pump_key', c.hasFlag('flag_ch3_key_door_open'), 45, 9);
+    case 'door_archive_reader': return vdoor('archive_reader', c.hasFlag('flag_ch3_archive_door_open'), 3, 8);
+    case 'prop_tunnel_shutter_s1': return vdoor('shutter_s1', false, 33, 9);
+    case 'prop_tunnel_shutter_s2': return vdoor('shutter_s2', false, 19, 9);
+    case 'door_tunnel_boiler_locked': case 'door_tunnel_dead_end_locked': case 'door_tunnel_annex_locked': case 'device_archive_reel_deck': case 'device_archive_red_phone': return [];
     case 'inspect_photo_cabinet_ch3': return c.rollTaken ? [{ key: 'st_inspect_photo_cabinet_disassembled', bg: [672, 192] }] : [];
   }
   // 躲藏点：通道壁龛和货车旁各立一只高木箱；场地上的三处已经有 prop_ch3_crates_* 的箱堆，不重复画
