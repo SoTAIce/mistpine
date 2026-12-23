@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[3]; W = ROOT / "art/ch3/work"; P = ROOT 
 M = {a["key"]: a for a in json.loads((P / "manifest.json").read_text(encoding="utf-8"))["assets"]}
 STATES = {
     "map_station_tunnel": ["st_door_pump_key_closed", "st_door_shutter_s1_closed", "st_door_shutter_s2_closed", "st_door_archive_reader_closed",
-                           "st_lamp_red_gate_1_on", "st_lamp_red_gate_2_off", "st_lamp_red_gate_3_off",
+                           "st_lamp_red_gate_1_off", "st_lamp_red_gate_2_off", "st_lamp_red_gate_3_off",
                            "st_noise_tunnel_barrel_1_idle", "st_noise_tunnel_barrel_2_idle", "st_noise_tunnel_barrel_3_ring"],
     "map_station_archive": ["st_door_archive_to_pool_closed"],
     "map_tower_pool": ["st_lamp_red_gate_pool_on", "st_door_pool_west_closed", "st_door_pool_service_closed"],
@@ -20,7 +20,7 @@ PEOPLE = {("map_tower_pool", "real"): [("spr_npc_technician_a", 19, 3), ("spr_np
 def compose(mid, layer):
     bg = Image.open(P / f"backgrounds/{mid}_{layer}.png").convert("RGBA")
     for k in STATES[mid]:
-        if layer == "dark" and ("shutter" in k):
+        if layer == "dark" and ("shutter" in k or "door_pool" in k):   # 只属于现实层的物件
             continue
         e = M[k]; im = Image.open(P / e["file"]).convert("RGBA")
         ox, oy = e["origin"]

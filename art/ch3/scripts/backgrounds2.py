@@ -225,6 +225,27 @@ def furniture_tunnel(cv, dark):
         put(cv, door, center(x), bot(1) - 2, shadow=False, dim=k)                          # 错路尽头锁门
 
 
+def unlit(im, dark):
+    """把亮着的灯泡素材压成灭的：深红玻璃、金属罩发暗；暗面用冷灰。"""
+    a = np.asarray(im).astype(np.float32).copy()
+    lum = a[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+    glass = (a[..., 0] > 110) & (a[..., 0] > a[..., 2] * 1.25)
+    body = np.where(glass[..., None], np.dstack([80 + lum * 0.2, 8 + lum * 0.04, 14 + lum * 0.05]), a[..., :3] * 0.72)
+    if dark:
+        body = (body @ np.array([0.3, 0.59, 0.11], np.float32))[..., None] * np.array([0.9, 1.05, 1.22], np.float32)
+    a[..., :3] = body
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def emergency_light(cv, cx, bottom):
+    """小方盒应急灯：灰外壳 + 发淡白光的灯罩。"""
+    dr = ImageDraw.Draw(cv, "RGBA")
+    x, y = int(cx), int(bottom)
+    dr.rectangle((x - 22, y - 24, x + 22, y - 2), fill=(96, 98, 94, 255), outline=(24, 24, 26, 255), width=3)
+    dr.rectangle((x - 16, y - 19, x + 16, y - 8), fill=(196, 202, 192, 255))
+    dr.line((x, y - 19, x, y - 8), fill=(120, 124, 118, 255), width=2)
+
+
 def tunnel():
     gw, gh, col = load_map("map_station_tunnel")
     Wp, Hp = gw * T, gh * T
@@ -273,22 +294,16 @@ def tunnel():
             img = img + np.random.default_rng(5).normal(0, 5, img.shape[:2])[..., None]
         cv = to_im(img)
         furniture_tunnel(cv, dark)
-        # 走廊红灯泡（氛围）
-        bulb = resize(obj("bg_tunnel", 670, 470), h=46)
-        if dark:
-            a = np.asarray(bulb).astype(np.float32).copy()
-            a[..., :3] = (a[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32))[..., None] * np.array([0.55, 0.62, 0.7], np.float32)
-            bulb = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
+        # 走廊里一路吊着的红灯泡：一盏也没亮。比红灯门的灭灯（st_lamp_red_gate_wall_off）更小更暗，免得认错
+        bulb = unlit(resize(obj("bg_tunnel", 670, 470), h=34), dark)
         for x in BULBS:
-            put(cv, bulb, center(x), 7 * T + 14, shadow=False)
-            if not dark:
-                glow(cv, center(x), 7 * T - 8, 120, (90, 8, 6), 1.0)
+            # x=27 这盏和白板同在一小段墙上，往左让一点
+            put(cv, bulb, 27 * T + 14 if x == 27 else center(x), 7 * T + 4, shadow=False)
         if not dark:
-            put(cv, resize(obj("bg_tunnel", 430, 485), w=100), 28.75 * T, 8 * T - 20, shadow=False)    # 白板
-            small = resize(bulb, h=34)
-            for x, y in ((48, 4 * T - 30), (6, 5 * T - 30), (48, 13 * T + 34), (5, 13 * T + 34)):
-                put(cv, small, center(x), y, shadow=False)
-                glow(cv, center(x), y - 16 if y < 8 * T else y - 60, 150, (80, 10, 8), 1.0)
+            put(cv, resize(obj("bg_tunnel", 430, 485), w=80), 28.3 * T, 8 * T - 20, shadow=False)    # 白板
+            for x, y in ((48, 4 * T - 30), (6, 5 * T - 30), (48, 13 * T + 34), (5, 13 * T + 34)):   # 泵房和大厅的应急灯
+                emergency_light(cv, center(x), y)
+                glow(cv, center(x), y - 12 if y < 8 * T else y - 56, 150, (30, 33, 34), 1.0)
             for x in (5, 16.5, 26, 38.5, 49.5):
                 glow(cv, x * T, 9 * T, 300, (26, 22, 14), 1.0)
                 annex = resize(obj("bg_tunnel", 655, 275), w=58, h=36)
@@ -520,13 +535,26 @@ def pool_real():
 
 
 def chalk_circle(dr, cx, cy, rx, ry, width=7):
-    for i in range(220):
-        a = i / 220 * math.tau
-        if rnd.random() < 0.08:
+    """手绘粉笔圈：半径慢慢晃、几处断开，线本身是一撮撮粉末，边上散着落灰。"""
+    ph = [rnd.uniform(0, math.tau) for _ in range(3)]
+    gaps = [(rnd.uniform(0, math.tau), rnd.uniform(0.07, 0.2)) for _ in range(4)]
+    n = int((rx + ry) * 1.3)
+    start = rnd.uniform(0, math.tau)
+    for i in range(n + n // 12):                      # 收笔多画一小段，和起笔错开
+        a = start + i / n * math.tau
+        if any(abs((a - g + math.pi) % math.tau - math.pi) < w for g, w in gaps):
             continue
-        x, y = cx + math.cos(a) * rx + rnd.uniform(-3, 3), cy + math.sin(a) * ry + rnd.uniform(-3, 3)
-        s = rnd.randint(width - 2, width + 1)
-        dr.rectangle((x - s / 2, y - s / 2, x + s / 2, y + s / 2), fill=(224, 228, 222, rnd.randint(110, 205)))
+        wob = 3.2 * math.sin(2 * a + ph[0]) + 2.0 * math.sin(5 * a + ph[1]) + (i / n) * 4 - 2
+        press = 0.65 + 0.35 * math.sin(7 * a + ph[2])      # 下笔轻重
+        for _ in range(3):
+            off = wob + rnd.gauss(0, width * 0.42)
+            x, y = cx + math.cos(a) * (rx + off), cy + math.sin(a) * (ry + off)
+            s = rnd.uniform(0.8, 1.9)
+            dr.ellipse((x - s, y - s, x + s, y + s), fill=(172, 182, 184, int(rnd.randint(45, 140) * press)))
+        if rnd.random() < 0.12:                        # 落灰
+            off = wob + rnd.gauss(0, width * 1.1)
+            x, y = cx + math.cos(a) * (rx + off), cy + math.sin(a) * (ry + off)
+            dr.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(172, 182, 184, 70))
 
 
 def pool_dark():
