@@ -1,0 +1,809 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "npc_dr_fenn": {
+      "name": "费恩博士",
+      "portrait": "portrait_dr_fenn"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_pool_arrive": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "水塔的根部是一座圆厅。中间一池浅灰色的药液，一动不动。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "池边摆着半圈观察椅，椅面朝着池心。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "头顶一圈红灯泡。正中吊着一盏盖着罩子的白灯。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "身后的门“咔哒”一声，锁上了。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "红的二十一盏，白的一盏。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "请不要坐那些椅子。",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_talk": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "晚上好。……非常抱歉，让你们走了这么远。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "费恩站在高处的操作廊上，两个技术员在他左右。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……费恩。",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_dr_fenn",
+          "text": "东门，是我让莉迪亚给你们留的。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "你让她留的？",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "npc_dr_fenn",
+          "text": "我让她觉得，今晚没有人在看。她是个好人。好人开门的时候，手很稳。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "npc_dr_fenn",
+          "text": "我没有派人抓你们。抓来的人，对池子没有用。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "npc_dr_fenn",
+          "text": "它要窗口自己答一声，才算登记。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "npc_dr_fenn",
+          "text": "以斯拉是一位很好的备用。我一直在等的，是雷恩。",
+          "set_flags": [
+            "flag_ch3_fenn_met"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_offer": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "请允许我提一个办法。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "雷恩坐回窗口座，以斯拉今晚就回家。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_dr_fenn",
+          "text": "那七位同事，定影之后，就能回来。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "定影之后。你问过他们没有？",
+          "emotion": "angry",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_dr_fenn",
+          "text": "……我每天都问。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_hand_again": {
+      "start": "n1",
+      "require_flags": [
+        "flag_fenn_saw_fingers"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "还有西奥。上次见面，我问过你手冷不冷。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "百分之三十一。池子可以把它洗好。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "西奥低头看着自己的右手。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_hand_first": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "还有西奥。你一直把右手揣着。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "不用拿出来。百分之三十一，我看过记录。池子可以把它洗好。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "西奥的手在口袋里停住了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_daniel": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "丹尼尔不会答应这种事。",
+          "emotion": "angry",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "丹尼尔同意过。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_dr_fenn",
+          "text": "他签了字，同意把窗口留在池里。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "他的声音很轻。他是真的相信。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_demo_intro": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "西奥。你有清单。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "从线索里挑一张给他看。不赶时间，拿错了就换一张。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……好。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "system",
+          "text": "【出示】从线索板里选一张，拿给费恩看。不计时，选错可以重选。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_demo_fenn": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "丹尼尔同意过。他签了字。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_demo_wrong": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "这一张很有意思。可它没有说丹尼尔不同意，对吧？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "慢慢来。离午夜还有一点时间。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_demo_wrong_record": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "那份记录我认得。签字的是我。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "那一页写的是开始。丹尼尔当时也在场。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_demo_wrong_rule": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "这是他儿子的本子。写得很好。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "可它不是丹尼尔签的字。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_demo_wrong_forms": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "那些单子上没有丹尼尔。他是后来才走的。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_demo_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "西奥，丹尼尔最后写的那张。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_demo_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "他把自己褪到了百分之百。就为了进去叫他们。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "他最后写的是“叫他们下来”，不是“留下他们”。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "你们把一个想救人的人，写成了一件设备。",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "费恩张了张嘴，没有马上出声。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_dr_fenn",
+          "text": "……他写的字，总是很小。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_codeword": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "费恩摘下眼镜擦了擦，又戴上。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "……雷恩，请回到座位。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "雷恩站起来，朝正中那把椅子走过去。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "system",
+          "text": "【牵手】按住互动键，牵住她。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_theo_held": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "这一次是西奥。他一把握住了她的手。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "请放开。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "不放。",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "……请先放开。我要自己说。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "……好。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "他松开了。她没有再往前走。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_theo_unheld": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "没有人拉住她。走到第四步，她自己停下了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "她的脚还想往前。她看着自己的脚，直到它们不动。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_theo_felix": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_felix"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "上回是我。这回让给你。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_theo_again": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_theo"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "又是您的手。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_no": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "她转过身，面向费恩。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "不可以。",
+          "emotion": "angry",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "这一次没有人拉她。她也没有动。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "……指针没有升。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_no_card": {
+      "start": "n1",
+      "require_flags": [
+        "flag_wren_character_card"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "我的角色卡上写的是“玩家”。不是“座位”。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_no_trade": {
+      "start": "n1",
+      "require_flags": [
+        "flag_wren_refused_trade"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "我有一票。上一次就有了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_minute": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "……好的。我能理解。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "请你们商量一下。一分钟。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "他低头看表。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_vote": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "五个人在池边围成一圈。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "我来——",
+          "emotion": "angry",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "他停住了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "……投票。我不替你们决定。",
+          "set_flags": [
+            "flag_ch3_theo_vote_called"
+          ],
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "不。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_felix",
+          "text": "不。连考虑都不考虑。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_marlene",
+          "text": "不。",
+          "emotion": "angry",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "不可以。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_theo",
+          "text": "……不。",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "narrator",
+          "text": "全票。",
+          "set_flags": [
+            "flag_ch3_fenn_offer_refused"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_move": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "商量的这一分钟里，五个人一点一点挪到了西南角那盏红灯下面。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "够近了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "这盏是常亮的。不用她点。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_refuse": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "费恩博士。我们投过票了。不。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "……我理解。真的。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_dr_fenn",
+          "text": "那我们只好一起等到午夜。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_split": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "你们过去。我留下。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "你一个人？",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "我有一个清单。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "愿清单保佑你。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "对讲机别关。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_theo",
+          "text": "你们干活，我听着。我说话，你们别停。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_wren",
+          "text": "西奥。请把话说下去。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_theo",
+          "text": "说到你们回来。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "narrator",
+          "text": "四个人一个接一个，走进红光里。",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "narrator",
+          "text": "西奥转过身，清了清嗓子。",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "char_theo",
+          "text": "费恩博士。我有一个清单。",
+          "set_flags": [
+            "flag_ch3_split"
+          ],
+          "effects": [
+            {
+              "type": "add_objective",
+              "id": "obj_ch3_pool_stop"
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_cp": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "就是这儿了。别走散。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_door_locked": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "门从外面锁上了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_basin": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "药液很浅，最多没过脚踝。可是照不出人影。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_chairs": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "九把一模一样的观察椅。坐上去，正好面朝池心。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "没有一把看起来舒服。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_lamp": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "白灯盖着罩子。罩子一开，池子里的东西就定住了。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_red_lamp": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "边上这一盏一直亮着。灯泡是新的。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_theo_forbid": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "池子认识他。他一进去，就会点他的名。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_theo_no_peek": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "……不要看。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    }
+  }
+}
