@@ -6,6 +6,9 @@
 > 数值和位置都是建议值，Tiled 阶段会用 BFS 自检（可达性、最窄宽度、站位、巡逻线距离）实测后再调。本文所有新图的草图，可达性和最窄宽度已用脚本核对过一遍（见各节）。
 > **旧图坐标全部以文件为准**（`src/data/maps/ch1/*.json`、`ch2/*.json`，核对于 2026-12-23），不是以文档推断；核对中发现的和大纲/旧文档不一致处见 §11。
 
+> **裁决落地（2026-12-23，用户：5 条全部照推荐；和正文冲突时以这里为准）**：① 池厅 48×34；② 东门放东墙南端 (39,15–17)，加集装箱墙，不改背景；③ B 线路障失败用黑屏转场，不做林间潜行（§4.8 的保留方案作废）；④ 灰色液面改成过场，**隧道图去掉排水通道，尺寸 56×14**，第 9 段从池厅检修门直接过场到外围排水口；⑤ `item_hess_badge` 开档案室门。
+> 另外：池底路程接受 8～10 格（§9.1 D3）；`var_ch3_wash` 作废（没有液面追逐就没有"洗淡"计数）。
+
 ## 0. 约定与速览
 
 ### 0.1 沿用的约定（和第二章相同）
@@ -18,14 +21,14 @@
 - 第三章新地图放 `src/data/maps/ch3/`；复用的旧图在原目录里加**第三章状态**（对象和碰撞用 `requires_flag: flag_ch3_start` 打开，或 `skip_if_flag`，不另存一份，GDD §10、§11 第 65 条同理）。
 - **三个自己加的设计规则（教训落实）**
   1. **追逐/潜行必写**：追逐者（看守/叠影）起点、玩家路线、最窄处宽度。**走廊一律 ≥ 3 格宽**；唯一的例外（1～2 格）在表里单列，写明怎么处理（排单列、跟随者收拢）。
-  2. **限时应对**：从提示出现到必须行动 ≥ 2 s 的路程（8 格以上）。本章只有两处限时：第 4 段软时钟（不失败）和第 9 段灰色液面（不致命，见 §8）。
+  2. **限时应对**：从提示出现到必须行动 ≥ 2 s 的路程（8 格以上）。本章只有一处限时：第 4 段软时钟（不失败）；原第 9 段灰色液面已改成过场（不致命，见 §8）。
   3. **手机横屏 320×180（20×11.25 格）**：关键对象不贴屏幕边缘（离所在图边界 ≥ 3 格，做不到的在表里注明）；互动点两两间隔 ≥ 2 格（中间至少空 1 格）；出生点两两不重叠，跟随者在出生点后方排成一列，不压 NPC。
 
 ### 0.2 地图总表
 
 | 地图 ID | 新/复用 | 尺寸（格） | 层 | 本章用途 | 预计游玩（关卡部分） |
 |---|---|---|---|---|---|
-| `map_station_tunnel` | **新** | 56×22 | 现实 + 暗面 | 第 5 段（泵房→红灯走廊→档案室门）；第 9 段（排水通道，下半部） | 第 5 段约 6 分钟；第 9 段跑动约 0.4 分钟 |
+| `map_station_tunnel` | **新** | 56×14 | 现实 + 暗面 | 第 5 段（泵房→红灯走廊→档案室门） | 约 6 分钟 |
 | `map_station_archive` | **新** | 26×14 | 现实（暗面克隆，不进；通话用插图） | 第 6 段 | 约 5 分钟 |
 | `map_tower_pool` | **新（本章最大）** | 48×34 | 现实 + 暗面 | 第 7、8 段；第 9 段起点 | 第 7 段 4.5 + 第 8 段 7 分钟 |
 | `map_northridge_outskirts` | 复用，加第三章现实层东侧状态 | 40×22 | 现实（本章用）；暗面本章不进 | 第 4 段；第 9 段出口 | 第 4 段约 5 分钟；第 9 段 0.5 分钟 |
@@ -34,7 +37,6 @@
 | `map_hardware_store` | 复用，改 | 20×12 | 现实 | 第 2.2 段 | 约 2 分钟 |
 | `map_gray_house` | 复用，改 | 40×26 | 现实 | 第 2.3 段、尾声门廊 | 约 1.5 + 0.5 分钟 |
 | `map_main_street` | 复用，加傍晚状态 | 64×20 | 现实 | 第 2 段跑图、第 3 段 | 约 1.5 分钟 |
-| `map_forest_edge` | 复用，B 线路障失败才用（**可砍**，§4.8） | 48×36 | 现实 | B 线第 3 段 | 约 0.8 分钟 |
 | `map_school` | 复用，只加一个状态 | 56×40 | 现实 | 尾声最后一个镜头 | 3 秒 |
 
 **暗面层原则**（同第二章）：只有 `map_station_tunnel`、`map_tower_pool` 有真正的暗面玩法；档案室暗面是现实的克隆，标 `dark_unplayable: true`；旧图本章**不进暗面**（外围暗面完全不用）。
@@ -49,13 +51,13 @@
 | 6 | 调频找声音、通话 | 一个房间的互动点，没有危险 |
 | 7 | 对话站位、分队 | 一个大厅，五人排成两条线站位；红灯在大厅另一头 |
 | 8 | 轮换进行的两层（机制方案 A） | 西奥固定在现实层的一格站位（只在对质面板时有输入）；暗面一圈池沿（两条路）+ 池底粉笔圈链 + 阀门区 |
-| 9 | 灰色液面追 | 一条 94 格的 U 形排水通道（3 格宽，没有任何岔口），前锋 36 px/s、比队伍慢，领先 8 格 |
+| 9 | 无（过场） | 从池厅检修门走出去，黑屏过场接外围排水口；不再有追逐 |
 
 ---
 
 ## 1. `map_station_tunnel`（观测站地下通道，红灯走廊）
 
-**尺寸**：56×22。**两层**：现实、暗面（碰撞差异见 §1.3）。**用途**：第 5 段全部；第 9 段只用下半部"排水通道"。
+**尺寸**：56×14。**两层**：现实、暗面（碰撞差异见 §1.3）。**用途**：第 5 段全部。
 **为什么是一条横走廊**：红灯走廊的意象就是"一路挂红灯泡的直走廊"。变化靠壁龛（红灯门、躲藏、水桶、长椅）和三名看守，不靠迷宫。对象类型和 ID 采用机制文档 `ch3_mechanics.md` §1：`lamp_red_gate_1/2/3`（`gate` + `variant: red_lamp`，灯 2 `charges: 2`）、`trg_tunnel_fork_1/2` + `seat_goal_tunnel_1/2`、`spawn_tunnel_b_support` / `spawn_tunnel_c_support`、`dark_entry_limit: {"char_theo":1}`。
 
 ### 1.1 现实层草图（`#` 实心，`.` 可走，`K` 泵房铁门，`S` 电子铁闸，`D` 档案室门，`O` 泵房外门，`a` 大厅南墙假门）
@@ -76,17 +78,9 @@
  11 ##......#...#######.....#.....######.......###........##     南壁龛: N9 (9–11) | N7 (19–23) | N3 (25–29) | N1 (36–42)
  12 ##......#...#######.....#.....######.......###........##
  13 ####aaa#################################################
- 14 ####..................................................##     ← 排水通道 A 道 x6–53,y14–16（第 9 段才通）
- 15 ####..................................................##
- 16 ####..................................................##
- 17 ####...#################################################
- 18 ####................................................####     ← B 道 x6–51,y18–20；转角 x4–6,y14–20
- 19 ####................................................####
- 20 ####................................................####
- 21 ########################################################
 ```
 
-- 脚本核对（对本草图）：泵房出生点 (50,6) 不穿闸门/铁门可达 72 格；所有走廊、壁龛、错路、大厅最窄处都 ≥ 3 格；壁龛之间都隔 ≥ 1 格实墙，不会连成一片。**排水通道（y14–20）与上半部不连通**，只能从池厅检修门 `exit_pool_to_tunnel` 进（第 9 段）；第 5 段玩家碰不到，也不需要封墙，BFS 自检要给它第二个起点 `spawn_tunnel_from_pool`。
+- 脚本核对（对本草图）：泵房出生点 (50,6) 不穿闸门/铁门可达 72 格；所有走廊、壁龛、错路、大厅最窄处都 ≥ 3 格；壁龛之间都隔 ≥ 1 格实墙，不会连成一片。（原来的排水通道 y14–20 已按裁决删除。）
 - 三段（机制 §7.1 的 A/B/C）：**A** = 泵房 + C1（x34–46）；**B** = C2（x18–32）；**C** = C3 + 大厅（x2–16）。每段现实层一瓶汽水、段 A、B 各一个休息点。
 
 ### 1.2 分区与对象
@@ -140,28 +134,19 @@
 | `npc_guard_tunnel_b` | npc（`watcher`，`patrol`，`requires_flag: flag_ch1_keep_secret`） | — | `patrol: "3,6;6,6"`，`pingpong`，停 3 s | B 线多一名看守（大纲 §3A），在**大厅北三排**巡逻——正好是 G3 视野外的那条安全路，所以惩罚真的会咬到。两个条件可能同时为真，所以**两个对象、两条互不重叠的路径**（`late` 在走廊 x11–14，`b` 在大厅 x3–6）；若程序支持 `requires_flag` any-of 可合并 |
 | `hide_tunnel_n9a/b`、`noise_tunnel_barrel_3` | hide_spot ×2、noise_target | — | 躲藏 (9,12)、(11,12)；水桶 (10,12) | N9 南壁龛 x9–11,y11–12；水桶 3 引 `late` 看守进壁龛 10 s |
 | `npc_guard_tunnel_g3` | npc（`watcher`，站岗） | — | (3,12)，`facing_seq: right,up_right,up,up_left`（每 3 s 转） | 守在大厅西南角值班桌后，旁边是错岔假门 `door_tunnel_annex_locked` (4–6,13)（"资料附楼"，一句文字，无惩罚）。视野 60°/5 格。**射程外**：大厅北三排 y5–6（距离 ≥ 6）、档案室门最北格 (1,7)（距离 5.4）、走廊口以东；**射程内**：大厅南半部、门的 y8–9 两格 |
-| `door_archive_reader` | device（读卡门） | K | (1,7–9) 3 格高，站 (2,7) | 档案室门。**刷 `item_hess_badge`**（马克的工作证，第 2.2 段所得；**用途见待用户裁决 #5**）；无证（调试）：琼修读卡器 3 s。设 `flag_ch3_archive_door_open` ✎ |
+| `door_archive_reader` | device（读卡门） | K | (1,7–9) 3 格高，站 (2,7) | 档案室门。**刷 `item_hess_badge`**（马克的工作证，第 2.2 段所得；用户 2026-12-23 确认）；无证（调试）：琼修读卡器 3 s。设 `flag_ch3_archive_door_open` ✎ |
 | `exit_tunnel_to_archive` | exit | — | (1,7–9) | → `map_station_archive` `spawn_archive_in`（刷卡后） |
 | `pickup_tunnel_soda_3` | pickup | O | (4,6) | 大厅西北角，离门 3 格，离 G3 6.1 格，在他视野外（但在 `b` 看守的巡逻线上，B 线要等他走开） |
 | `cp_tunnel_3` | checkpoint | — | x12–16,y6–10 | 灯 3 壁龛 + 门前走廊（暗面行走 2 完成后设） |
 
-#### 区域 D：排水通道（只在第 9 段通）A 道 x6–53,y14–16；转角 x4–6,y14–20；B 道 x6–51,y18–20
-
-| ID | 类型 | 位置 | 说明 |
-|---|---|---|---|
-| `spawn_tunnel_from_pool` | spawn | (52,15) | 第 9 段起点（从池厅检修门进来）。跟随者排在西侧；**队长用西奥**（机制 §11.2 `force_active: char_theo`） |
-| `exit_tunnel_to_pool` | exit | (54,14–16) | 第 9 段起 `closed` |
-| `fluid_front` | 灰色液面（机制 §1.1 #19，**最好有，可砍成过场**） | `path: "53,15;6,15;5,15;5,19;6,19;51,19"` ≈ 94 格；`speed_px_s: 36`；`lead_tiles: 8`；`start_trigger: trg_drain_front_start`；`on_touch: rewind`（退回 `cp_ch3_drain` / 中点 `cp_ch3_drain_mid`） | 机制 §11.2：36 px/s（队伍步行的 56%），起点领先 8 格；追不上，原地 3.6 s 才被碰到；碰到只退回检查点，不判被抓 |
-| `trg_drain_front_start` | trigger | x50–53,y14–16 | `flag_ch3_pool_stopped` 后进图即触发 |
-| `exit_tunnel_drain` | exit | (52,19–20) → 外围 `spawn_drain_exit` (13,19) | B 道东端的排水口；出口前厅 x50–51,y18–20 |
-| `cp_ch3_drain`、`cp_ch3_drain_mid` | checkpoint | x50–53,y14–16；x4–6,y15–19（西转角） | |
+（原"区域 D：排水通道"已按裁决删除：没有 `spawn_tunnel_from_pool`、`exit_tunnel_to_pool`、`fluid_front`、`trg_drain_front_start`、`exit_tunnel_drain`、`cp_ch3_drain_mid`。）
 
 ### 1.3 暗面层碰撞差异
 
 | 差异 | 位置 | 说明 |
 |---|---|---|
 | **闸门不存在** | S1 (33,8–10)、S2 (17,8–10) | 暗面是同一条走廊，没有铁闸，走廊连续 |
-| 其余全部同现实 | 壁龛、错路、泵房、大厅、排水通道 | 暗面队伍只走 C1 → C2（灯 1 → 灯 2）和 C2 → C3（灯 2 → 灯 3）两段，其余是同形状的实心背景；暗面**不另加专属壁龛**（现实壁龛够用） |
+| 其余全部同现实 | 壁龛、错路、泵房、大厅 | 暗面队伍只走 C1 → C2（灯 1 → 灯 2）和 C2 → C3（灯 2 → 灯 3）两段，其余是同形状的实心背景；暗面**不另加专属壁龛**（现实壁龛够用） |
 
 **暗面叠影**（暗面行走每段 1 只，机制 §1.3 要求 ≤ 2）：
 
@@ -208,7 +193,7 @@
 
 ### 1.6 单格通道与跟随者
 
-- 本图所有可通行处最窄 3 格；壁龛口 3 格；泵房外门 (49–51,3) 3 格；档案室门 3 格；排水通道全程 3 格，无岔口。
+- 本图所有可通行处最窄 3 格；壁龛口 3 格；泵房外门 (49–51,3) 3 格；档案室门 3 格。
 - **唯一的 1 格**：F1、F2 尽头的锁门 (43,1)、(10,1)，是死路，不需要通过。
 - **5 人队伍进壁龛**：壁龛 3×2 共 6 格，5 人排成两列（原地站住，跟随者收拢到队长身边 1 格内，`src/game/respawn.ts` 同类规则）；暗面 4 人刚好填满 4 个躲藏位。
 - 出生点两两不重叠：`spawn_tunnel_a` (50,6) 后方的跟随者排在 (50,5)(50,4)，外门格 (49–51,3) 不被占。
@@ -224,7 +209,7 @@
 
 ### 1.8 检查点汇总
 
-`cp_tunnel_1`（泵房）、`cp_tunnel_2`（灯 2 壁龛，段 B）、`cp_tunnel_3`（灯 3 壁龛，段 C）；暗面入口检查点由程序在每次换层时设（机制 §7.6）；第 9 段 `cp_ch3_drain`、`cp_ch3_drain_mid`。
+`cp_tunnel_1`（泵房）、`cp_tunnel_2`（灯 2 壁龛，段 B）、`cp_tunnel_3`（灯 3 壁龛，段 C）；暗面入口检查点由程序在每次换层时设（机制 §7.6）。
 
 ---
 
@@ -466,7 +451,7 @@
 - 休会时（`flag_ch3_ezra_adjourned`）：薄膜 `thin → open`，七条带子变光带升起，叠影一次性"定"成清晰图像散开（程序演出，机制 §10.1 `harmless` + 渐隐）。
 - 四人带着以斯拉**脚本移动**回到现实层 `spawn_pool_return`（13,22）（**不再走一遍红灯**：红灯 `charges: 1` 已在第 7 段用掉），玛琳背着他；西奥脚本走过来。以斯拉**不放在窗口座上**，避免把"窗口座"和"以后是他"落成画面（见 §11 第 11 条，待剧情确认）。
 - 现实层：白色曝光灯 24:00 `fired`，照在已空的池盆上；费恩摘眼镜、念口令，没有人站起来。费恩最后一句"那张椅子，一直是给你留的"，雷恩在 (13,22) 听。
-- 第 9 段：`door_pool_service` (47,15–17) 开，从 (13,22) 到 (47,16) 约 35 格，背着以斯拉 12 s（脚本领队西奥）；这一程大厅是空的。
+- 第 9 段：`door_pool_service` (47,15–17) 开，从 (13,22) 到 (47,16) 约 35 格，背着以斯拉约 9～12 s（脚本领队西奥）；这一程大厅是空的。走进门 → 过场（隧道里红灯一盏盏灭、灰色药液漫过地面）→ 外围 `spawn_drain_exit` (13,19)，设 `flag_ch3_drain_exit`；存档点 `cp_ch3_drain` 设在过场开始前（池厅检修门前）。
 
 ---
 
@@ -655,7 +640,7 @@
 
 **核对**：48×36；南端出口 `exit_forest_to_main_street` (22–24,35)；`spawn_cp_forest_road` (23,33)；清空地 x6–41,y13–30；**现实层 y11–12 是铁丝网实心带，北边 y1–10 的地只有外围方向能到**（所以现实层从这里走不到外围东门）；东侧空地 x37–41,y26–29 可走；黑色轿车 (38,28)。
 
-最小方案（推荐，**待用户裁决 #3**）：**砍掉林间潜行**。B 线路障 d20 失败 → 黑屏转场"绕路"，到东门时设 `flag_ch3_gate_late`。如果保留，则：
+**采用的方案（用户 2026-12-23）**：**砍掉林间潜行**。B 线路障 d20 失败 → 黑屏转场"绕路"，到东门时设 `flag_ch3_gate_late`。下表是没采用的保留方案，**不要做**：
 
 | ID | 位置 | 说明 |
 |---|---|---|
@@ -698,10 +683,10 @@
 | 6 | `map_station_archive`（R） | `spawn_archive_in` (6,11) → 电话间 → 隔墙 → `exit_archive_to_pool` (25,6–8) | 四个 K 点（试验记录、褪色指数表、调动单、磁带架）、开盘机 (11,9)、红色电话 (20,4)、`echo_archive_line_zero` (22,6) | `flag_ch3_archive_tapes_seen` ✎、`flag_ch3_archive_done`、`flag_ch3_ezra_call_done`、`flag_ch3_pa_call_2`；`clue_trial_record_open`、`clue_fade_index`、`clue_transfer_forms`、`clue_nora_tape`、`clue_ezra_pool_map`/`item_ezra_pool_map`；`deduce_seven_are_shutter_cable`、`deduce_close_the_shutter` | 5 min |
 | 7 | `map_tower_pool`（R） | `spawn_pool_real_party` (3,16) → 北池沿 (19–29,8–10) 谈话 → `spawn_pool_vote_1..5` (13–16,20–23) → `lamp_red_gate_pool` (12,22) | `npc_dr_fenn_pool` (24,3)、`trg_pool_fenn_talk`、`trg_pool_talk_demo`、`seat_goal_pool` (24,8) | `flag_ch3_fenn_met`、`flag_ch3_fenn_offer_refused`、`flag_ch3_theo_held_wren`（可选）、`flag_ch3_theo_vote_called`、`flag_ch3_split` | 4.5 min |
 | 8 | `map_tower_pool`（R：西奥；D：四人，轮换） | 西奥固定 (24,10)；暗面入口 (13,22) → 坡道 (33,13) → CH0 → 阀门区 (16–25,12–19) | 见 §6；`trg_pool_talk_1/2`、`valve_pool` 四子对象、`ribbon_*`、`membrane_pool`、`exposure_lamp_pool` | `flag_ch3_round_1_first_try/_b/_x`、`flag_ch3_round_2_first_try/_b/_x`、`flag_ch3_theo_hand_refused`、`flag_ch3_valve_echo/hook/wheel/motor`、`flag_ch3_pool_stopped`、`flag_ch3_roll_complete`（可选）、`flag_ch3_ezra_adjourned`、`flag_ch3_shutter_closed`、`flag_ch3_ezra_freed`；`var_ch3_rebuttals`、`var_ch3_roll_answered` | 7 min |
-| 9 | `map_tower_pool`（R）→ `map_station_tunnel`（R 下半部）→ `map_northridge_outskirts`（R） | `spawn_pool_return` (13,22) → 池厅检修门 (47,15–17) → `spawn_tunnel_from_pool` (52,15) → 排水口 `exit_tunnel_drain` → 外围 `spawn_drain_exit` (13,19) | `door_pool_service`、`fluid_front`、`cp_ch3_drain`/`_mid`、莉迪亚 (28,19) | `flag_ch3_drain_exit`；`var_ch3_wash` ✎（尾声一句台词） | 2.5 min |
+| 9 | `map_tower_pool`（R）→ 过场 → `map_northridge_outskirts`（R） | `spawn_pool_return` (13,22) → 池厅检修门 (47,15–17) → 过场 → 外围 `spawn_drain_exit` (13,19) | `door_pool_service`、`cp_ch3_drain`、莉迪亚 (28,19) | `flag_ch3_drain_exit` | 2.5 min |
 | 尾声 | `map_gray_house` 门廊 → `map_backroom` → `map_school`（R） | 格雷家 (19,18) → 后屋尾声站位 → 学校走廊 (23,20) | `chair_backroom_host` (9,7)、`chair_backroom_seat` (12,8)、`fx_school_darkroom_door_red` (23,19)、`npc_otis_miller`（尾声位置） | `flag_ch3_complete`、`flag_ch3_final_photo`、`flag_ch3_gates_dead`、`flag_ch3_darkroom_light_on`；可选 `flag_ch3_photo_fixed` | 3 min |
 
-**路线总览**（地图连通，没有新的难绕路）：后屋 ↔ 主街 ↔（照相馆 ↔ 暗房 / 五金店 / 格雷家 / 学校 / 松林 ↔ 外围）；外围 ↔ 隧道（泵房，单向）↔ 档案室 ↔ 池厅 ↔ 隧道下半部（排水通道）→ 外围。**第三章不新增主街出口**，`check_guides.mjs` 的邻接表只需要加三张新图：隧道（外围、档案室、池厅各一条边）、档案室、池厅。
+**路线总览**（地图连通，没有新的难绕路）：后屋 ↔ 主街 ↔（照相馆 ↔ 暗房 / 五金店 / 格雷家 / 学校 / 松林 ↔ 外围）；外围 ↔ 隧道（泵房，单向）↔ 档案室 ↔ 池厅 →（过场）外围。**第三章不新增主街出口**，`check_guides.mjs` 的邻接表只需要加三张新图：隧道（外围、档案室各一条边）、档案室、池厅。
 
 ---
 
@@ -773,9 +758,9 @@
 
 ### 7.1 三张新图背景（现实 + 暗面共 5 张）
 
-**`map_station_tunnel` (56×22 → 3584×1408 px)**
-- **必须 · real**：A long underground service corridor, 3 tiles wide, poured-concrete walls painted dull institutional green below a pale cream band, exposed grey pipes and conduit along the ceiling line, a row of **round red bulbs in wire cages** hung every 4 tiles along the north wall, scuffed grey linoleum floor with a yellow guide stripe. Side recesses (3 wide × 2 deep) cut into the north and south walls, each one lit by a single caged red bulb (north recesses) or holding a **dented steel barrel** (south recesses). Two heavy **steel roll-down shutters** (grey, riveted, half-height warning stripe, a card reader box on the wall beside each). A **pump room** at the east end: two squat green pump housings with valve wheels, a wall of pipes, a wooden bench, and a **heavy iron door with a key-shaped emblem** (open state / closed state, the card reader beside it with a red light). A guard desk with a rotary phone and a thermos in the entrance hall at the west end; two identical grey doors on its west and south walls. A **whiteboard** on the north wall (grid of coloured magnets and red dot stickers, no readable text). Below the main corridor, a second pair of plain parallel corridors (same wall treatment, no recesses) joined by a U-turn at the west end — these are the **drain run**, ending at the east in a round **drain grate in the wall** (closed / open states).
-- **必须 · dark**: same plan, **no shutters**, the walls look like over-exposed film negative (inverted greys, faint sprocket-hole pattern along the floor edge), the red bulbs dead and grey except the three **door lamps** (off / on states, an "on" lamp throws a small red pool of safe light); hanging strips of film in the recesses. The drain run is **not used in the dark layer** (flat black, no art).
+**`map_station_tunnel` (56×14 → 3584×896 px)**
+- **必须 · real**：A long underground service corridor, 3 tiles wide, poured-concrete walls painted dull institutional green below a pale cream band, exposed grey pipes and conduit along the ceiling line, a row of **round red bulbs in wire cages** hung every 4 tiles along the north wall, scuffed grey linoleum floor with a yellow guide stripe. Side recesses (3 wide × 2 deep) cut into the north and south walls, each one lit by a single caged red bulb (north recesses) or holding a **dented steel barrel** (south recesses). Two heavy **steel roll-down shutters** (grey, riveted, half-height warning stripe, a card reader box on the wall beside each). A **pump room** at the east end: two squat green pump housings with valve wheels, a wall of pipes, a wooden bench, and a **heavy iron door with a key-shaped emblem** (open state / closed state, the card reader beside it with a red light). A guard desk with a rotary phone and a thermos in the entrance hall at the west end; two identical grey doors on its west and south walls. A **whiteboard** on the north wall (grid of coloured magnets and red dot stickers, no readable text).
+- **必须 · dark**: same plan, **no shutters**, the walls look like over-exposed film negative (inverted greys, faint sprocket-hole pattern along the floor edge), the red bulbs dead and grey except the three **door lamps** (off / on states, an "on" lamp throws a small red pool of safe light); hanging strips of film in the recesses.
 - **复用**：`tiles_northridge` 的 `pump_house` 不适用（那是外立面）；走廊用新瓦片 `tiles_station`（见 7.5）。红灯泡复用 `tiles_school` 的 `darkroom_safelight` 作为精灵母版。
 
 **`map_station_archive` (26×14 → 1664×896 px, real only; dark = real + program filter)**
@@ -859,11 +844,9 @@
 | 6 | 5 | 档案室内 ≈ 60 格 ≈ 15 s；四个 K 点 + 特写 ≈ 80 s；磁带/开盘机 60 s；电话通话 90 s；线索板 90 s；广播 20 s | 5 | 对话 + 特写为主，没有危险 |
 | 7 | 4.5 | 池厅入口 → 北池沿 ≈ 38 格 ≈ 10 s；对话 150 s；示范出示 40 s；座位反射演出 20 s；投票 30 s；围圈走到红灯 ≈ 24 格 ≈ 6 s | 4.5 | |
 | 8 | 7 | 见 §6.1：段 1 池沿 ≈ 1.5、段 2 池底 ≈ 2、点名 1.5、休会 1、对质切换衔接 1 | 7 | 最密的一段；拖就先砍 8.2 的叠影（大纲） |
-| 9 | 2.5 | 大厅 (13,22)→(47,16) ≈ 35 格 = 背着以斯拉 12 s；排水通道 94 格 ÷ 4 格/s ≈ 24 s（机制 §11.2 队伍不降速）；排水口出来 + 莉迪亚 + 回头 ≈ 60 s；台词 + 演出 ≈ 30 s | 2.5 | 追逐的纯跑动约 24 s（94 格 ÷ 4 格/s） |
+| 9 | 2.5 | 大厅 (13,22)→(47,16) ≈ 35 格 ≈ 12 s；隧道过场 ≈ 40 s；排水口出来 + 莉迪亚 + 回头 ≈ 60 s；台词 + 演出 ≈ 30 s | 2.5 | 没有追逐 |
 | 尾声 | 3 | 过场（门廊、后屋、学校镜头）| 3 | |
 | **合计** | **48** | | **约 47.6～48.9** | 与大纲 48 分钟吻合；压缩到 42 分钟走大纲 §7.5 |
-
-**第 9 段限时核对**（机制 §11.2）：灰色液面前锋 36 px/s（2.25 格/s），队伍步行 64 px/s（4 格/s）不降速，起点领先 8 格（128 px）。玩家原地不动 128 ÷ 36 ≈ 3.6 s 才被碰到（> 2 s）；一直走，间隔只会拉大；碰到只退回 `cp_ch3_drain`/`cp_ch3_drain_mid`，不判被抓。通道全程 3 格宽，没有岔路，没有必须停下的机关，没有 NPC，5 人跟随者排队不会挤。
 
 **第 4 段限时核对**：软时钟 180 s（机制 §6）；超时只设 flag；**被发现回检查点时时钟回到该检查点的快照值**，被抓 3 次后窗口 +30 s（`soft_clock.assist_after`）。
 
@@ -905,12 +888,11 @@
 | 红灯走廊·两个岔路各有一条 ≤ 8 格错路，无看守无叠影 | F1、F2 各 6 格死路 | ✓ |
 | 池厅·西奥距操作廊 6–10 格、距窗口座 ≤ 6 格 | 西奥 (24,10)：距费恩 (24,3) = 7；距主座 (24,8) = 2 | ✓（因此窗口座在北弧，见 §3.1） |
 | 池厅·暗面段 1 约 40 格、基础叠影、≥ 2 个 hide/白洞 | 30/38 格；`_1a`（必有）；4 个壁龛 + 红灯白洞 | ✓ |
-| **池厅·暗面段 2 约 30 格** | **8～10 格 + 圈链**，因为池底只有 16×8（见 §11 第 14 条） | **差异，待机制/用户确认** |
+| **池厅·暗面段 2 约 30 格** | **8～10 格 + 圈链**，因为池底只有 16×8（见 §11 第 14 条） | **差异，已接受** |
 | 池厅·阀门区安全圈半径 ≥ 5 | 取 10×8 矩形 `safe_zone_valve` | ✓（形状改矩形） |
 | 池厅·点名区空地 ≥ 4 格半径 | 阀门区内部 x17–24,y13–18 去掉薄膜、热点后仍有 ≥ 4×4 的空地；点名是面板，不要求走位 | ✓ |
 | 池厅·节点放白洞里；口令点周围 6 格内无看守/叠影线 | 节点都在白洞（红灯、粉笔圈）；口令点两处不满足（G1 东端、`late` 巡逻点） | 部分，需 P13 |
 | 红灯·每灯现实侧 3 格内空 `hide_spot`、支援出生点离灯 ≤ 4 格 | 壁龛本身就是躲藏点；支援点 (24,7)、(14,7) 离灯 2 格 | ✓ |
-| 第 9 段·液面路线 90–110 格，无必须停下的机关 | 94 格 | ✓ |
 
 **差异 / 要机制或程序回应的**
 
@@ -933,8 +915,8 @@
 | P4 | 一次性门 | `door_pump_key` 过门后 `closed`；`exit_tunnel_to_outskirts_pump` 在 `flag_ch3_gate_entered` 后禁用 |
 | P5 | `relocate_member` 同图可用 | 机制 §15 #6（`spawn_tunnel_b/c_support`） |
 | P6 | `dark_forbid` / `dark_entry_limit` 校验 | 机制 §9.1 |
-| P7 | 黑屏转场出口 | `exit_forest_ch3_detour` → 外围 `spawn_ch3_east_gate` 并设 `flag_ch3_gate_late`（B 线林间绕路，可砍） |
-| P8 | `check_guides.mjs` 邻接表 | 加三张新图和边；隧道下半部（排水通道）自检要第二个起点 `spawn_tunnel_from_pool` |
+| P7 | 黑屏转场 | B 线路障失败：第 3 段皮卡过场后直接到外围 `spawn_ch3_east_gate` 并设 `flag_ch3_gate_late`（不经过 `map_forest_edge`） |
+| P8 | `check_guides.mjs` 邻接表 | 加三张新图和边 |
 | P9 | 第二章遗留对象的第三章屏蔽 | `npc_dr_fenn`、`npc_fenn_aide_a/b`、`hide_spot_fenn_*`、`trg_backroom_return`（后屋，条件 `...C2`）和 `trg_street_sheriff_stop`（主街，靠 `flag_ch2_sheriff_cold`）在第三章**不应再触发** |
 | P10 | 同格叠放的 `inspect_photo_trays`（第二章）/`inspect_darkroom_trays`（第三章） | 靠 `skip_if_flag`/`requires_flag: flag_ch3_start` 互斥 |
 | P11 | 红光点失效 | 机制 §9.2 全局规则；`gate_school_darkroom` 加 `ch3_keep: true`；**粉笔圈 `safe_pool_chalk_*` 不是 `gate`，不受影响** |
@@ -945,7 +927,7 @@
 
 ---
 
-## 10. 待用户裁决
+## 10. 裁决（5 条）——**全部已裁决**（2026-12-23，用户）：1 A、2 A、3 A、4 C、5 A
 
 > 只列真正要用户拍板的 5 条（上限 8）。机制文档 §16 的 7 条（分层同步方案、对质影响、点名选择、停池前惩罚、软时钟回滚、工具箱密码、最好有的四项）由机制会话单独列给用户，**这里不重复**，但以下几条会**随它们的结果变化**，已标出。
 
@@ -962,19 +944,19 @@
 ## 11. 与大纲和旧文档矛盾的地方（报告里单独列）
 
 1. **`spawn_ch3_east_gate` 不存在于任何地图文件里。** 大纲 §7.2、`ch2_levels.md` §5.7、机制 §1.2 都写"外围现实层现有 `spawn_ch3_east_gate`（38,13）"。全仓搜索（`.json`、`.mjs`、`.ts`）：只有文档提到它；`map_northridge_outskirts.json` 里没有。(38,13) 本身是白色货车东侧 1 格宽的缝，不能当出生点。本文改成 (37,16)，作为**新增**对象。
-2. **装卸区和东门都不在现有背景图的东侧。** 大纲 §7.2 写"外围现实层东侧要补：东门、装卸区、水泵房"。现有背景里装卸区水泥板在**西北**（x3–11,y1–5），水泵房在**东北**（x29–35,y1–5，已有），东墙没有门。本文用叠加精灵 + blocker 补东门和集装箱/货车厢，不改背景（待用户裁决 #2）。
+2. **装卸区和东门都不在现有背景图的东侧。** 大纲 §7.2 写"外围现实层东侧要补：东门、装卸区、水泵房"。现有背景里装卸区水泥板在**西北**（x3–11,y1–5），水泵房在**东北**（x29–35,y1–5，已有），东墙没有门。本文用叠加精灵 + blocker 补东门和集装箱/货车厢，不改背景（用户已选 A）。
 3. **红灯换乘的次数**：大纲"换乘三次，头痛总预算 +105"，路线却是"现实→暗面→现实→暗面→现实"（4 次穿越）。**机制 §7.1 已解决**（3 盏灯、灯 2 `charges: 2`，4 次穿越 3 次干扰 = +105），本文 §1.4 照做，无需裁决。
 4. **"现实层留 1 人守红灯"与"西奥不入暗面时留守者可改选"**：5 人、暗面上限 4，永远恰好 1 人留守，西奥不入暗面时他自己就是留守者。机制 §7.3 用"默认菲利克斯，西奥入暗面那次固定菲利克斯，不进时可改选"+ `relocate_member` 处理，本文照做。
 5. **第二个座位反射岔口没有对应的大纲 flag**：大纲 §8.1 只有 `flag_ch3_pa_call_1`（第 5 段）和 `_2`（第 6 段），但第 5 段有两个岔口。机制 §8.3 的做法（两个岔口都用 `seat_fork`，只设 `flag_ch3_pa_call_1` 和 `flag_ch3_wren_used_reflex_compass`）已覆盖，**不需要新 flag**。
-6. **`item_hess_badge` 没有用途**（待用户裁决 #5）。
+6. **`item_hess_badge` 没有用途**（用户已定：开档案室门）。
 7. **第 9 段"东门方向"**：大纲写"东门方向，A 线能看到警长的巡逻灯，B 线什么都看不到，只有莉迪亚站在铁丝网外"。排水口在外围**南**铁丝网 (13,18)，从那里出来看不到东门（东门在 SE，隔着整个外围）。本文把莉迪亚放在南铁丝网外外岗亭东侧 (28,19)，A 线警长的巡逻灯放在南路 (23,21)；"东门方向"请剧情改成"南路"。
 8. **第 7 段费恩与西奥的同屏**：大纲写费恩在"高处的操作廊上"。西奥若站在大厅南面，两人隔 18 格，一屏（11.25 格高）装不下；机制 §1.3 又要求西奥距操作廊 6～10 格、距窗口座 ≤ 6 格。所以本文把**窗口座放在池盆北侧弧上、操作廊在座椅背后**，西奥站在座椅前 (24,10)，离费恩 7 格，镜头钉在 (24,7)（§3.1、§6.2）。
 9. **B 线与超时都会各加一名看守**（大纲 §3 第 4 段、§3A）。两个条件可能同时为真：本文做成两个对象、两条互不重叠的路径（`late` 在走廊 C3，`b` 在大厅北三排），程序支持 any-of 就合并（§1.2 区域 C）。
-10. **松林现实层不通外围**：`map_forest_edge` 现实层 y11–12 的铁丝网带是实心，北边的地只能从外围方向到；大纲 §7.2 说 B 线路障失败"复用 `map_forest_edge`"，实际走不到东门。本文改成"出口黑屏切场"（§4.8 / 待用户裁决 #3）。
-11. **以斯拉获救后在现实层的位置**（**待剧情会话确认**）：大纲写"被背着"，没写他的身体在现实层的什么位置。本文：休会后四人带着他**脚本移动**到现实 `spawn_pool_return` (13,22)，玛琳背着；**不放在窗口座上**（避免把"窗口座"和"以后是他"落成画面）。
+10. **松林现实层不通外围**：`map_forest_edge` 现实层 y11–12 的铁丝网带是实心，北边的地只能从外围方向到；大纲 §7.2 说 B 线路障失败"复用 `map_forest_edge`"，实际走不到东门。本文改成"出口黑屏切场"（§4.8，用户已选 A）。
+11. **以斯拉获救后在现实层的位置**（**主会话已定，剧情写台词时照此**）：大纲写"被背着"，没写他的身体在现实层的什么位置。本文：休会后四人带着他**脚本移动**到现实 `spawn_pool_return` (13,22)，玛琳背着；**不放在窗口座上**（避免把"窗口座"和"以后是他"落成画面）。
 12. **第 2.3 段的"新笔记"**：以斯拉房间书桌 (10,4)、拍照点 (11,4)、抽屉 (12,4) 已挤在 3 格内，本文复用 `inspect_ezra_desk` (10,4) 加第三章变体，不新增格子（§4.5）。
 13. **第二章 `ch2_levels.md` 记的"主持人空位 (9,6)"**：(9,6) 是台球桌格（`inspect_backroom_pool_table`），本文主持人座放桌南 (9,7)（§4.2）。
-14. **机制 §1.3 "暗面段 2 ≈ 30 格" vs 本文 8～10 格**：池底只有 16×8（池盆 18×10 去掉唇），坡道口到阀门区边缘 8～10 格。本文用"3 个粉笔圈链 + 池底慢速 ×0.7 + 1～3 只叠影"补回停留时间；要真的 30 格，要把池盆加大到约 22×12（池厅图约 54×36，美术 +25%）。**接受还是加大，待机制/用户确认**。
+14. **机制 §1.3 "暗面段 2 ≈ 30 格" vs 本文 8～10 格**：池底只有 16×8（池盆 18×10 去掉唇），坡道口到阀门区边缘 8～10 格。本文用"3 个粉笔圈链 + 池底慢速 ×0.7 + 1～3 只叠影"补回停留时间；要真的 30 格，要把池盆加大到约 22×12（池厅图约 54×36，美术 +25%）。**已定：接受**。
 15. **机制 §17-1 / 本文 §4.4**：大纲说工具箱密码是"1982 年车祸日期（`clue_1982_accident` 里有）"，核对 `clues.json` 后**没有具体日期**；机制已改用 `1020`（账本第一行），需要剧情在 `clue_hess_ledger` 里写出"82.10.20"。
 16. **机制 §17-2 分层同步降为"轮换"**：大纲"两边同时进行"变成交替进行（用户在机制 §16 #1 裁决）。本文 §6 按方案 A 写。
 
@@ -984,13 +966,13 @@
 
 - **新地图**：`map_station_tunnel`、`map_station_archive`、`map_tower_pool`
 - **红灯门**（机制命名）：`lamp_red_gate_1/2/3`（隧道，灯 2 `charges: 2`）、`lamp_red_gate_pool`（池厅）
-- **读卡门**：`door_pump_key`（丹尼尔的卡）、`door_archive_reader`（马克的工作证，待裁决 #5）
+- **读卡门**：`door_pump_key`（丹尼尔的卡）、`door_archive_reader`（马克的工作证）
 - **看守**：`npc_guard_ch3_lane`（Gd2）、`npc_guard_ch3_field`（Gd1）、`npc_guard_tunnel_g1/g2/g3`、`npc_guard_tunnel_late`、`npc_guard_tunnel_b`；探照灯 `searchlight_ch3_yard`
 - **叠影**：`afterimage_tunnel_1/2`；池厅 `afterimage_pool_1a/1b/1x`、`afterimage_pool_2a/2b/2x`
 - **水桶（引看守，`sync: shared`）**：`noise_tunnel_barrel_1/2/3`、`noise_ch3_bucket_lane`、`noise_ch3_bucket_field`
 - **座位反射**：`trg_tunnel_fork_1/2`、`seat_goal_tunnel_1/2`、`seat_goal_pool`
 - **池厅**：`valve_pool`、`valve_echo_point`、`valve_hook`、`valve_wheel`、`valve_motor`、`safe_zone_valve`、`safe_pool_chalk_0/1/2` ✎、`ribbon_nora/mark/roy/bella/toby/ada/karl`、`membrane_pool`、`exposure_lamp_pool`、`chair_window_seat_1..9`（主座 (24,8)）、`trg_pool_talk_demo/1/2`、`trg_pool_no_reply_zone`、`trg_pool_roll_call`、`cam_pool_real_talk`、`cam_pool_roll`
-- **出生点**：`spawn_ch3_east_gate` ✎、`spawn_tunnel_a`、`spawn_tunnel_b_support`、`spawn_tunnel_c_support`、`spawn_tunnel_from_pool`、`spawn_archive_in`、`spawn_pool_real_party`、`spawn_pool_real_theo`、`spawn_pool_dark_1..4`、`spawn_pool_return`、`spawn_drain_exit`
-- **检查点**：`cp_ch3_gate`、`cp_ch3_gate_mid`、`cp_ch3_yard_3` ✎、`cp_tunnel_1/2/3`、`cp_archive`、`cp_pool_real`、`cp_pool_dark_1/2`、`cp_pool_valve`、`cp_ch3_drain`、`cp_ch3_drain_mid`
+- **出生点**：`spawn_ch3_east_gate` ✎、`spawn_tunnel_a`、`spawn_tunnel_b_support`、`spawn_tunnel_c_support`、`spawn_archive_in`、`spawn_pool_real_party`、`spawn_pool_real_theo`、`spawn_pool_dark_1..4`、`spawn_pool_return`、`spawn_drain_exit`
+- **检查点**：`cp_ch3_gate`、`cp_ch3_gate_mid`、`cp_ch3_yard_3` ✎、`cp_tunnel_1/2/3`、`cp_archive`、`cp_pool_real`、`cp_pool_dark_1/2`、`cp_pool_valve`、`cp_ch3_drain`
 - **休息点**：`rest_tunnel_1/2`
-- **关卡新增 flag（✎）**：`flag_ch3_lamp_1_on`、`flag_ch3_archive_tapes_seen`、`flag_ch3_archive_door_open`、`flag_ch3_pool_responded`、`flag_ch3_prologue_symbols`、`var_ch3_wash`
+- **关卡新增 flag（✎）**：`flag_ch3_lamp_1_on`、`flag_ch3_archive_tapes_seen`、`flag_ch3_archive_door_open`、`flag_ch3_pool_responded`、`flag_ch3_prologue_symbols`
