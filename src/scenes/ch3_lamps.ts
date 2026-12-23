@@ -54,8 +54,8 @@ export class Ch3Lamps {
       })),
       { label: '▶ 出发', right: `${picks.length}/${e.room}`, desc: X.lamp_go, action: () => { menu.close(); this.s.time.delayedCall(0, () => this.s.crossGate(o, true, near.filter((m) => lampPicks(picks, e).includes(m.id)))); } },
     ], { title: X.lamp_title, cls: 'split', foot: '↑↓ 选择　E 勾选 / 出发　Esc 先不过去' });
-    menu.sel = near.length; // 光标先停在"出发"：默认就是菲利克斯留守
     this.s.modals.push(menu);
+    menu.sel = near.length; menu.refresh(); // 光标先停在"出发"：默认就是菲利克斯留守
   }
 
   /** 留下的人自动躲进 3 格内的躲藏点 */
