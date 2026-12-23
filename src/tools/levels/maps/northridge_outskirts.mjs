@@ -80,8 +80,8 @@ objects.push(
   // 南通道（东门 → 西缺口，3 格宽 25 格长）
   { type: 'npc', id: 'npc_guard_ch3_lane', npc: 'npc_guard_security', body: 'adult', watcher: true, fov_deg: 60, facing: 'left', patrol: '17,16;30,16', patrol_mode: 'pingpong', patrol_pause_s: 3, speed: 40, ...C3Y, ...R, x: 30, y: 16,
     note: '南通道看守 Gd2：在 3 格宽通道中线，起点 (30,16) 朝西。单程 13 格 5.2 s，一圈约 22 s（含两端停 3 s）；视野盖满全宽，躲法：跟在他背后进壁龛，等他折回再冲缺口' },
-  { type: 'noise_target', id: 'noise_ch3_bucket_lane', radio_ok: true, radio_label: '通道的铁桶', noise_radius: 80, ...C3Y, ...R, x: 35, y: 16, note: '菲利克斯在东壁龛 (29,13) 打（距 6.7 格 ≤ 8），Gd2 往东走去看 10 s，队伍趁机向西冲缺口' },
-  { type: 'echo_spot', id: 'radio_ch3_guard_chat', requires_tune: true, radio: 'radio_ch3_guard_chat', once: true, ...C3Y, ...R, x: 35, y: 15, note: '琼【调频】偷听："换岗 21:04"。窗口提示，不是必须' },
+  { type: 'noise_target', id: 'noise_ch3_bucket_lane', radio_ok: true, radio_label: '通道的铁桶', noise_radius: 80, ...C3Y, ...R, x: 34, y: 17, note: '放在通道南缘（不占中线）：该列只剩 y15–16 两格宽，1 格长，在东门内侧、Gd2 巡逻区（x17–30）之外。菲利克斯在东壁龛 (29,13) 打（距 6.4 格 ≤ 8），Gd2 往东走去看 10 s，队伍趁机向西冲缺口' },
+  { type: 'echo_spot', id: 'radio_ch3_guard_chat', requires_tune: true, radio: 'radio_ch3_guard_chat', once: true, ...C3Y, ...R, x: 36, y: 15, note: '琼【调频】偷听："换岗 21:04"。窗口提示，不是必须' },
   ...[['a1', 23], ['a2', 25]].map(([k, x]) => ({ type: 'hide_spot', id: `hide_ch3_lane_${k}`, capacity: 1, ...C3Y, ...R, x, y: 13, note: '南通道北壁龛 x23–25（深 2）；离巡逻线 y16 = 3 格' })),
   ...[['b1', 29], ['b2', 31]].map(([k, x]) => ({ type: 'hide_spot', id: `hide_ch3_lane_${k}`, capacity: 1, ...C3Y, ...R, x, y: 13, note: '南通道北壁龛 x29–31（深 2）' })),
   // 北场地

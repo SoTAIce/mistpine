@@ -9,6 +9,8 @@
 > **裁决落地（2026-12-23，用户：5 条全部照推荐；和正文冲突时以这里为准）**：① 池厅 48×34；② 东门放东墙南端 (39,15–17)，加集装箱墙，不改背景；③ B 线路障失败用黑屏转场，不做林间潜行（§4.8 的保留方案作废）；④ 灰色液面改成过场，**隧道图去掉排水通道，尺寸 56×14**，第 9 段从池厅检修门直接过场到外围排水口；⑤ `item_hess_badge` 开档案室门。
 > 另外：池底路程接受 8～10 格（§9.1 D3）；`var_ch3_wash` 作废（没有液面追逐就没有"洗淡"计数）。
 
+> **第一批地图已落地（2026-12-23，分支 `claude/level-ch3-b1-1223`）**：外围、后屋、暗房、五金店、格雷家、主街的第三章状态已写进 `src/tools/levels/maps/*.mjs` 并生成 JSON（`node src/tools/levels/build_ch2.mjs` 一次生成全部旧图；第二批起新图写到 `maps/ch3_*.mjs` + `build_ch3.mjs`）。和正文不同的地方：① 通道铁桶 `noise_ch3_bucket_lane` 挪到 **(34,17)**（通道南缘，不占中线；该列只剩 2 格宽，1 格长，在 Gd2 巡逻区之外），偷听点 `radio_ch3_guard_chat` 改 **(36,15)**（和铁桶、莉迪亚都隔 1 格）；② 探照灯 pivot (30,4) 在实心格上，加属性 `los_from_solid_origin: true`（要程序从 pivot 起忽略它所在的实心区）；③ 泵房门先只放 `device_pry_pump_house`（`on_pry` 设 `flag_ch3_pump_door_open`），没放 `exit_outskirts_pump_to_tunnel`（隧道图第二批才有）；④ 玛琳第三章已入队，五金店不放 `npc_marlene`，换成触发区 `trg_ch3_hardware_marlene`；⑤ 主街地图属性 `time_of_day_ch3: dusk`（程序要读，参考 `src/game/ch2/objects.ts` 的 `time_of_day_ch2`）。自检脚本：`check_ch3_stealth.mjs`（潜行：看守 + 探照灯 + 躲藏点，时间×格子搜索）、`check_ch3_regress.mjs`（和 main 比对，证明第一、二章的对象/瓦片/属性没变）。
+
 ## 0. 约定与速览
 
 ### 0.1 沿用的约定（和第二章相同）
