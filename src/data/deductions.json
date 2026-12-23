@@ -123,6 +123,10 @@
       {
         "type": "set_flag",
         "flag": "flag_ch3_deduced_stop"
+      },
+      {
+        "type": "start_dialogue",
+        "id": "dlg_ch3_deduce_stop_not_fix"
       }
     ],
     "hints": [

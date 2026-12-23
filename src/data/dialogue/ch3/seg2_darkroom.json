@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "npc_harvey_pike": {
+      "name": "哈维·派克",
+      "portrait": "portrait_harvey_pike"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_pike_cabinet": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "来得正好。那只铁盒，我昨晚睡不着，把底板拆了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "下面还有一层。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "夹层里躺着一个胶卷罐。没有标签，只有一行钢笔字：“给哈维——D.G.”",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "你没打开过？",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_harvey_pike",
+          "text": "丹尼尔是我的学徒。他走的前一晚寄出来的。我……不敢开。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_theo",
+          "text": "我们陪您开。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "npc_harvey_pike",
+          "text": "好。进红灯底下来。这卷东西，只能冲一次。",
+          "give": [
+            "item_daniel_last_roll"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_darkroom_teach": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "三个盘子，从左到右。显影，停显，定影。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "先把片子放进第一个。别急，等影子自己浮出来。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "要等多久？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_harvey_pike",
+          "text": "等到你不想问了。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "system",
+          "text": "【冲洗】按顺序点三个盘子。时间很宽松，不会洗坏。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_darkroom_wrong_order": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "先显影。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_darkroom_after_stop": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "这会儿它停住了。图像不再往下走。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "可你要是放着不管——看边上。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "相纸的边缘慢慢泛黄。停住的东西，还是会一点一点变。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_darkroom_after_fix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "第三个盘子。等了同样久，相纸一点没变。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "显影，是让它出来。停显，是让它别再变。定影，是让它再也变不了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_harvey_pike",
+          "text": "你们记住：停和定，不是一回事。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_darkroom_result": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "七张肖像挂上了绳子。七个穿白大褂的人站在桥头，对着镜头笑。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "这是上桥之前。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "底片套上，一个人一个名字。最后一格不是照片，是一张手写的纸条。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "“他们是被叫上去的。要有人叫他们下来。——D.G.”",
+          "emotion": "worried",
+          "give": [
+            "item_daniel_last_prints",
+            "clue_daniel_roll_names",
+            "clue_stop_not_fix"
+          ],
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "这一位……诺拉·温特斯。请问，我可以多看一会儿吗？",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "npc_harvey_pike",
+          "text": "看吧。",
+          "set_flags": [
+            "flag_ch3_roll_developed"
+          ],
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "npc_harvey_pike",
+          "text": "八二年有一天夜里，他来过。一句话没说，就看着这盏红灯，看了很久。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "npc_harvey_pike",
+          "text": "我耳朵背，眼睛不背。他是在跟什么告别。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pike_after": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch3_roll_developed"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_harvey_pike",
+          "text": "照片带走吧。那张纸条别弄湿了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_harvey_pike",
+          "text": "等事情完了，七个人的相，我给他们放大了挂橱窗里。",
+          "next": null
+        }
+      }
+    }
+  }
+}
