@@ -369,3 +369,28 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 - 警局 / 图书馆 / 暗房出口门：用 img-gen 图生图重画整扇门（`art/ch2/scripts/patch_door.py` 出图，`paste_door.py` 抠出新门贴到出口格底边，旧缺口用左邻墙面镜像补平；原图备份在 `art/ch2/work/orig_*.png`，被 gitignore）。三张背景尺寸不变。暗房出口格按关卡 (6,7) 放，原来的门缺口偏左约 1 格，已盖掉。
 - 新增暗面主街状态图（`art/ch2/scripts/export_msd.py`）：`st_door_frame_dark`（64×128，左上锚点世界像素 (256,1088)）、`st_door_pry_main_dark_boards_nailed` / `_pried`（96×64，中心 (288,1248)）。
 - 待定：`st_door_frame_dark` 目前是干净的冷色门框，没做"显影不完全"的渐隐（渐隐会被抠图吃掉）；若要加，可在程序里用 alpha 渐变。
+
+## 2026-12-23 PST 第三章出图清单 + 第一批出图（分支 `claude/art-ch3-b1-1223-6cac33`）
+
+清单：`docs/art/ch3_asset_list.md`（三批、优先级、复用、第二三批只列不出）。总览图：`docs/art/ch3_b1_overview.png`。manifest 新增 45 条，全部追加在末尾。`npm run build`、`tsc`、vitest 526 项通过。**没进游戏实机验证**（第三章地图和程序还没有）。
+
+**做法 / 脚本**（`art/ch3/scripts/`）：`refs.py` 裁参考图 → `gen.py <name>`（全局 img-gen，提示词英文）→ `process.py [cg ui props street patch chars]`（抠品红、缩到游戏尺寸、局部补丁对齐、写 manifest）→ `python src/tools/closeups_webp.py` → `compose.py` / `overview.py` 贴背景自查。原图在 `art/ch3/work/`（不入库）。
+
+**经验**：`img-gen -s 1536x1024` 实际出的是 1448×1086（4:3）。整屏图要按宽缩放再裁，不能直接 resize；局部改图时模型会在下方多画一截，`process.py align()` 连纵向高度一起搜。
+
+**给程序会话**
+- 场景叠加图的位置在 manifest 的 `origin` + `bg_px`（origin 点在背景图里的像素，每格 64；世界像素 = bg_px / 4）。
+- 现有 `st_<id>_<state>` 规则能自动挂上的：`st_noise_ch3_bucket_{lane,field}_{idle,ring}`、`st_inspect_ch3_gus_board_idle`、`st_inspect_photo_cabinet_disassembled`（state = disassembled）、`st_inspect_hess_toolbox_{closed,open}`（物件是 inspect 类型时；做成 device 要另挂）。
+- 其余（`prop_ch3_*`、`st_gate_ch3_east_*`、`st_device_pry_pump_house_*`、`st_searchlight_ch3_yard_*`、`st_inspect_hardware_ledger`、`st_chair_backroom_host_empty`）需要类似 `ch2/decor.ts` 的布景表。
+- 遮挡排序：`prop_ch3_container_row_back` 底边在 y13 线，`container_a/b/c/west` 在 y15 线；壁龛里的角色要画在 row_back 前面。
+- 补丁图（东门、泵房门、排水口）是不透明贴图，应画在角色下面（紧贴背景之上），不要按底边参与人物排序。
+- 弹窗图在 `closeups/`（DOM 按需加载）：`ui_darkroom_trays`（`trays`）、`ui_darkroom_print`、`ui_lock_toolbox`（`digits` 4、`keys` 12）、`ui_symbol_card_*`、`cg_ch3_prologue_membrane`。
+
+**和清单 / 关卡不一样的地方**
+- 探照灯没复用 `st_lamp_forest_floodlight_*`（松林木杆带草根，叠在房子上像插在墙上），新画 `st_searchlight_ch3_yard_*`。灯头落在 (30,4) 格中心，视觉上挂在房顶南缘 / 墙面上。
+- 货车厢左右各宽出碰撞 0.5 格（按 3 格做会比背景里的白色面包车小很多）。
+- 皮卡：玛琳开车 + 斗里四人（剧情写"五人挤在车厢里"）。
+- 补了关卡有对象但 §7 没列的：司机 `spr_npc_van_driver`、两个铁桶、古斯黑板。
+- 现有 `sym_*`（16×16 粉笔瓦片）没有熊、做点牌界面太小，另出 6 张牌；薄膜符号继续用现有瓦片。
+
+**没做**：第一批 P2（账本 / 第二卷 / 工具箱等特写、孩子 NPC、横幅、车灯）、线索卡配图（等剧情定 `image` 名）、第二、三批全部。
