@@ -1,0 +1,979 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "npc_sheriff_caldwell": {
+      "name": "考德威尔警长",
+      "portrait": "portrait_sheriff_caldwell"
+    },
+    "npc_gus_albright": {
+      "name": "古斯",
+      "portrait": "portrait_gus"
+    },
+    "radio_police": {
+      "name": "广播里的费恩",
+      "portrait": null
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_tunnel_enter": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "铁门下面是一条长走廊。一路吊着灯泡，全是红玻璃的，一盏也没亮。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "每走一段，就横着一道电子铁闸。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "红灯泡。一整条走廊的红灯泡。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "周三一箱。……原来装在这儿。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "闸门关着。走不过去。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "可以走过去。不走这一面。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_felix",
+          "text": "请翻译。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "红灯亮着的地方很薄。可以从背面绕过去。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_radio_a": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "对讲机里一阵杂音。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "……例行检查。消防通道、配电间，都打开。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "一个男人的声音说：“现在？”",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "现在。",
+          "emotion": "angry",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "是她。她在前门拖着人。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_radio_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_gus_albright",
+          "text": "基站听着呢。你们那边怎么样？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "进来了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_gus_albright",
+          "text": "好。……这回前门没人替你们挡着，走轻点。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_plates": {
+      "start": "n1",
+      "require_flags": [
+        "flag_has_daniel_plates"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "西奥把玻璃底板举到应急灯前。线条对上了：三段走廊，三道门。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "有两个岔口，他画糊了。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "走到那儿再说。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_lamp_teach": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "暗掉的灯。当不了门。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "我可以点亮它。只有点亮了，才能穿过去。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "点亮以后呢？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "大家一起过去。在背面走一段，从下一盏灯出来。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "代价是她的头。指针会跳得很高。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_june",
+          "text": "还有，灯丝老得发黑了。亮了也只够过一趟。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_theo",
+          "text": "背面最多进四个人。这边留一个，守着灯。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_felix",
+          "text": "我守。弹弓在这边比较有用。",
+          "emotion": "happy",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_theo",
+          "text": "要进背面的话……我只能进一次。",
+          "emotion": "worried",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "narrator",
+          "text": "他没有解释。右手还插在口袋里。",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "system",
+          "text": "【红灯换乘】让雷恩对暗着的红灯使用【干扰】（头痛 +35），点亮后大家穿过去。每盏灯能过的趟数有限，过完就熄。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_keeper_theo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "我留下。清单上这一项叫“守灯”。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_keeper_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "我守灯。指针我看不见了，她点灯的时候你们替我看着。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_keeper_felix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "我守灯。看守叔叔要是过来，我请他听铁桶。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_keeper_marlene": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "我守。灯泡我换过的比你们见过的都多。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_cross_first": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "和学校的背面一样。这边没有铁闸。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "轻一点。那种东西靠声音找人。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "背面的声音看守听不见，那边的声音叠影听不见。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "也就是说，我们可以轮流吵。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_theo_dark": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "西奥踏进红光另一面。灰色顺着手指爬过掌根，停在手腕上。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "西奥。你的手。",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "看见了。就这一次。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_theo_limit": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "他的手已经灰到手腕了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_lamp_two": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "这盏的灯丝是新换的。能过两趟。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "第二趟不用再点。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_lamp_dark": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "从背面点。灯在那一边，也在这一边。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "头疼就说。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "正在说。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pa_call_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "墙上的喇叭响了。先是一阵“滋——”。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "radio_police",
+          "text": "……雷恩。请回到座位。",
+          "set_flags": [
+            "flag_ch3_pa_call_1"
+          ],
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "雷恩已经迈出去了。脸没有变，脚在走。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "手给我！",
+          "emotion": "scared",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "菲利克斯抓住她的手。她被拽得站住，身子还朝着前面。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "请等一下。",
+          "emotion": "worried",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_wren",
+          "text": "……请问，它往哪个方向拉我？",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_june",
+          "text": "往里。往池子那边。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_wren",
+          "text": "它每天拉我去同一个地方。我的脚认得路。",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_wren",
+          "text": "请让它拉，但请拉住我的手。",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "char_theo",
+          "text": "……你确定？",
+          "emotion": "worried",
+          "next": "n12"
+        },
+        "n12": {
+          "speaker": "char_wren",
+          "text": "确定。拉住就可以。",
+          "next": "n13"
+        },
+        "n13": {
+          "speaker": "char_felix",
+          "text": "行。你走，我牵着。",
+          "set_flags": [
+            "flag_ch3_wren_used_reflex_compass"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pa_hold": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "她停下了。脚尖还朝着原来的方向。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "可以松开。跟着走就好。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_compass_hold_theo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "我牵着。你指路。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_compass_hold_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "握住了。你走，我数步子。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_compass_hold_felix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "有我在。走丢了算我的。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_compass_hold_marlene": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "走你的。我不松手。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pa_repeat": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "radio_police",
+          "text": "……雷恩。请回到座位。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "它又拉了。请看我的脚。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pa_arrived": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "到这儿就停了。是这边。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pa_fork_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "又一个岔口。喇叭“滋”地响了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "radio_police",
+          "text": "……雷恩。请回到座位。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "这次，请让它拉。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "拉着呢。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_door_boiler": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "门锁着。里面有人在小声说话，听不清说什么。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "走错了。回去。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_door_f2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "门锁着。门牌掉了一半，只剩一个“室”字。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "好。这个室我们不进。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_door_annex": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "门牌上写着“资料附楼”。锁着，门缝里是黑的。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_pump_room": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "泵机停着。管子摸上去是凉的。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_pipes": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "管道上用粉笔编着号，一直编到走廊尽头。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_whiteboard": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "白板上贴着红色圆点贴纸，一格一格排成日历。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "周三，二十一点：例行试验。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "周三，二十四点——满开。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "二十四点。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "就是今天半夜。不到三个钟头了。",
+          "emotion": "worried",
+          "give": [
+            "clue_wed_schedule"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_late_guard": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch3_gate_late"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "前面多了一个人。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "是我们迟到招来的。绕开他。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_b_guard": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "大厅里还有一个。今晚没人替我们把他叫走。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_theo_mark": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "我给那盏灯做个标记。瞄准了，她点起来能省点劲。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_june_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "头疼之前喝汽水，比疼起来再喝管用。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_felix_barrel": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "又一个铁桶。这地方对我太好了。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_marlene_bulb": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "一百一十伏的红灯泡。和我们店里卖的一模一样。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_wren_lamp": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "灯丝是凉的。需要我点的时候，请说。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_rest": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "坐下。指针降了再走。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "好的。请问可以靠着您吗？",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "……可以。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_cp_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "泵房。出了事，就退到这儿重来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_cp_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "第二段。下一盏灯要从背面走过去找。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_cp_3": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "最后一段。前面就是档案室。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_spotted_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "看守：“谁在那儿！”",
+          "emotion": "angry",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "退回上一盏灯。重来。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_spotted_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "看守：“别动！”",
+          "emotion": "angry",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "他走到头才转身。等他背过去再走。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_spotted_3": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "他快记住我们的脸了。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "躲进墙洞里。等他过去。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_caught_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "一阵冷的声波扑上来。再睁眼，你们又站在灯底下。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "手电还有电。慢一点，别踩出声。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_caught_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "它耳朵比我好。建议大家闭嘴。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "它听得见脚步。请躲进墙洞，等它过去。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tunnel_kneel": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "雷恩跪了下去，手按着太阳穴。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "……请等四秒。",
+          "emotion": "scared",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "我给你数。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_archive_door_badge": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch3_toolbox_open"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "走廊尽头的门上写着“档案室”。门边是读卡器。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "……我爸的。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "她把马克·赫斯的工作证贴上去。红灯闪了一下，变绿。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "两年了。机器还认得他。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch3_archive_door_open",
+            "flag_ch3_red_lamp_route_done"
+          ],
+          "give": [
+            "clue_tunnel_route"
+          ],
+          "effects": [
+            {
+              "type": "add_objective",
+              "id": "obj_ch3_archive"
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_archive_door_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "走廊尽头的门上写着“档案室”。门边是读卡器。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "没有卡。给我三秒，我让它以为有。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "读卡器“嘀”了一声，变绿。",
+          "set_flags": [
+            "flag_ch3_archive_door_open",
+            "flag_ch3_red_lamp_route_done"
+          ],
+          "give": [
+            "clue_tunnel_route"
+          ],
+          "effects": [
+            {
+              "type": "add_objective",
+              "id": "obj_ch3_archive"
+            }
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}
