@@ -103,12 +103,14 @@ export class Hud {
     return el;
   }
 
-  setTop(layerDark: boolean, mapName: string, objective: string, extra: string, side: string[] = []): void {
-    const key = `${layerDark}|${mapName}|${objective}|${extra}|${side.join('/')}`;
+  setTop(layerDark: boolean, mapName: string, objective: string, extra: string, side: string[] = [], clock: { text: string; cls: string } | null = null): void {
+    const key = `${layerDark}|${mapName}|${objective}|${extra}|${side.join("/")}|${clock?.text}|${clock?.cls}`;
     if (key === this.last.top) return;
     this.last.top = key;
     this.top.innerHTML = '';
     this.top.append(h('span', { class: `layer${layerDark ? ' dark' : ''}` }, `${mapName} · ${layerDark ? '暗面' : '现实'}${extra ? ' · ' + extra : ''}`));
+    // 第三章东门的软时钟：单独一行，最后 30 秒琥珀色，超时红色
+    if (clock) this.top.append(h('div', { class: `obj extra clock ${clock.cls}` }, clock.text));
     if (objective) this.top.append(h('div', { class: 'obj' }, `◆ ${objective}`));
     // 附属目标（可选谜题）：灰色小字
     for (const t of side) this.top.append(h('div', { class: 'obj side' }, `◇ ${t}`));

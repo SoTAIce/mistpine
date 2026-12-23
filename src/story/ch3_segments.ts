@@ -1,0 +1,82 @@
+// 第三章开局和跳段预设（章节选择、第二章通关后接续）。第二章的状态直接复用 ch2_segments 的最后一段预设。
+import type { GameScene } from '../scenes/GameScene';
+import { saveToState, type SaveData } from '../core/save';
+import { DATA } from '../data';
+import { CH2_PRESETS, ROUTE_SEG2_DONE, SEG6_DEDUCTION, presetEnsureClues, routeFlags } from './ch2_segments';
+import { DUSK_VAR, PROLOGUE_VAR, SEG1_DONE_VAR, TEAM4, TEAM5 } from './ch3_director';
+import { GATE_MAP } from '../scenes/ch3_live';
+
+export const CH2_DONE_FLAGS = [...CH2_PRESETS.ch2_seg8.flags, 'flag_ch2_follower_seen', 'flag_ch2_enlarger_fixed', 'flag_negative_burned', 'flag_ch2_lydia_ally', 'flag_ch2_complete'];
+const P1 = ['flag_ch3_prologue_done', 'flag_ch3_symbols_right'];
+const P2 = [...P1, 'flag_ch3_start', 'flag_ch3_theo_fade_root', 'flag_ch3_seat_practice_done'];
+const P3 = [...P2, 'flag_ch3_roll_developed', 'flag_ch3_marlene_father_known', 'flag_ch3_toolbox_open', 'flag_ch3_ezra_rule_found', 'flag_ch3_deduced_stop', 'flag_ch3_plan_set'];
+
+export interface Ch3Preset { label: string; map: string; spawn: string; flags: string[]; vars?: string[]; roster: string[]; items?: string[]; clues?: string[]; deductions?: string[]; objectives?: string[]; route?: 'A' | 'B' }
+const SEG3_THINGS = { items: ['item_daniel_last_prints', 'item_hess_badge'], clues: ['clue_stop_not_fix', 'clue_daniel_roll_names', 'clue_hess_ledger', 'clue_session_close_rule'], deductions: ['deduce_stop_not_fix'], objectives: ['obj_ch3_gate'] };
+export const CH3_PRESETS: Record<string, Ch3Preset> = {
+  ch3_prologue: { label: '序章 第十九夜', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: [], roster: TEAM5 },
+  ch3_seg1: { label: '第 1 段 后屋（牵手练习）', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: P1, roster: TEAM5 },
+  ch3_seg2: { label: '第 2 段 三处调查', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: P2, vars: [SEG1_DONE_VAR], roster: TEAM4, objectives: ['obj_ch3_prepare'] },
+  ch3_seg3a: { label: '第 3 段 A 主街傍晚', map: 'map_main_street', spawn: 'spawn_from_backroom', flags: P3, vars: [SEG1_DONE_VAR, DUSK_VAR], roster: TEAM5, route: 'A', ...SEG3_THINGS },
+  ch3_seg3b: { label: '第 3 段 B 主街傍晚（路障检定）', map: 'map_main_street', spawn: 'spawn_from_backroom', flags: P3, vars: [SEG1_DONE_VAR, DUSK_VAR], roster: TEAM5, route: 'B', ...SEG3_THINGS },
+  ch3_seg4: { label: '第 4 段 东门十分钟', map: GATE_MAP, spawn: 'spawn_ch3_east_gate', flags: [...P3, 'flag_ch3_departed'], vars: [SEG1_DONE_VAR, DUSK_VAR], roster: TEAM5, ...SEG3_THINGS },
+};
+
+/** 前两章没做完的目标收起来，第三章从干净的目标栏开始 */
+function closeOldObjectives(s: GameScene): void {
+  const o = s.state.d.objectives;
+  for (const id of o.active) if (!o.done.includes(id)) o.done.push(id);
+  o.active = [];
+}
+
+export function jumpToCh3(s: GameScene, key: string, route?: 'A' | 'B'): void {
+  const p = CH3_PRESETS[key];
+  if (!p) return;
+  const r = route ?? p.route ?? 'A';
+  s.modals.closeAll();
+  s.hud.setVisible(true);
+  s.director.reset();
+  s.resetState();
+  const st = s.state;
+  if (r === 'B') st.setFlag('flag_ch1_keep_secret');
+  st.applyEffect({ type: 'ch2_init', fresh: true });
+  // 先标记第三章，免得补 flag 时第二章导演又动起来
+  st.d.vars[PROLOGUE_VAR] = 1;
+  for (const f of [...routeFlags(CH2_DONE_FLAGS, r), ...p.flags]) st.d.flags[f] = true;
+  if (p.flags.includes('flag_ch3_seat_practice_done')) st.d.flags[r === 'A' ? 'flag_ch3_guardian_signed' : 'flag_ch3_no_guardian'] = true;
+  for (const v of [...(p.vars ?? []), 'var_map_transitions', 'ch2_a_monday', 'ch2_b_monday']) st.d.vars[v] = 1;
+  presetEnsureClues(st);
+  const clue = (c: string) => { if (DATA.clues[c] && !st.d.clues.includes(c)) st.d.clues.push(c); };
+  ROUTE_SEG2_DONE[r].clues.forEach(clue);
+  for (const id of [SEG6_DEDUCTION, ...(p.deductions ?? [])]) { DATA.deductions[id]?.inputs.forEach(clue); if (!st.d.deductions.includes(id)) st.d.deductions.push(id); }
+  (p.clues ?? []).forEach(clue);
+  for (const it of ['item_crowbar_marlene', 'item_daniel_badge_active', ...(p.items ?? [])]) if (DATA.items[it] && st.itemCount(it) <= 0) st.giveItem(it);
+  if (st.itemCount('item_soda') < 3) st.giveItem('item_soda', 3 - st.itemCount('item_soda'));
+  for (const m of ['map_main_street', 'map_library', 'map_police_station', 'map_photo_darkroom', 'map_gray_house', 'map_hardware_store']) st.unlockMap(m);
+  closeOldObjectives(s);
+  for (const o of p.objectives ?? []) st.addObjective(o);
+  s.setRoster(p.roster, 'char_theo');
+  s.loadMap(p.map, p.spawn, 'layer_real');
+  s.hud.clearTransient();
+}
+
+/** 第二章刚演完：状态原样接过来，直接进第三章序章 */
+export function enterCh3(s: GameScene): void {
+  s.state.d.vars[PROLOGUE_VAR] = 1;
+  closeOldObjectives(s);
+  s.setRoster(TEAM5, 'char_theo');
+  for (const m of s.members) { m.map = null; m.hidden = false; m.hide_spot_id = null; m.switchable = true; m.grey_text = null; if (m !== s.active) m.mode = 'follow'; }
+  s.loadMap('map_backroom', 'spawn_backroom_start', 'layer_real');
+}
+/** 第二章通关存档 → 第三章开头（标题"继续" / 读档） */
+export function continueCh3FromSave(s: GameScene, save: SaveData): void {
+  s.modals.closeAll();
+  s.hud.setVisible(true);
+  s.director.reset();
+  s.resetState();
+  s.state.load(saveToState(save));
+  s.playTime = save.play_time_sec ?? 0;
+  s.dlog.load(save.dialogue_log ?? []);
+  s.visitedMaps = new Set(save.visited_maps ?? []);
+  enterCh3(s);
+}
