@@ -67,7 +67,7 @@ export class Ch3Compass {
       w.moving = p.phase === 'pulled' && (w.x !== x0 || w.y !== y0);
       if (w.moving) w.setFacingFromVec(w.x - x0, w.y - y0);
       if (hold && Math.hypot(s.active.x - w.x, s.active.y - w.y) > 1.1 * TILE) this.walk(s.active, w, this.T.pull_speed * 1.2 * dt);
-      if (ev === 'pull_start') s.hud.toast(X.seat_pull);
+      if (ev === 'pull_start') s.hud.toast(X.seat_pull_walk);
       if (ev !== 'held' && ev !== 'arrived') return;
       w.moving = false;
       if (this.pool) { this.pool.done(ev === 'held'); return; }

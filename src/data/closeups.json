@@ -215,5 +215,5 @@
   "inspect_archive_fade_index": {"image": "cu_fade_index", "title": "褪色指数表", "text": "一行一个名字，一行一根横条。", "once": true},
   "inspect_archive_transfer_forms": {"image": "cu_transfer_forms", "title": "人事调动单", "text": "厚厚一叠，页脚是同一个签名。", "once": true},
   "inspect_archive_tape_rack": {"image": "cu_tape_rack", "title": "录音带架", "text": "七卷开盘带，七个标签。", "once": true},
-  "device_archive_red_phone": {"image": "cu_red_phone", "title": "红色电话", "text": "没有拨号盘，也没有接线。", "once": true}
+  "device_archive_red_phone": {"image": "cu_red_phone", "title": "红色电话", "text": "老式拨号盘。后面是一整面接线板。", "once": true}
 }

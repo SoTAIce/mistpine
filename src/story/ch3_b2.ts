@@ -7,7 +7,7 @@ import type { WObj } from '../game/world';
 import type { LayerId } from '../types/data';
 import type { EmpConfig } from '../game/ch2/emp';
 import type { Ch3Director } from './ch3_director';
-import { POOL_MAP, TUNNEL_MAP, sectionAt } from '../game/ch3/red_lamp';
+import { POOL_MAP, THEO_DARK_VAR, TUNNEL_MAP, sectionAt } from '../game/ch3/red_lamp';
 import { TILE } from '../core/units';
 import { DATA } from '../data';
 import { runConfront, type ConfrontCard } from '../ui/confront';
@@ -79,6 +79,7 @@ export class Ch3B2 {
     ensureBridgeFilm(this.st.d.clues);
     if (mapId === TUNNEL_MAP) {
       this.soda();
+      if (this.st.getVar(THEO_DARK_VAR) == null) this.st.setVar(THEO_DARK_VAR, 0); // 快照里得有它，被抓后才回滚得回去
       if (this.st.d.objectives.active.includes('obj_ch3_gate')) this.st.completeObjective('obj_ch3_gate'); // 不然指引会指回外面的泵房
       if (!this.flag('flag_ch3_red_lamp_route_done')) this.st.addObjective('obj_ch3_tunnel');
       if (!this.v(TUNNEL_INTRO_VAR)) {

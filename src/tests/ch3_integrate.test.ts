@@ -179,6 +179,7 @@ describe('从序章走到水泵房（导演，A / B 线）', () => {
     expect(u.s.world.id).toBe('map_station_tunnel');
     expect(u.played).toContain('dlg_ch3_tunnel_enter');
     expect(u.st.getVar('ch3_tunnel_intro')).toBe(1);
+    expect(u.st.getVar('var_ch3_theo_dark_entries')).toBe(0); // 进图就写 0：快照里没有的话，被抓后不会回滚
   });
 
   it('B 线路障没过：设 gate_late、播绕路字卡，照样到东门；不经过松林', async () => {
