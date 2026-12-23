@@ -394,3 +394,18 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 - 现有 `sym_*`（16×16 粉笔瓦片）没有熊、做点牌界面太小，另出 6 张牌；薄膜符号继续用现有瓦片。
 
 **没做**：第一批 P2（账本 / 第二卷 / 工具箱等特写、孩子 NPC、横幅、车灯）、线索卡配图（等剧情定 `image` 名）、第二、三批全部。
+
+## 2026-12-23 PST 第三章第二批出图（分支 `claude/art-ch3-b2-1223-5d5992`）
+
+清单状态：`docs/art/ch3_asset_list.md` §2。脚本 `art/ch3/scripts/`：`gen2.py <name>`（全局 img-gen）→ `fix_forms.py`（调动单补到 7 张）→ `process2.py [lamps barrels doors tech kid cu]` → `python src/tools/closeups_webp.py`。原图在 `art/ch3/work/`（不入库）。
+
+**给程序会话（锚点）**
+- 场景图位置同第一批：manifest 的 `origin` + `bg_px`（origin 点在背景里的像素，每格 64；世界像素 = bg_px / 4）。
+- **自动能挂**：`st_noise_tunnel_barrel_{1,2,3}_{idle,ring}`（物件 id `noise_tunnel_barrel_N`，origin [0.5,0.5] = 格中心）。
+- **提桶小孩**：`spr_ch3_kid_c` 不改代码就替换占位（`pickTex` 会优先取 `_c`），帧 96×128、display 24×32、底边中点锚点，有 `idle_/walk_<dir>`。另两色 `spr_ch3_kid2_c`、`kid3_c` 要按对象分配（比如 `npc_ch3_kid_b` / `_c` 换贴图），`src/` 我没改。
+- **要加代码才显示**：
+  - 红灯 `st_lamp_red_gate_{1,2,3,pool}_{on,off}`：名字对得上物件 id，但 `gate` 类型的通用贴图 `obj_gate*` 不在 `OWN_STATE` 里。壁灯 192×192、origin [0.5,0.5]（灯泡在物件格中心）；池厅立灯 192×192、origin [0.5,0.6667]（柱脚在格下沿）。光晕画在图里。现实 / 暗面共用。
+  - 门 `st_door_pump_key_*`、`st_door_shutter_s{1,2}_closed`、`st_door_archive_reader_*`、`st_door_archive_to_pool_*`：`device` / `gate` 类型不走 `OWN_STATE`，要进第三章布景表。竖向门占 1×3 格，origin [0.5,1] 放在最下一格下沿。关门图按底边参与排序；**开门图画在角色下面**（两根立柱中间是走人的地方）。铁闸暗面不画。
+  - 技术员 `spr_npc_technician_{a,b}`：单帧 96×176（24×44）。`npc_fenn_tech_a/b` 按现在的候选规则找不到，要在 `NPC_TEX_ALIAS` 加映射。
+- 特写：`cu_tunnel_whiteboard`、`cu_trial_record`、`cu_fade_index`、`cu_transfer_forms`、`cu_tape_rack`、`cu_red_phone`（`closeups/*.webp`）。
+

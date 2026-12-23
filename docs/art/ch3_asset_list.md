@@ -73,10 +73,14 @@
 
 ### 1.5 第一批 P2（本轮不出）
 
-`cu_hess_ledger`、`cu_hess_badge`、`cu_ezra_vol2_map`、`cu_ezra_close_rule`、`cu_iron_box_false_bottom`、`prop_ch3_pallets` / 油桶 / 叉车、`fx_ch3_van_headlights`、`prop_ch3_banner`、`npc_ch3_kid_*`（普通外套小孩 + 糖桶，无变装）、主街傍晚背景（用程序暖色滤镜）。
+`cu_hess_ledger`、`cu_hess_badge`、`cu_ezra_vol2_map`、`cu_ezra_close_rule`、`cu_iron_box_false_bottom`、`prop_ch3_pallets` / 油桶 / 叉车、`fx_ch3_van_headlights`、`prop_ch3_banner`、主街傍晚背景（用程序暖色滤镜）。`npc_ch3_kid_*` 已在第二批补出（`spr_ch3_kid_c` / `kid2_c` / `kid3_c`）。
 线索卡（`card_*` / `photo_*`，1024×1024）：剧情会话在 `clues.json` 里定了 `image` 名之后再补。
 
 ## 2. 第二批（第 5～7 段）
+
+**状态（2026-12-23）**：下表的小图（红灯、门、铁桶、技术员、6 张特写）已出图入库，另补第一批欠的提桶小孩。背景见下表末尾的状态。位置字段同第一批：manifest 的 `origin` + `bg_px`。
+
+实际 key：`st_lamp_red_gate_{1,2,3,pool}_{on,off}`、`st_door_pump_key_{closed,open}`、`st_door_shutter_{s1,s2}_closed`、`st_door_archive_reader_{closed,open}`、`st_door_archive_to_pool_{closed,open}`（和读卡门同图）、`st_noise_tunnel_barrel_{1,2,3}_{idle,ring}`、`spr_npc_technician_{a,b}`、`cu_*` 六张、`spr_ch3_kid_c` / `spr_ch3_kid2_c` / `spr_ch3_kid3_c`。
 
 | key / 文件 | 级 | 尺寸 | 描述 |
 |---|---|---|---|
