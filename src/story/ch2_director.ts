@@ -76,6 +76,12 @@ export const BRIDGE_BELL_IDS = ['noise_river_rail_bell', 'device_bridge_bell'];
 export const BRIDGE_BELL_TILE = { x: 11, y: 5 };
 /** E2：2 号叠影被铃声引开的秒数（到铃下站一会儿再接着追） */
 export const BELL_LURE_S = 8;
+/**
+ * E2（关卡 ch2_levels §2.7"2 号在西岸，堵在信号灯前"）：打铃之前 2 号守在灯前这一格；玛琳走进 LAMP_GUARD_WAKE_PX 它才扑上来。
+ * 以前追逐一开始 2 号就跟着冲上桥，提示弹出后不到 1 秒打铃才有用，真人来不及（2026-12-22 实测 Q-15）
+ */
+export const LAMP_GUARD_TILE = { x: 12, y: 10 };
+export const LAMP_GUARD_WAKE_PX = 4 * TILE;
 export const E1_HINT = '玛琳：前面那只挡着桥面——冲过去按 R，把它推开！';
 export const E2_HINT = '桥头那只还守着灯。按 V 叫菲利克斯：打桥头的铃，把它引开。';
 /** E2 提示的一次性标记（director.once 存成 ev_<key>）；Q-1：被抓重来时清掉，重来那趟再提示一次 */
@@ -316,6 +322,7 @@ export class Ch2Director {
     }
     // R-5：E1 重来时 1 号照样摆回桥面中段；E2 的铃声引开随 restore 清掉，菲利克斯的弹弓冷却也清掉，可以再打一次铃
     this.placeE1();
+    this.resetLampGuard();
     // 12-16 实机测试 P-14：玛琳的推开冷却（20 s）也清掉——E1 那只又站回桥面中段，冷却还在就推不开、挤不过去，只能再被抓
     for (const id of ['char_felix', 'char_marlene']) { const m = s.memberById?.(id); if (m) m.ability_cooldown = 0; }
     // 用户裁决 2026-12-17 Q-1：E2"按 V 叫菲利克斯打铃"每趟重来都再提示一次（第一趟常常没看到就被抓了）
@@ -327,6 +334,29 @@ export class Ch2Director {
   update(mapId: string | null): void {
     if (mapId === 'map_river_bridge') { this.flushChaseToast(); this.chaseHints(); this.chaseHandoff(); }
     if (mapId === 'map_backroom' && this.s.active?.id === 'char_wren' && this.flag('flag_ch2_wren_terms') && !this.flag('flag_wren_joined') && !this.flag('flag_ch2_wren_switched')) this.play('ch2_lamp_teach', 'dlg_ch2_wren_lamp_teach');
+  }
+
+  /** 第一趟追逐也从出生点起追（和被抓重来一样，关卡 §2.7"3 号在断口"）。以前停在巡逻到的地方，3 号可能正好堵在梯口 */
+  private placeChasers(): void {
+    const s = this.s;
+    for (const id of BRIDGE_CHASERS) {
+      const o = s.world?.parsed?.objects?.find((x) => x.id === id && x.type === 'monster');
+      if (o) s.monsters?.find((m) => m.id === id)?.brain.teleport({ x: o.x, y: o.y });
+    }
+  }
+
+  /** 2 号守灯：none 还没安排 / held 守着 / done 被铃引开或扑上来了 */
+  private lampGuard: 'none' | 'held' | 'done' = 'none';
+  private resetLampGuard(): void {
+    this.lampGuard = 'none';
+    // 守灯以后打铃是唯一稳妥的过法：没石子就兜底给一颗，免得检查点里一颗都没有、怎么重来都打不了铃
+    if (this.st.itemCount?.('item_pebble') === 0) this.st.giveItem?.('item_pebble');
+  }
+  private guardLamp(): void {
+    const s = this.s, a = s.active, b = s.monsters?.find((m) => m.id === 'afterimage_bridge_2')?.brain;
+    if (!b || !a || b.state !== 'SCRIPTED_CHASE' || this.lampGuard === 'done') return;
+    if (this.lampGuard === 'none') { if (b.lureScripted(tileCenter(LAMP_GUARD_TILE), Infinity)) this.lampGuard = 'held'; return; }
+    if (Math.hypot(b.x - a.x, b.y - a.y) <= LAMP_GUARD_WAKE_PX) { b.endScriptedLure(); this.lampGuard = 'done'; }
   }
 
   /** 第 5 段 E1：1 号叠影摆到桥面中段（mk_chase_e1，没有就 (15,12)），向东迎着队伍来 */
@@ -345,11 +375,11 @@ export class Ch2Director {
   private chaseHints(): void {
     const s = this.s, a = s.active;
     if (!this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed') || a?.id !== 'char_marlene' || a.layer !== 'layer_dark') return;
+    this.guardLamp();
     const near = (id: string, r: number) => { const b = s.monsters?.find((m) => m.id === id)?.brain; return !!b && b.state === 'SCRIPTED_CHASE' && Math.hypot(b.x - a.x, b.y - a.y) <= r; };
     if (near('afterimage_bridge_1', 4 * TILE) && this.c.once('ch2_chase_e1_hint')) s.hud?.toast?.(E1_HINT);
     const f = s.memberById?.('char_felix');
-    const lured = !!s.monsters?.find((m) => m.id === 'afterimage_bridge_2')?.brain.scriptedLure;
-    if (this.chaseToastWait <= 0 && !lured && f && !f.map && f.layer === 'layer_real' && near('afterimage_bridge_2', Infinity) && this.c.once(E2_HINT_ONCE)) s.hud?.toast?.(E2_HINT);
+    if (this.chaseToastWait <= 0 && this.lampGuard !== 'done' && f && !f.map && f.layer === 'layer_real' && near('afterimage_bridge_2', Infinity) && this.c.once(E2_HINT_ONCE)) s.hud?.toast?.(E2_HINT);
   }
 
   /** 弹弓 / 对讲机打中了会响的东西：第 5 段 E2，桥头的铃把 2 号叠影引过去（剧本追逐本来不听声音） */
@@ -357,7 +387,9 @@ export class Ch2Director {
     if (!BRIDGE_BELL_IDS.includes(id) || !this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed')) return;
     const s = this.s, mo = s.monsters?.find((m) => m.id === 'afterimage_bridge_2');
     const at = s.world?.spawn?.(BRIDGE_BELL_MARK) ?? (() => { const o = s.world?.obj?.(id); return o ? { x: o.def.x, y: o.def.y } : tileCenter(BRIDGE_BELL_TILE); })();
-    if (mo?.brain.lureScripted(at, BELL_LURE_S)) s.hud?.toast?.('铃声在桥头炸开——守着灯的那只转过头去了。');
+    if (!mo?.brain.lureScripted(at, BELL_LURE_S)) return;
+    this.lampGuard = 'done';
+    s.hud?.toast?.('铃声在桥头炸开——守着灯的那只转过头去了。');
   }
 
   /** 切人限制（GameScene.switchBlockReason 调）：B 线菲利克斯一个人潜进格雷家时，不能切到路口等着的人 */
@@ -557,7 +589,7 @@ export class Ch2Director {
       case 'flag_ch2_dark_shove_done': this.objective('obj_ch2_answer_booth'); break;
       // 第 5 段 L3（用户裁决 2026-12-12）：合唱后雷恩透支跪下 → 切到玛琳、雷恩跟随（"玛琳拽着雷恩跑"）；
       // 玛琳跑到信号灯前再交回雷恩点灯（chaseHandoff）。玛琳不在暗面就照旧直接切雷恩（以前合唱时当前角色不是雷恩会卡死，B25）
-      case 'flag_ch2_bridge_chase': this.chaseLead(true); this.placeE1(); break;
+      case 'flag_ch2_bridge_chase': this.chaseLead(true); this.placeChasers(); this.placeE1(); this.resetLampGuard(); break;
       // 第 5 段：信号灯穿越后
       // 桥上逃出来 → 第 6 段目标（以前要进了图书馆才加，桥头之后目标栏空着）
       case 'flag_ch2_bridge_revealed': this.playAfter('ch2_bridge_escape', 'dlg_ch2_bridge_escape', 'dlg_ch2_bridge_signal_spent'); this.objective('obj_ch2_read_microfilm'); break;

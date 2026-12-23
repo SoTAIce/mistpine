@@ -29,7 +29,7 @@ describe('Q-1 第 5 段追逐被抓重来后，E2"按 V 叫菲利克斯打铃"�
     const toasts: string[] = [];
     const mk = (id: string, layer: string, x: number) => ({ id, map: null as string | null, layer, x, y: 5 * TILE, hidden: false, mode: 'follow', collapse: 0, ability_cooldown: 0 });
     const members = [mk('char_wren', 'layer_dark', 10 * TILE), mk('char_marlene', 'layer_dark', 10 * TILE), mk('char_felix', 'layer_real', 0)];
-    const brain = { state: 'SCRIPTED_CHASE', x: 12 * TILE, y: 5 * TILE, scriptedLure: null, restore() {}, teleport() {} };
+    const brain = { state: 'SCRIPTED_CHASE', x: 12 * TILE, y: 5 * TILE, scriptedLure: null, restore() {}, teleport() {}, lureScripted: () => true, endScriptedLure() {} };
     const s = {
       state: st, members, monsters: [{ id: 'afterimage_bridge_2', brain }], active: members[1],
       world: { id: 'map_river_bridge', parsed: { triggers: [], objects: [] }, obj: () => undefined, spawn: () => null },

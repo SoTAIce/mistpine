@@ -263,6 +263,9 @@ export class AfterimageBrain {
     return true;
   }
 
+  /** 剧本引开 / 站位提前结束，接着追玩家 */
+  endScriptedLure(): void { this.scriptedLure = null; this.path = []; }
+
   /** 剧本摆位（第 5 段 E1）：瞬移到 p，状态不变 */
   teleport(p: Pt): void {
     this.x = p.x; this.y = p.y;
