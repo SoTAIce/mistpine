@@ -1,0 +1,378 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "npc_lydia_chen": {
+      "name": "莉迪亚",
+      "portrait": "portrait_lydia"
+    },
+    "radio_police": {
+      "name": "对讲机（看守频道）",
+      "portrait": null
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_lydia_gate": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "东门里面停着一辆白色货车。莉迪亚穿着实验服，手里夹着一张交接单，正和司机说笑。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "司机：“……所以我跟他说，那你自己搬。”",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_lydia_chen",
+          "text": "哈，他肯定不干。",
+          "emotion": "happy",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "她看见了墙根下的人影。笑没有停，眼睛停了。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "她走到读卡器前，背对着司机，擦了一下门禁卡。绿灯。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "npc_lydia_chen",
+          "text": "二十一点到二十一点十分。我只能放一次。",
+          "emotion": "worried",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "npc_lydia_chen",
+          "text": "水泵房在东北角。别跑，跑起来他们听得见。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch3_gate_open_card"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pump_door_badge": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_has_badge"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "水泵房尽头有一扇向下的铁门，门上画着一把钥匙。和丹尼尔的底板上一模一样。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "就是这扇。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "丹尼尔的工作证贴上读卡器。红灯亮了，门闩弹开。卡面上的指示点灭了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "只能用一次。她说到做到。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pump_door_nobadge": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "水泵房尽头有一扇向下的铁门，门上画着一把钥匙。门边只有读卡器。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "身后有脚步声。莉迪亚小跑进来，喘着气，把自己的卡按了上去。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_lydia_chen",
+          "text": "我得在他们数人之前回去。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "你呢？出来以后——",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_lydia_chen",
+          "text": "先进去。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "红灯亮了，门闩弹开。她已经走了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pump_door_nobadge_late": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "水泵房尽头有一扇向下的铁门，门上画着一把钥匙。门缝里卡着一只压扁的烟盒，门没有合上。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "是她的牌子。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "她知道自己回不来开门了。走。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_entered": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "铁门在身后合上。里面没有把手。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "我上一次走这扇门，是往外走。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "这次一起走。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_guard_chat": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "等一下，我调到他们的频道了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "radio_police",
+          "text": "……通道那个，二十一点零四分换岗。别又迟到。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "radio_police",
+          "text": "知道了知道了，我先去撒泡尿。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "二十一点零四分，通道会空一小会儿。记住了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_felix_bucket": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "看见那个铁桶没有？它看起来很想被打一下。",
+          "emotion": "happy",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "他一过去，我们就走反方向。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_marlene_pry": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "撬开会响。先把近的那个弄走。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "弄走了叫我。两秒钟的事。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_wren_light": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "那盏灯，我可以让它睡二十秒。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "二十秒，说准了？",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "二十秒整。之后它会自己醒，请不要站在它下面。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_theo_mark": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "我把他们走的线标出来。看线，别看人。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_spotted_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "看守：“那边！谁？”",
+          "emotion": "angry",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "退回去。刚才那个位置，重来。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_spotted_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "看守：“我说了站住！”",
+          "emotion": "angry",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "他们是转身的时候看见你的。等他背过去再动。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_spotted_3": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "这位叔叔的眼神，比我妈找袜子还好。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "别贴着灯走。箱子后面能蹲人。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_warn_60": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "……还剩一分钟。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_warn_20": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "远处，莉迪亚在看表。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gate_late": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "窗口关了。东门的绿灯跳回红色。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "看守：“陈。过来一下，这张单子怎么回事？”",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "莉迪亚没有往这边看。她把烟掐了，跟着那个人走了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "迟了也得进去。里面的人会更多，跟紧。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,516 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "npc_gus_albright": {
+      "name": "古斯",
+      "portrait": "portrait_gus"
+    },
+    "npc_sheriff_caldwell": {
+      "name": "考德威尔警长",
+      "portrait": "portrait_sheriff_caldwell"
+    },
+    "npc_ruth_gray": {
+      "name": "露丝",
+      "portrait": "portrait_ruth"
+    },
+    "radio_police": {
+      "name": "录音里的费恩",
+      "portrait": null
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_backroom_open": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "周二，清晨六点半。天没亮，台球桌上还摊着昨晚的角色卡。",
+          "set_flags": [
+            "flag_ch3_start"
+          ],
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "西奥看了一眼自己的右手。灰色已经爬到了指根。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "没等别人看见，他把手揣进了口袋。",
+          "set_flags": [
+            "flag_ch3_theo_fade_root"
+          ],
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "指针七十。她什么都没干，就七十。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "雷恩，你昨晚睡了没有？",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "请问，闭着眼睛但一直在听，算不算睡？",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_june",
+          "text": "不算。",
+          "emotion": "angry",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_felix",
+          "text": "算加班。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_wren_remember_theo": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_theo"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "西奥。桥那边，是您握着我的手。我醒来先想起的是这个。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "……嗯。我这只手还行。另一只。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_wren_remember_june": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_june"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "琼。您握过我的手。您当时一直在报时间，很准。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "那是为了让你别走神。……不客气。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_wren_remember_felix": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_felix"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "菲利克斯。您握着我的手，讲了一个关于鸭子的故事。我没有听懂。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "没听懂才好。听懂了你就松手走人了。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_wren_remember_marlene": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_marlene"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "玛琳。您握过我的手。您说“别动”。我没有动。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "挺听话。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_start": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "费恩那句话还在她身上。先把它练掉。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "练？",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "放给她听，我们拉住她。多来几次，也许就不灵了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "可以。请尽量拉紧。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "我昨晚偷偷录的。音质很差，恶心程度一点没少。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "radio_police",
+          "text": "……雷恩。请回到座位。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "narrator",
+          "text": "雷恩站了起来。她的脸没有变，脚已经朝那把空椅子走过去了。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "system",
+          "text": "【牵手】走到她身边，按住互动键不放，直到她停下。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_retry": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "……我又坐下了。对不起。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "不用对不起，是我们手慢。再来一次。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_seat_held": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "她停在半路。脚还想往前，手被握着。过了好一会儿，脚也停了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "……停下了。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "请问，如果这句话每次都要有人拉我，那么它仍然是他的。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "……逻辑上，对。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "那你就改个座位。",
+          "emotion": "happy",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "座位可以改吗？",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_felix",
+          "text": "在我家，谁先坐下就是谁的。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_backroom_decide": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "周三，我要去。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "请不要讨论“要不要”。只讨论“怎么去”。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "后屋静了一下。这是她第一次说的不是“可以”，也不是“收到”。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "……你刚才是在提要求？",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "是的。请问语气合格吗？",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_june",
+          "text": "合格。",
+          "emotion": "happy",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_theo",
+          "text": "行。怎么去。",
+          "emotion": "neutral",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_theo",
+          "text": "清单。一，哈维先生那只铁盒，有话说。二，五金店，灯泡的账。三，以斯拉的房间，再找一遍。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_theo",
+          "text": "四，周三二十一点，东门。迟到不行。",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_felix",
+          "text": "五，吃早饭。",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "char_theo",
+          "text": "……五，吃早饭。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_backroom_a": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "七点四十。前门响了三下。考德威尔警长走进来，身后是露丝·格雷。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "州里来的文件，要我把那个女孩移交出去。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……明白了。我去拿雨衣。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "坐着。我话没说完。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "文件上写的是“走失者”。有监护人签了字的未成年人，不算走失。要动她，得先开听证会。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "npc_ruth_gray",
+          "text": "我签。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_theo",
+          "text": "露丝阿姨……",
+          "emotion": "worried",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "npc_ruth_gray",
+          "text": "临时监护。一张表，两个签名。医院的表比这难填。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "narrator",
+          "text": "她签完字，看了雷恩很久。没有问“你是什么”。",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "npc_ruth_gray",
+          "text": "你睡了没有？",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "char_wren",
+          "text": "……没有。",
+          "emotion": "worried",
+          "next": "n12"
+        },
+        "n12": {
+          "speaker": "npc_ruth_gray",
+          "text": "那先睡。",
+          "next": "n13"
+        },
+        "n13": {
+          "speaker": "narrator",
+          "text": "露丝把一条毯子扔进雷恩怀里，转身去倒咖啡。",
+          "next": "n14"
+        },
+        "n14": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "听证会我能拖到周三晚上。够了。",
+          "set_flags": [
+            "flag_ch3_guardian_signed"
+          ],
+          "next": "n15"
+        },
+        "n15": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "周三晚上之后的事，我当没听见。",
+          "effects": [
+            {
+              "type": "add_objective",
+              "id": "obj_ch3_prepare"
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_backroom_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "七点四十。没有人敲门，后门缝里也没有字条。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "前厅两个穿灰西装的。在问路。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "问什么路要问两个小时？",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_gus_albright",
+          "text": "问哪家有个穿黄雨衣的孩子。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "玛琳把皮卡倒到后巷，拍了拍车斗。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_marlene",
+          "text": "库房。灯泡箱后面，塞得下一个人。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_wren",
+          "text": "请问，我需要躲多久？",
+          "emotion": "worried",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_marlene",
+          "text": "到他们走。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_june",
+          "text": "西奥。你当时选了不告诉大人。现在没人替我们站在门口。",
+          "emotion": "angry",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_theo",
+          "text": "……嗯。",
+          "emotion": "worried",
+          "set_flags": [
+            "flag_ch3_no_guardian"
+          ],
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "narrator",
+          "text": "他没有反驳。古斯看了看他们，搬了把椅子，坐到了后门口。",
+          "effects": [
+            {
+              "type": "add_objective",
+              "id": "obj_ch3_prepare"
+            }
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

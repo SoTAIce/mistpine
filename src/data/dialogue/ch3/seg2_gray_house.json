@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "npc_ruth_gray": {
+      "name": "露丝",
+      "portrait": "portrait_ruth"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_gray_ruth_a": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_ruth_gray",
+          "text": "他房间我没动过。看吧。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "露丝阿姨，我们周三——",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_ruth_gray",
+          "text": "别告诉我几点。告诉我几点我就会去看表。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gray_ruth_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "npc_ruth_gray",
+          "text": "我夜班前只有二十分钟。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_ruth_gray",
+          "text": "他房间，你们随便看。走的时候把门带上。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "她没有问他们为什么又来了。冰箱上的寻人启事换了一张新的。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ezra_desk": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "书桌最底下，压着一本没见过的笔记。封面写着：《灰塔编年史·第二卷（草稿）》。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "第二卷！他一个字都没跟我们提。",
+          "emotion": "happy",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "第一页是一张小镇地图，画得很细，连主街的邮筒都在。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "新一章的第一页先画地图。他的老规矩。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "翻到最后，整页只有一段话，标题是“收尾规则”。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_theo",
+          "text": "“一局结束，必须由主持人宣布休会。休会前先点名，所有人答‘到’，才算数。没点名收尾的局，不算结束。”",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_june",
+          "text": "他跑团从来都这么干。烦死了，每次都要点名。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_june",
+          "text": "……这是跟他爸学的吧。",
+          "emotion": "worried",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_theo",
+          "text": "丹尼尔做试验，开始和结束都点名。回家就拿这个跟儿子玩。",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_wren",
+          "text": "请问，没有点过名的那一局，现在还在进行吗？",
+          "emotion": "worried",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "narrator",
+          "text": "没有人接话。",
+          "give": [
+            "clue_session_close_rule"
+          ],
+          "set_flags": [
+            "flag_ch3_ezra_rule_found"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_gray_gloves": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "走到门口，露丝看着西奥一直插在口袋里的右手。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "她什么都没说，从鞋柜上拿起一副毛线手套，塞给他。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "……谢谢。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_ruth_gray",
+          "text": "戴着。凉。",
+          "next": null
+        }
+      }
+    }
+  }
+}

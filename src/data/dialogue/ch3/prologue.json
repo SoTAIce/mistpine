@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_ezra": {
+      "name": "以斯拉",
+      "portrait": "portrait_ezra"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_prologue_membrane": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "暗面。倒挂的池子里，有一层半透明的薄膜。从里面看出去，整个世界都是反的。",
+          "cg": "cg_ch3_prologue_membrane",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "内壁上是一排粉笔竖线。一个男孩数了一遍，又画下新的一道。十九道。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "第十九夜。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_ezra",
+          "text": "玩家状态：手指有点透明。没关系。上一章的法师比这惨多了。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_ezra",
+          "text": "……主持人不能慌。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_prologue_breath": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "薄膜上起了一圈涟漪。很远的地方，有什么东西清了清嗓子。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "它又要开始了。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "听到名字，别出声。连气都别出。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "system",
+          "text": "【屏息】点名声响起时按住，一直按到它过去。松开，就等于答了一声。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_prologue_breath_fail": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_ezra",
+          "text": "……！",
+          "emotion": "scared",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "薄膜收紧了一圈，贴上了他的胳膊。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "没关系。下一次，忍住。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_prologue_breath_pass": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "声音从他头顶绕过去，开始叫别的名字。一共七个。他一个也听不全。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "我记得第一晚。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "没有谁来拖我。暗房里有人叫了一声“以斯拉”。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_ezra",
+          "text": "我说，“在”。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_ezra",
+          "text": "主持人嘛，谁叫都应。……就这么一下。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "答了，就被记下了。记下了，就走不掉了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_prologue_symbols": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_ezra",
+          "text": "趁它在叫别人。给他们留句话。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "粉笔只剩一小截了。三个图案，省着用。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "system",
+          "text": "【符号牌】从六张牌里选三张：钥匙、灯、手、塔、眼睛、熊。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_prologue_symbols_redo": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_ezra",
+          "text": "……不对。这样他们会读成别的意思。擦掉，重画。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_prologue_symbols_right": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_ezra",
+          "text": "钥匙，手，灯。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "来的人，带同伴，留在灯下。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "别一个人来。这条最重要。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_prologue_symbols_assisted": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "他擦了又画，画了又擦。最后，手自己找到了那三个图案。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "钥匙，手，灯。……嗯，是这个。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "来的人，带同伴，留在灯下。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_prologue_end": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "他抬起头。池口垂下来几条带子，一直伸进看不见的地方。每一条旁边，都有一个模糊的人影。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "一、二、三……七。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "不对。我再数一遍。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "带子有八条。最后一条旁边没有人影，空着。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_ezra",
+          "text": "……第八条是我的。",
+          "emotion": "scared",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "system",
+          "text": "《雾松镇》　第三章：点名",
+          "cg": null,
+          "set_flags": [
+            "flag_ch3_prologue_done"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

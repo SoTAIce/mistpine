@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 剧情数据校验（剧情会话维护）。
 // 用法：node docs/story/tools/validate_story.mjs [--list-flags]
-// 检查：src/data/dialogue/ch1/*.json 和 ch2/*.json 的跳转、说话人、表情、flag、道具/线索 ID、effect 引用、mark_target；
+// 检查：src/data/dialogue/ch1、ch2、ch3 下的 json 的跳转、说话人、表情、flag、道具/线索 ID、effect 引用、mark_target；
 //       clues / deductions / objectives / radio / photos / symbols 的交叉引用；
 //       地图物件上的 dialogue / radio / photo_id / on_interact 引用；
 //       docs/story/ch1_hooks.json 的挂接点是否存在于地图；
@@ -74,7 +74,7 @@ for (const f of fs.readdirSync(mapDir).filter((f) => f.endsWith('.json'))) {
 const allObjIds = new Set(Object.values(maps).flatMap((o) => Object.keys(o)));
 
 // ── 对白 ──
-const dlgDirs = ['ch1', 'ch2', 'npc_var'].map((d) => path.join(DATA, 'dialogue', d)).filter((d) => fs.existsSync(d));
+const dlgDirs = ['ch1', 'ch2', 'ch3', 'npc_var'].map((d) => path.join(DATA, 'dialogue', d)).filter((d) => fs.existsSync(d));
 const dialogues = {};
 const speakersAll = {};
 const EMOTIONS = new Set(['neutral', 'happy', 'worried', 'scared', 'angry']);

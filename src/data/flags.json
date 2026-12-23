@@ -721,7 +721,7 @@
   },
   "flag_ch3_plan_set": {
     "desc": "第三章：周三的计划定下来（三处调查 + 推论之后）",
-    "owner": "code"
+    "owner": "story"
   },
   "flag_ch3_departed": {
     "desc": "第三章：从主街出发去北岭",

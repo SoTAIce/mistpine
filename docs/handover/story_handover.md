@@ -189,3 +189,41 @@ PR #2 等 PR #1 合并后由总控验收。本轮收工。
 - **同步更新**：`world.md`（新图、§2.4 观测站内部、§5.5 点名与休会、名词表）、`characters.md`（以斯拉 / 玛琳 / 雷恩的第三章补充、七人名单）。GDD 和 HANDOVER 没动，待主会话登记（第 1、2、7 条）。
 - `item_daniel_badge_active` 的发放已核对：`dlg_ch2_lydia_badge` n2 会给，不用补（总控更正）。
 - 校验：`validate_story` 0 ERROR；`tsc --noEmit` 通过；`vitest run --exclude ".claude/**"` 523 项通过（用主目录 `node_modules` 的临时目录联接，已移除）。
+
+## 2026-12-23 · 本地剧情会话：第三章第一批对白和登记（分支 `claude/story-ch3-b1-1223-ff212a`，基于 f5c038d，未合 main）
+
+- **提交**：6e54b5b 登记（全章 ID，程序会话可先取）→ be21549 序章和第 1～2 段 → 49fa94d 第 3～4 段。
+- **对白**：`src/data/dialogue/ch3/` 8 个文件。
+- **校验**：`validate_story` 0 ERROR / 109 WARN（基线 50，多出的 59 个是新对白还没挂接）；`vitest` 526 项通过；`tsc --noEmit` 通过。没有在浏览器里看过。
+- 校验器只改了一处：把 `ch3/` 纳入检查。它仍不扫 `maps/ch3/`，地图合并后要补。
+
+### 交给程序：挂接顺序（对白 ID 省略前缀 `dlg_ch3_`）
+| 时机 | 对白 |
+|---|---|
+| 序章 | `prologue_membrane` → `prologue_breath` →（应答时 `prologue_breath_fail`）→ `prologue_breath_pass` → `prologue_symbols` →（选错 `_redo`；自己选对 `_right`；第三次自动 `_assisted`）→ `prologue_end`（设 `flag_ch3_prologue_done`） |
+| 第 1 段 | `backroom_open` → `wren_remember_<theo/june/felix/marlene>`（按 `require_flags` 播能播的第一段）→ `seat_start` → 牵手小玩法（没拦住 `seat_retry`，成功或自动成功 `seat_held`，程序设 `flag_ch3_seat_practice_done`）→ `backroom_decide` → `backroom_a` 或 `backroom_b`（加目标 `obj_ch3_prepare`） |
+| 暗房 | `pike_cabinet`（给 `item_daniel_last_roll`）→ `darkroom_teach` → 小冲洗（点错 `darkroom_wrong_order`；停显后 `darkroom_after_stop`；定影后 `darkroom_after_fix`）→ `darkroom_result`（给照片道具和两条线索，设 `flag_ch3_roll_developed`）。之后再找哈维：`pike_after` |
+| 五金店 | `hardware_marlene`（给 `clue_hess_ledger`）→ 工具箱 `toolbox_locked`（3 次错 `toolbox_hint`，6 次 `toolbox_auto`）→ `toolbox_open`（给 `item_hess_badge`，设 `flag_ch3_marlene_father_known`）。之后：`marlene_after` |
+| 格雷家 | 露丝 `gray_ruth_a` / `_b` → 书桌 `ezra_desk`（给线索，设 `flag_ch3_ezra_rule_found`）→ 出门 `gray_gloves`（仅 A） |
+| 线索板 | 推论 `deduce_stop_not_fix` 自动播同名对白；**四个 flag 齐了（`deduced_stop`、`roll_developed`、`marlene_father_known`、`ezra_rule_found`）回到后屋时要播 `backroom_plan`**，它设 `flag_ch3_plan_set`、加 `obj_ch3_gate`。不挂这一步，第 2 段目标完不成 |
+| 第 3 段 | 黑板 `gus_board` → `theo_stay` → 上车 `pickup`（设 `flag_ch3_departed`）→ `road_a` 或 `road_block_b`（失败节点设 `flag_ch3_roadblock_failed`、`flag_ch3_gate_late`，之后黑屏到东门） |
+| 第 4 段 | `lydia_gate`（设 `flag_ch3_gate_open_card`，软时钟开始）；铁门：有 `flag_ch2_has_badge` 播 `pump_door_badge`，否则按时 `pump_door_nobadge`、迟到 `pump_door_nobadge_late`；进门 `gate_entered` |
+| 第 4 段提示 | 能力：`guard_chat`、`gate_felix_bucket`、`gate_marlene_pry`、`gate_wren_light`、`gate_theo_mark`；被发现 `gate_spotted_1/2/3`（按次数）；时钟 `gate_warn_60`、`gate_warn_20`、`gate_late`。B 线绕路时已设 `gate_late`，**不要再播 `gate_late` 对白**（里面有莉迪亚离开，按超时那一刻写的） |
+
+其他：
+- `darkroom_result` 只给照片道具，不扣胶卷罐；`item_daniel_last_roll` 由程序拿掉。
+- 小冲洗按裁决要做，所以没写 `dlg_ch3_darkroom_develop`（砍掉时的备用过场）。
+- `clue_hess_ledger` 的 `detail` 里有一个换行，线索板是否按两行显示没看过。
+- 看守和司机的台词用旁白加“看守：‘…’”，录音和看守频道复用了 `radio_police` 说话人：没有头像的新说话人要加进 `src/tests/portrait.test.ts` 的白名单，以后有白名单位置可以换回独立 ID。
+
+### 交给关卡 / 总控
+- **目标占位**：`obj_ch3_gate` 及之后 7 个目标（东门的分步也是）指在 `map_northridge_outskirts/spawn_from_forest`。地图合并后，东门分步改到第三章的出生点 / 泵房门，后面几个改到各自地图的物件（`_note` 已标）。
+- **`radio_ch3_guard_chat`**：关卡文档引用了这个对讲机 ID，`radio.json` 不归本会话，没加。台词可照 `dlg_ch3_guard_chat`；地图如果挂了它而 `radio.json` 没有，校验会报错。
+- 线索配图用了 `cu_hess_ledger`、`cu_ezra_close_rule`（关卡文档的命名），过场图 `cg_ch3_prologue_membrane`。
+- 第二章的工作证判断用 `flag_ch2_has_badge`（和机制、大纲一致）。
+
+### 登记里和文档不同的地方
+- 多登记一个 `flag_ch3_ezra_rule_found`（书桌读过收尾规则），两份设计文档里没有。
+- `flag_ch3_prologue_symbols` 是关卡文档的名字，和机制的 `symbols_right/assisted` 重复，登记了，建议程序只用后两个。
+- 没登记 `fluid_front` 相关、`var_ch3_wash`、`cp_ch3_drain_mid`。
+- 七人进了 `characters.json`（`playable: false`，属性全 0，没有图）。

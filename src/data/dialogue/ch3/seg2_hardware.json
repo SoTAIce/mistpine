@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_hardware_marlene": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "门上挂着“今日休息”。门没锁。玛琳坐在柜台后面，翻一本绿布面的旧账。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "今天不卖东西。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "我们知道。……你脸色很差。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "北岭每周三来买一箱红灯泡。我一直以为是现金生意。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "昨晚睡不着，把最老的那本翻出来了。第一行。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "“82.10.20　红灯泡 ×1 箱　M. Hess 签收”。",
+          "give": [
+            "clue_hess_ledger"
+          ],
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_june",
+          "text": "M. Hess。",
+          "emotion": "worried",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_felix",
+          "text": "桥栏上那个 M.H.……",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_marlene",
+          "text": "马克·赫斯。我爸。给北岭干外包的电工。",
+          "emotion": "neutral",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_marlene",
+          "text": "他们说他调到外州去了。每个月有张汇款单寄来，什么“联邦拨款办公室”。",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "char_marlene",
+          "text": "我一张没动。",
+          "next": "n12"
+        },
+        "n12": {
+          "speaker": "char_wren",
+          "text": "请问，您认为是他自己要走的吗？",
+          "emotion": "worried",
+          "next": "n13"
+        },
+        "n13": {
+          "speaker": "char_marlene",
+          "text": "……我认了两年了。",
+          "emotion": "worried",
+          "next": "n14"
+        },
+        "n14": {
+          "speaker": "char_marlene",
+          "text": "北岭每周三还来买灯泡。我一直在跟他们做生意。",
+          "emotion": "angry",
+          "next": "n15"
+        },
+        "n15": {
+          "speaker": "narrator",
+          "text": "她合上账本，朝墙角那只上了锁的铁工具箱抬了抬下巴。",
+          "next": "n16"
+        },
+        "n16": {
+          "speaker": "char_marlene",
+          "text": "他的。四位数。我试过生日，试过电话号码。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_toolbox_locked": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "四位数。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "一个记账的人，会拿什么当密码……账本第一页那一行，有个日期。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "system",
+          "text": "【密码锁】按出四位数字。账本的内容记在线索板上。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_toolbox_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "……是账本第一页那天。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_toolbox_auto": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "锁芯“咔”地响了一声，自己弹开了半格。锈的。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "……算了。撬。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_toolbox_open": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "箱盖掀开。里面很整齐：钳子、胶布、一把小号撬棍，还有一张塑料壳的工作证。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "“外包电工　M. Hess”。照片上那个人的下巴，和她一模一样。",
+          "give": [
+            "item_hess_badge"
+          ],
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_marlene",
+          "text": "这根小的，是他给我做的。我七岁。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "别的小孩收到的是娃娃。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "别的小孩不会开钉死的箱子。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_marlene",
+          "text": "我谁都不需要。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_marlene",
+          "text": "……我爸不需要我，所以我也不需要他。",
+          "emotion": "worried",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "narrator",
+          "text": "她把工作证放进皮夹克的内袋，拉上了拉链。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_marlene",
+          "text": "……周三我去。",
+          "emotion": "neutral",
+          "set_flags": [
+            "flag_ch3_marlene_father_known",
+            "flag_ch3_toolbox_open"
+          ],
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_theo",
+          "text": "好。皮卡归你开。",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "char_marlene",
+          "text": "本来就归我开。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_marlene_after": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch3_marlene_father_known"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "车我下午加油。别问我怕不怕。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "怕不怕？",
+          "emotion": "happy",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_marlene",
+          "text": "……出去。",
+          "next": null
+        }
+      }
+    }
+  }
+}

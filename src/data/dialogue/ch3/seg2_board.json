@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_deduce_stop_not_fix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "哈维说停和定不是一回事。丹尼尔说要叫他们下来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "北岭想要什么？把池子定住。定了，里面的东西就再也变不了——暗面永远留在镇上。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "那要是只停呢？",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "停了，它不再往外走。剩下的会慢慢褪掉。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "也就是说，我们要做的是……把一盘东西从药水里拎出来。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_june",
+          "text": "你居然听懂了。",
+          "emotion": "happy",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_theo",
+          "text": "记下来。停，不要定。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_backroom_plan": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch3_deduced_stop",
+        "flag_ch3_roll_developed",
+        "flag_ch3_marlene_father_known",
+        "flag_ch3_ezra_rule_found"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "傍晚，后屋。账本、纸条、笔记本，在台球桌上摆成一排。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "周三二十一点，东门。莉迪亚只能放我们一次。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "进去，找到以斯拉，把池子停下来。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "停下来之后呢？那七个人，还有他，怎么出来？",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "……还不知道。进去以后找。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "观测站有档案室。那里的纸很多。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_marlene",
+          "text": "车、撬棍、手电。我带。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_felix",
+          "text": "薯条。我带。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_theo",
+          "text": "计划定了。",
+          "set_flags": [
+            "flag_ch3_plan_set"
+          ],
+          "effects": [
+            {
+              "type": "add_objective",
+              "id": "obj_ch3_gate"
+            }
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}
