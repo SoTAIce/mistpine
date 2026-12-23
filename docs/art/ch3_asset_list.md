@@ -78,7 +78,7 @@
 
 ## 2. 第二批（第 5～7 段）
 
-**状态（2026-12-23）**：下表的小图（红灯、门、铁桶、技术员、6 张特写）已出图入库，另补第一批欠的提桶小孩。背景见下表末尾的状态。位置字段同第一批：manifest 的 `origin` + `bg_px`。
+**状态（2026-12-23）**：下表的小图（红灯、门、铁桶、技术员、6 张特写）已出图入库，另补第一批欠的提桶小孩。5 张背景也已出图，见下表后的“背景”。总览图 `ch3_b2_overview.png`。位置字段同第一批：manifest 的 `origin` + `bg_px`。
 
 实际 key：`st_lamp_red_gate_{1,2,3,pool}_{on,off}`、`st_door_pump_key_{closed,open}`、`st_door_shutter_{s1,s2}_closed`、`st_door_archive_reader_{closed,open}`、`st_door_archive_to_pool_{closed,open}`（和读卡门同图）、`st_noise_tunnel_barrel_{1,2,3}_{idle,ring}`、`spr_npc_technician_{a,b}`、`cu_*` 六张、`spr_ch3_kid_c` / `spr_ch3_kid2_c` / `spr_ch3_kid3_c`。
 
@@ -96,6 +96,8 @@
 | `cu_red_phone` | P2 | 1536×1024 | 通话用；暗面通话插图另议 |
 
 复用：`spr_npc_guard_grey` / `_security`、`spr_afterimage_c`、`spr_npc_dr_fenn_c`、`ui_no_reply_icon`。
+
+**背景（2026-12-23）**：`bg_map_station_tunnel_real` / `_dark`、`bg_map_station_archive_real`、`bg_map_tower_pool_real` / `_dark` 已入库（按 `claude/level-ch3-b2-1223` 90f7e85 的碰撞拼的；之后的 c745609 没改瓦片）。暗面池厅的胶片带、薄膜、阀轮、电机只画了地上的底座，本体有状态变化，走第三批状态图。
 
 ## 3. 第三批（第 8、9 段和尾声）
 

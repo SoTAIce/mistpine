@@ -399,13 +399,19 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 
 清单状态：`docs/art/ch3_asset_list.md` §2。脚本 `art/ch3/scripts/`：`gen2.py <name>`（全局 img-gen）→ `fix_forms.py`（调动单补到 7 张）→ `process2.py [lamps barrels doors tech kid cu]` → `python src/tools/closeups_webp.py`。原图在 `art/ch3/work/`（不入库）。
 
+背景：`gen_bg.py`（材质表和物件表）→ `backgrounds2.py [tunnel archive pool]`（按关卡碰撞逐格拼；先把 `src/data/maps/ch3/<地图>.json` 从关卡分支取到 `art/ch3/work/layout/`）→ `python src/tools/backgrounds_webp.py --only <名>` → `overlay2.py <地图> <real|dark> [--blocks]` 自查 → `overview_b2.py`（总览图 `docs/art/ch3_b2_overview.png`）。`backgrounds2.py` 会读 `public/assets/states/` 里的读卡门图，要先跑过 `process2.py doors`。
+
 **给程序会话（锚点）**
 - 场景图位置同第一批：manifest 的 `origin` + `bg_px`（origin 点在背景里的像素，每格 64；世界像素 = bg_px / 4）。
+- 走 `OWN_STATE` 的物件（`world.ts` 用物件坐标 + origin 摆图）：这批的 origin 都按物件坐标设好了。
 - **自动能挂**：`st_noise_tunnel_barrel_{1,2,3}_{idle,ring}`（物件 id `noise_tunnel_barrel_N`，origin [0.5,0.5] = 格中心）。
 - **提桶小孩**：`spr_ch3_kid_c` 不改代码就替换占位（`pickTex` 会优先取 `_c`），帧 96×128、display 24×32、底边中点锚点，有 `idle_/walk_<dir>`。另两色 `spr_ch3_kid2_c`、`kid3_c` 要按对象分配（比如 `npc_ch3_kid_b` / `_c` 换贴图），`src/` 我没改。
 - **要加代码才显示**：
   - 红灯 `st_lamp_red_gate_{1,2,3,pool}_{on,off}`：名字对得上物件 id，但 `gate` 类型的通用贴图 `obj_gate*` 不在 `OWN_STATE` 里。壁灯 192×192、origin [0.5,0.5]（灯泡在物件格中心）；池厅立灯 192×192、origin [0.5,0.6667]（柱脚在格下沿）。光晕画在图里。现实 / 暗面共用。
-  - 门 `st_door_pump_key_*`、`st_door_shutter_s{1,2}_closed`、`st_door_archive_reader_*`、`st_door_archive_to_pool_*`：`device` / `gate` 类型不走 `OWN_STATE`，要进第三章布景表。竖向门占 1×3 格，origin [0.5,1] 放在最下一格下沿。关门图按底边参与排序；**开门图画在角色下面**（两根立柱中间是走人的地方）。铁闸暗面不画。
-  - 技术员 `spr_npc_technician_{a,b}`：单帧 96×176（24×44）。`npc_fenn_tech_a/b` 按现在的候选规则找不到，要在 `NPC_TEX_ALIAS` 加映射。
+  - 门 `st_door_pump_key_*`（物件 `door_pump_key`）、`st_door_archive_reader_*`（`door_archive_reader`）是 `device`，`st_door_shutter_s{1,2}_closed`（物件叫 `prop_tunnel_shutter_s1/s2`，`prop` 类型）：不走 `OWN_STATE`，要进第三章布景表或加规则。竖向门占 1×3 格，origin 是中间一格的中心。关门图按正常排序；**开门图画在角色下面**（两根立柱中间是走人的地方）。铁闸暗面不画。
+  - 自动能挂的门（`door_locked`）：`st_door_archive_to_pool_closed`、`st_door_pool_west_closed`、`st_door_pool_service_closed`。
+  - 技术员 `spr_npc_technician_{a,b}`：单帧 96×176（24×44）。关卡的 NPC 属性是 `npc_fenn_tech`，已加键 `spr_npc_fenn_tech`（= a 色）能自动匹配；要让第二个人用 b 色，在 `NPC_TEX_ALIAS` 或按对象 id 分配。
+- 背景：5 张 `bg_map_*`，不改代码就能用。没画进去的：红灯、泵房门、铁闸、读卡门、档案室两扇门、铁桶、人物。隧道三扇 `door_locked`（锅炉房、死胡同、附属门）背景里已画门，程序的通用关门贴图会叠在上面，嫌难看就给这三个不画贴图。
+- 池厅：现实层背景画了曝光灯 (24,16) 和敞开的西门框；第三批的 `st_exposure_lamp_pool_*` 要盖在灯上。暗面背景里胶片带 ×7、薄膜架、阀轮、电机只有地上的底座，本体等第三批状态图（在那之前这些格子看着是空地上挡路）。粉笔手印圈和三个小圈 (30–31,12–14 等) 已画在暗面背景里。
 - 特写：`cu_tunnel_whiteboard`、`cu_trial_record`、`cu_fade_index`、`cu_transfer_forms`、`cu_tape_rack`、`cu_red_phone`（`closeups/*.webp`）。
 

@@ -55,7 +55,7 @@ def lamps():
         if st == "on":
             f.alpha_composite(glow(f.size, 96, 96, 94, 94, (255, 40, 40), 150))
         f.alpha_composite(s, (96 - s.width // 2, 96 - round(s.height * 0.75)))
-        for i, tx in enumerate((39, 24, 14), 1):
+        for i, tx in enumerate((38, 24, 16), 1):
             out.append(state(f"st_lamp_red_gate_{i}_{st}", f, at_tile(tx, 5),
                              NOTE + f"隧道红灯门 lamp_red_gate_{i}（壁灯，格 ({tx},5)），origin = 灯泡 = 物件格中心；光晕半径约 24 世界像素。现实 / 暗面共用。",
                              origin=(0.5, 0.5), file=f"states/st_lamp_red_gate_wall_{st}.png"))
@@ -80,7 +80,7 @@ def barrels():
     idle = cell("b2_lamps", (966, 0, 1448, 543))
     ring = cell("b2_lamps", (1080, 600, 1310, 1086))   # 只取桶身；声波线缩小后太细，下面程序画
     k = 60 / idle.height
-    for i, at in enumerate(((38, 12), (27, 12), (10, 12)), 1):
+    for i, at in enumerate(((38, 12), (28, 12), (12, 12)), 1):
         for st, src in (("idle", idle), ("ring", ring)):
             s = fit(src, k)
             f = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
@@ -102,23 +102,29 @@ def doors():
     k = 252 / pc.height  # 门高约 4 格：盖住 3 格走廊宽，顶上高出一格
     out = []
 
-    def add(key, im, bg_px, note, file):
+    def add(key, im, foot_px, note, file):
         s = fit(im, k)
         f = Image.new("RGBA", ((s.width + 5) // 4 * 4, (s.height + 3) // 4 * 4), (0, 0, 0, 0))
         f.alpha_composite(s, ((f.width - s.width) // 2, f.height - s.height))
-        out.append(state(key, f, bg_px, NOTE + note + "竖向门（挡东西走向的走廊，占 1×3 格），底边中点 = 门格最下一格的下沿。"
-                         "开门图的两根立柱中间是空的：画在角色下面。", file=f"states/{file}.png"))
+        # 程序按"物件点（门中间那格的中心）+ origin"摆图（world.ts），origin 要落在底边往上 1.5 格处
+        e = state(key, f, (foot_px[0], foot_px[1] - 1.5 * T), NOTE + note + "竖向门（挡东西走向的走廊，占 1×3 格），"
+                  "origin = 中间一格的中心（和物件坐标一致），图底边 = 门格最下一格的下沿。开门图的两根立柱中间是空的：画在角色下面。",
+                  file=f"states/{file}.png")
+        e["origin"] = [0.5, round(1 - 1.5 * T / f.height, 4)]
+        out.append(e)
 
     def foot(tx, ty0):  # 门占 (tx, ty0..ty0+2)
         return ((tx + 0.5) * T, (ty0 + 3) * T)
 
     for st, im in (("closed", pc), ("open", po)):
         add(f"st_door_pump_key_{st}", im, foot(45, 8), "泵房钥匙符号铁门 door_pump_key (45,8–10)。", f"st_door_pump_key_{st}")
-    for n, tx in (("s1", 33), ("s2", 17)):
+    for n, tx in (("s1", 33), ("s2", 19)):
         add(f"st_door_shutter_{n}_closed", sh, foot(tx, 8), f"电子铁闸 door_shutter_{n} ({tx},8–10)，只在现实层；暗面不画。", "st_door_shutter_closed")
     for st, im in (("closed", ac), ("open", ao)):
-        add(f"st_door_archive_reader_{st}", im, foot(1, 7), "隧道大厅的档案室读卡门 door_archive_reader (1,7–9)。", f"st_door_archive_reader_{st}")
-        add(f"st_door_archive_to_pool_{st}", im, foot(25, 6), "档案室去池厅的门 door_archive_to_pool (25,6–8)，和读卡门同图。", f"st_door_archive_reader_{st}")
+        add(f"st_door_archive_reader_{st}", im, foot(3, 7), "隧道大厅的档案室读卡门 door_archive_reader (3,7–9)。", f"st_door_archive_reader_{st}")
+        add(f"st_door_archive_to_pool_{st}", im, foot(22, 6), "档案室去池厅的门 door_archive_to_pool (22,6–8)，和读卡门同图。", f"st_door_archive_reader_{st}")
+    for key, tx in (("st_door_pool_west_closed", 3), ("st_door_pool_service_closed", 44)):
+        add(key, ac, foot(tx, 15), f"池厅侧门 ({tx},15–17) 的关门图（背景已画门框），和读卡门同图。", "st_door_archive_reader_closed")
     mf.add(out)
 
 
@@ -136,6 +142,9 @@ def tech():
         out.append(mf.sheet(key, f"sprites/{key}.png", 96, 176, 1, 1, "real", [("idle_down", [0], 2, -1)], (24, 44),
                             note=NOTE + f"实验室技术员（{desc}，白大褂 + 写字板），只有朝下站立 1 帧。给 npc_fenn_tech_a / b。脚底在 (48,174)。",
                             body={"x": 28, "y": 150, "w": 40, "h": 24}))
+    # 关卡对象的 npc 是 npc_fenn_tech：按现有候选规则会自动取到这个 key
+    out.append(dict(out[0], key="spr_npc_fenn_tech", animations=[dict(a, key="spr_npc_fenn_tech_idle_down") for a in out[0]["animations"]],
+                    note=NOTE + "npc_fenn_tech_a / b 的默认贴图（同 spr_npc_technician_a，程序按 npc 名自动取）。"))
     mf.add(out)
 
 
