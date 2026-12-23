@@ -1,0 +1,776 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "char_ezra": {
+      "name": "以斯拉",
+      "portrait": "portrait_ezra"
+    },
+    "radio_police": {
+      "name": "广播里的费恩",
+      "portrait": null
+    },
+    "phone_voice": {
+      "name": "录音带",
+      "portrait": null
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_archive_enter": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "档案室里开着日光灯，没有看守。柜子、长桌、一架录音带。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "十点多了。分头看。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "里面那间有一部红色的电话。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "先别接。万一是推销的。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_archive_cp": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "这儿暂时没人。看完再走。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_trial_record": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "桌上摊着一本硬皮记录：1982 年 10 月 20 日，试验开始记录。签字：A. Fenn。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "“开始点名：在席 7 人。”",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "结束点名呢？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "那一栏是空的。没有签字，也没有休会记录。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "以斯拉写过：没点名收尾的局，不算结束。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_june",
+          "text": "……所以这一局还开着。开了两年。",
+          "emotion": "worried",
+          "give": [
+            "clue_trial_record_open"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fade_index": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "墙上钉着一张表：《褪色指数》。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "第一行：“D. Gray——100%，离职。”",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "离职。车里没有人，也没有尸体。原来是这个意思。",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "表末另起几行：“候选名单”。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "以斯拉·格雷，已登记。雷恩，上任窗口。西奥·马丁，部分，31%。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "“上任”。意思是，现在不是了吗？",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_felix",
+          "text": "意思是你辞职了。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "好的。我辞职了。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "narrator",
+          "text": "西奥看着自己的名字，什么都没说。",
+          "give": [
+            "clue_fade_index"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fade_theo_known": {
+      "start": "n1",
+      "require_flags": [
+        "flag_theo_shows_fingers"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "……上回你给我们看的是指尖。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "现在到指根了。他们一直在量。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "看下一样。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fade_theo_hidden": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "部分。百分之三十一是哪一部分？",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "西奥的右手在口袋里攥紧了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "看下一样。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_transfer_forms": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "柜子里是七张人事调动单。同一天，同一个理由：调往外州。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "每一张的页脚，都签着打字人的名字：莉迪亚·陈。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "是她打的字。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "玛琳抽出一张。姓名那一栏是：马克·赫斯。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "调走。……原来是这么写的。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_marlene",
+          "text": "我还以为是他自己要走的。",
+          "emotion": "angry",
+          "give": [
+            "clue_transfer_forms"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_tape_rack": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "一排开盘录音带。标签是七个人的名字。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "和底片套上一样的七个。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "先放哪一盘？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "第三盘。标签被摸得最旧。",
+          "set_flags": [
+            "flag_ch3_archive_tapes_seen"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_deck_locked": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "开盘机。先看看架子上有什么带子。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_nora_tape": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "琼把对讲机接上开盘机，调到第三盘。带子转起来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "phone_voice",
+          "text": "……诺拉·温特斯。声学工程师。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "雷恩不动了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "phone_voice",
+          "text": "请注意，下面是设备说明。",
+          "pause_before_s": 2,
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "phone_voice",
+          "text": "设备说明之前，请跟我读：请问。可以。收到。",
+          "pause_before_s": 1,
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "请问。可以。收到。",
+          "emotion": "worried",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "narrator",
+          "text": "她跟着念完，一个字不差，连停顿都一样。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "教我说话的，是这个声音。",
+          "emotion": "scared",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_wren",
+          "text": "桥上叫我“鹪鹩”的，也是她。",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_june",
+          "text": "诺拉·温特斯。第一张肖像。",
+          "emotion": "worried",
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "char_theo",
+          "text": "她一直在那儿。",
+          "emotion": "worried",
+          "give": [
+            "clue_nora_tape"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_phone_locked": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "听筒里没有声音。拨号盘最下面，有一个没写名字的“0”号线。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "没接通。得先找到能接上去的声音。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_line_zero": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "零号线有底噪。线没坏，是另一头很远。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_phone_connect": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "我来对频。雷恩，听我的信号。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "请问，现在可以干扰吗？",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "现在。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "电话里“咔哒”一声。底噪低下去，像有人把门推开了一条缝。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ezra_call": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "……以斯拉？是我。西奥。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "……西奥。",
+          "pause_before_s": 4,
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "这边的声音走得慢。说完一句，要等一会儿。",
+          "pause_before_s": 2,
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "我们在观测站。离你很近。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_ezra",
+          "text": "好。那我先记账。今天是第三十夜。……也许是三十一。",
+          "pause_before_s": 3,
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_ezra",
+          "text": "后面几天，我数得不太准。",
+          "pause_before_s": 1,
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "narrator",
+          "text": "雷恩凑到听筒边。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "以斯拉。是五天。",
+          "emotion": "worried",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "narrator",
+          "text": "听筒里很久没有声音。",
+          "pause_before_s": 4,
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_ezra",
+          "text": "……五天。",
+          "emotion": "worried",
+          "pause_before_s": 4,
+          "next": "n11"
+        },
+        "n11": {
+          "speaker": "char_ezra",
+          "text": "好。那我的记数要改一下。",
+          "pause_before_s": 3,
+          "next": "n12"
+        },
+        "n12": {
+          "speaker": "char_felix",
+          "text": "喂，主持人。你欠我一场团战。",
+          "emotion": "worried",
+          "next": "n13"
+        },
+        "n13": {
+          "speaker": "char_ezra",
+          "text": "……上一局你还欠一个豁免检定没掷。我记着呢。",
+          "emotion": "happy",
+          "pause_before_s": 3,
+          "next": "n14"
+        },
+        "n14": {
+          "speaker": "char_june",
+          "text": "以斯拉，我们得知道池厅是什么样。",
+          "next": "n15"
+        },
+        "n15": {
+          "speaker": "char_ezra",
+          "text": "新一章的第一页，要先画地图。拿笔。",
+          "pause_before_s": 3,
+          "next": "n16"
+        },
+        "n16": {
+          "speaker": "narrator",
+          "text": "琼翻开本子。他说一句，她画一笔。",
+          "next": "n17"
+        },
+        "n17": {
+          "speaker": "char_ezra",
+          "text": "圆的大厅。中间一个池子。池子上面一圈红灯。",
+          "pause_before_s": 1,
+          "next": "n18"
+        },
+        "n18": {
+          "speaker": "char_ezra",
+          "text": "背面的池子是倒着的。我在正中间。",
+          "pause_before_s": 1,
+          "next": "n19"
+        },
+        "n19": {
+          "speaker": "char_ezra",
+          "text": "阀门在我脚底下。",
+          "pause_before_s": 1,
+          "next": "n20"
+        },
+        "n20": {
+          "speaker": "char_ezra",
+          "text": "有七条带子垂进水里。每条里有一个人。……他们会叫你们。",
+          "emotion": "worried",
+          "pause_before_s": 3,
+          "next": "n21"
+        },
+        "n21": {
+          "speaker": "char_ezra",
+          "text": "别答。直到池子停了，再答。",
+          "pause_before_s": 2,
+          "next": "n22"
+        },
+        "n22": {
+          "speaker": "char_theo",
+          "text": "记下了。别答，等池子停。",
+          "next": "n23"
+        },
+        "n23": {
+          "speaker": "char_marlene",
+          "text": "那七个里面……有没有一个，手上缠着电工胶布的？",
+          "emotion": "worried",
+          "next": "n24"
+        },
+        "n24": {
+          "speaker": "char_ezra",
+          "text": "……有。第二条。他一直仰着头看那圈红灯，像在数哪盏该换了。",
+          "pause_before_s": 4,
+          "next": "n25"
+        },
+        "n25": {
+          "speaker": "char_marlene",
+          "text": "……知道了。",
+          "emotion": "worried",
+          "next": "n26"
+        },
+        "n26": {
+          "speaker": "char_ezra",
+          "text": "对了。",
+          "pause_before_s": 3,
+          "next": "n27"
+        },
+        "n27": {
+          "speaker": "char_ezra",
+          "text": "你们别一个人来。",
+          "pause_before_s": 2,
+          "next": "n28"
+        },
+        "n28": {
+          "speaker": "char_theo",
+          "text": "不会。五个人都在。",
+          "next": "n29"
+        },
+        "n29": {
+          "speaker": "char_ezra",
+          "text": "五个人。……好。够开一局了。",
+          "emotion": "happy",
+          "pause_before_s": 3,
+          "next": "n30"
+        },
+        "n30": {
+          "speaker": "narrator",
+          "text": "底噪涨上来，盖过了他。线断了。",
+          "set_flags": [
+            "flag_ch3_ezra_call_done"
+          ],
+          "give": [
+            "item_ezra_pool_map",
+            "clue_ezra_pool_map"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_phone_after": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "听筒里只剩底噪。地图已经画好了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_archive_deduce_prompt": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "底片、名字、录音、试验记录。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "这几样摆在一起，说的像是同一件事。打开线索板连一连。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_deduce_seven_are_shutter_cable": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "底片里，七个人扛着电缆上了桥。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "记录上点了开始，没点结束。录音带里的人，还在说话。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "他们手里的东西，还没松开。",
+          "emotion": "worried",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_june",
+          "text": "快门开着，线握在他们手里。他们就是快门线。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "所以他们不只是困在那儿。他们是在加班。加了两年。",
+          "emotion": "worried",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_marlene",
+          "text": "……干活干到现在。",
+          "emotion": "angry",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_deduce_close_the_shutter": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "以斯拉的规则：先点名，所有人答到，主持人宣布休会。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "可池子开着的时候，答了就是答了。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "所以顺序是：先停，再答。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "停。不定。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "替那七个人答到，让他们松手。最后主持人说休会。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_felix",
+          "text": "主持人在电话那头。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_theo",
+          "text": "那就让他说。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pa_call_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "墙上的喇叭又响了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "radio_police",
+          "text": "……雷恩。请回到座位。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "所有人看向她。她站着，没有走。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "……请再说一遍。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "喇叭里只剩电流声。麦克风那头的人，什么也没有说。",
+          "pause_before_s": 3,
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_felix",
+          "text": "他没背好下一句。",
+          "emotion": "happy",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "narrator",
+          "text": "通往池厅那扇门的锁，弹开了。",
+          "set_flags": [
+            "flag_ch3_pa_call_2",
+            "flag_ch3_archive_done"
+          ],
+          "effects": [
+            {
+              "type": "add_objective",
+              "id": "obj_ch3_pool_talk"
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_archive_door_locked": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "门锁着。",
+          "next": null
+        }
+      }
+    }
+  }
+}
