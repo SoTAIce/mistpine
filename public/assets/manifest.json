@@ -16846,6 +16846,927 @@
     672,
     192
    ]
+  },
+  {
+   "key": "st_lamp_red_gate_1_off",
+   "type": "image",
+   "file": "states/st_lamp_red_gate_wall_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "第三章第二批。隧道红灯门 lamp_red_gate_1（壁灯，格 (39,5)），origin = 灯泡 = 物件格中心；光晕半径约 24 世界像素。现实 / 暗面共用。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    2528,
+    352
+   ]
+  },
+  {
+   "key": "st_lamp_red_gate_2_off",
+   "type": "image",
+   "file": "states/st_lamp_red_gate_wall_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "第三章第二批。隧道红灯门 lamp_red_gate_2（壁灯，格 (24,5)），origin = 灯泡 = 物件格中心；光晕半径约 24 世界像素。现实 / 暗面共用。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    1568,
+    352
+   ]
+  },
+  {
+   "key": "st_lamp_red_gate_3_off",
+   "type": "image",
+   "file": "states/st_lamp_red_gate_wall_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "第三章第二批。隧道红灯门 lamp_red_gate_3（壁灯，格 (14,5)），origin = 灯泡 = 物件格中心；光晕半径约 24 世界像素。现实 / 暗面共用。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    928,
+    352
+   ]
+  },
+  {
+   "key": "st_lamp_red_gate_1_on",
+   "type": "image",
+   "file": "states/st_lamp_red_gate_wall_on.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "第三章第二批。隧道红灯门 lamp_red_gate_1（壁灯，格 (39,5)），origin = 灯泡 = 物件格中心；光晕半径约 24 世界像素。现实 / 暗面共用。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    2528,
+    352
+   ]
+  },
+  {
+   "key": "st_lamp_red_gate_2_on",
+   "type": "image",
+   "file": "states/st_lamp_red_gate_wall_on.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "第三章第二批。隧道红灯门 lamp_red_gate_2（壁灯，格 (24,5)），origin = 灯泡 = 物件格中心；光晕半径约 24 世界像素。现实 / 暗面共用。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    1568,
+    352
+   ]
+  },
+  {
+   "key": "st_lamp_red_gate_3_on",
+   "type": "image",
+   "file": "states/st_lamp_red_gate_wall_on.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "第三章第二批。隧道红灯门 lamp_red_gate_3（壁灯，格 (14,5)），origin = 灯泡 = 物件格中心；光晕半径约 24 世界像素。现实 / 暗面共用。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    928,
+    352
+   ]
+  },
+  {
+   "key": "st_lamp_red_gate_pool_off",
+   "type": "image",
+   "file": "states/st_lamp_red_gate_pool_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "第三章第二批。池厅红灯门 lamp_red_gate_pool（立灯，格 (12,22)），origin = 物件格中心，柱脚在格下沿。现实 / 暗面共用。",
+   "origin": [
+    0.5,
+    0.6667
+   ],
+   "bg_px": [
+    800,
+    1440
+   ]
+  },
+  {
+   "key": "st_lamp_red_gate_pool_on",
+   "type": "image",
+   "file": "states/st_lamp_red_gate_pool_on.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "第三章第二批。池厅红灯门 lamp_red_gate_pool（立灯，格 (12,22)），origin = 物件格中心，柱脚在格下沿。现实 / 暗面共用。",
+   "origin": [
+    0.5,
+    0.6667
+   ],
+   "bg_px": [
+    800,
+    1440
+   ]
+  },
+  {
+   "key": "st_noise_tunnel_barrel_1_idle",
+   "type": "image",
+   "file": "states/st_noise_tunnel_barrel_idle.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章第二批。走廊铁桶噪音目标 noise_tunnel_barrel_1（格 (38, 12)），origin = 格中心，桶脚贴格下沿。ring = 被打中。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    2464,
+    800
+   ]
+  },
+  {
+   "key": "st_noise_tunnel_barrel_1_ring",
+   "type": "image",
+   "file": "states/st_noise_tunnel_barrel_ring.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章第二批。走廊铁桶噪音目标 noise_tunnel_barrel_1（格 (38, 12)），origin = 格中心，桶脚贴格下沿。ring = 被打中。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    2464,
+    800
+   ]
+  },
+  {
+   "key": "st_noise_tunnel_barrel_2_idle",
+   "type": "image",
+   "file": "states/st_noise_tunnel_barrel_idle.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章第二批。走廊铁桶噪音目标 noise_tunnel_barrel_2（格 (27, 12)），origin = 格中心，桶脚贴格下沿。ring = 被打中。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    1760,
+    800
+   ]
+  },
+  {
+   "key": "st_noise_tunnel_barrel_2_ring",
+   "type": "image",
+   "file": "states/st_noise_tunnel_barrel_ring.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章第二批。走廊铁桶噪音目标 noise_tunnel_barrel_2（格 (27, 12)），origin = 格中心，桶脚贴格下沿。ring = 被打中。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    1760,
+    800
+   ]
+  },
+  {
+   "key": "st_noise_tunnel_barrel_3_idle",
+   "type": "image",
+   "file": "states/st_noise_tunnel_barrel_idle.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章第二批。走廊铁桶噪音目标 noise_tunnel_barrel_3（格 (10, 12)），origin = 格中心，桶脚贴格下沿。ring = 被打中。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    672,
+    800
+   ]
+  },
+  {
+   "key": "st_noise_tunnel_barrel_3_ring",
+   "type": "image",
+   "file": "states/st_noise_tunnel_barrel_ring.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章第二批。走廊铁桶噪音目标 noise_tunnel_barrel_3（格 (10, 12)），origin = 格中心，桶脚贴格下沿。ring = 被打中。",
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "bg_px": [
+    672,
+    800
+   ]
+  },
+  {
+   "key": "st_door_pump_key_closed",
+   "type": "image",
+   "file": "states/st_door_pump_key_closed.png",
+   "width": 92,
+   "height": 252,
+   "layer": "real",
+   "display": {
+    "w": 23,
+    "h": 63
+   },
+   "note": "第三章第二批。泵房钥匙符号铁门 door_pump_key (45,8–10)。竖向门（挡东西走向的走廊，占 1×3 格），底边中点 = 门格最下一格的下沿。开门图的两根立柱中间是空的：画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2912,
+    704
+   ]
+  },
+  {
+   "key": "st_door_pump_key_open",
+   "type": "image",
+   "file": "states/st_door_pump_key_open.png",
+   "width": 92,
+   "height": 288,
+   "layer": "real",
+   "display": {
+    "w": 23,
+    "h": 72
+   },
+   "note": "第三章第二批。泵房钥匙符号铁门 door_pump_key (45,8–10)。竖向门（挡东西走向的走廊，占 1×3 格），底边中点 = 门格最下一格的下沿。开门图的两根立柱中间是空的：画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2912,
+    704
+   ]
+  },
+  {
+   "key": "st_door_shutter_s1_closed",
+   "type": "image",
+   "file": "states/st_door_shutter_closed.png",
+   "width": 104,
+   "height": 264,
+   "layer": "real",
+   "display": {
+    "w": 26,
+    "h": 66
+   },
+   "note": "第三章第二批。电子铁闸 door_shutter_s1 (33,8–10)，只在现实层；暗面不画。竖向门（挡东西走向的走廊，占 1×3 格），底边中点 = 门格最下一格的下沿。开门图的两根立柱中间是空的：画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    2144,
+    704
+   ]
+  },
+  {
+   "key": "st_door_shutter_s2_closed",
+   "type": "image",
+   "file": "states/st_door_shutter_closed.png",
+   "width": 104,
+   "height": 264,
+   "layer": "real",
+   "display": {
+    "w": 26,
+    "h": 66
+   },
+   "note": "第三章第二批。电子铁闸 door_shutter_s2 (17,8–10)，只在现实层；暗面不画。竖向门（挡东西走向的走廊，占 1×3 格），底边中点 = 门格最下一格的下沿。开门图的两根立柱中间是空的：画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1120,
+    704
+   ]
+  },
+  {
+   "key": "st_door_archive_reader_closed",
+   "type": "image",
+   "file": "states/st_door_archive_reader_closed.png",
+   "width": 92,
+   "height": 260,
+   "layer": "real",
+   "display": {
+    "w": 23,
+    "h": 65
+   },
+   "note": "第三章第二批。隧道大厅的档案室读卡门 door_archive_reader (1,7–9)。竖向门（挡东西走向的走廊，占 1×3 格），底边中点 = 门格最下一格的下沿。开门图的两根立柱中间是空的：画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    96,
+    640
+   ]
+  },
+  {
+   "key": "st_door_archive_to_pool_closed",
+   "type": "image",
+   "file": "states/st_door_archive_reader_closed.png",
+   "width": 92,
+   "height": 260,
+   "layer": "real",
+   "display": {
+    "w": 23,
+    "h": 65
+   },
+   "note": "第三章第二批。档案室去池厅的门 door_archive_to_pool (25,6–8)，和读卡门同图。竖向门（挡东西走向的走廊，占 1×3 格），底边中点 = 门格最下一格的下沿。开门图的两根立柱中间是空的：画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1632,
+    576
+   ]
+  },
+  {
+   "key": "st_door_archive_reader_open",
+   "type": "image",
+   "file": "states/st_door_archive_reader_open.png",
+   "width": 92,
+   "height": 292,
+   "layer": "real",
+   "display": {
+    "w": 23,
+    "h": 73
+   },
+   "note": "第三章第二批。隧道大厅的档案室读卡门 door_archive_reader (1,7–9)。竖向门（挡东西走向的走廊，占 1×3 格），底边中点 = 门格最下一格的下沿。开门图的两根立柱中间是空的：画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    96,
+    640
+   ]
+  },
+  {
+   "key": "st_door_archive_to_pool_open",
+   "type": "image",
+   "file": "states/st_door_archive_reader_open.png",
+   "width": 92,
+   "height": 292,
+   "layer": "real",
+   "display": {
+    "w": 23,
+    "h": 73
+   },
+   "note": "第三章第二批。档案室去池厅的门 door_archive_to_pool (25,6–8)，和读卡门同图。竖向门（挡东西走向的走廊，占 1×3 格），底边中点 = 门格最下一格的下沿。开门图的两根立柱中间是空的：画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1632,
+    576
+   ]
+  },
+  {
+   "key": "spr_npc_technician_a",
+   "type": "spritesheet",
+   "file": "sprites/spr_npc_technician_a.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_npc_technician_a_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "第三章第二批。实验室技术员（男，灰蓝衬衫，白大褂 + 写字板），只有朝下站立 1 帧。给 npc_fenn_tech_a / b。脚底在 (48,174)。",
+   "body": {
+    "x": 28,
+    "y": 150,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_npc_technician_b",
+   "type": "spritesheet",
+   "file": "sprites/spr_npc_technician_b.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_npc_technician_b_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "第三章第二批。实验室技术员（女，芥黄高领，白大褂 + 写字板），只有朝下站立 1 帧。给 npc_fenn_tech_a / b。脚底在 (48,174)。",
+   "body": {
+    "x": 28,
+    "y": 150,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_ch3_kid_c",
+   "type": "spritesheet",
+   "file": "sprites/spr_ch3_kid_c.png",
+   "frame_width": 96,
+   "frame_height": 128,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_ch3_kid_c_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid_c_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid_c_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid_c_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid_c_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid_c_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid_c_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid_c_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 32
+   },
+   "note": "第三章第二批。主街过节的普通小孩（绿外套，提橙色糖桶，不变装）。帧号 = 方向行 × 5 + 列，行 down/left/right/up；第 0 列站立，1–4 行走。脚底在帧内 y=126。替换程序占位 spr_ch3_kid（同尺寸 24×32、底边中点锚点）。",
+   "body": {
+    "x": 28,
+    "y": 102,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_ch3_kid2_c",
+   "type": "spritesheet",
+   "file": "sprites/spr_ch3_kid2_c.png",
+   "frame_width": 96,
+   "frame_height": 128,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_ch3_kid2_c_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid2_c_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid2_c_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid2_c_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid2_c_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid2_c_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid2_c_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid2_c_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 32
+   },
+   "note": "第三章第二批。主街过节的普通小孩（红外套，提橙色糖桶，不变装）。帧号 = 方向行 × 5 + 列，行 down/left/right/up；第 0 列站立，1–4 行走。脚底在帧内 y=126。替换程序占位 spr_ch3_kid（同尺寸 24×32、底边中点锚点）。",
+   "body": {
+    "x": 28,
+    "y": 102,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_ch3_kid3_c",
+   "type": "spritesheet",
+   "file": "sprites/spr_ch3_kid3_c.png",
+   "frame_width": 96,
+   "frame_height": 128,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_ch3_kid3_c_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid3_c_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid3_c_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid3_c_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid3_c_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid3_c_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid3_c_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ch3_kid3_c_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 32
+   },
+   "note": "第三章第二批。主街过节的普通小孩（紫外套，提橙色糖桶，不变装）。帧号 = 方向行 × 5 + 列，行 down/left/right/up；第 0 列站立，1–4 行走。脚底在帧内 y=126。替换程序占位 spr_ch3_kid（同尺寸 24×32、底边中点锚点）。",
+   "body": {
+    "x": 28,
+    "y": 102,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "cu_tunnel_whiteboard",
+   "type": "image",
+   "file": "closeups/cu_tunnel_whiteboard.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第二批。走廊白板日程，两枚红色圆点贴纸。图里没有可读文字。"
+  },
+  {
+   "key": "cu_trial_record",
+   "type": "image",
+   "file": "closeups/cu_trial_record.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第二批。1982 试验记录：上半栏七行打勾，下半结束点名栏全空。图里没有可读文字。"
+  },
+  {
+   "key": "cu_fade_index",
+   "type": "image",
+   "file": "closeups/cu_fade_index.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第二批。褪色指数表：第一行红色满格，下面新增三行、最后一行约三分之一并画圈。图里没有可读文字。"
+  },
+  {
+   "key": "cu_transfer_forms",
+   "type": "image",
+   "file": "closeups/cu_transfer_forms.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第二批。七张调动单扇开，最上一张有页脚签名。图里没有可读文字。"
+  },
+  {
+   "key": "cu_tape_rack",
+   "type": "image",
+   "file": "closeups/cu_tape_rack.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第二批。磁带架上七盘开盘带，标签空白。图里没有可读文字。"
+  },
+  {
+   "key": "cu_red_phone",
+   "type": "image",
+   "file": "closeups/cu_red_phone.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第二批。红色总控电话和插线板。图里没有可读文字。"
   }
  ],
  "named_frames": {
