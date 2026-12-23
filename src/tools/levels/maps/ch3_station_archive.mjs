@@ -47,7 +47,7 @@ const triggers = [
 
 export default {
   id: 'map_station_archive', w: W, h: H,
-  props: { outdoor: false, time_of_day: 'night', display_name: '观测站档案室', music_real: 'bgm_northridge', dark_unplayable: true, chapter: 3 },
+  props: { outdoor: false, time_of_day: 'evening', display_name: '观测站档案室', music_real: 'bgm_northridge', dark_unplayable: true, chapter: 3 },
   real, dark, objects, paths: [], triggers,
   check: {
     played: ['real'],

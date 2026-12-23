@@ -12,7 +12,7 @@ export function parse(map) {
   const L = Object.fromEntries(map.layers.map((l) => [l.name, l]));
   const objs = L.objects.objects.map((o) => ({ ...props(o.properties), type: o.type, px: o.x, py: o.y, tx: Math.floor(o.x / 16), ty: Math.floor(o.y / 16) }));
   const trig = L.triggers.objects.map((o) => ({ ...props(o.properties), type: o.type, x0: o.x / 16, y0: o.y / 16, w: o.width / 16, h: o.height / 16 }));
-  const paths = L.paths.objects.map((o) => ({ id: o.name, pts: o.polyline.map((q) => ({ x: o.x + q.x, y: o.y + q.y })), loop: props(o.properties).loop !== false }));
+  const paths = L.paths.objects.map((o) => ({ id: o.name, pts: o.polyline.map((q) => ({ x: o.x + q.x, y: o.y + q.y })), loop: props(o.properties).loop !== false, routed: !!props(o.properties).routed }));
   return { w: map.width, h: map.height, L, objs, trig, paths, mp: props(map.properties) };
 }
 
@@ -90,6 +90,8 @@ export function validate(map, opts = {}) {
     if (p.id.includes('_ref_') || p.id.startsWith('search_node_')) continue; // 参考路线 / 搜查点，不是巡逻路线 // 参考路线（给程序脚本看的），不是巡逻路线
     const segs = p.pts.map((a, i) => [a, p.pts[(i + 1) % p.pts.length]]).slice(0, p.loop ? p.pts.length : p.pts.length - 1);
     for (const [a, b] of segs) {
+      // routed：两点之间会拐弯，按寻路走（游戏里本来就这样），这里只查两头站不站得住；走不走得到由 check_ch3_b2 查
+      if (p.routed) { for (const q of [a, b]) if (boxSolid(q.x, q.y)) errs.push(`路线 ${p.id} 的点在墙里 @(${(q.x / 16).toFixed(1)},${(q.y / 16).toFixed(1)})`); continue; }
       const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(d / 4));
       for (let i = 0; i <= n; i++) {
         const x = a.x + ((b.x - a.x) * i) / n, y = a.y + ((b.y - a.y) * i) / n;

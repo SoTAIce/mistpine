@@ -21,6 +21,7 @@ const PUMPKIN: Record<string, string> = { smile: 'a', tri: 'b', round: 'c' };
 /** 自己有图、不再画通用小图标的物件 */
 export const CH3_OWN_ART = ['inspect_hess_toolbox', 'device_pry_pump_house', 'hide_ch3_lane_a1', 'hide_ch3_lane_a2', 'hide_ch3_lane_b1', 'hide_ch3_lane_b2', 'hide_ch3_truck_back', 'hide_ch3_crate_1', 'hide_ch3_crate_2', 'hide_ch3_crate_3',
   // 第二批：读卡门有自己的开关图；隧道三扇锁着的门、开盘机、红色电话画在背景里
+  ...['n1', 'n2', 'n3', 'n4', 'n6', 'n7', 'n8', 'n9'].flatMap((n) => [`hide_tunnel_${n}a`, `hide_tunnel_${n}b`]), // 木箱、铁柜画在背景里
   'door_pump_key', 'door_archive_reader', 'door_tunnel_boiler_locked', 'door_tunnel_dead_end_locked', 'door_tunnel_annex_locked', 'device_archive_reel_deck', 'device_archive_red_phone'];
 /** 竖着的 3 格门：锚点在中间那格的中心；开着的图画在人下面 */
 const vdoor = (name: string, open: boolean, x: number, y: number): Ch3Decor[] => [{ key: `st_door_${name}_${open ? 'open' : 'closed'}`, bg: [(x + 0.5) * CELL, (y + 0.5) * CELL], patch: open, foot: (y + 2) * CELL }];
@@ -49,7 +50,7 @@ export function ch3Decor(id: string, props: Record<string, unknown>, c: Ch3Decor
   }
   // 躲藏点：通道壁龛和货车旁各立一只高木箱；场地上的三处已经有 prop_ch3_crates_* 的箱堆，不重复画
   if (HIDE_CRATES[id]) return [{ key: 'prop_ch3_crate_tall', bg: cell(...HIDE_CRATES[id]) }];
-  if (/^hide_ch3_crate_/.test(id)) return [];
+  if (/^hide_(ch3_crate|tunnel)_/.test(id)) return [];
   if (/^prop_ch3_crates/.test(id)) {
     const [x, y] = String(props.span).split(',').map(Number);
     return [{ key: 'prop_ch3_crates_a', bg: [(x + 1) * CELL, (y + 1) * CELL] }];

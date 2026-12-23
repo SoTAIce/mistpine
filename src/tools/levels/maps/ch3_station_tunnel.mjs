@@ -47,7 +47,8 @@ const hide = (id, x, y, note) => ({ type: 'hide_spot', id, capacity: 2, x, y, ..
 const barrel = (id, label, x, y, note) => ({ type: 'noise_target', id, radio_ok: true, radio_label: label, noise_radius: 80, x, y, note });
 const guard = (id, npc, x, y, more) => ({ type: 'npc', id, npc, body: 'adult', watcher: true, fov_deg: 60, speed: 40, ...R, x, y, ...more });
 const bulb = (n, x, y) => ({ type: 'lamp', id: `lamp_tunnel_ambient_${n}`, state: 'on', color: 'red', ambient: true, radius: 0, ...R, x, y });
-const light = (id, x, y) => ({ type: 'lamp', id, state: 'on', color: 'red', radius: 40, ...R, x, y });
+// 应急灯是暗白光：红色只留给红灯门，免得认错
+const light = (id, x, y) => ({ type: 'lamp', id, state: 'on', radius: 40, ...R, x, y });
 
 const objects = [
   // ───── 出生点 ─────
@@ -110,13 +111,14 @@ const objects = [
   { type: 'prop', id: 'prop_tunnel_shutter_s2', ...R, ...C3, span: '19,8,19,10', art_key: 'st_prop_tunnel_shutter', x: 19, y: 9 },
 
   // ───── 暗面叠影 ─────
-  { type: 'monster', id: 'afterimage_tunnel_1', monster: 'monster_afterimage', patrol_path: 'path_tunnel_d1', start_state: 'PATROL', ...D, x: 28, y: 9 },
-  { type: 'monster', id: 'afterimage_tunnel_2', monster: 'monster_afterimage', patrol_path: 'path_tunnel_d2', start_state: 'PATROL', ...D, x: 17, y: 9 },
+  { type: 'monster', id: 'afterimage_tunnel_1', monster: 'monster_afterimage', patrol_path: 'path_tunnel_d1', start_state: 'PATROL', ...D, x: 29, y: 12 },
+  { type: 'monster', id: 'afterimage_tunnel_2', monster: 'monster_afterimage', patrol_path: 'path_tunnel_d2', start_state: 'PATROL', ...D, x: 21, y: 12 },
 ];
 
 const paths = [
-  { id: 'path_tunnel_d1', pts: [[28, 9], [35, 9]], note: '段 A→B 暗面行走（灯 1 → 灯 2）' },
-  { id: 'path_tunnel_d2', pts: [[17, 9], [23, 9]], note: '段 B→C 暗面行走（灯 2 → 灯 3）' },
+  // 四人一队走不能和它在 3 格宽的走廊里错身：每趟拐进南壁龛最里面停 6 s（同一点写三次 = 停三回 2 s），走廊三行都离它 ≥ 2 格
+  { id: 'path_tunnel_d1', pts: [[29, 12], [29, 12], [29, 12], [34, 9]], routed: true, note: '段 A→B 暗面行走（灯 1 → 灯 2）；停在 N3 里时整队能过' },
+  { id: 'path_tunnel_d2', pts: [[21, 12], [21, 12], [21, 12], [17, 9]], routed: true, note: '段 B→C 暗面行走（灯 2 → 灯 3）；停在 N7 里时整队能过' },
 ];
 
 const fork = (id, pull_to, x, y, w, h, call, more = {}) => ({ type: 'seat_fork', id, fork_id: id, pull_to, call_x: call[0], call_y: call[1], repeat_every_s: 45, wrong_branch_dead_end: true, layer: 'real', ...C3, x, y, w, h, ...more });

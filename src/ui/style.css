@@ -78,7 +78,7 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .chk .res.ok { color: #7fe07f; } .chk .res.bad { color: var(--accent); } .chk .res.crit { color: var(--gold); }
 .menu { left: calc(var(--z) * 16px); right: calc(var(--z) * 16px); top: calc(var(--z) * 12px); bottom: calc(var(--z) * 12px); padding: calc(var(--z) * 5px) calc(var(--z) * 7px); display: flex; flex-direction: column; }
 .menu h2 { margin: 0 0 calc(var(--z) * 3px); font-size: calc(var(--z) * 9px); font-weight: normal; color: var(--gold); }
-.menu .list { flex: 1; overflow: auto; }
+.menu .list { flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #5a5548 transparent; }
 .menu .item { padding: 0 calc(var(--z) * 3px); color: var(--dim); cursor: pointer; display: flex; justify-content: space-between; gap: calc(var(--z) * 4px); }
 .menu .item.sel { color: var(--ink); background: rgba(255,216,74,0.12); }
 .menu .item.picked { color: #ff9a8a; }
@@ -102,7 +102,7 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 
 /* 对话记录（GDD §11 #47） */
 .log { z-index: 4; background: rgba(10, 10, 16, 0.985); }
-.log .log-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--z) * 3px); padding-right: calc(var(--z) * 2px); }
+.log .log-list { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5a5548 transparent; display: flex; flex-direction: column; gap: calc(var(--z) * 3px); padding-right: calc(var(--z) * 2px); }
 .log-row { display: flex; gap: calc(var(--z) * 4px); align-items: flex-start; }
 /* 头像：新画风 128×128 绘画图平滑缩放，旧像素头像最近邻（方图铺满方格，不裁） */
 .dlg .portrait.smooth, .log-portrait.smooth { image-rendering: auto; }

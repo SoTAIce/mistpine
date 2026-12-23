@@ -61,7 +61,8 @@ const objects = [
   { type: 'seat_goal', id: 'seat_goal_pool', goal_kind: 'chair', ...C3, layer: 'real', x: 24, y: 9, note: '主座 (24,8) 正前方一格（主座是实心格，拉到它面前停）' },
   { type: 'exposure_lamp', id: 'exposure_lamp_pool', state: 'covered', radius: 128, ...C3, unreachable_ok: true, x: 24, y: 16, note: '池盆正上方的白色曝光灯，盖着快门罩' },
   { type: 'gate', id: 'lamp_red_gate_pool', variant: 'red_lamp', state: 'on', charges: 1, sync: 'shared', ...C3, x: 12, y: 22, note: '西南角常亮红灯。站 (13,22)。第 7 段末 4 人穿过（西奥禁入），免干扰' },
-  { type: 'camera_point', id: 'cam_pool_real_talk', layer: 'real', x: 24, y: 7, note: '谈话和对质面板期间钉镜头：费恩 (24,3) 和西奥 (24,10) 同屏' },
+  { type: 'camera_point', id: 'cam_pool_real_wide', layer: 'real', unreachable_ok: true, x: 24, y: 13, note: '进厅旁白时镜头先扫到这里：池子、窗口座、白灯都在画面里' },
+  { type: 'camera_point', id: 'cam_pool_real_talk', layer: 'real', x: 24, y: 6, note: '谈话和对质面板期间钉镜头：费恩 (24,3) 整个人（头顶约 y=18 px）和西奥 (24,10) 同屏' },
   { type: 'door_locked', id: 'door_pool_service', open: false, skip_if_flag: 'flag_ch3_pool_stopped', ...R, x: 44, y: 16, text: '检修门。从里面闩着。', note: '3 格门 (44,15–17)；第 8 段停池后开。出口本身第三批放' },
   { type: 'lamp', id: 'lamp_pool_gallery', state: 'on', radius: 64, ...R, x: 24, y: 6 },
   // 可看的小物件（对白由程序按剧情挂接顺序接上；这里只放占位文字）
@@ -82,7 +83,7 @@ const triggers = [
 
 export default {
   id: 'map_tower_pool', w: W, h: H,
-  props: { outdoor: false, time_of_day: 'night', display_name: '水塔池厅', music_real: 'bgm_northridge', music_dark: 'bgm_dark_tower', chapter: 3, dark_forbid: 'char_theo' },
+  props: { outdoor: false, time_of_day: 'evening', display_name: '水塔池厅', music_real: 'bgm_northridge', music_dark: 'bgm_dark_tower', chapter: 3, dark_forbid: 'char_theo' },
   real, dark, objects, paths: [], triggers,
   check: {
     gateStarts: false,

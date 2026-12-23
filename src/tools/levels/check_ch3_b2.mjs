@@ -180,6 +180,33 @@ function route(pts, speed, pause, pingpong) {
     return { x: segs[0].a[0] + 0.5, y: segs[0].a[1] + 0.5, dirs: [0] };
   } };
 }
+/** 叠影：按点循环（不是往返），两点之间走寻路；同一点连写几次 = 多停几回 */
+function monsterRoute(m, pts, speed, pause) {
+  const solid = solidGrid(m, 'dark'), legs = [];
+  const bfs = (a, b) => {
+    const from = new Map([[a.join(), null]]), q = [a];
+    while (q.length) {
+      const c = q.shift();
+      if (c.join() === b.join()) { const out = []; for (let k = c; k; k = from.get(k.join())) out.unshift(k); return out; }
+      for (const [dx, dy] of N4) { const n = [c[0] + dx, c[1] + dy]; if (!from.has(n.join()) && !solid[n[1] * m.w + n[0]]) { from.set(n.join(), c); q.push(n); } }
+    }
+    throw new Error(`叠影走不到 (${b})`);
+  };
+  pts.forEach((a, i) => legs.push(bfs(a, pts[(i + 1) % pts.length])));
+  const cycle = legs.reduce((s, l) => s + pause + (l.length - 1) / speed, 0);
+  return { cycle, at(t) {
+    let u = t % cycle;
+    for (const l of legs) {
+      const dur = pause + (l.length - 1) / speed;
+      if (u < dur) {
+        const f = Math.max(0, u - pause) * speed, i = Math.min(Math.floor(f), l.length - 1), j = Math.min(i + 1, l.length - 1), k = f - i;
+        return { x: l[i][0] + 0.5 + (l[j][0] - l[i][0]) * k, y: l[i][1] + 0.5 + (l[j][1] - l[i][1]) * k, dirs: [0] };
+      }
+      u -= dur;
+    }
+    return { x: pts[0][0] + 0.5, y: pts[0][1] + 0.5, dirs: [0] };
+  } };
+}
 function threats(m, lk, ids, monsterPause) {
   return ids.map((id) => {
     const o = m.objs.find((x) => x.id === id);
@@ -187,7 +214,7 @@ function threats(m, lk, ids, monsterPause) {
     if (lk === 'dark') {
       const p = m.paths.find((q) => q.id === o.patrol_path);
       const pts = p.pts.map((q) => [Math.floor(q.x / 16), Math.floor(q.y / 16)]);
-      return { id, kind: 'monster', ...route(pts, 32 / 16, monsterPause, true) };
+      return { id, kind: 'monster', ...monsterRoute(m, pts, 32 / 16, monsterPause) };
     }
     if (o.patrol) {
       const pts = String(o.patrol).split(';').map((s) => s.split(',').map(Number));
@@ -251,6 +278,34 @@ function window_(mapId, lk, name, ids, pts, { stay = 0, monsterPause = 2, safe =
   if (stuck.length) fail(`${label}：${stuck.length}/${period} 个起始相位没有安全路线（t0=${stuck.slice(0, 8)}…）`);
   else ok(`${label}：${period} 个相位全部可行，${Math.min(...times)}～${Math.max(...times)} s`);
 }
+/**
+ * 四人一队（跟随间距 20 px = 1.25 格）沿固定路线走，任何人进叠影 28 px 就算惊动。
+ * 每 0.5 s 一个出发时机。naive = 出灯就走，不看它；要求连续能走的窗口 ≥ minWin 秒（看见它进壁龛再走，来得及）。
+ */
+function party_(name, id, way, minWin) {
+  const { m } = maps[TUN], solid = solidGrid(m, 'dark'), [g] = threats(m, 'dark', [id], 2);
+  const pts = []; // 路线按 0.25 格取样
+  way.slice(1).forEach((b, i) => { const a = way[i], n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) * 4; for (let k = 0; k < n; k++) pts.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); });
+  pts.push(way.at(-1));
+  for (const [x, y] of pts) if (solid[Math.round(y) * m.w + Math.round(x)]) return fail(`${name}：路线穿墙 (${x},${y})`);
+  const STEP = 1 / 16, ok_ = []; // 4 格/s → 每 1/16 s 走 0.25 格
+  for (let t0 = 0; t0 < g.cycle; t0 += 0.5) {
+    let good = true;
+    for (let i = 0; i < pts.length + 15 && good; i++) {
+      const p = g.at(t0 + i * STEP);
+      for (let q = 0; q < 4 && good; q++) {
+        const k = i - q * 5; // 1.25 格 = 5 个取样
+        if (k < 0 || k >= pts.length) continue; // 还在灯下白洞里 / 已经到灯下
+        if (Math.hypot(pts[k][0] + 0.5 - p.x, pts[k][1] + 0.5 - p.y) < 28 / 16) good = false;
+      }
+    }
+    ok_.push(good);
+  }
+  let best = 0, run = 0; // 首尾相接的最长窗口
+  for (const v of [...ok_, ...ok_]) { run = v ? run + 1 : 0; best = Math.max(best, Math.min(run, ok_.length)); }
+  const rate = ok_.filter(Boolean).length, msg = `${name}：四人一队，出灯就走 ${rate}/${ok_.length} 个时机能过，连续窗口 ${best / 2} s（一圈 ${g.cycle} s）`;
+  if (best / 2 < minWin) fail(`${msg}，要 ≥ ${minWin} s`); else ok(msg);
+}
 const TUN = 'map_station_tunnel';
 window_(TUN, 'real', '泵房门 → 灯 1（G1）', ['npc_guard_tunnel_g1'], [[46, 9], [38, 6]], { stay: 2 });
 window_(TUN, 'real', '灯 1 → 长椅 → 灯 1（G1）', ['npc_guard_tunnel_g1'], [[38, 6], [40, 11], [38, 6]], { stay: 1 });
@@ -261,6 +316,8 @@ window_(TUN, 'real', '灯 2 → 长椅 → 灯 2（G2）', ['npc_guard_tunnel_g2
 window_(TUN, 'real', '灯 2 → 汽水 2 → 灯 2（G2）', ['npc_guard_tunnel_g2'], [[24, 6], [31, 12], [24, 6]], { stay: 1 });
 window_(TUN, 'dark', '灯 2 → 灯 3（叠影 2）', ['afterimage_tunnel_2'], [[24, 6], [16, 6]], { stay: 2, safe: [[24, 5]] });
 window_(TUN, 'dark', '灯 2 → 灯 3（叠影端点不停）', ['afterimage_tunnel_2'], [[24, 6], [16, 6]], { stay: 2, safe: [[24, 5]], monsterPause: 0 });
+for (const y of [8, 9, 10]) party_(`灯 1 → 灯 2，走第 ${y} 行`, 'afterimage_tunnel_1', [[38, 6], [38, y], [24, y], [24, 6]], 2.5);
+for (const y of [8, 9, 10]) party_(`灯 2 → 灯 3，走第 ${y} 行`, 'afterimage_tunnel_2', [[24, 6], [24, y], [16, y], [16, 6]], 2.5);
 const G = ['npc_guard_tunnel_g3', 'npc_guard_tunnel_late', 'npc_guard_tunnel_b'];
 window_(TUN, 'real', '灯 3 → 档案室门（只有门卫）', [G[0]], [[16, 6], [4, 8]], { stay: 1 });
 window_(TUN, 'real', '灯 3 → 档案室门（+ B 线看守）', [G[0], G[2]], [[16, 6], [4, 8]], { stay: 1 });

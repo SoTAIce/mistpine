@@ -8,7 +8,7 @@ import { NPC_OBJ_TEX, gatePeekable, gateUsable } from '../game/ch2/objects';
 import { compassSeat } from '../game/ch3/seat';
 import { ch3Tuning } from '../game/ch3/tuning';
 import { ConfrontRun, missingAccept } from '../game/ch3/confront';
-import { ch3Decor } from '../game/ch3/decor';
+import { CH3_OWN_ART, ch3Decor } from '../game/ch3/decor';
 import * as R from '../game/ch3/red_lamp';
 import * as S from '../game/ch2/strain';
 import { parseTiledMap } from '../world/tiled';
@@ -208,6 +208,18 @@ describe('地图、章节选择、贴图', () => {
     expect([40, 24, 10].map((x) => tunnelNext('layer_real', x, true, {}))).toEqual(['lamp_red_gate_1', 'lamp_red_gate_2', 'door_archive_reader']);
     expect(tunnelNext('layer_dark', 38, true, { state: 'on', charges: 2 })).toBe('lamp_red_gate_2');
     expect(tunnelNext('layer_dark', 24, true, { state: 'spent', charges: 0 })).toBe('lamp_red_gate_3');
+  });
+  it('隧道的躲藏点用背景里的木箱 / 铁柜，不叠通用柜子图', () => {
+    const c = { state: null, hasFlag: () => false, lit: true, rollTaken: false }, spots = TUNNEL.objects.filter((o) => o.type === 'hide_spot');
+    expect(spots.length).toBe(16);
+    for (const o of spots) { expect(CH3_OWN_ART, o.id).toContain(o.id); expect(ch3Decor(o.id, {}, c), o.id).toEqual([]); }
+  });
+  it('暗面叠影每趟在壁龛里停够久，四个人的队伍过得去', () => {
+    for (const id of ['path_tunnel_d1', 'path_tunnel_d2']) {
+      const pts = TUNNEL.paths[id].pts.map((p) => `${Math.floor(p.x / 16)},${Math.floor(p.y / 16)}`);
+      const nook = pts.filter((p) => p.endsWith(',12')); // 南壁龛最里一行：离走廊三行都 ≥ 2 格
+      expect(nook.length, id).toBe(3);
+    }
   });
   it('能力提示的对白都在', () => { for (const d of Object.values(TUNNEL_HINTS)) expect(DATA.dialogues[`dlg_ch3_${d}`], d).toBeTruthy(); });
 });

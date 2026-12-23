@@ -96,7 +96,7 @@ export class Ch3B2 {
       else if (this.flag('flag_ch3_fenn_met')) this.d.enter('pool_talk', () => this.poolTalk());
       else if (!this.v(POOL_VAR)) {
         s.setStrain('char_wren', 30, 'at_most');
-        this.d.enter('pool_in', async () => { await this.dlg('pool_arrive'); this.sub('pool_cp'); this.st.setVar(POOL_VAR, 1); s.setCheckpoint('cp_pool_real'); });
+        this.d.enter('pool_in', async () => { this.camTo('cam_pool_real_wide', 1600); await this.dlg('pool_arrive'); s.follow(s.active, 0.2); this.sub('pool_cp'); this.st.setVar(POOL_VAR, 1); s.setCheckpoint('cp_pool_real'); });
       }
     }
   }
@@ -313,11 +313,11 @@ export class Ch3B2 {
 
   // ═════════ 第 7 段 池厅 ═════════
   onTrigger(id: string): void { if (id === 'trg_pool_fenn_talk' && this.v(POOL_VAR) && !this.flag('flag_ch3_split')) this.d.enter('pool_talk', () => this.poolTalk()); }
-  private camTo(id: string): void {
+  private camTo(id: string, ms = 700): void {
     const p = this.s.world?.obj(id)?.def ?? this.s.world?.parsed.objects.find((o) => o.id === id), cam = this.s.cameras.main;
     if (!p) return;
     cam.stopFollow();
-    cam.pan(p.x, p.y, 700, 'Sine.easeInOut');
+    cam.pan(p.x, p.y, ms, 'Sine.easeInOut');
   }
   private stand(at: Record<string, string>): void {
     for (const [id, sp] of Object.entries(at)) { const m = this.s.memberById(id); if (!m) continue; if (m.hidden) this.s.leaveHide(m); this.s.placeMember(id, sp, 'wait', 'layer_real'); m.facing = 'up'; m.moving = false; }

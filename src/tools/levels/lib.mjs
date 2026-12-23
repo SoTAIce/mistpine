@@ -199,7 +199,7 @@ export function buildMap(def) {
       id: objId++, name: p.id, type: 'path', rotation: 0, visible: true,
       x: p.pts[0][0] * 16 + 8, y: p.pts[0][1] * 16 + 8, width: 0, height: 0,
       polyline: p.pts.map(([px, py]) => ({ x: (px - p.pts[0][0]) * 16, y: (py - p.pts[0][1]) * 16 })),
-      properties: [prop('loop', p.loop ?? true), ...(p.note ? [prop('note', p.note)] : [])],
+      properties: [prop('loop', p.loop ?? true), ...(p.routed ? [prop('routed', true)] : []), ...(p.note ? [prop('note', p.note)] : [])],
     })) });
   layers.push({ id: layerId++, name: 'triggers', type: 'objectgroup', draworder: 'topdown', opacity: 1, visible: true, x: 0, y: 0, objects: triggers });
 
