@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "npc_dr_fenn": {
+      "name": "费恩博士",
+      "portrait": "portrait_dr_fenn"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_conf_1_intro": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "对讲机那头，西奥清了清嗓子。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "你留下来了。很勇敢。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "我还在这儿。清单也在。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_1_fenn": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "不开池子，这座小镇会被浸没。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_1_wrong": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "这一张很有意思。可是水位不会因为它停下。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "请再想想。钟在走。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_1_wrong_schedule": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "对。周三，二十四点。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "所以我的时间，比你的还少。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_1_wrong_roll": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "叫他们下来。下来以后呢？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "池子还开着。水还在涨。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_1_wrong_rule": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "一个孩子的游戏规则，管不了水位。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_1_wrong_fade": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "那张表我每天都看。它说不了小镇的事。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_1_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "西奥。哈维说的那两个字。停，和定。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_1_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "停就够了。不用定。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "停了，它不再往下走。定了，就永远是这样。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "你要的是后面那个。",
+          "emotion": "angry",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_dr_fenn",
+          "text": "……定下来，才不会再出事。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "定下来，他们就永远在里面。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "两个技术员互相看了一眼，谁也没去碰机器。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_2_intro": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "西奥的声音从对讲机里传来，已经有点哑了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "你的朋友们到底下了，对吗？",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "我们在谈话。请看着我。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_2_fenn": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "等定了影，那七位同事就能回来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_2_wrong": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "这证明不了他们回不来，对吧？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_2_wrong_stop": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "这一张你用过了。很有道理。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "可它不认识那七个人。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_2_wrong_forms": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "调动单。那是给家里人看的。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_2_wrong_tape": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "是的，那是诺拉。她会回来的。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_2_wrong_roll": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "叫他们下来。怎么叫？",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "丹尼尔试过很多次。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_2_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "记录上那一栏。“结束点名”是空的。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_conf_2_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "他们不是回不来。是没有人叫他们下来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "一九八二年，你们点了开始。从来没点结束。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "费恩手里的记录板停在半空。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "npc_dr_fenn",
+          "text": "……我们当时忙着救人。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_theo",
+          "text": "那现在点。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "npc_dr_fenn",
+          "text": "……现在？",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_your_hand": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "西奥。给你单独提一个办法。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "你的手，我现在就能洗好。只要你把对讲机放下。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "西奥看着自己的右手。灰色比早上又高了一截。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "……你们说。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_june",
+          "text": "不。",
+          "emotion": "neutral",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_marlene",
+          "text": "不。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "char_felix",
+          "text": "不。要洗手，出来我陪你洗。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_wren",
+          "text": "不可以。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "char_theo",
+          "text": "……不用。",
+          "set_flags": [
+            "flag_ch3_theo_hand_refused"
+          ],
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "narrator",
+          "text": "他把手放回对讲机上。",
+          "next": null
+        }
+      }
+    }
+  }
+}

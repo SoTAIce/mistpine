@@ -1,0 +1,682 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "asker": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "npc_dr_fenn": {
+      "name": "费恩博士",
+      "portrait": "portrait_dr_fenn"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_pool_dark_enter": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "还是那座圆厅。可是椅子没了，操作廊也没了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "池子倒了过来：一圈窄窄的池沿，围着一个深坑。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "正中间有一层薄膜。里面有个影子。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "……我的脚步声慢半拍。",
+          "emotion": "worried",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "请走轻一点。它们听得见。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_membrane": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "薄膜内侧是粉笔画：钥匙，手，灯。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "来的人，带同伴，留在灯下。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "他叫我们别一个人来。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_marlene",
+          "text": "没有。四个。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_wren",
+          "text": "西奥在听。是五个。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_ribbons": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "七条长带子从头顶垂下来，一直伸进池底。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "每条里有一个模糊的人影。他们的手都举着。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_ramp_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "下去的口子在东边。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_ramp_enter": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "到底了。水是凉的，只到脚踝。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_chalk": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "地上是一圈粉笔画的手印。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "圈里面它们进不来。有人早就画好了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_hide": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "墙上这个凹处，够两个人挤一挤。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_june_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "我能听出它们的脚步。想提前知道，让我调一下。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_felix_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "要它们往别处看，打个响的就行。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_marlene_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "靠得太近，我推得开。就一下。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_wren_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "我可以先看一眼。请扶着我。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_caught_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "一阵冷从背后扑上来。再睁眼，你们在粉笔圈里。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "等它走远。别急。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_caught_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "看准了再走。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "请躲进墙上的凹处。它们走到头会回来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_responded": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "广播停了一拍。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "最近的那个影子，慢慢转过头。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "……请别出声了。",
+          "emotion": "scared",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_responded_again": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "别应！那是机器！",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_walk_1_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "请问，小镇要怎么个浸没法？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "从水塔底下开始。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_walk_1_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "你们停过一次没有？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "……一次也没有。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_walk_1_3": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "周三晚上，几个孩子不该在这儿。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "你也是。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_walk_1_4": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "清单第四条：你吃过晚饭没有？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "……没有。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_walk_2_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "结束点名，要念全名吗？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "要。一个一个念。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_walk_2_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "那天该谁念？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "……我。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_walk_2_3": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "为什么没念？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "丹尼尔在底下关阀门。我去接了一个电话。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_walk_2_4": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "他们的名字，你还记得吗？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_dr_fenn",
+          "text": "每一个。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_enter": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "池底正中是一圈粉笔手印。影子停在圈外。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "阀门。四个地方卡着。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "四个地方，四个人。挺会安排。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_dg": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "阀轮上用粉笔画着一只手，旁边两个字母：D.G.",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "他关到一半。没关完。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "那么，我们接着关。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_echo_ready": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "阀杆在水底下。给我一会儿，我听得出来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_echo_done": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "在这儿。回声最硬的地方。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_hook_ready": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "有个铁钩勾着轮子。一颗石子就够。大概。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_hook_done": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "当。命中。请记进史册。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_wheel_ready": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "卡死了。两年没人碰。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_wheel_done": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "……动了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_motor_ready": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "电机在抢着转。请问，需要我停它吗？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_motor_done": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "好了。它不抢了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_wren_consent_valve": {
+      "start": "Q",
+      "nodes": {
+        "Q": {
+          "speaker": "asker",
+          "by_speaker": {
+            "char_theo": "水泵电机。只有你能让它别抢着转。……可以吗？",
+            "char_june": "电机在抢着转。这一下很大。……可以吗？",
+            "char_felix": "该你了。轮子那边有我们看着。……可以吗？",
+            "char_marlene": "电机。你行吗？"
+          },
+          "text": "请问……可以开始了吗？",
+          "warn_line": {
+            "char_theo": "你的指针快到头了。",
+            "char_june": "指针……会过头。",
+            "char_felix": "你脸色很差。",
+            "char_marlene": "你站着都晃。"
+          },
+          "choices": [
+            {
+              "text": "……可以。",
+              "next": "C",
+              "action": "cast"
+            },
+            {
+              "text": "等一下。",
+              "next": "D",
+              "action": "cancel"
+            }
+          ]
+        },
+        "C": {
+          "speaker": "char_wren",
+          "text": "可以。",
+          "emotion": "neutral",
+          "next": null
+        },
+        "D": {
+          "speaker": "char_wren",
+          "text": "请问，我先喝一口汽水。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_need_june": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "这个要琼来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_need_felix": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "这个要菲利克斯来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_need_marlene": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "这个要玛琳来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_need_wren": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "这个要雷恩来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_left_3": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "一个了。还差三个，该谁了？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_left_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "一半。别停。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_valve_left_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "就差一个。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_stopped": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "阀轮转到了底。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "广播断在半个字上。红灯一盏一盏，灭了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "影子停在原地，像没洗完的相纸，慢慢淡下去。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "什么声音也没有了。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "薄膜薄了一层。里面的人，看得清了一点。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_cp_dark_1": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "记住这个口子。跑散了回这儿。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_cp_dark_2": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "到底下了。先在圈里喘一口。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_pool_cp_valve": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "进圈了。影子买不到票。",
+          "next": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,612 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "char_ezra": {
+      "name": "以斯拉",
+      "portrait": "portrait_ezra"
+    },
+    "npc_dr_fenn": {
+      "name": "费恩博士",
+      "portrait": "portrait_dr_fenn"
+    },
+    "phone_voice": {
+      "name": "带子里的声音",
+      "portrait": null
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_roll_begin": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "带子里传出声音。不是录音，是有人在换气。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "……停了。现在可以答了。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_wrong": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "……不是你。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_nora_ask": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "……你还记得设备说明吗？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_nora_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_wren",
+          "text": "记得。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "……请让我换一句。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "谢谢您教我说话。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "带子里很久没有声音。然后它松开了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_nora_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "（小声）是教雷恩说话的那个声音。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_nora_unfinished": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "请跟我读。请问。可以。收——",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_mark_ask": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "……灯泡……换了吗？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_mark_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "换了。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_marlene",
+          "text": "……爸，换了。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "带子松开。那个人影的手，终于放下来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_mark_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "（小声）赫斯。账本上签字的那个。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_mark_unfinished": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "跟我闺女说，工具箱里那把……",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_roy_ask": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "……我那杯咖啡，还在桌上吗？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_roy_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "洛伊·塔克。化学员。到。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_roy_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "（小声）调动单上有他。这个我来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_roy_unfinished": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "第三个盘子里的药水，别——",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_bella_ask": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "……那张单子，归档了没有？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_bella_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "贝拉·罗森。档案员。到。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_bella_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "（小声）单子是我翻的。这个我念。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_bella_unfinished": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "柜子最底下那一格，还有一份没——",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_toby_ask": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "……车钥匙在谁那儿？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_toby_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "托比·克莱。司机。到。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_toby_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "（小声）调动单第五张。是我的活。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_toby_unfinished": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "那天晚上，车我本来停在——",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_ada_ask": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "……孩子们吃过饭了没有？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_ada_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "艾达·梅森。护士。到。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_ada_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "（小声）还是单子上的人。我来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_ada_unfinished": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "丹尼尔的手，我包过。他说没事，可是——",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_karl_ask": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "……门，我锁了没有？",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_karl_ok": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "卡尔·沃什。保安。到。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_karl_hint": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "（小声）丹尼尔底片套上，最后一个。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_karl_unfinished": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "phone_voice",
+          "text": "那扇门，我记得我——",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_felix_joke": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "卡尔的带子还没有动。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_felix",
+          "text": "……总得有人负责说笑话吧。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "什么东西有一百条腿，可是一步也走不了？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "没有人说话。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "五十条裤子。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "narrator",
+          "text": "很久。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "phone_voice",
+          "text": "……噗。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_june",
+          "text": "他笑了。",
+          "emotion": "happy",
+          "set_flags": [
+            "flag_ch3_felix_joke"
+          ],
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "narrator",
+          "text": "最后一条带子松开，往上升。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_full": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "七条带子都升了起来，变成七道浅浅的光。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_roll_partial": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "七条带子都松开了。有几句话，停在了半路上。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_adjourn": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "薄膜薄得像一张相纸。里面的人睁开眼睛。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "……人齐了吗？",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "琼·奥卡福。到。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "菲利克斯·罗哈斯。到。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_marlene",
+          "text": "玛琳·赫斯。到。",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_wren",
+          "text": "雷恩。到。",
+          "next": "n7"
+        },
+        "n7": {
+          "speaker": "narrator",
+          "text": "对讲机响了一下。",
+          "next": "n8"
+        },
+        "n8": {
+          "speaker": "char_theo",
+          "text": "西奥·马丁。到。",
+          "next": "n9"
+        },
+        "n9": {
+          "speaker": "narrator",
+          "text": "以斯拉慢慢地，一个一个看过去。",
+          "next": "n10"
+        },
+        "n10": {
+          "speaker": "char_ezra",
+          "text": "好。……今天就到这里。下次见。",
+          "set_flags": [
+            "flag_ch3_ezra_adjourned"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_shutter": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "很响的一声：快门。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "所有影子一瞬间清清楚楚，然后散开了。",
+          "set_flags": [
+            "flag_ch3_shutter_closed"
+          ],
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_lamp_fired": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "二十四点。白灯的罩子自己打开。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "很亮的一下，照在一口空池子上。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "什么也没有发生。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "费恩摘下眼镜，很久没有戴回去。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_codeword_empty": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "……雷恩，请回到座位。",
+          "emotion": "worried",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "没有人站起来。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "他停在那里，嘴还半张着。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ezra_carry": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "玛琳把以斯拉背到背上。他轻得不像话。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "……你是那个，一直没来拿照片的人。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_marlene",
+          "text": "拿到了。他们替你送的。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_fenn_last": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "雷恩。那张椅子，一直是给你留的。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "……我有椅子了。在后屋。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "费恩点了点头。他没有再说什么。",
+          "next": null
+        }
+      }
+    }
+  }
+}
