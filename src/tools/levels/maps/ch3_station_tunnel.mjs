@@ -35,6 +35,8 @@ dark.rect(33, 8, 33, 10, 'o');        // 暗面没有铁闸 S1
 const C3 = { requires_flag: 'flag_ch3_start' };
 const R = { layer: 'real', sync: 'layer_only' };
 const D = { layer: 'dark', sync: 'layer_only' };
+// 第 9 段是过场（以斯拉救出后再进本图）：看守撤掉，岔口和检查点不再触发
+const FLEE = { skip_if_flag: 'flag_ch3_ezra_freed' };
 const clue = (id, ...extra) => [{ type: 'give_clue', clue: id }, ...extra];
 
 /** 红灯门：灯在壁龛北墙上，正下方一格是站位 */
@@ -45,7 +47,7 @@ const redLamp = (id, x, section, charges, note) => ({
 });
 const hide = (id, x, y, note) => ({ type: 'hide_spot', id, capacity: 2, x, y, ...(note ? { note } : {}) });
 const barrel = (id, label, x, y, note) => ({ type: 'noise_target', id, radio_ok: true, radio_label: label, noise_radius: 80, x, y, note });
-const guard = (id, npc, x, y, more) => ({ type: 'npc', id, npc, body: 'adult', watcher: true, fov_deg: 60, speed: 40, ...R, x, y, ...more });
+const guard = (id, npc, x, y, more) => ({ type: 'npc', id, npc, body: 'adult', watcher: true, fov_deg: 60, speed: 40, ...R, ...FLEE, x, y, ...more });
 const bulb = (n, x, y) => ({ type: 'lamp', id: `lamp_tunnel_ambient_${n}`, state: 'on', color: 'red', ambient: true, radius: 0, ...R, x, y });
 // 应急灯是暗白光：红色只留给红灯门，免得认错
 const light = (id, x, y) => ({ type: 'lamp', id, state: 'on', radius: 40, ...R, x, y });
@@ -113,6 +115,13 @@ const objects = [
   // ───── 暗面叠影 ─────
   { type: 'monster', id: 'afterimage_tunnel_1', monster: 'monster_afterimage', patrol_path: 'path_tunnel_d1', start_state: 'PATROL', ...D, x: 29, y: 12 },
   { type: 'monster', id: 'afterimage_tunnel_2', monster: 'monster_afterimage', patrol_path: 'path_tunnel_d2', start_state: 'PATROL', ...D, x: 21, y: 12 },
+
+  // ───── 第 9 段过场：三个静止镜头（西 → 东）。西奥开路、琼带路、菲利克斯扶雷恩、玛琳背以斯拉殿后 ─────
+  // x 依次是 西奥、琼、菲利克斯、雷恩、玛琳；避开看守对象的摆放格 (13,9)(38,9)（看守过场里不在场）
+  ...[[1, [18, 17, 15, 14, 12], 'C3 段'], [2, [30, 28, 26, 25, 23], 'C2 段'], [3, [43, 42, 40, 39, 37], 'C1 段']].flatMap(([n, xs, where]) => [
+    ...['theo', 'june', 'felix', 'wren', 'marlene'].map((who, i) => ({ type: 'spawn', spawn_id: `spawn_ch3_flee${n}_${who}`, layer: 'real', x: xs[i], y: 9, note: `第 9 段过场镜头 ${n}（${where}）：${who}` })),
+    { type: 'camera_point', id: `cam_ch3_flee${n}`, layer: 'real', sync: 'layer_only', unreachable_ok: true, x: xs[2], y: 8, note: `第 9 段过场镜头 ${n}，钉住不跟人` },
+  ]),
 ];
 
 const paths = [
@@ -129,11 +138,11 @@ const triggers = [
   { type: 'blocker', id: 'col_tunnel_archive_door', skip_if_flag: 'flag_ch3_archive_door_open', x: 3, y: 7, w: 1, h: 3, note: '档案室读卡门（两层）' },
   { type: 'exit', id: 'exit_tunnel_to_outskirts_pump', layer: 'real', skip_if_flag: 'flag_ch3_gate_entered', to_map: 'map_northridge_outskirts', to_spawn: 'spawn_ch3_pump_door', x: 49, y: 3, w: 3, h: 1 },
   { type: 'exit', id: 'exit_tunnel_to_archive', layer: 'real', requires_flag: 'flag_ch3_archive_door_open', to_map: 'map_station_archive', to_spawn: 'spawn_archive_in', x: 3, y: 7, w: 1, h: 3 },
-  fork('trg_tunnel_fork_1', 'seat_goal_tunnel_1', 41, 8, 4, 3, [43, 9], { pa_call_flag: 'flag_ch3_pa_call_1' }),
-  fork('trg_tunnel_fork_2', 'seat_goal_tunnel_2', 10, 8, 4, 3, [12, 9]),
-  { type: 'checkpoint', cp_id: 'cp_tunnel_1', id: 'cp_tunnel_1', layer: 'real', x: 46, y: 4, w: 8, h: 9, note: '泵房（进图时）' },
-  { type: 'checkpoint', cp_id: 'cp_tunnel_2', id: 'cp_tunnel_2', layer: 'real', x: 22, y: 6, w: 5, h: 5, note: '灯 2 壁龛 + 门前走廊（段 B 起点）' },
-  { type: 'checkpoint', cp_id: 'cp_tunnel_3', id: 'cp_tunnel_3', layer: 'real', x: 14, y: 6, w: 5, h: 5, note: '灯 3 壁龛 + 门前走廊（段 C 起点）' },
+  fork('trg_tunnel_fork_1', 'seat_goal_tunnel_1', 41, 8, 4, 3, [43, 9], { pa_call_flag: 'flag_ch3_pa_call_1', ...FLEE }),
+  fork('trg_tunnel_fork_2', 'seat_goal_tunnel_2', 10, 8, 4, 3, [12, 9], FLEE),
+  { type: 'checkpoint', cp_id: 'cp_tunnel_1', id: 'cp_tunnel_1', layer: 'real', ...FLEE, x: 46, y: 4, w: 8, h: 9, note: '泵房（进图时）' },
+  { type: 'checkpoint', cp_id: 'cp_tunnel_2', id: 'cp_tunnel_2', layer: 'real', ...FLEE, x: 22, y: 6, w: 5, h: 5, note: '灯 2 壁龛 + 门前走廊（段 B 起点）' },
+  { type: 'checkpoint', cp_id: 'cp_tunnel_3', id: 'cp_tunnel_3', layer: 'real', ...FLEE, x: 14, y: 6, w: 5, h: 5, note: '灯 3 壁龛 + 门前走廊（段 C 起点）' },
 ];
 
 export default {
@@ -148,6 +157,8 @@ export default {
         starts: { real: ['spawn_tunnel_a', 'spawn_tunnel_b_support', 'spawn_tunnel_c_support'], dark: ['spawn_tunnel_c_support', 'spawn_tunnel_b_support'] },
         spawnCheck: { real: ['spawn_tunnel_a', 'spawn_tunnel_b_support', 'spawn_tunnel_c_support', 'spawn_tunnel_from_archive'] },
         skip: { dark: ['lamp_red_gate_1'] } },
+      { name: '第 9 段过场', flags: ['flag_ch3_start', 'flag_ch3_key_door_open', 'flag_ch3_archive_door_open', 'flag_ch3_gate_entered', 'flag_ch3_ezra_freed'], played: ['real'], starts: { real: ['spawn_ch3_flee1_theo', 'spawn_ch3_flee2_theo', 'spawn_ch3_flee3_theo'] }, exitLayers: { exit_tunnel_to_outskirts_pump: [] },
+        spawnCheck: { real: [1, 2, 3].flatMap((n) => ['theo', 'june', 'felix', 'wren', 'marlene'].map((w) => `spawn_ch3_flee${n}_${w}`)) } },
     ],
   },
 };

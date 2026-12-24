@@ -31,7 +31,8 @@ for (const dir of ['ch1', 'ch2']) for (const f of readdirSync(join(ROOT, 'src/da
       for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
         if (a[k] === b[k]) continue;
         const ok = (k === 'skip_if_flag' || k === 'hide_if_flag') && a[k] === undefined && /flag_ch3_|flag_ch2_complete/.test(String(b[k]))
-          || (k === 'seat_goal' || k === 'goal_kind') && a[k] === undefined;
+          || (k === 'seat_goal' || k === 'goal_kind') && a[k] === undefined
+          || k === 'ch3_keep' && a[k] === undefined && o.name === 'gate_school_darkroom';
         if (!ok) fail(`${f} ${o.name} 属性 ${k}: ${a[k]} → ${b[k]}`);
       }
     }

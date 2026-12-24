@@ -117,7 +117,12 @@ const objects = [
   // 4.2 暗房（现实）/ 序章
   { type: 'door', id: 'door_school_darkroom', open: false, x: 23, y: 19, note: '序章：交互固定返回"门打不开"（程序脚本）' },
   { type: 'inspect', id: 'inspect_school_police_tape', tier: 'optional', text: '门口拉着警戒线。门锁已经被撬掉了。', x: 24, y: 19 },
-  { type: 'gate', id: 'gate_school_darkroom', state: 'broken', repaired_state: 'open', x: 25, y: 15 },
+  { type: 'gate', id: 'gate_school_darkroom', state: 'broken', repaired_state: 'open', ch3_keep: true, x: 25, y: 15 },
+  // 第三章尾声最后一个镜头：奥蒂斯停在暗房门口，门缝透红光（3 秒，无对白）。奥蒂斯用现有的 npc_otis_miller，由脚本挪到起点走到终点
+  { type: 'spawn', spawn_id: 'spawn_ch3_school_otis_start', layer: 'real', x: 30, y: 21, note: '尾声：奥蒂斯推拖把从这里往西走' },
+  { type: 'spawn', spawn_id: 'spawn_ch3_school_otis_stop', layer: 'real', x: 23, y: 20, note: '尾声：停在暗房门 (23,19) 正前方，面朝北' },
+  { type: 'camera_point', id: 'cam_ch3_school_end', requires_flag: 'flag_ch3_gates_dead', layer: 'real', sync: 'layer_only', x: 23, y: 19, note: '尾声固定镜头' },
+  { type: 'prop', id: 'fx_school_darkroom_door_red', layer: 'real', sync: 'layer_only', requires_flag: 'flag_ch3_darkroom_light_on', unreachable_ok: true, x: 23, y: 19, art_key: 'st_fx_school_darkroom_door_red', note: '暗房门缝里的一线红光（叠加在门上）' },
   { type: 'inspect', id: 'inspect_darkroom_sink', tier: 'optional', action: 'hold', text: '水槽里还有半槽水，冷得发白。', x: 24, y: 14, note: '4.2 红光亮起后触碰水面 = 第一次穿越（剧情演出）' },
   { type: 'inspect', id: 'inspect_darkroom_enlarger', tier: 'key', text: '放大机。灯泡还是温的。', x: 21, y: 14, note: '序章目标 1' },
   { type: 'inspect', id: 'inspect_darkroom_trays', tier: 'key', text: '三只显影盘排成一排。', x: 21, y: 18, note: '序章目标 2' },
@@ -182,6 +187,6 @@ export default {
       dark: ['door_school_front', 'door_school_gym_back', 'door_school_gym_hall'],
     },
     exitLayers: { exit_school_to_main_street: ['real'] },
-    spawnCheck: { real: ['spawn_prologue', 'spawn_school_hall', 'spawn_school_gym_side'], dark: ['spawn_school_long_hall', 'spawn_school_classroom'] },
+    spawnCheck: { real: ['spawn_prologue', 'spawn_school_hall', 'spawn_school_gym_side', 'spawn_ch3_school_otis_start', 'spawn_ch3_school_otis_stop'], dark: ['spawn_school_long_hall', 'spawn_school_classroom'] },
   },
 };
