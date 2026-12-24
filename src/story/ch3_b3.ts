@@ -142,6 +142,8 @@ export class Ch3B3 {
     }
     if (st === 'stop') { this.d.enter('pool_stop', () => this.stop()); return; }
     if (this.has(POOL_STOPPED)) return;
+    // 石子打光了：旁边还能捡到，铁钩没打下来之前不会缺；不等字幕说完
+    if (s.ch3live.pool.valveOn && !this.has('flag_ch3_valve_hook') && this.st.itemCount('item_pebble') <= 0 && !s.projectiles.length) { this.st.applyEffect({ type: 'ensure_item', item: 'item_pebble', count: ch3Tuning().valve.pebbles }); s.hud.toast(X.valve_pebbles); }
     // 字幕提示：一次只说一句，广播在叫的时候不说
     const quiet = s.ch3live.pool.call?.phase !== 'window' && s.ch3live.pool.call?.phase !== 'warn';
     if (this.inZone('trg_pool_valve_area') && st === 'dark_2' && !this.st.getVar('ev_ch3_valve_enter')) { this.valveArea(); return; }
@@ -183,8 +185,6 @@ export class Ch3B3 {
       });
       return;
     }
-    // 石子打光了：旁边还能捡到，铁钩没打下来之前不会缺
-    if (!this.has('flag_ch3_valve_hook') && this.st.itemCount('item_pebble') <= 0 && !s.projectiles.length) { this.st.applyEffect({ type: 'ensure_item', item: 'item_pebble', count: ch3Tuning().valve.pebbles }); s.hud.toast(X.valve_pebbles); }
     const v = P.stepNear();
     if (v && v.who === s.active.id && this.once(`valve_ready_${v.key}`)) this.sub(`valve_${v.key}_ready`, 5);
   }
@@ -393,6 +393,8 @@ export class Ch3B3 {
     const lydia = 'npc_lydia_chen_wire';
     await this.go(OUTSKIRTS, { char_wren: 'spawn_drain_exit', char_theo: 'spawn_ch3_drain_theo', char_june: 'spawn_ch3_drain_june', char_marlene: 'spawn_ch3_drain_marlene', char_felix: 'spawn_ch3_drain_felix' }, 'cam_ch3_drain_out', [lydia]);
     this.carry(true);
+    const ly = s.world!.obj(lydia)?.def;
+    if (ly) s.extraLights = [{ x: ly.x, y: ly.y - px(8), r: px(26) }];
     const cop = this.d.route === 'A' ? this.policeLight() : null;
     await this.dlg('drain_out');
     this.camTo('cam_ch3_drain_wire', 1200);
@@ -402,6 +404,7 @@ export class Ch3B3 {
     if (o) {
       const p = { x: o.def.x, y: o.def.y };
       s.world!.removeObject(lydia);
+      s.extraLights = [];
       this.actor('lydia', 'spr_npc_lydia_chen_c', p, cop ? 'left' : 'right', true);
       await s.moveActor('lydia', { x: p.x + (cop ? -4 : 6) * TILE, y: p.y }, 2.5);
     }
@@ -522,7 +525,10 @@ export class Ch3B3 {
     const p = this.s.world?.obj(id)?.def ?? this.s.world?.parsed.objects.find((o) => o.id === id), cam = this.s.cameras.main;
     if (!p) return;
     cam.stopFollow();
-    if (ms <= 0) cam.centerOn(p.x, p.y); else cam.pan(p.x, p.y, ms, 'Sine.easeInOut');
+    // 排水口在地图最下面，对白框会盖住人：镜头往下多看几格（框后面是黑的）
+    const y = this.map === OUTSKIRTS ? p.y + 4.5 * TILE : p.y;
+    if (this.map === OUTSKIRTS) cam.setBounds(0, 0, this.s.world!.w * TILE, (this.s.world!.h + 5) * TILE);
+    if (ms <= 0) cam.centerOn(p.x, y); else cam.pan(p.x, y, ms, 'Sine.easeInOut');
   }
   private look(f: Member['facing']): void { for (const m of this.s.members) { m.facing = f; m.moving = false; } }
   private at(id: string, dx: number, dy: number): Pt { const m = this.s.memberById(id); return { x: (m?.x ?? 0) + px(dx), y: (m?.y ?? 0) + px(dy) }; }
