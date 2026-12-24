@@ -20,7 +20,8 @@ ROWS = [
               "fx_school_darkroom_door_red_on", "st_pickup_soda_tunnel", "fx_ch3_gray_liquid_front", "fx_ch3_gray_liquid",
               "prop_ch3_forklift", "prop_ch3_oil_drums", "prop_ch3_banner", "fx_ch3_van_headlights"]),
     ("closeups", ["cg_ch3_final_photo", "cu_theo_hand_root", "cu_theo_hand_scar", "cu_hess_ledger", "cu_ezra_close_rule", "cu_hess_badge",
-                  "cu_ezra_vol2_map", "cu_iron_box_false_bottom"]),
+                  "cu_ezra_vol2_map", "cu_iron_box_false_bottom",
+                  "card_wednesday_window", "card_daniel_plates", "card_halloween_calendar", "cu_dark_phone_receiver"]),
 ]
 
 
