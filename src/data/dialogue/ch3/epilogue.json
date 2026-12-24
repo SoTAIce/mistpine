@@ -1,0 +1,619 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "system": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "char_ezra": {
+      "name": "以斯拉",
+      "portrait": "portrait_ezra"
+    },
+    "npc_ruth_gray": {
+      "name": "露丝",
+      "portrait": "portrait_ruth"
+    },
+    "npc_harvey_pike": {
+      "name": "哈维·派克",
+      "portrait": "portrait_harvey_pike"
+    },
+    "npc_gus_albright": {
+      "name": "古斯",
+      "portrait": "portrait_gus"
+    },
+    "npc_sheriff_caldwell": {
+      "name": "考德威尔警长",
+      "portrait": "portrait_sheriff_caldwell"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_porch_a": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "凌晨三点。格雷家门廊的灯亮着。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "露丝就站在灯底下。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_porch_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "凌晨三点。西奥敲了很久，门廊的灯才亮。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_ruth_gray",
+          "text": "……你们为什么不告诉我？",
+          "emotion": "angry",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "没有人答得上来。她也没有等。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_porch_ruth": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "她没有哭。她先摸他的手腕，又看他的指尖。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_ruth_gray",
+          "text": "哪里疼？",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "……眼睛。灯太亮了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "她伸手关掉了门廊的灯。然后她哭了。只哭了一下。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_ezra",
+          "text": "……妈。人齐了吗？",
+          "next": "n6"
+        },
+        "n6": {
+          "speaker": "char_theo",
+          "text": "齐了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_porch_ezra": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "以斯拉的头发白了一缕，指尖有点透明。说话很慢。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "我以为过了一个月。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_june",
+          "text": "五天。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_ezra",
+          "text": "电话里你们说过。我还是改不过来。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_why": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_ezra",
+          "text": "西奥。你那天晚上，为什么没来？",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "我……",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_ezra",
+          "text": "我不是问你为什么没来。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_ezra",
+          "text": "我问的是，这次为什么来了。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "西奥想了很久。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_why_guilt": {
+      "start": "n1",
+      "require_flags": [
+        "flag_theo_guilt_hint"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "那天晚上，我连电话都没打。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "我知道。我等过。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_why_answer": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "……这次是我自己想来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "好。那一笔，我划掉。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_chairs": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "火箭街机厅后屋。古斯从墙边推过来两把椅子。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "一把是主持人的。一把，是雷恩的。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "以斯拉走过去，在主持人的位置上坐下。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "请问，另一把……",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_ezra",
+          "text": "是你的。不用问。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_wren_sit_theo": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_theo"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "西奥替她把椅子拉开。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "谢谢。……不用扶了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_wren_sit_june": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_june"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "慢点。指针还没落稳。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "好的。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_wren_sit_felix": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_felix"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_felix",
+          "text": "这回不讲鸭子了，坐吧。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "……您可以讲。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_wren_sit_marlene": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch2_wren_held_by_char_marlene"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "char_marlene",
+          "text": "坐。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "玛琳用脚把椅子往她那边勾了一下。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_map": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "以斯拉翻开一本新笔记的第一页，开始画地图。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "新一章，先画地图。只画小镇。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_felix",
+          "text": "地底下那层呢？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_ezra",
+          "text": "没有那一层。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_hand": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "西奥把右手摊在桌上。灰色退下去了，指尖还留着一点。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "这个算伤疤。记在角色卡上。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_window_a": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "窗外停着一辆警车，车灯熄着。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "莉迪亚在警局。她说，字是她打的，她自己认。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_window_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "窗外没有车。门缝里夹着一张字条。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "我替你们挡过了。剩下的，你们自己想办法。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_gus_albright",
+          "text": "那个陈小姐，天没亮就让两个穿灰西装的带走了。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_fenn": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_gus_albright",
+          "text": "水塔那边来了州里的车。对外说是设备事故。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_gus_albright",
+          "text": "那个费恩，没人押他，自己上的车。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_gates": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "指针放了一天，一下都没动。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "汽水招牌灭了。小屋那盏也灭了。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "我试着点台灯，点不亮了。请问，这是好事吗？",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_felix",
+          "text": "是。以后开开关就行。",
+          "emotion": "happy",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_roll_full": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch3_roll_complete"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "后来，哈维的橱窗里多挂了七张肖像。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_roll_partial": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_june",
+          "text": "还有名字，没答完。",
+          "emotion": "worried",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_vote": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "哈维端着相机进来。闪光灯亮了一下。",
+          "set_flags": [
+            "flag_ch3_final_photo"
+          ],
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_ezra",
+          "text": "这一张，要定下来吗？",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "老规矩。投票。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "我投……",
+          "choices": [
+            {
+              "text": "定下来。",
+              "next": "y1",
+              "set_flags": [
+                "flag_ch3_photo_fixed"
+              ]
+            },
+            {
+              "text": "先不定。",
+              "next": "x1"
+            }
+          ]
+        },
+        "y1": {
+          "speaker": "char_june",
+          "text": "定。记录要留着。",
+          "next": "y2"
+        },
+        "y2": {
+          "speaker": "char_felix",
+          "text": "定。我难得这么帅。",
+          "emotion": "happy",
+          "next": "y3"
+        },
+        "y3": {
+          "speaker": "char_marlene",
+          "text": "……定吧。",
+          "next": "y4"
+        },
+        "y4": {
+          "speaker": "char_wren",
+          "text": "请定。",
+          "next": "z1"
+        },
+        "x1": {
+          "speaker": "char_wren",
+          "text": "请不要定。它还会变。",
+          "next": "x2"
+        },
+        "x2": {
+          "speaker": "char_june",
+          "text": "我们可以再拍。",
+          "next": "x3"
+        },
+        "x3": {
+          "speaker": "char_felix",
+          "text": "那下次我站中间。",
+          "emotion": "happy",
+          "next": "x4"
+        },
+        "x4": {
+          "speaker": "char_marlene",
+          "text": "随便。下次叫我。",
+          "next": "z1"
+        },
+        "z1": {
+          "speaker": "char_ezra",
+          "text": "好。记下了。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_photo_fixed": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch3_photo_fixed"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "哈维的暗房。一张相纸从定影盘里拎出来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "六个人围着台球桌。没有灰斑，没有重影。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_harvey_pike",
+          "text": "这张我挂橱窗。晒不坏。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_photo_loose": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "哈维的暗房。一张相纸停在第二个盘子里。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "六个人围着台球桌。没有灰斑，没有重影。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "npc_harvey_pike",
+          "text": "这样放着，会慢慢淡。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_theo",
+          "text": "它不会永远在。我们会再拍。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_ep_end": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "system",
+          "text": "第三章　完",
+          "set_flags": [
+            "flag_ch3_complete"
+          ],
+          "next": null
+        }
+      }
+    }
+  }
+}

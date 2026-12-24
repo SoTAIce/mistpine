@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "speakers": {
+    "narrator": {
+      "name": "",
+      "portrait": null
+    },
+    "char_theo": {
+      "name": "西奥",
+      "portrait": "portrait_theo"
+    },
+    "char_june": {
+      "name": "琼",
+      "portrait": "portrait_june"
+    },
+    "char_felix": {
+      "name": "菲利克斯",
+      "portrait": "portrait_felix"
+    },
+    "char_wren": {
+      "name": "雷恩",
+      "portrait": "portrait_wren"
+    },
+    "char_marlene": {
+      "name": "玛琳",
+      "portrait": "portrait_marlene"
+    },
+    "char_ezra": {
+      "name": "以斯拉",
+      "portrait": "portrait_ezra"
+    },
+    "npc_sheriff_caldwell": {
+      "name": "考德威尔警长",
+      "portrait": "portrait_sheriff_caldwell"
+    }
+  },
+  "dialogues": {
+    "dlg_ch3_exit_door_open": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "检修门的锁开了。门后有风。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_theo",
+          "text": "走这边。我带路。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_marlene",
+          "text": "抓稳了。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_wren",
+          "text": "请问……可以慢一点吗？",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "char_felix",
+          "text": "可以。扶着我。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_exit_door_locked": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "检修门锁着。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_drain_lamps": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "隧道里的红灯，一盏接一盏地灭。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "只剩几盏应急灯。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_drain_fluid": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "灰色的药液从池厅那头漫过来，薄薄一层。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_june",
+          "text": "它不伤人。可是别站着不动，手指会发白。",
+          "emotion": "worried",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_theo",
+          "text": "图上这条还没淹。左转，再左转。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "narrator",
+          "text": "广播再也没有响过。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_drain_out": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "铁丝网下面的排水口。他们一个一个爬出来。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "char_wren",
+          "text": "上一次从这里出去，我只看见了天。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "char_wren",
+          "text": "我说了“我会记得您”。",
+          "next": "n4"
+        },
+        "n4": {
+          "speaker": "char_ezra",
+          "text": "……我记得。",
+          "next": "n5"
+        },
+        "n5": {
+          "speaker": "narrator",
+          "text": "雷恩回过头，对着排水口看了很久。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_drain_road_a": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_trust_adults"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "南路上，警长的巡逻灯在转。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "npc_sheriff_caldwell",
+          "text": "上车。别的话，明天再说。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "铁丝网边上，莉迪亚朝他们点了点头，朝那辆警车走过去。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_drain_road_b": {
+      "start": "n1",
+      "require_flags": [
+        "flag_ch1_keep_secret"
+      ],
+      "nodes": {
+        "n1": {
+          "speaker": "narrator",
+          "text": "南路上什么也没有。没有灯，没有车。",
+          "next": "n2"
+        },
+        "n2": {
+          "speaker": "narrator",
+          "text": "只有莉迪亚站在铁丝网外面。",
+          "next": "n3"
+        },
+        "n3": {
+          "speaker": "narrator",
+          "text": "她朝他们点了点头，转身走进黑暗。",
+          "next": null
+        }
+      }
+    },
+    "dlg_ch3_drain_cp": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "char_theo",
+          "text": "门开了。都跟上，一个别落。",
+          "next": null
+        }
+      }
+    }
+  }
+}
