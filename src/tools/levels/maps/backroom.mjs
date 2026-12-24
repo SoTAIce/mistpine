@@ -85,6 +85,8 @@ objects.push(
   { type: 'spawn', spawn_id: 'spawn_ch3_ruth', layer: 'real', x: 17, y: 3, ...{ requires_flag: 'flag_ch1_trust_adults' }, note: 'A 线 7:40：露丝站这里' },
   { type: 'prop', id: 'chair_backroom_host', layer: 'real', sync: 'layer_only', states: 'absent,empty,occupied', state: 'absent', ...C3, x: 9, y: 7, note: '尾声以斯拉的主持人座：台球桌南侧 (9,7)（桌格 (9,6) 本身是实心；第二章写的"(9,6) 空位"就是桌子的位置）。古斯推椅子的路径 (18,5)→(13,8)→(9,7)，可砍：直接出现' },
   ...[['1', 7, 8, '西奥'], ['2', 13, 6, '琼'], ['3', 7, 6, '菲利克斯'], ['4', 15, 8, '玛琳'], ['5', 9, 7, '以斯拉'], ['6', 12, 8, '雷恩']].map(([n, x, y, who]) => ({ type: 'spawn', spawn_id: `spawn_ch3_backroom_epilogue_${n}`, layer: 'real', x, y, note: `尾声静态画面（六人围台球桌）站位：${who}。只用于演出，不是操作段；两两不重叠` })),
+  { type: 'spawn', spawn_id: 'spawn_ch3_backroom_gus', layer: 'real', x: 13, y: 8, note: '尾声：古斯推两把椅子的中途点（从 (18,5) 走来，推到 chair_backroom_host (9,7)）' },
+  { type: 'camera_point', id: 'cam_ch3_backroom_epilogue', ...C3, layer: 'real', sync: 'layer_only', x: 11, y: 7, note: '尾声后屋镜头：两把椅子和六个人，钉住' },
 );
 
 export default {
@@ -94,7 +96,7 @@ export default {
   check: {
     played: ['real'],
     starts: { real: ['spawn_backroom_start'] },
-    spawnCheck: { real: ['spawn_from_main_street', 'spawn_backroom_epilogue', 'spawn_backroom_wren_arrive', 'spawn_backroom_seat_wren', 'spawn_ch3_backroom_theo', 'spawn_ch3_backroom_june', 'spawn_ch3_backroom_felix', 'spawn_ch3_backroom_wren', 'spawn_ch3_backroom_marlene', 'spawn_ch3_felix_radio', 'spawn_ch3_sheriff', 'spawn_ch3_ruth', 'spawn_ch3_backroom_epilogue_1', 'spawn_ch3_backroom_epilogue_2', 'spawn_ch3_backroom_epilogue_3', 'spawn_ch3_backroom_epilogue_4', 'spawn_ch3_backroom_epilogue_5', 'spawn_ch3_backroom_epilogue_6'] },
+    spawnCheck: { real: ['spawn_from_main_street', 'spawn_backroom_epilogue', 'spawn_backroom_wren_arrive', 'spawn_backroom_seat_wren', 'spawn_ch3_backroom_theo', 'spawn_ch3_backroom_june', 'spawn_ch3_backroom_felix', 'spawn_ch3_backroom_wren', 'spawn_ch3_backroom_marlene', 'spawn_ch3_felix_radio', 'spawn_ch3_sheriff', 'spawn_ch3_ruth', 'spawn_ch3_backroom_epilogue_1', 'spawn_ch3_backroom_epilogue_2', 'spawn_ch3_backroom_epilogue_3', 'spawn_ch3_backroom_epilogue_4', 'spawn_ch3_backroom_epilogue_5', 'spawn_ch3_backroom_epilogue_6', 'spawn_ch3_backroom_gus'] },
     variants: [{ name: '第一章', flags: [] }, { name: '第二章', flags: ['flag_ch2_start'] }, { name: '第三章', flags: ['flag_ch2_start', 'flag_ch2_complete', 'flag_ch3_start', 'flag_ch1_trust_adults'] }],
   },
 };

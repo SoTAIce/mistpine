@@ -152,6 +152,8 @@ objects.push(
     note: '站 (10,5)。同格取代第一章的 inspect_ezra_desk（item_gm_notebook 第一章已拿）；(11,4) 拍照点、(12,4) 抽屉本来就挤，不再加点。K：clue_session_close_rule。特写 cu_ezra_vol2_map / cu_ezra_close_rule（最好有）' },
   { type: 'spawn', spawn_id: 'spawn_ch3_porch_team', layer: 'real', x: 19, y: 18, note: '尾声门廊：队伍沿小径 y18 向西排 (19,18)→(15,18)。y18 小径只有 1 格宽，所以门廊只做过场（不让玩家走）；以斯拉由玛琳背着' },
   { type: 'spawn', spawn_id: 'spawn_ch3_porch_ruth', layer: 'real', x: 19, y: 17, note: '尾声门廊：露丝站前门格 (19,17)' },
+  ...[['theo', 18, '西奥'], ['june', 17, '琼'], ['felix', 16, '菲利克斯'], ['wren', 15, '雷恩']].map(([k, x, who]) => ({ type: 'spawn', spawn_id: `spawn_ch3_porch_${k}`, layer: 'real', x, y: 18, note: `尾声门廊站位：${who}（玛琳背以斯拉站 spawn_ch3_porch_team (19,18)）` })),
+  { type: 'camera_point', id: 'cam_ch3_porch', ...C3, layer: 'real', sync: 'layer_only', x: 17, y: 17, note: '尾声门廊镜头，钉住' },
 );
 
 export default {
@@ -159,5 +161,5 @@ export default {
   wallFace: 'wall_face_base',
   props: { outdoor: false, time_of_day: 'noon', time_of_day_ch2: 'night', display_name: '格雷家', music_real: 'bgm_gray_house', music_dark: 'bgm_dark_house' },
   real, dark, objects, paths: [], triggers,
-  check: { played: ['real'], variants: [{ name: '第一章', flags: [] }, { name: '第二章 B 线', flags: ['flag_ch2_start', 'flag_ch1_keep_secret'] }, { name: '第三章', flags: ['flag_ch2_start', 'flag_ch1_keep_secret', 'flag_ch2_dads_called', 'flag_ch2_complete', 'flag_ch3_start'] }], starts: { real: ['spawn_from_main_street'] }, spawnCheck: { real: ['spawn_gray_window_listen', 'spawn_gray_porch', 'spawn_ch3_porch_team'] } },
+  check: { played: ['real'], variants: [{ name: '第一章', flags: [] }, { name: '第二章 B 线', flags: ['flag_ch2_start', 'flag_ch1_keep_secret'] }, { name: '第三章', flags: ['flag_ch2_start', 'flag_ch1_keep_secret', 'flag_ch2_dads_called', 'flag_ch2_complete', 'flag_ch3_start'] }], starts: { real: ['spawn_from_main_street'] }, spawnCheck: { real: ['spawn_gray_window_listen', 'spawn_gray_porch', 'spawn_ch3_porch_team', 'spawn_ch3_porch_ruth', 'spawn_ch3_porch_theo', 'spawn_ch3_porch_june', 'spawn_ch3_porch_felix', 'spawn_ch3_porch_wren'] } },
 };

@@ -105,6 +105,15 @@ objects.push(
   { type: 'prop', id: 'prop_ch3_crates', ...R, ...C3Y, span: '14,9,15,9', x: 14, y: 9, art_key: 'st_prop_ch3_crates' },
   { type: 'prop', id: 'prop_ch3_crates_n', ...R, ...C3Y, span: '24,3,25,3', x: 24, y: 3, art_key: 'st_prop_ch3_crates' },
   { type: 'prop', id: 'prop_ch3_crates_s', ...R, ...C3Y, span: '28,11,29,11', x: 28, y: 11, art_key: 'st_prop_ch3_crates' },
+  // 第 9 段过场：排水口出来 → 回头 → 南路上的莉迪亚（A 线还有警长的巡逻灯）。全部只演出
+  ...[['theo', 17, '西奥'], ['june', 16, '琼'], ['marlene', 15, '玛琳（背以斯拉）'], ['felix', 12, '菲利克斯（扶雷恩）']]
+    .map(([k, x, who]) => ({ type: 'spawn', spawn_id: `spawn_ch3_drain_${k}`, layer: 'real', x, y: 19, note: `第 9 段站位：${who}（雷恩用 spawn_drain_exit，回头面朝北）` })),
+  { type: 'camera_point', id: 'cam_ch3_drain_out', requires_flag: 'flag_ch3_ezra_freed', ...R, unreachable_ok: true, x: 17, y: 16, note: '第 9 段镜头 1：排水口和队伍' },
+  { type: 'camera_point', id: 'cam_ch3_drain_wire', requires_flag: 'flag_ch3_ezra_freed', ...R, unreachable_ok: true, x: 24, y: 16, note: '第 9 段镜头 2：南路，铁丝网外的莉迪亚' },
+  { type: 'npc', id: 'npc_lydia_chen_wire', npc: 'npc_lydia_chen', body: 'adult', requires_flag: 'flag_ch3_ezra_freed', skip_if_flag: 'flag_ch3_complete', ...R, unreachable_ok: true, x: 28, y: 19, note: '铁丝网外点头、转身走进黑暗（A / B 都有）。走不过去、不可对话' },
+  // 只记位置（这类对象不画图）：巡逻灯没有现成的图，灯光效果由程序做在这一格
+  { type: 'camera_point', id: 'marker_ch3_sheriff_light', requires_flag: 'flag_ch3_ezra_freed', skip_if_flag: 'flag_ch1_keep_secret', ...R, unreachable_ok: true, x: 23, y: 21, note: '只有 A 线：南路上警长的巡逻灯（红蓝交替，远）' },
+
 );
 const paths = [
   { id: 'path_outskirts_dark_a', pts: [[10, 9], [30, 9]], note: '东西向往返，单程 20 格 = 10 s，穿过池下 (20,9)' },
@@ -156,6 +165,7 @@ export default {
     variants: [
       { name: '第一章', flags: [] },
       { name: '第三章（东门→泵房）', flags: ['flag_ch3_start'], played: ['real'], starts: { real: ['spawn_ch3_east_gate', 'spawn_drain_exit', 'spawn_ch3_lydia_wire'] }, gateStarts: false, spawnCheck: { real: ['spawn_ch3_pump_door', 'spawn_ch3_lydia_wire', 'spawn_drain_exit'] } },
+      { name: '第 9 段过场', flags: ['flag_ch3_start', 'flag_ch3_gate_entered', 'flag_ch3_ezra_freed'], played: ['real'], starts: { real: ['spawn_drain_exit'] }, gateStarts: false, exitLayers: { exit_outskirts_pump_to_tunnel: [] }, spawnCheck: { real: ['spawn_ch3_drain_theo', 'spawn_ch3_drain_june', 'spawn_ch3_drain_marlene', 'spawn_ch3_drain_felix'] } },
       { name: '序章状态', flags: ['flag_ch2_prologue_active'], starts: { dark: ['spawn_wren_prologue_start'] }, spawnCheck: { dark: ['spawn_outskirts_theo_wait'] } },
     ],
   },
