@@ -249,6 +249,9 @@ export interface DialogueNode {
   speaker: string;
   text: string;
   emotion?: string;
+  /** 只在这些 flag 都有时说 / 有这个 flag 时不说；不满足就跳到 next（不执行这句的 set_flags 等）。只用于普通台词 */
+  require_flags?: string[];
+  skip_if_flag?: string;
   set_flags?: string[];
   give?: string[];
   next?: string | null;

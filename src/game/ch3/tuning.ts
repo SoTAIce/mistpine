@@ -7,7 +7,7 @@ export interface SeatT { pre_cue_s: number; pull_speed: number; hold_s: number; 
 export interface BreathT { rounds: number; pre_cue_s: number; hush_s: number; call_s: number; grace_s: number; retry_s: number; auto_pass_after: number; gauge_floor: number }
 export interface DarkroomT { develop_s: number; develop_min: number; stop_s: number; fix_s: number; demo_s: number; assist_after: number }
 export interface Lock4T { hint_after: number; auto_open_after: number }
-export interface WatcherExtraT { patrol_speed: number; patrol_pause_s: number; turn_ahead_s: number; searchlight_range_tiles: number; searchlight_half_angle_deg: number; searchlight_sweep_s: number; searchlight_off_s: number }
+export interface WatcherExtraT { patrol_speed: number; patrol_pause_s: number; turn_ahead_s: number; searchlight_range_tiles: number; searchlight_half_angle_deg: number; searchlight_sweep_s: number; searchlight_off_s: number; return_grace_s: number; return_grace_tiles: number; load_hold_s: number }
 export interface ValveT { pebbles: number; hint_idle_s: number }
 export interface Ch3Tuning { soft_clock: SoftClockT; seat: SeatT; breath: BreathT; darkroom: DarkroomT; lock4: Lock4T; watcher_extra: WatcherExtraT; pool_call: PoolCallT; valve: ValveT }
 

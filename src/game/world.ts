@@ -89,6 +89,8 @@ export class WorldMap {
     }
     parsed.tiles.dark_moss?.forEach((v, i) => { if (v >= 0) this.moss.set(i, { lit: 0, open: 0, regrow: 0 }); });
     this.blockers = parsed.triggers.filter((t) => t.type === 'blocker');
+    this.sightTriggers = this.blockers.filter((t) => t.props.blocks_sight === true);
+    this.sightObjects = parsed.objects.filter((o) => o.type !== 'blocker' && o.props.blocks_sight === true);
     // env 布景（暗面晾挂底片）：纯图，无碰撞，setView 按层显示
     for (const t of parsed.triggers) {
       if (t.type !== 'env') continue;
@@ -101,6 +103,9 @@ export class WorldMap {
   }
   private envImgs: { img: Phaser.GameObjects.Image; layer: string }[] = [];
   private blockers: MapObject[] = [];
+  /** 地图数据里标了 blocks_sight 的 blocker / 物件（第三章东门的集装箱、箱堆，隧道的铁门）：除了挡路还挡视线 */
+  private sightTriggers: MapObject[] = [];
+  private sightObjects: MapObject[] = [];
 
   get outdoor(): boolean { return !!this.parsed.props.outdoor; }
   get timeOfDay(): string { return ch2TimeOfDay(this.parsed.props, (f) => this.state.hasFlag(f)); }
@@ -516,13 +521,31 @@ export class WorldMap {
     return false;
   }
 
-  /** 沿直线采样，看两点之间有没有墙（视线） */
+  /** 这一格有没有标了 blocks_sight 的东西。没标的 blocker（铁丝网、路障栏……）看得穿 */
+  sightBlockerAt(layer: LayerId, tx: number, ty: number): boolean {
+    const cx = (tx + 0.5) * TILE, cy = (ty + 0.5) * TILE;
+    for (const b of this.sightTriggers) {
+      if (b.layer !== 'both' && b.layer !== layerKey(layer)) continue;
+      if (cx >= b.left && cx < b.left + b.w && cy >= b.top && cy < b.top + b.h && this.triggerPresent(b)) return true;
+    }
+    for (const d of this.sightObjects) {
+      if (Math.floor(d.x / TILE) !== tx || Math.floor(d.y / TILE) !== ty) continue;
+      const o = this.objects.get(d.id);
+      if (o && this.existsIn(o, layer)) return true;
+    }
+    return false;
+  }
+
+  /** 沿直线采样，看两点之间有没有东西挡视线：墙，或标了 blocks_sight 的东西（两头自己站的那格不算，免得标记不了门本身） */
   lineClear(layer: LayerId, a: Pt, b: Pt): boolean {
     const d = Math.hypot(b.x - a.x, b.y - a.y);
     const n = Math.ceil(d / 4);
+    const cell = (p: Pt) => Math.floor(p.y / TILE) * this.w + Math.floor(p.x / TILE);
+    const ca = cell(a), cb = cell(b);
     for (let i = 1; i < n; i++) {
       const x = a.x + ((b.x - a.x) * i) / n, y = a.y + ((b.y - a.y) * i) / n;
-      if (this.tileSolid(layer, Math.floor(x / TILE), Math.floor(y / TILE))) return false;
+      const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), c = ty * this.w + tx;
+      if (this.tileSolid(layer, tx, ty) || (c !== ca && c !== cb && this.sightBlockerAt(layer, tx, ty))) return false;
     }
     return true;
   }

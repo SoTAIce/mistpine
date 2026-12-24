@@ -78,7 +78,7 @@ export class DialogueRunner {
     if (!this.nodeId) return;
     const n = this.def.nodes[this.nodeId];
     if (!n) { console.warn(`[dialogue] ${this.id} 缺少节点 ${this.nodeId}`); this.nodeId = null; return; }
-    if (this.skipNode && !n.check && !n.choices?.length && this.skipNode(n)) {
+    if (!n.check && !n.choices?.length && (!this.state.hasAll(n.require_flags) || (!!n.skip_if_flag && this.state.hasFlag(n.skip_if_flag)) || this.skipNode?.(n))) {
       // 防环：跳过链最多走节点数那么多步
       if ((this.skips = (this.skips ?? 0) + 1) > Object.keys(this.def.nodes).length) { this.nodeId = null; return; }
       this.goto(n.next ?? null);

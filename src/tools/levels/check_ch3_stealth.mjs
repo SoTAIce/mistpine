@@ -31,8 +31,11 @@ const hides = m.objs.filter((o) => o.type === 'hide_spot' && active(o) && (o.lay
 const hideCells = new Set(hides.map((o) => o.ty * W + o.tx));
 const walkSolid = solid.slice();
 for (const o of m.objs) if (active(o) && (o.layer ?? 'both') !== 'dark' && (o.type === 'hide_spot' || o.type === 'noise_target' || o.type === 'npc')) walkSolid[o.ty * W + o.tx] = 1;
-const losSolid = solid.slice();                         // 视线：墙、blocker 挡；箱子（hide_spot）也挡
-for (const c of hideCells) losSolid[c] = 1;
+// 视线：和游戏的 WorldMap.lineClear 一样，只有墙和标了 blocks_sight 的 blocker / 躲藏点挡
+const losSolid = new Uint8Array(W * H);
+for (let i = 0; i < W * H; i++) if (colL[i]) losSolid[i] = 1;
+for (const b of m.trig) if (b.type === 'blocker' && b.blocks_sight === true && active(b) && (!b.layer || b.layer === LK)) for (let y = b.y0; y < b.y0 + b.h; y++) for (let x = b.x0; x < b.x0 + b.w; x++) losSolid[y * W + x] = 1;
+for (const o of hides) if (o.blocks_sight === true) losSolid[o.ty * W + o.tx] = 1;
 const hidden = (x, y) => hideCells.has(y * W + x) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => hideCells.has((y + dy) * W + x + dx));
 
 function losClear(ax, ay, bx, by, skipOriginSolid) { // 单位：格（浮点，格中心）

@@ -20,7 +20,7 @@ import { interactDist } from '../game/obj_pos';
 import { Member } from '../game/member';
 import { Monster, STATE_COLOR, STATE_LABEL } from '../game/monster';
 import { Lighting, conePolygon, type LightShape } from '../game/lighting';
-import { Hud, touchKeyText } from '../ui/hud';
+import { aimPrompt, channelPrompt, Hud, touchKeyText } from '../ui/hud';
 import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '../ui/modals';
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
@@ -669,8 +669,12 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
     // ── 菜单类按键 ──
     const ctl = this.cutscene <= 0;
-    // 举相机/瞄准时 Esc 是"取消"，不是暂停
-    if (ctl && this.inp.justDown('pause') && (this.cameraUp || this.aim)) { if (this.cameraUp) this.putCameraDown(); this.aim = null; return; }
+    // 举相机/瞄准/雷恩瞄准和读条时 Esc（手柄 START、触屏右上角）是"取消"，不是暂停：什么都没放出去，不涨头痛
+    if (ctl && this.inp.justDown('pause') && (this.cameraUp || this.aim || this.empAim || this.empChannel)) {
+      if (this.cameraUp) this.putCameraDown();
+      this.aim = null; this.empAim = null; this.interruptEmp('cancel');
+      return;
+    }
     if (ctl && this.inp.justDown('pause')) { this.openPause(); return; }
     if (ctl && this.inp.justDown('clue_board')) { this.openClueBoard(); return; }
     if (ctl && this.inp.justDown('inventory')) { this.openInventory(); return; }
@@ -1259,7 +1263,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.director.onCheckpointRestored(caughtId);
   }
 
-  buildSave(checkpoint: string | null): SaveData {
+  /** manual：手动存档，第三章把看守的位置也记下来（检查点不记，回来时看守从起点走） */
+  buildSave(checkpoint: string | null, manual = false): SaveData {
     return {
       save_version: SAVE_VERSION,
       saved_at: new Date().toISOString(),
@@ -1273,6 +1278,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       ...stateToSave(this.state.d),
       settings: { auto_assist: true, easy_stealth: this.easyStealth, rumble: true },
       monsters: Object.fromEntries(this.monsters.map((m) => [m.id, m.brain.snapshot()])),
+      ...(manual && this.director.inCh3 && this.watchers.length ? { watchers: Object.fromEntries(this.watchers.map((wt) => [wt.o.def.id, wt.toSave()])) } : {}),
       dialogue_log: this.dlog.toSave(),
       visited_maps: [...this.visitedMaps],
     };
@@ -1313,6 +1319,25 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.loadActive = undefined;
     this.checkpoint = { id: s.checkpoint ?? `cp_${s.map}`, snap: s };
     this.regroupAtCheckpoint(this.checkpoint.id);
+    this.settleWatchers(s.watchers);
+  }
+
+  /** 回来后看守先不看你：剩几秒、从哪儿算起（离开几格就结束）、有没有提示过 */
+  private watchGrace: { t: number; x: number; y: number; told: boolean } | null = null;
+  /** 读手动存档：看守停在存档时的样子，你一动就继续；最多停几秒 */
+  private watchHold: { t: number; x: number; y: number; told: boolean } | null = null;
+  /**
+   * 第三章读档 / 回检查点以后的看守（12-24 复查问题 A）。
+   * 手动存档里有看守的位置：摆回去、停住，等玩家动；被盯了多久也照旧，反复读档占不到便宜。
+   * 检查点、自动存档、旧存档没有：看守从起点走，给几秒安全时间，走出几格就结束（只够站稳，不够从看守眼前跑过去）。
+   */
+  private settleWatchers(saved: SaveData['watchers']): void {
+    this.watchGrace = this.watchHold = null;
+    if (!this.director.inCh3 || !this.watchers.length) return;
+    const X = ch3Tuning().watcher_extra, at = { x: this.active.x, y: this.active.y, told: false };
+    if (!saved) { this.watchGrace = { t: X.return_grace_s, ...at }; return; }
+    for (const wt of this.watchers) { const v = saved[wt.o.def.id]; if (v) wt.restore(v); }
+    this.watchHold = { t: X.load_hold_s, ...at };
   }
 
   /**
@@ -1341,7 +1366,14 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.insideTriggers = new Set(w.parsed.triggers.filter((t) => this.inRect(a, t)).map((t) => t.id));
   }
 
+  /** 有看守正看着当前角色（或刚看见、还没忘） */
+  private get beingWatched(): boolean {
+    const a = this.active;
+    return this.director.inCh3 && !a.hidden && a.layer === 'layer_real' && this.watchers.some((wt) => wt.enabled && (!wt.light || wt.lit) && (wt.spot > 0 || wt.sees(this.world!, a)));
+  }
+
   canManualSave(): string | null {
+    if (this.beingWatched) return CH3_TEXT.save_seen;
     if (this.active.layer === 'layer_dark' || this.members.some((m) => m.layer === 'layer_dark')) return '在底片那边停不下来';
     if (this.monsters.some((m) => m.state === 'SCRIPTED_CHASE')) return '正在被追';
     return null;
@@ -2436,7 +2468,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     let mode: TouchMode = 'play';
     if (top) mode = top instanceof DialogueModal ? 'dialog' : 'menu';
     else if (!this.world || this.cutscene > 0 || this.transitioning) mode = 'hidden';
-    else if (this.cameraUp || this.aim) mode = 'aim';
+    else if (this.cameraUp || this.aim || this.empAim || this.empChannel) mode = 'aim';
     const a = this.world ? this.active : null;
     const P = TU.peek;
     const nearGate = !!a && !!this.world && [...this.world.objects.values()].some((o) => o.def.type === 'gate' && o.s.state !== 'closed' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= P.radius_tiles * TILE);
@@ -2453,6 +2485,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       // 12-16 实机测试 P-21：键盘 V 在有人待命时开对讲机菜单（第 5 段 E2 叫菲利克斯打铃、开关灯、叫回来），触屏按钮以前只在静音 / 有排队时显示，手机上没有入口
       radio: touchRadioVisible(this.radioMuted, this.radioQueue.length, this.waitingMembers().length),
       target: this.candidate ? (this.candidate.o.def.type === 'inspect' ? 'lens' : 'hand') : null,
+      back: !top && (this.aim || this.empAim || this.empChannel) ? '取消' : undefined,
+      noConfirm: !top && !!this.empChannel,
     });
   }
 
@@ -2648,7 +2682,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       items.splice(2, 0, { label: '背包', right: 'I', action: () => { menu.close(); this.openInventory(); } });
       for (const slot of ['1', '2', '3'] as SaveSlot[]) {
         const s = this.safeRead(slot);
-        items.push({ label: `存档到 ${slot}`, right: s ? new Date(s.saved_at).toLocaleString() : '空', disabled: !!why, desc: why ?? '', action: () => { writeSave(slot, this.buildSave(this.checkpoint?.id ?? null)); this.hud.toast(`已存到槽位 ${slot}`); } });
+        items.push({ label: `存档到 ${slot}`, right: s ? new Date(s.saved_at).toLocaleString() : '空', disabled: !!why, desc: why ?? '', action: () => { writeSave(slot, this.buildSave(this.checkpoint?.id ?? null, true)); this.hud.toast(`已存到槽位 ${slot}`); } });
       }
       for (const slot of SAVE_SLOTS) {
         const s = this.safeRead(slot);
@@ -2994,7 +3028,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     })));
     this.refreshTop();
     let prompt: string | null = this.ch3live.seatPrompt ?? this.ch3live.pool.prompt;
-    if (this.aim) prompt = `<b>方向键</b> 移动准星　<b>R/E</b> ${this.aim.ability === 'ability_mark' ? '标记' : '发射'}　<b>Esc</b> 取消${this.aim.snap ? '　→ 已锁定目标' : ''}`;
+    const tk = this.hud.touchKeys;
+    if (this.aim) prompt = aimPrompt(this.aim.ability === 'ability_mark' ? '标记' : '发射', '移动准星', tk, this.aim.snap ? '　→ 已锁定目标' : '');
+    else if (this.empAim) prompt = aimPrompt('放出干扰', this.empAim.list.length > 1 ? '换目标' : null, tk);
+    else if (this.empChannel) prompt = channelPrompt(Math.floor((this.empChannel.t / this.empChannel.total) * 100), tk);
     else if (this.hold) prompt = `${this.hold.verb ?? '修理中'}…… ${Math.floor((this.hold.t / this.hold.need) * 100)}%`;
     else if (this.channel) prompt = `调频中…… ${Math.floor((this.channel.t / this.channel.total) * 100)}%`;
     else if (this.candidate) prompt = `<b>E</b> ${this.candidate.verb}`;
@@ -3013,6 +3050,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       else if (m.id === 'char_marlene') m.pose = this.hold?.kind === 'pry' && m === this.active ? 'pry' : this.shoveAnimT > 0 && m === this.active ? 'shove' : null;
     }
     this.members.forEach((m) => m.syncSprite(m.layer === view && onMap(m, w.id), m === this.active, view === 'layer_dark'));
+    // 回来后的安全时间：当前角色一明一暗，过了就恢复
+    const pulse = this.watchGrace && this.watchers.some((wt) => wt.enabled) ? 0.65 + 0.35 * Math.sin(this.now * 14) : 1;
+    this.members.forEach((m) => m.sprite.setAlpha(m === this.active ? pulse : 1));
     const dark = view === 'layer_dark';
     this.monsters.forEach((m) => m.sync(this.now, dark, this.active.layer === 'layer_real'));
 
@@ -3118,12 +3158,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (!wt.enabled && wt.light) continue;
       if (!wt.enabled) { if (wt.o.sprite) { wt.o.sprite.setPosition(snap(wt.pos.x), snap(wt.pos.y + px(8))).setDepth(wt.pos.y); this.world!.poseNpc(wt.o, dirToFacing(wt.dir), false); } continue; }
       if (wt.light && !wt.lit) continue; // 探照灯被关掉：没有光束
-      const pts = [new Phaser.Math.Vector2(wt.pos.x, wt.pos.y)];
-      for (let i = 0; i <= 8; i++) { const an = wt.dir - wt.fov / 2 + (wt.fov * i) / 8; pts.push(new Phaser.Math.Vector2(wt.pos.x + Math.cos(an) * wt.range, wt.pos.y + Math.sin(an) * wt.range)); }
-      g.fillStyle(wt.spot > 0 ? 0xff5040 : 0xffe080, wt.spot > 0 ? 0.28 : 0.14).fillPoints(pts, true);
+      const pts = wt.viewShape(this.director.inCh3 ? w : null).map((p) => new Phaser.Math.Vector2(p.x, p.y));
+      // 回来后的几秒：视野画成灰蓝色，表示现在不算数
+      if (this.watchGrace || this.watchHold) g.fillStyle(0x8ab0d0, 0.12).fillPoints(pts, true);
+      else g.fillStyle(wt.spot > 0 ? 0xff5040 : 0xffe080, wt.spot > 0 ? 0.28 : 0.14).fillPoints(pts, true);
       if (wt.o.sprite && !wt.light) {
         wt.o.sprite.setPosition(snap(wt.pos.x), snap(wt.pos.y + px(8))).setDepth(wt.pos.y);
-        this.world!.poseNpc(wt.o, dirToFacing(wt.dir), wt.moving);
+        this.world!.poseNpc(wt.o, dirToFacing(wt.dir), wt.moving && !this.watchHold);
       }
     }
     // 拍照点（相机举起时高亮）、回声点（调频后显示）、烧印进度
@@ -3401,14 +3442,29 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   // ═════════════════════════════ 人类看守（systems §4.8） ═════════════════════════════
   private updateWatchers(dt: number): void {
     const w = this.world!;
+    for (const wt of this.watchers) wt.enabled = w.flagPresent(wt.o) && this.director.watcherEnabled(wt.o.def.id);
+    if (this.watchers.some((wt) => wt.enabled)) this.stepWatchPause(dt);
+    const grace = !!this.watchGrace;
     for (const wt of this.watchers) {
-      wt.enabled = w.flagPresent(wt.o) && this.director.watcherEnabled(wt.o.def.id);
+      if (this.watchHold) { wt.o.pos = { ...wt.pos }; continue; }
       // 跨图成员（第 2 段留在暗房的雷恩，m.map 有值）不在这张图上，坐标是旧的，不能被看见
       const targets = this.members.filter((m) => m.layer === 'layer_real' && !m.hidden && !m.map).map((m) => ({ id: m.id, x: m.x, y: m.y }));
-      const spotted = wt.update(dt, w, targets, (t) => this.director.watcherExempt(wt.o.def.id, t));
+      const spotted = wt.update(dt, w, targets, (t) => grace || this.director.watcherExempt(wt.o.def.id, t));
       wt.o.pos = { ...wt.pos };
       if (spotted) this.director.onSpotted(wt, spotted.id);
     }
+  }
+
+  /** 回来后的安全时间 / 读档后的停顿往前走；第一次能看见看守时提示一句 */
+  private stepWatchPause(dt: number): void {
+    const a = this.active, g = this.watchGrace, h = this.watchHold;
+    const p = g ?? h;
+    if (!p) return;
+    if (!p.told) { p.told = true; this.hud.toast(g ? CH3_TEXT.watch_grace : CH3_TEXT.watch_hold); }
+    p.t -= dt;
+    const moved = Math.hypot(a.x - p.x, a.y - p.y);
+    if (g && (g.t <= 0 || moved > ch3Tuning().watcher_extra.return_grace_tiles * TILE)) this.watchGrace = null;
+    if (h && (h.t <= 0 || moved > 1 || this.inp.anyJustDown())) this.watchHold = null;
   }
 
   // ═════════════════════════════ 对讲机：提示三级、静音（systems §9） ═════════════════════════════

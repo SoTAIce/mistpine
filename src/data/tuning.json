@@ -264,7 +264,10 @@
     "searchlight_range_tiles": 6,
     "searchlight_half_angle_deg": 14,
     "searchlight_sweep_s": 6,
-    "searchlight_off_s": 20
+    "searchlight_off_s": 20,
+    "return_grace_s": 3,
+    "return_grace_tiles": 4,
+    "load_hold_s": 3
   },
   "pool_call": {
     "first_at_s": 8,

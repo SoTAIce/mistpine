@@ -633,7 +633,7 @@ export class Director {
   /** 琼调频完（第三章：开盘机、红色电话）；返回 true = 已经处理，不再报"只有杂音" */
   onTuned(m: Member): boolean { return this.inCh3 && this.busy === 0 && (this.ch3.b2.onTuned(m) || this.ch3.b3.onTuned(m)); }
   /** 右上角目标那句话：第三章按进度改写 */
-  guideText(obj: string, text: string): string { return this.inCh3 ? this.ch3.b2.guideText(obj, text) : text; }
+  guideText(obj: string, text: string): string { return this.inCh3 ? this.ch3.guideText(obj, text) : text; }
   guideTarget(t: GuideTarget): GuideTarget { return this.inCh3 ? this.ch3.b3.guideTarget(this.ch3.b2.guideTarget(t)) : t; }
   /** 走进检查点、存快照之前 */
   beforeCheckpoint(id: string): void { if (this.inCh3) this.ch3.b2.beforeCheckpoint(id); }

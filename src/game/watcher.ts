@@ -22,6 +22,8 @@ export function sweepAngle(from: number, to: number, period: number, t: number):
 }
 
 export interface WatchTarget { id: string; x: number; y: number }
+/** 手动存档里记的看守状态（SaveData.watchers）。off_s = -1 表示永久关掉 */
+export interface WatcherSave { x: number; y: number; dir: number; mode: Watcher['mode']; seq: number; turn: number; spot: number; leg: number; step: 1 | -1; pause: number; invest: number; path: Pt[]; sweep: number; off_s: number }
 
 export class Watcher {
   enabled = true;
@@ -200,6 +202,40 @@ export class Watcher {
       if (!world.tileSolid('layer_real', Math.floor(q.x / TILE), Math.floor(q.y / TILE))) return q;
     }
     return t;
+  }
+
+  /** 朝某个角度看，最远看到多少像素（画扇形用，和 sees 的遮挡一致） */
+  private sightLen(world: WorldMap, an: number): number {
+    const step = 2, cx = Math.cos(an), cy = Math.sin(an);
+    const T = (v: number) => Math.floor(v / TILE), x0 = T(this.pos.x), y0 = T(this.pos.y);
+    let out = !this.light; // 探照灯装在屋顶上：先出了那栋房子再算
+    for (let d = step; d < this.range; d += step) {
+      const tx = T(this.pos.x + cx * d), ty = T(this.pos.y + cy * d);
+      const solid = world.tileSolid('layer_real', tx, ty) || ((tx !== x0 || ty !== y0) && world.sightBlockerAt('layer_real', tx, ty));
+      if (!solid) out = true; else if (out) return d;
+    }
+    return this.range;
+  }
+  /** 地上那片视野的轮廓。world 传 null = 不算遮挡（第一、二章照旧画整个扇形） */
+  viewShape(world: WorldMap | null): Pt[] {
+    const n = world ? 40 : 8, out: Pt[] = [{ ...this.pos }];
+    for (let i = 0; i <= n; i++) {
+      const an = this.dir - this.fov / 2 + (this.fov * i) / n, r = world ? this.sightLen(world, an) : this.range;
+      out.push({ x: this.pos.x + Math.cos(an) * r, y: this.pos.y + Math.sin(an) * r });
+    }
+    return out;
+  }
+
+  toSave(): WatcherSave {
+    return {
+      x: this.pos.x, y: this.pos.y, dir: this.dir, mode: this.mode, seq: this.seqIdx, turn: this.turnT, spot: this.spot, leg: this.leg, step: this.step1, pause: this.pauseT,
+      invest: this.investT, path: this.path.map((p) => ({ ...p })), sweep: this.sweepT, off_s: this.offT === Infinity ? -1 : this.offT,
+    };
+  }
+  restore(s: WatcherSave): void {
+    this.pos = { x: s.x, y: s.y }; this.dir = s.dir; this.mode = s.mode; this.seqIdx = s.seq; this.turnT = s.turn; this.spot = s.spot;
+    this.leg = Math.min(s.leg, Math.max(0, this.patrol.length - 1)); this.step1 = s.step; this.pauseT = s.pause;
+    this.investT = s.invest; this.path = s.path.map((p) => ({ ...p })); this.sweepT = s.sweep; this.offT = s.off_s < 0 ? Infinity : s.off_s;
   }
 
   sees(world: WorldMap, t: Pt): boolean {

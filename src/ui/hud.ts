@@ -289,6 +289,16 @@ export function touchKeyText(s: string): string {
     .replace(/(按住?|长按)\s?([A-Z]|Tab|Esc)(?![A-Za-z])\s?/g, (m, v: string, k: string) => (TOUCH_KEY[k] ? `${v}「${TOUCH_KEY[k]}」` : m));
 }
 
+/** 瞄准时的底部提示：怎么放、怎么取消。键盘和触屏各说各的（触屏的"取消"就是右上角那个键） */
+export function aimPrompt(verb: string, move: string | null, touch: boolean, tail = ''): string {
+  const parts = touch
+    ? [move && `<b>摇杆</b> ${move}`, `点 <b>确定</b> ${verb}`, '点右上角 <b>取消</b>']
+    : [move && `<b>方向键</b> ${move}`, `<b>R/E</b> ${verb}`, '<b>Esc</b> 取消'];
+  return parts.filter(Boolean).join('　') + tail;
+}
+/** 雷恩读条时的底部提示 */
+export function channelPrompt(pct: number, touch: boolean): string { return `干扰中…… ${pct}%　${touch ? '点右上角 <b>取消</b> 停下' : '<b>Esc</b> 停下'}`; }
+
 export function touchPrompt(html: string): string {
   const map: Record<string, string> = { E: '互动', 'R/E': '确定', Esc: '返回', '方向键': '摇杆' };
   return html.replace(/<b>([^<]+)<\/b>/g, (m, k: string) => (map[k] ? `<b>${map[k]}</b>` : m));

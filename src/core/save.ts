@@ -1,6 +1,7 @@
 // 存档（systems §10，data_schema §8）。localStorage 键名 mistpine_save_<slot>。
 import type { Facing, LayerId, PartyMode } from '../types/data';
 import type { StateData } from './state';
+import type { WatcherSave } from '../game/watcher';
 
 export const SAVE_VERSION = 1;
 export type SaveSlot = 'auto' | '1' | '2' | '3';
@@ -49,6 +50,8 @@ export interface SaveData {
   settings: { auto_assist: boolean; easy_stealth: boolean; rumble: boolean };
   /** 程序扩展：怪物位置/状态（检查点快照用，读档时可选） */
   monsters?: Record<string, Record<string, unknown>>;
+  /** 程序扩展：第三章看守的位置和朝向。只有手动存档带；检查点、自动存档和旧存档没有，读回来看守从起点走、给几秒安全时间 */
+  watchers?: Record<string, WatcherSave>;
   /** 程序扩展：对话记录（GDD §11 #47，最近 300 条；旧存档没有） */
   dialogue_log?: unknown[];
   /** 程序扩展：去过的地图（手绘地图只显示这些，GDD §11 #46） */

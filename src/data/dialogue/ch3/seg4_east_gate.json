@@ -64,6 +64,16 @@
           "speaker": "npc_lydia_chen",
           "text": "二十一点到二十一点十分。我只能放一次。",
           "emotion": "worried",
+          "skip_if_flag": "flag_ch3_roadblock_failed",
+          "next": "n6_late"
+        },
+        "n6_late": {
+          "speaker": "npc_lydia_chen",
+          "text": "二十一点十分已经过了。我只能放这一次。",
+          "emotion": "worried",
+          "require_flags": [
+            "flag_ch3_roadblock_failed"
+          ],
           "next": "n7"
         },
         "n7": {

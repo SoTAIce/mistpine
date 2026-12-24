@@ -140,6 +140,8 @@ export class InputMap {
   /** 有任何动作按着（发呆检测用） */
   anyDown(): boolean { return this.down.size > 0; }
   justDown(a: Action): boolean { return this.down.has(a) && !this.prev.has(a); }
+  /** 这一帧有没有新按下的动作，或者正推着摇杆 */
+  anyJustDown(): boolean { return !!(this.stick.x || this.stick.y) || [...this.down].some((a) => !this.prev.has(a)); }
   justUp(a: Action): boolean { return !this.down.has(a) && this.prev.has(a); }
   /** 当前按住了多久（ms），没按住返回 0 */
   heldMs(a: Action): number { const s = this.heldSince.get(a); return s === undefined ? 0 : this.now - s; }

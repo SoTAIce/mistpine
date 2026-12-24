@@ -21,6 +21,10 @@ export interface TouchContext {
   radio: boolean;
   /** 面前有可互动对象（互动键亮起）：调查点用放大镜图标，其他用手形 */
   target?: 'lens' | 'hand' | null;
+  /** 瞄准 / 读条时返回键上写什么（缺省"返回"） */
+  back?: string;
+  /** 没有东西可确定（读条中）：藏起互动键 */
+  noConfirm?: boolean;
 }
 
 /** 摇杆位移 → 方向向量（长度 0..1）。dead 以内算没推 */
@@ -157,7 +161,9 @@ export class TouchControls {
       ie.dataset.icon = icon;
       ie.style.backgroundImage = icon ? `url(${assetUrl(`icons/icon_touch_interact_${icon}.png`)})` : '';
     }
-    this.label('menu', play ? '☰' : '返回');
+    show('interact', !c.noConfirm);
+    this.label('menu', play ? '☰' : c.back ?? '返回');
+    this.btns.menu.el.classList.toggle('cancel', !play && !!c.back);
   }
 
   /** 按钮脉动一次（0.6 s，不循环）：触屏玩家走近可选调查点时提示（GDD #64） */

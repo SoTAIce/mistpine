@@ -349,6 +349,11 @@ export class Ch3Director {
     if (w?.obj('npc_lydia_chen')) w.removeObject('npc_lydia_chen');
     if (w?.obj('gate_ch3_east')) w.setObj('gate_ch3_east', { state: 'closed' }, this.s.viewLayer);
   }
+  /** 窗口关了（倒计时走完，或路障没过、一来就迟到）以后，目标不再说"趁窗口开着" */
+  guideText(obj: string, text: string): string {
+    if (obj !== 'obj_ch3_gate' || this.s.world?.id !== GATE_MAP || !this.flag('flag_ch3_gate_open_card')) return this.b2.guideText(obj, text);
+    return this.s.ch3live.clock?.status === 'late_running' ? X.gate_late : text;
+  }
   onClockLate(): void { this.c.cut(async () => { await this.dlg(DLG.late); this.lydiaLeaves(); }); }
   watcherEnabled(): boolean { return this.b2.watcherEnabled() || (this.s.world?.id === GATE_MAP && this.flag('flag_ch3_gate_open_card') && !this.flag('flag_ch3_gate_entered') && this.s.active.layer === 'layer_real'); }
   /** 跟随的队友位置由 AI 决定、玩家管不了，只判当前角色（机制 §12.2，同 GDD §11 #41） */

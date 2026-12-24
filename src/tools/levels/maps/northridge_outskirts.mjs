@@ -67,6 +67,9 @@ objects.push(
 const C3 = { requires_flag: 'flag_ch3_start' };
 const C3Y = { requires_flag: 'flag_ch3_start', skip_if_flag: 'flag_ch3_gate_entered' };
 const R = { layer: 'real', sync: 'layer_only' };
+// 挡视线（看守、探照灯、西奥的标记）：只有标了 blocks_sight 的 blocker / 物件才挡，缺省看得穿。集装箱、货车厢、箱堆、壁龛里的木箱都比人高，标上；
+// col_ch3_east_seal 不标：那一格画面上没有东西，只是不让走，而且看守和探照灯都照不到那里。铁丝网是瓦片层的实心格，不归这个标记管。
+const SIGHT = { blocks_sight: true };
 objects.push(
   { type: 'spawn', spawn_id: 'spawn_ch3_east_gate', layer: 'real', x: 37, y: 16, note: '第 4 段入口：东门里侧。不是大纲写的 (38,13)（那是货车东侧 1 格缝，已封）。莉迪亚 (38,15)、司机 (38,17) 站两侧，跟随者排在队长西侧 (36→33,16)' },
   { type: 'spawn', spawn_id: 'spawn_ch3_pump_door', layer: 'real', x: 32, y: 6, note: '水泵房门前（从隧道折回的出生点，本章用不到，调试跳段用）' },
@@ -82,13 +85,13 @@ objects.push(
     note: '南通道看守 Gd2：在 3 格宽通道中线，起点 (30,16) 朝西。单程 13 格 5.2 s，一圈约 22 s（含两端停 3 s）；视野盖满全宽，躲法：跟在他背后进壁龛，等他折回再冲缺口' },
   { type: 'noise_target', id: 'noise_ch3_bucket_lane', radio_ok: true, radio_label: '通道的铁桶', noise_radius: 80, ...C3Y, ...R, x: 34, y: 17, note: '放在通道南缘（不占中线）：该列只剩 y15–16 两格宽，1 格长，在东门内侧、Gd2 巡逻区（x17–30）之外。菲利克斯在东壁龛 (29,13) 打（距 6.4 格 ≤ 8），Gd2 往东走去看 10 s，队伍趁机向西冲缺口' },
   { type: 'echo_spot', id: 'radio_ch3_guard_chat', requires_tune: true, radio: 'radio_ch3_guard_chat', once: true, ...C3Y, ...R, x: 36, y: 15, note: '琼【调频】偷听："换岗 21:04"。窗口提示，不是必须' },
-  ...[['a1', 23], ['a2', 25]].map(([k, x]) => ({ type: 'hide_spot', id: `hide_ch3_lane_${k}`, capacity: 1, ...C3Y, ...R, x, y: 13, note: '南通道北壁龛 x23–25（深 2）；离巡逻线 y16 = 3 格' })),
-  ...[['b1', 29], ['b2', 31]].map(([k, x]) => ({ type: 'hide_spot', id: `hide_ch3_lane_${k}`, capacity: 1, ...C3Y, ...R, x, y: 13, note: '南通道北壁龛 x29–31（深 2）' })),
+  ...[['a1', 23], ['a2', 25]].map(([k, x]) => ({ type: 'hide_spot', id: `hide_ch3_lane_${k}`, capacity: 1, ...C3Y, ...R, ...SIGHT, x, y: 13, note: '南通道北壁龛 x23–25（深 2）；离巡逻线 y16 = 3 格' })),
+  ...[['b1', 29], ['b2', 31]].map(([k, x]) => ({ type: 'hide_spot', id: `hide_ch3_lane_${k}`, capacity: 1, ...C3Y, ...R, ...SIGHT, x, y: 13, note: '南通道北壁龛 x29–31（深 2）' })),
   // 北场地
-  { type: 'hide_spot', id: 'hide_ch3_crate_1', capacity: 2, ...C3Y, ...R, x: 14, y: 9, note: '西缺口出口北侧箱堆（(14,9)(15,9)），容 2' },
-  { type: 'hide_spot', id: 'hide_ch3_crate_2', capacity: 2, ...C3Y, ...R, x: 28, y: 11, note: '货车厢西南箱堆（(28,11)(29,11)），容 2；离 Gd1 巡逻线 x26 2 格' },
-  { type: 'hide_spot', id: 'hide_ch3_truck_back', capacity: 2, ...C3Y, ...R, x: 29, y: 9, note: '货车厢西侧，容 2；离 Gd1 线 x26 3 格' },
-  { type: 'hide_spot', id: 'hide_ch3_crate_3', capacity: 2, ...C3Y, ...R, x: 24, y: 3, note: '北侧箱堆（(24,3)(25,3)），容 2，供绕北路线' },
+  { type: 'hide_spot', id: 'hide_ch3_crate_1', capacity: 2, ...C3Y, ...R, ...SIGHT, x: 14, y: 9, note: '西缺口出口北侧箱堆（(14,9)(15,9)），容 2' },
+  { type: 'hide_spot', id: 'hide_ch3_crate_2', capacity: 2, ...C3Y, ...R, ...SIGHT, x: 28, y: 11, note: '货车厢西南箱堆（(28,11)(29,11)），容 2；离 Gd1 巡逻线 x26 2 格' },
+  { type: 'hide_spot', id: 'hide_ch3_truck_back', capacity: 2, ...C3Y, ...R, ...SIGHT, x: 29, y: 9, note: '货车厢西侧，容 2；离 Gd1 线 x26 3 格' },
+  { type: 'hide_spot', id: 'hide_ch3_crate_3', capacity: 2, ...C3Y, ...R, ...SIGHT, x: 24, y: 3, note: '北侧箱堆（(24,3)(25,3)），容 2，供绕北路线' },
   { type: 'npc', id: 'npc_guard_ch3_field', npc: 'npc_guard_grey', body: 'adult', watcher: true, fov_deg: 60, facing: 'down', patrol: '26,3;26,11', patrol_mode: 'pingpong', patrol_pause_s: 3, speed: 40, ...C3Y, ...R, x: 26, y: 3,
     note: '北场地看守 Gd1：沿 x26 南北巡逻，起点 (26,3) 朝南。单程 8 格 3.2 s，一圈约 12.4 s。横穿西缺口到泵房门的路线' },
   { type: 'noise_target', id: 'noise_ch3_bucket_field', radio_ok: true, radio_label: '场地的铁桶', noise_radius: 80, ...C3Y, ...R, x: 20, y: 6, note: '引 Gd1 往西北（离泵房门 12 格）；菲利克斯从 hide_ch3_crate_1 (14,9) 打（距 6.7 格 ≤ 8）' },
@@ -136,16 +139,16 @@ const triggers = [
 
 // 第三章碰撞（blocker）：集装箱墙把外围分成南通道和北场地，只在西缺口 x15–19 通；东侧货车缝封死；货车厢、箱堆。进泵房后撤销。
 triggers.push(
-  { type: 'blocker', id: 'col_ch3_container_west', layer: 'real', ...C3Y, x: 1, y: 12, w: 14, h: 3, note: '西段集装箱 x1–14,y12–14' },
-  { type: 'blocker', id: 'col_ch3_container_row', layer: 'real', ...C3Y, x: 20, y: 12, w: 14, h: 1, note: '南通道北墙 x20–33,y12（整行，含壁龛的北壁）' },
-  { type: 'blocker', id: 'col_ch3_container_row_a', layer: 'real', ...C3Y, x: 20, y: 13, w: 3, h: 2, note: '集装箱 x20–22,y13–14（壁龛 a 西侧）' },
-  { type: 'blocker', id: 'col_ch3_container_row_b', layer: 'real', ...C3Y, x: 26, y: 13, w: 3, h: 2, note: '集装箱 x26–28,y13–14（两壁龛之间）' },
-  { type: 'blocker', id: 'col_ch3_container_row_c', layer: 'real', ...C3Y, x: 32, y: 13, w: 2, h: 2, note: '集装箱 x32–33,y13–14（壁龛 b 东侧）' },
+  { type: 'blocker', id: 'col_ch3_container_west', layer: 'real', ...C3Y, ...SIGHT, x: 1, y: 12, w: 14, h: 3, note: '西段集装箱 x1–14,y12–14' },
+  { type: 'blocker', id: 'col_ch3_container_row', layer: 'real', ...C3Y, ...SIGHT, x: 20, y: 12, w: 14, h: 1, note: '南通道北墙 x20–33,y12（整行，含壁龛的北壁）' },
+  { type: 'blocker', id: 'col_ch3_container_row_a', layer: 'real', ...C3Y, ...SIGHT, x: 20, y: 13, w: 3, h: 2, note: '集装箱 x20–22,y13–14（壁龛 a 西侧）' },
+  { type: 'blocker', id: 'col_ch3_container_row_b', layer: 'real', ...C3Y, ...SIGHT, x: 26, y: 13, w: 3, h: 2, note: '集装箱 x26–28,y13–14（两壁龛之间）' },
+  { type: 'blocker', id: 'col_ch3_container_row_c', layer: 'real', ...C3Y, ...SIGHT, x: 32, y: 13, w: 2, h: 2, note: '集装箱 x32–33,y13–14（壁龛 b 东侧）' },
   { type: 'blocker', id: 'col_ch3_east_seal', layer: 'real', ...C3Y, x: 38, y: 12, w: 1, h: 3, note: '封死货车东侧 1 格缝 (38,12–14)，不然东门到泵房有近路' },
-  { type: 'blocker', id: 'col_ch3_truck_box', layer: 'real', ...C3Y, x: 30, y: 9, w: 3, h: 2, note: '静态货车厢 x30–32,y9–10' },
-  { type: 'blocker', id: 'col_ch3_crate_1', layer: 'real', ...C3Y, x: 15, y: 9, w: 1, h: 1, note: '箱堆右半（左半是 hide_ch3_crate_1）' },
-  { type: 'blocker', id: 'col_ch3_crate_3', layer: 'real', ...C3Y, x: 25, y: 3, w: 1, h: 1 },
-  { type: 'blocker', id: 'col_ch3_crate_2', layer: 'real', ...C3Y, x: 29, y: 11, w: 1, h: 1 },
+  { type: 'blocker', id: 'col_ch3_truck_box', layer: 'real', ...C3Y, ...SIGHT, x: 30, y: 9, w: 3, h: 2, note: '静态货车厢 x30–32,y9–10' },
+  { type: 'blocker', id: 'col_ch3_crate_1', layer: 'real', ...C3Y, ...SIGHT, x: 15, y: 9, w: 1, h: 1, note: '箱堆右半（左半是 hide_ch3_crate_1）' },
+  { type: 'blocker', id: 'col_ch3_crate_3', layer: 'real', ...C3Y, ...SIGHT, x: 25, y: 3, w: 1, h: 1 },
+  { type: 'blocker', id: 'col_ch3_crate_2', layer: 'real', ...C3Y, ...SIGHT, x: 29, y: 11, w: 1, h: 1 },
   { type: 'soft_clock', id: 'trg_gate_clock', clock_id: 'clock_gate', window_s: 180, start_when: 'flag_ch3_gate_open_card', stop_flag: 'flag_ch3_gate_entered', label: '交接窗口 21:00–21:10', warn_at_s: '60,20', ...C3Y, layer: 'real', x: 33, y: 15, w: 6, h: 3, note: '软时钟：莉迪亚对话结束后开始，过隧道铁门（flag_ch3_gate_entered）时停；超时不失败，设 flag_ch3_gate_late；时钟回到检查点快照值（机制 §6）。被发现后回检查点，不扣倒计时' },
   { type: 'checkpoint', cp_id: 'cp_ch3_gate', id: 'cp_ch3_gate', layer: 'real', ...C3Y, x: 33, y: 15, w: 6, h: 3, note: '东门；被发现后的第一个落点' },
   { type: 'checkpoint', cp_id: 'cp_ch3_gate_mid', id: 'cp_ch3_gate_mid', layer: 'real', ...C3Y, x: 15, y: 10, w: 5, h: 5, note: '西缺口（南通道走完）：x15–19,y10–14' },
