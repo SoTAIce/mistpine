@@ -561,5 +561,93 @@
     ],
     "channel": "whisper",
     "garble": "never"
+  },
+  "radio_ch3_pool_confront_1": {
+    "speaker": "char_theo",
+    "lines": [
+      "他开口了。我来拖。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch3_pool_confront_2": {
+    "speaker": "char_theo",
+    "lines": [
+      "他又开口了。交给我。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch3_pool_wait": {
+    "speaker": "char_theo",
+    "lines": [
+      "……等一下，你们那边在忙。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch3_pool_after_clean": {
+    "speaker": "char_theo",
+    "lines": [
+      "他们都在看我。没人碰机器。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch3_pool_after_miss": {
+    "speaker": "char_theo",
+    "lines": [
+      "我说砸了两句。他们动了机器，你们小心。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch3_pool_june_noreply": {
+    "speaker": "char_june",
+    "lines": [
+      "广播在叫代号。别答。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_ch3_pool_june_warn": {
+    "speaker": "char_june",
+    "lines": [
+      "它要叫了。这会儿什么都别说。"
+    ],
+    "channel": "whisper",
+    "garble": "never"
+  },
+  "radio_ch3_pool_call_1": {
+    "speaker": "radio_police",
+    "lines": [
+      "……鹪鹩。……鹪鹩。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch3_pool_call_2": {
+    "speaker": "radio_police",
+    "lines": [
+      "……候选。……候选。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch3_pool_call_3": {
+    "speaker": "radio_police",
+    "lines": [
+      "……备用。……备用。"
+    ],
+    "channel": "normal",
+    "garble": "never"
+  },
+  "radio_ch3_pool_call_4": {
+    "speaker": "radio_police",
+    "lines": [
+      "……窗口。请答到。"
+    ],
+    "channel": "normal",
+    "garble": "never"
   }
 }

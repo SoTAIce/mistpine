@@ -1,5 +1,5 @@
 {
-  "_note": "第三章拖延对质。文案归剧情，字段结构归程序（GDD §11 第 73 条）。结构照 ch3_mechanics §4.2；intro / hint / claim 三个对白字段是剧情补的。第二批只有第 7 段示范，两轮正式对质在第三批。",
+  "_note": "第三章拖延对质。文案归剧情，字段结构归程序（GDD §11 第 73 条）。结构照 ch3_mechanics §4.2；intro / hint / claim 三个对白字段是剧情补的。confront_demo 是第 7 段示范，confront_1 / confront_2 是第 8 段两轮正式对质，失误数封顶 2，效果按 §4.4（confront_result）。",
   "confront_demo": {
     "mode": "demo",
     "intro": "dlg_ch3_conf_demo_intro",
@@ -23,6 +23,63 @@
       {
         "type": "set_flag",
         "flag": "flag_ch3_demo_rebuttal_done"
+      }
+    ]
+  },
+  "confront_1": {
+    "mode": "round",
+    "intro": "dlg_ch3_conf_1_intro",
+    "fenn_line": "dlg_ch3_conf_1_fenn",
+    "accept": [
+      "deduce_stop_not_fix",
+      "clue_stop_not_fix"
+    ],
+    "wrong_generic": "dlg_ch3_conf_1_wrong",
+    "wrong_by_card": {
+      "clue_wed_schedule": "dlg_ch3_conf_1_wrong_schedule",
+      "clue_daniel_roll_names": "dlg_ch3_conf_1_wrong_roll",
+      "clue_session_close_rule": "dlg_ch3_conf_1_wrong_rule",
+      "clue_fade_index": "dlg_ch3_conf_1_wrong_fade"
+    },
+    "ok": "dlg_ch3_conf_1_ok",
+    "hint_after_wrong": 2,
+    "hint_by": "char_june",
+    "hint": "dlg_ch3_conf_1_hint",
+    "counts_misses": true,
+    "miss_var": "var_ch3_round_1_misses",
+    "on_ok": [
+      {
+        "type": "confront_result",
+        "round": 1
+      }
+    ]
+  },
+  "confront_2": {
+    "mode": "round",
+    "intro": "dlg_ch3_conf_2_intro",
+    "fenn_line": "dlg_ch3_conf_2_fenn",
+    "accept": [
+      "deduce_seven_are_shutter_cable",
+      "clue_trial_record_open"
+    ],
+    "wrong_generic": "dlg_ch3_conf_2_wrong",
+    "wrong_by_card": {
+      "deduce_stop_not_fix": "dlg_ch3_conf_2_wrong_stop",
+      "clue_stop_not_fix": "dlg_ch3_conf_2_wrong_stop",
+      "clue_transfer_forms": "dlg_ch3_conf_2_wrong_forms",
+      "clue_nora_tape": "dlg_ch3_conf_2_wrong_tape",
+      "clue_daniel_roll_names": "dlg_ch3_conf_2_wrong_roll"
+    },
+    "ok": "dlg_ch3_conf_2_ok",
+    "hint_after_wrong": 2,
+    "hint_by": "char_june",
+    "hint": "dlg_ch3_conf_2_hint",
+    "counts_misses": true,
+    "miss_var": "var_ch3_round_2_misses",
+    "on_ok": [
+      {
+        "type": "confront_result",
+        "round": 2
       }
     ]
   }

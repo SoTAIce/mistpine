@@ -45,7 +45,6 @@
     ],
     "outro": "后门响了三下。门外有人说：“他画给你们的那座桥，不是桥。”"
   },
-
   "ch2": {
     "title": "第二章：不在名单上的玩家",
     "slides": [
@@ -92,5 +91,58 @@
       }
     ],
     "outro": "对讲机里，有个声音说：“新一章的第一页，先画地图。”"
+  },
+  "ch3": {
+    "title": "第三章：点名",
+    "slides": [
+      {
+        "image": "cg_ch3_prologue_membrane",
+        "text": "第十九夜。以斯拉在薄膜里画了三个图案：别一个人来。"
+      },
+      {
+        "image": "cu_ezra_desk_notebook",
+        "text": "他的收尾规则：先点名，全都答“到”，才算休会。"
+      },
+      {
+        "image": "cu_trial_record",
+        "text": "一九八二年那一局，只点了开始，没点结束。"
+      },
+      {
+        "image": "cu_tape_rack",
+        "text": "教雷恩说话的声音，也在那座桥上。"
+      },
+      {
+        "image": null,
+        "text": "露丝在一张表上签了字。一个女孩从此不算走失。",
+        "requires_flag": "flag_ch1_trust_adults"
+      },
+      {
+        "image": null,
+        "text": "门口没有大人。我们自己把她藏进了灯泡箱后面。",
+        "requires_flag": "flag_ch1_keep_secret"
+      },
+      {
+        "image": "cu_red_phone",
+        "text": "电话那头说：五个人。够开一局了。"
+      },
+      {
+        "image": null,
+        "text": "西奥说：投票。我不替你们决定。"
+      },
+      {
+        "image": null,
+        "text": "停，不定。然后一个一个，替他们答“到”。"
+      },
+      {
+        "image": "cg_ch3_final_photo",
+        "text": "天亮以后，六个人拍了一张照片。"
+      },
+      {
+        "image": null,
+        "text": "它挂在照相馆的橱窗里。",
+        "requires_flag": "flag_ch3_photo_fixed"
+      }
+    ],
+    "outro": "主持人说：下一局，周六。"
   }
 }

@@ -1,0 +1,100 @@
+{
+  "_note": "第三章点名应答（ch3_mechanics §5.3）。文案归剧情，字段结构归程序。entries 的顺序和 answer_by 是机制定的，不要改。名字取 characters.json，名牌小字取 clues.json 的 title。",
+  "roll_pool": {
+    "title": "点名",
+    "rule": "谁手里有这个人的线索，谁替他答。",
+    "intro": "dlg_ch3_roll_begin",
+    "options": [
+      "char_wren",
+      "char_marlene",
+      "char_june",
+      "char_felix"
+    ],
+    "wrong": "dlg_ch3_roll_wrong",
+    "hint_after_wrong": 2,
+    "hint_by": "char_june",
+    "count_if_misses_le": 1,
+    "entries": [
+      {
+        "npc": "npc_nora_winters",
+        "job": "声学工程师",
+        "answer_by": "char_wren",
+        "clue": "clue_nora_tape",
+        "ribbon": "ribbon_nora",
+        "ask": "dlg_ch3_roll_nora_ask",
+        "answer": "dlg_ch3_roll_nora_ok",
+        "hint": "dlg_ch3_roll_nora_hint",
+        "unfinished": "dlg_ch3_roll_nora_unfinished"
+      },
+      {
+        "npc": "npc_mark_hess",
+        "job": "电工（外包）",
+        "answer_by": "char_marlene",
+        "clue": "clue_hess_ledger",
+        "ribbon": "ribbon_mark",
+        "ask": "dlg_ch3_roll_mark_ask",
+        "answer": "dlg_ch3_roll_mark_ok",
+        "hint": "dlg_ch3_roll_mark_hint",
+        "unfinished": "dlg_ch3_roll_mark_unfinished"
+      },
+      {
+        "npc": "npc_roy_tucker",
+        "job": "化学员",
+        "answer_by": "char_june",
+        "clue": "clue_transfer_forms",
+        "ribbon": "ribbon_roy",
+        "ask": "dlg_ch3_roll_roy_ask",
+        "answer": "dlg_ch3_roll_roy_ok",
+        "hint": "dlg_ch3_roll_roy_hint",
+        "unfinished": "dlg_ch3_roll_roy_unfinished"
+      },
+      {
+        "npc": "npc_bella_rosen",
+        "job": "档案员",
+        "answer_by": "char_june",
+        "clue": "clue_transfer_forms",
+        "ribbon": "ribbon_bella",
+        "ask": "dlg_ch3_roll_bella_ask",
+        "answer": "dlg_ch3_roll_bella_ok",
+        "hint": "dlg_ch3_roll_bella_hint",
+        "unfinished": "dlg_ch3_roll_bella_unfinished"
+      },
+      {
+        "npc": "npc_toby_clay",
+        "job": "司机",
+        "answer_by": "char_june",
+        "clue": "clue_transfer_forms",
+        "ribbon": "ribbon_toby",
+        "ask": "dlg_ch3_roll_toby_ask",
+        "answer": "dlg_ch3_roll_toby_ok",
+        "hint": "dlg_ch3_roll_toby_hint",
+        "unfinished": "dlg_ch3_roll_toby_unfinished"
+      },
+      {
+        "npc": "npc_ada_mason",
+        "job": "护士",
+        "answer_by": "char_june",
+        "clue": "clue_transfer_forms",
+        "ribbon": "ribbon_ada",
+        "ask": "dlg_ch3_roll_ada_ask",
+        "answer": "dlg_ch3_roll_ada_ok",
+        "hint": "dlg_ch3_roll_ada_hint",
+        "unfinished": "dlg_ch3_roll_ada_unfinished"
+      },
+      {
+        "npc": "npc_karl_walsh",
+        "job": "保安",
+        "answer_by": "char_june",
+        "clue": "clue_daniel_roll_names",
+        "ribbon": "ribbon_karl",
+        "ask": "dlg_ch3_roll_karl_ask",
+        "answer": "dlg_ch3_roll_karl_ok",
+        "hint": "dlg_ch3_roll_karl_hint",
+        "unfinished": "dlg_ch3_roll_karl_unfinished"
+      }
+    ],
+    "after_last": "dlg_ch3_roll_felix_joke",
+    "full": "dlg_ch3_roll_full",
+    "partial": "dlg_ch3_roll_partial"
+  }
+}

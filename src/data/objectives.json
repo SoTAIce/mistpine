@@ -734,26 +734,26 @@
   },
   "obj_ch3_pool_stop": {
     "text": "让池子停下来",
-    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "_note": "关卡第三批地图合并后改到 valve_pool",
     "target": {
-      "map": "map_northridge_outskirts",
-      "object": "spawn_from_forest"
+      "map": "map_tower_pool",
+      "object": "lamp_red_gate_pool"
     },
     "complete_when": {
       "flag": "flag_ch3_pool_stopped"
     },
     "hints": [
-      "阀门有四道关节：回声、铁钩、阀轮、电机。",
+      "阀门在池底，从东边的坡道下去。它有四道关节：回声、铁钩、阀轮、电机。",
       "琼找回声，菲利克斯打铁钩，玛琳撬阀轮，雷恩管电机。",
       "看看谁的头像还没打勾，切到那个人，走到发亮的地方。"
     ]
   },
   "obj_ch3_roll_call": {
     "text": "点名：替他们答“到”",
-    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "_note": "关卡第三批地图合并后改到 trg_pool_roll_call",
     "target": {
-      "map": "map_northridge_outskirts",
-      "object": "spawn_from_forest"
+      "map": "map_tower_pool",
+      "object": "seat_goal_pool"
     },
     "complete_when": {
       "flag": "flag_ch3_shutter_closed"
@@ -766,10 +766,10 @@
   },
   "obj_ch3_exit": {
     "text": "带以斯拉出去",
-    "_note": "占位 target：关卡第三章地图合并后改到实际物件",
+    "_note": "走检修门",
     "target": {
-      "map": "map_northridge_outskirts",
-      "object": "spawn_from_forest"
+      "map": "map_tower_pool",
+      "object": "door_pool_service"
     },
     "complete_when": {
       "flag": "flag_ch3_drain_exit"
