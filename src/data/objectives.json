@@ -619,7 +619,7 @@
       },
       {
         "until": "flag_ch3_roll_developed",
-        "text": "在暗房的三只盘子里，把丹尼尔的胶卷冲出来",
+        "text": "用暗房的三只盘子冲出丹尼尔的胶卷",
         "map": "map_photo_darkroom",
         "object": "inspect_darkroom_trays"
       },
