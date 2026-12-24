@@ -91,6 +91,19 @@ export class AfterimageBrain {
     }
   }
 
+  /** 剧本：听见有人应声，转头盯着 sec 秒（之后由宿主决定追不追） */
+  focusOn(pos: Pt, sec: number): void {
+    this.enter('ALERT');
+    this.focus = sec;
+    this.setTarget(pos, false);
+  }
+  /** 剧本追逐到此为止：从最近的节点接着巡逻 */
+  endScripted(): void {
+    if (this.state !== 'SCRIPTED_CHASE') return;
+    this.patrolIdx = this.nearestPatrolIdx();
+    this.enter('PATROL');
+  }
+
   startScriptedChase(speed: number): void {
     this.scriptedSpeed = speed;
     this.enter('SCRIPTED_CHASE');

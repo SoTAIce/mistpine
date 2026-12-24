@@ -29,6 +29,22 @@ export function batteryDash(battery: number, r: number): string {
   return `${(c * f).toFixed(2)} ${c.toFixed(2)}`;
 }
 
+/** "该谁了"条上的一个头像（第三章阀门） */
+export interface ValveHead { id: string; name: string; portrait: PortraitLook; done: boolean; active: boolean; glow: boolean; label: string }
+/** "别应声"图标：平时暗、预警时亮、叫名以后的几秒里红，下面一条是剩余时间 */
+export interface NoReply { phase: 'quiet' | 'warn' | 'window'; left: number; text: string }
+/** 头像小图：第 0 帧当背景，没有图就用色块加名字第一个字 */
+export function faceEl(p: PortraitLook | undefined, name: string): HTMLElement {
+  const face = h('div', { class: 'face' });
+  face.style.backgroundColor = p?.color ?? '#555';
+  if (p?.url) {
+    face.style.backgroundImage = `url("${p.url}")`;
+    face.style.backgroundSize = `${(p.frames ?? 1) * 100}% 100%`;
+    face.classList.toggle('smooth', p.smooth !== false);
+  } else face.textContent = name.slice(0, 1);
+  return face;
+}
+
 export class Hud {
   private party = h('div', { class: 'hud-party' });
   private top = h('div', { class: 'hud-top' });
@@ -75,14 +91,7 @@ export class Hud {
   /** 头像圆标：圆形头像 + 外圈电量弧 + 角标；当前角色大一号、高亮框，下面一个小名字 */
   private chip(m: HudMember): HTMLElement {
     const b = chipBadges(m);
-    const face = h('div', { class: 'face' });
-    const p = m.portrait;
-    face.style.backgroundColor = p?.color ?? '#555';
-    if (p?.url) {
-      face.style.backgroundImage = `url("${p.url}")`;
-      face.style.backgroundSize = `${(p.frames ?? 1) * 100}% 100%`;
-      face.classList.toggle('smooth', p.smooth !== false);
-    } else face.textContent = m.name.replace(/^\d+\s*/, '').slice(0, 1);
+    const face = faceEl(m.portrait, m.name.replace(/^\d+\s*/, ''));
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 20 20'); svg.setAttribute('class', 'ring');
@@ -137,6 +146,41 @@ export class Hud {
     this.prompt.innerHTML = html ?? '';
   }
 
+  // ── 第三章池厅 ──
+  private valve = h('div', { class: 'hud-valve hidden' });
+  private valveKey = '';
+  private valveTap: (id: string) => void = () => {};
+  /** "该谁了"条：四个头像，做完打勾，点头像切人；null = 收起 */
+  setValveBar(heads: ValveHead[] | null, tap: (id: string) => void = () => {}): void {
+    this.valveTap = tap;
+    const key = heads ? JSON.stringify(heads.map((x) => [x.id, x.done, x.active, x.glow, !!x.portrait.url])) : '';
+    if (key === this.valveKey) return;
+    this.valveKey = key;
+    if (!this.valve.isConnected) this.el.append(this.valve);
+    this.valve.classList.toggle('hidden', !heads);
+    this.valve.replaceChildren(...(heads ?? []).map((x) => {
+      const b = h('div', { class: `vh${x.done ? ' done' : ''}${x.active ? ' active' : ''}${x.glow ? ' glow' : ''}`, title: x.name }, faceEl(x.portrait, x.name), h('span', { class: 'job' }, x.done ? '✓' : x.label));
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.valveTap(x.id); });
+      return b;
+    }));
+  }
+  private noReplyBar = h('i');
+  private noReplyText = h('span');
+  private noReply = h('div', { class: 'hud-noreply hidden' }, h('span', { class: 'ic' }, '🤐'), this.noReplyText, h('div', { class: 'bar' }, this.noReplyBar));
+  setNoReply(v: NoReply | null): void {
+    if (!v) { this.noReply.classList.add('hidden'); return; }
+    if (!this.noReply.isConnected) this.el.append(this.noReply);
+    this.noReply.className = `hud-noreply p-${v.phase}`;
+    if (this.noReplyText.textContent !== v.text) this.noReplyText.textContent = v.text;
+    this.noReplyBar.style.width = `${Math.round(v.left * 100)}%`;
+  }
+  /** 屏幕边缘泛白（对质开始前的预告） */
+  private edge = h('div', { class: 'hud-edge' });
+  edgeWhite(on: boolean): void { if (!this.edge.isConnected) this.el.prepend(this.edge); this.edge.classList.toggle('on', on); }
+  /** 整屏插图（尾声的照片），对白框叠在上面；null = 收起 */
+  private pic: HTMLElement | null = null;
+  picture(el: HTMLElement | null): void { this.pic?.remove(); this.pic = el; if (el) this.el.append(el); }
+
   setGateBar(text: string | null): void {
     this.gate.classList.toggle('hidden', !text);
     if (text) this.gate.textContent = text;
@@ -188,6 +232,7 @@ export class Hud {
     this.subTimer = sec;
   }
 
+  get subtitleOn(): boolean { return this.subTimer > 0; }
   whiteout(on: boolean): void { this.flashEl.classList.toggle('on', on); }
 
   /** 全屏字卡（标题卡、章节结束）。text=null 收起 */

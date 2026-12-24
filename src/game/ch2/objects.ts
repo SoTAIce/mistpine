@@ -18,7 +18,7 @@ export function objectPresent(type: string, props: Record<string, unknown>, hasF
 /** 可用（能穿）的红光点状态。spent 等同 closed（§4.6.2）。第三章的红灯叫 on，趟数用完就不能穿 */
 export function gateUsable(state: unknown, charges?: unknown): boolean { return state === 'open' || (state === 'on' && (charges === undefined || Number(charges) > 0)); }
 /** 能当窥视起点的状态（第一章：只要不是 closed；第二章：spent 也不行） */
-export function gatePeekable(state: unknown): boolean { return state !== 'closed' && state !== 'spent' && state !== 'off'; }
+export function gatePeekable(state: unknown): boolean { return state !== 'closed' && state !== 'spent' && state !== 'off' && state !== 'dead'; }
 
 /**
  * gate_river_signal 显示图：state == open → lit；暗面且 transition == powering → flicker；

@@ -734,10 +734,9 @@
   },
   "obj_ch3_pool_stop": {
     "text": "让池子停下来",
-    "_note": "关卡第三批地图合并后改到 valve_pool",
     "target": {
       "map": "map_tower_pool",
-      "object": "lamp_red_gate_pool"
+      "object": "valve_pool"
     },
     "complete_when": {
       "flag": "flag_ch3_pool_stopped"
@@ -750,10 +749,9 @@
   },
   "obj_ch3_roll_call": {
     "text": "点名：替他们答“到”",
-    "_note": "关卡第三批地图合并后改到 trg_pool_roll_call",
     "target": {
       "map": "map_tower_pool",
-      "object": "seat_goal_pool"
+      "object": "trg_pool_roll_call"
     },
     "complete_when": {
       "flag": "flag_ch3_shutter_closed"

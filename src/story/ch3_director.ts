@@ -9,6 +9,7 @@ import { CH3_TEXT as X, dlgText } from './ch3_text';
 import { DATA } from '../data';
 import { px } from '../core/units';
 import { B2_EXITS, B2_MAPS, Ch3B2 } from './ch3_b2';
+import { Ch3B3 } from './ch3_b3';
 
 
 /** 对白 ID（剧情交接备忘"第三章第一批"的挂接表） */
@@ -67,7 +68,9 @@ const s0 = (s: GameScene, text: string, who?: string): void => s.say(text, who);
 
 export class Ch3Director {
   readonly b2: Ch3B2;
-  constructor(readonly c: Ch2DirectorCtx) { this.b2 = new Ch3B2(this); }
+  /** 第三批：第 8、9 段和尾声 */
+  readonly b3: Ch3B3;
+  constructor(readonly c: Ch2DirectorCtx) { this.b2 = new Ch3B2(this); this.b3 = new Ch3B3(this); }
   get s(): GameScene { return this.c.s; }
   get st() { return this.c.s.state; }
   private flag = (f: string): boolean => this.st.hasFlag(f);
@@ -85,6 +88,12 @@ export class Ch3Director {
     this.entering.add(key);
     run(async () => { try { await fn(); } finally { this.entering.delete(key); } });
   }
+  /** 已经在过场里：接着跑下一段，不重复进 */
+  async enterNow(key: string, fn: () => Promise<void>): Promise<void> {
+    if (this.entering.has(key)) return;
+    this.entering.add(key);
+    try { await fn(); } finally { this.entering.delete(key); }
+  }
   /** 过场中间的一段可操作（练习牵手）：放开操作，导演仍算忙，出口不放行 */
   async handOver<T>(fn: () => Promise<T>): Promise<T> {
     this.s.cutscene = Math.max(0, this.s.cutscene - 1);
@@ -99,6 +108,7 @@ export class Ch3Director {
     s.forceRoster(undefined, undefined);
     for (const id of CH2_LEFTOVERS) if (s.world?.obj(id)) s.world.removeObject(id);
     s.rebuildWatchers();
+    if (this.b3.onMapLoaded(mapId)) return;
     if (mapId === 'map_main_street' && !this.flag('flag_ch3_plan_set')) for (const id of HALLOWEEN_IDS) if (s.world?.obj(id)) s.world.removeObject(id);
     // 上车以前停在别的图、或者读了定计划那一刻的档：接着去傍晚
     if (this.flag('flag_ch3_plan_set') && !this.flag('flag_ch3_departed') && !(mapId === 'map_main_street' && this.st.getVar(DUSK_VAR))) { this.enter('dusk', () => this.dusk()); return; }
@@ -218,7 +228,7 @@ export class Ch3Director {
 
   onInteract(o: WObj): boolean {
     const id = o.def.id, map = this.s.world?.id;
-    if (this.b2.onInteract(o)) return true;
+    if (this.b3.onInteract(o) || this.b2.onInteract(o)) return true;
     if (map === 'map_photo_darkroom') {
       const roll = this.st.itemCount('item_daniel_last_roll') > 0, done = this.flag('flag_ch3_roll_developed');
       if (id === 'npc_harvey_pike' || id === 'inspect_photo_cabinet_ch3') {
@@ -364,6 +374,8 @@ export class Ch3Director {
   /** 第二章的触发区（街口拦截、回后屋）在这里全部落空 */
   onTrigger(id: string): void { this.b2.onTrigger(id); }
   beforeExit(id: string): boolean {
+    const b3 = this.b3.beforeExit(id);
+    if (b3 !== null) return b3;
     const why = ch3ExitBlock(id, this.flag);
     if (why) { this.s.hud.toast(why); return false; }
     if (id === PUMP_EXIT) { this.enter('pump', () => this.enterPump()); return false; }
@@ -377,6 +389,7 @@ export class Ch3Director {
   }
   onFlag(id: string): void {
     this.b2.onFlag(id);
+    this.b3.onFlag(id);
     // 水泵房的门撬开了：直接进去
     if (id === PRY_DOOR_FLAG && this.flag(id) && !this.flag('flag_ch3_gate_entered')) { this.enter('pump', () => this.enterPump()); return; }
     if (id !== 'flag_ch3_deduced_stop') return;
@@ -385,10 +398,11 @@ export class Ch3Director {
   }
   /** 东门偷听点自己带对讲机消息（radio_ch3_guard_chat），导演不用再接 */
   onEcho(o: WObj): void { this.b2.onEcho(o); }
-  onCheckpointRestored(caught: string | null = null): void { this.s.ch3live.onCheckpointRestored(); this.b2.onCheckpointRestored(caught); }
+  onCheckpointRestored(caught: string | null = null): void { this.s.ch3live.onCheckpointRestored(); this.b2.onCheckpointRestored(caught); this.b3.onCheckpointRestored(caught); }
   /** 每帧（没有过场、没有弹窗时） */
-  update(): void {
+  update(dt = 0): void {
     this.b2.update();
+    this.b3.update(dt);
     if (!this.s.ch3live.clock) return;
     const id = this.s.active.id, key = `ch3_gate_hint_${id}`;
     if (this.st.getVar(key)) return;

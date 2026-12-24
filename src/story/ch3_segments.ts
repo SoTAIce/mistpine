@@ -28,6 +28,15 @@ const seg = (n: 5 | 6 | 7, r: 'A' | 'B'): Ch3Preset => {
   if (n === 6) return { ...base, label: `第 6 段 ${r} 档案室`, map: ARCHIVE_MAP, spawn: 'spawn_archive_in', flags: [...P6, ...TIMING[r]], clues: [...base.clues, 'clue_tunnel_route'], objectives: ['obj_ch3_archive'], badgeUsed: true };
   return { ...base, label: `第 7 段 ${r} 池厅`, map: POOL_MAP, spawn: 'spawn_pool_real_party', flags: [...P7, ...TIMING[r]], items: [...base.items, 'item_ezra_pool_map'], clues: [...base.clues, 'clue_tunnel_route', 'clue_trial_record_open', 'clue_fade_index', 'clue_transfer_forms', 'clue_nora_tape', 'clue_ezra_pool_map'], deductions: [...base.deductions, 'deduce_seven_are_shutter_cable', 'deduce_close_the_shutter'], objectives: ['obj_ch3_pool_talk'], badgeUsed: true };
 };
+const P8 = [...P7, 'flag_ch3_fenn_met', 'flag_ch3_demo_rebuttal_done', 'flag_ch3_theo_vote_called', 'flag_ch3_fenn_offer_refused', 'flag_ch3_split'];
+const P9 = [...P8, 'flag_ch3_round_1_first_try', 'flag_ch3_round_1_done', 'flag_ch3_round_2_first_try', 'flag_ch3_round_2_done', 'flag_ch3_valve_echo', 'flag_ch3_valve_hook', 'flag_ch3_valve_wheel', 'flag_ch3_valve_motor',
+  'flag_ch3_pool_stopped', 'flag_ch3_roll_complete', 'flag_ch3_ezra_adjourned', 'flag_ch3_shutter_closed', 'flag_ch3_ezra_freed'];
+const late = (n: 8 | 9 | 10, r: 'A' | 'B'): Ch3Preset => {
+  const b = seg(7, r), vars = [...(b.vars ?? []), 'ch3_pool_in'];
+  if (n === 8) return { ...b, label: `第 8 段 ${r} 轮换和阀门`, vars, flags: [...P8, ...TIMING[r]], objectives: ['obj_ch3_pool_stop'] };
+  if (n === 9) return { ...b, label: `第 9 段 ${r} 撤离`, spawn: 'spawn_pool_return_5', vars: [...vars, 'ch3_pool_dark_in'], flags: [...P9, ...TIMING[r]], objectives: ['obj_ch3_exit'] };
+  return { ...b, label: `尾声 ${r}`, map: 'map_gray_house', spawn: 'spawn_ch3_porch_team', vars: [...vars, 'ch3_pool_dark_in'], flags: [...P9, 'flag_ch3_drain_exit', ...TIMING[r]], objectives: ['obj_ch3_exit'] };
+};
 export const CH3_PRESETS: Record<string, Ch3Preset> = {
   ch3_prologue: { label: '序章 第十九夜', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: [], roster: TEAM5 },
   ch3_seg1: { label: '第 1 段 后屋（牵手练习）', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: P1, roster: TEAM5 },
@@ -36,6 +45,7 @@ export const CH3_PRESETS: Record<string, Ch3Preset> = {
   ch3_seg3b: { label: '第 3 段 B 主街傍晚（路障检定）', map: 'map_main_street', spawn: 'spawn_from_backroom', flags: P3, vars: [SEG1_DONE_VAR, DUSK_VAR], roster: TEAM5, route: 'B', ...SEG3_THINGS },
   ch3_seg4: { label: '第 4 段 东门十分钟', map: GATE_MAP, spawn: 'spawn_ch3_east_gate', flags: [...P3, 'flag_ch3_departed'], vars: [SEG1_DONE_VAR, DUSK_VAR], roster: TEAM5, ...SEG3_THINGS },
   ch3_seg5a: seg(5, 'A'), ch3_seg5b: seg(5, 'B'), ch3_seg6a: seg(6, 'A'), ch3_seg6b: seg(6, 'B'), ch3_seg7a: seg(7, 'A'), ch3_seg7b: seg(7, 'B'),
+  ch3_seg8a: late(8, 'A'), ch3_seg8b: late(8, 'B'), ch3_seg9a: late(9, 'A'), ch3_seg9b: late(9, 'B'), ch3_ep_a: late(10, 'A'), ch3_ep_b: late(10, 'B'),
 };
 
 /** 前两章没做完的目标收起来，第三章从干净的目标栏开始 */

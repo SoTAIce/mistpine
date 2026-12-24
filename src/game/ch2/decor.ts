@@ -36,6 +36,7 @@ export function ch2Decor(c: DecorCtx): Decor | null {
     }
     case 'gate_main_street_soda': {
       // 招牌点亮后盖住背景原招牌；左上角 = 背景像素 (1664,40)（背景每格 64 px）= 格 (26, 0.625)
+      if (c.state === 'dead') return c.hasTex('st_gate_main_street_soda_closed') ? { key: 'st_gate_main_street_soda_closed', anchor: 'tl', at: [26, 0.625] } : null; // 第三章通关后灯管全灭
       if (c.state !== 'open' && !c.hasFlag('flag_ch2_gate_soda_open')) return null;
       const key = pick(c, 'st_gate_main_street_soda_open');
       return key ? { key, anchor: 'tl', at: [26, 0.625] } : null;

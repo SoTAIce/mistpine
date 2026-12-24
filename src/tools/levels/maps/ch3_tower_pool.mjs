@@ -64,7 +64,7 @@ const objects = [
   { type: 'gate', id: 'lamp_red_gate_pool', variant: 'red_lamp', state: 'on', charges: 1, sync: 'shared', ...C3, x: 12, y: 22, note: '西南角常亮红灯。站 (13,22)。第 7 段末 4 人穿过（西奥禁入），免干扰' },
   { type: 'camera_point', id: 'cam_pool_real_wide', layer: 'real', unreachable_ok: true, x: 24, y: 13, note: '进厅旁白时镜头先扫到这里：池子、窗口座、白灯都在画面里' },
   { type: 'camera_point', id: 'cam_pool_real_talk', layer: 'real', x: 24, y: 6, note: '谈话和对质面板期间钉镜头：费恩 (24,3) 整个人（头顶约 y=18 px）和西奥 (24,10) 同屏' },
-  { type: 'door_locked', id: 'door_pool_service', open: false, skip_if_flag: 'flag_ch3_pool_stopped', ...R, x: 44, y: 16, text: '检修门。从里面闩着。', note: '3 格门 (44,15–17)；第 8 段停池后开。出口本身第三批放' },
+  { type: 'door_locked', id: 'door_pool_service', open: false, skip_if_flag: 'flag_ch3_ezra_freed', ...R, x: 44, y: 16, text: '检修门。从里面闩着。', note: '3 格门 (44,15–17)；以斯拉获救（休会）后开。出口本身第三批放' },
   { type: 'lamp', id: 'lamp_pool_gallery', state: 'on', radius: 64, ...R, x: 24, y: 6 },
   // 可看的小物件（对白由程序按剧情挂接顺序接上；这里只放占位文字）
   { type: 'inspect', id: 'inspect_pool_basin', tier: 'optional', ...C3, ...R, text: '显影液池盆。液面一点波纹也没有。', x: 19, y: 12, note: '站 (19,11)。dlg_ch3_pool_basin' },
@@ -119,7 +119,7 @@ const objects = [
 
 const triggers = [
   { type: 'blocker', id: 'col_pool_west_door', layer: 'real', requires_flag: 'flag_ch3_fenn_met', x: 3, y: 15, w: 1, h: 3, note: '"门在身后锁上了"' },
-  { type: 'blocker', id: 'col_pool_service_door', layer: 'real', skip_if_flag: 'flag_ch3_pool_stopped', x: 44, y: 15, w: 1, h: 3 },
+  { type: 'blocker', id: 'col_pool_service_door', layer: 'real', skip_if_flag: 'flag_ch3_ezra_freed', x: 44, y: 15, w: 1, h: 3 },
   { type: 'exit', id: 'exit_pool_to_archive', layer: 'real', skip_if_flag: 'flag_ch3_fenn_met', to_map: 'map_station_archive', to_spawn: 'spawn_archive_from_pool', x: 3, y: 15, w: 1, h: 3 },
   { type: 'trigger', id: 'trg_pool_fenn_talk', layer: 'real', ...C3, x: 19, y: 9, w: 11, h: 3, note: '全队走进来触发第 7 段谈话' },
   { type: 'confront_node', id: 'trg_pool_talk_demo', confront_id: 'confront_demo', auto: false, layer: 'real', requires_flag: 'flag_ch3_fenn_met', x: 19, y: 9, w: 11, h: 3, note: '第 7 段示范出示；对话末尾的 effect 打开，不自动弹' },

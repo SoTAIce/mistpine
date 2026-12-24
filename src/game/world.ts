@@ -14,6 +14,7 @@ import type { Facing } from '../types/data';
 import { NPC_OBJ_TEX, ch2PropDefaults, ch2TimeOfDay, npcTexCandidates, objectPresent } from './ch2/objects';
 import { ch2Decor, envDecor } from './ch2/decor';
 import { isRedLamp } from './ch3/red_lamp';
+import { gateDead, gateKept } from './ch3/pool';
 
 /** 进存档的对象状态键（其余是运行时临时状态） */
 const SAVED_KEYS = ['open', 'state', 'on', 'taken', 'revealed', 'done', 'burned', 'off_at', 'loaded', 'charges'];
@@ -40,7 +41,9 @@ export interface WObj {
   pos?: { x: number; y: number };
 }
 
-export interface Circle { x: number; y: number; r: number; kind: 'lamp' | 'gate' | 'white_hole' }
+export interface Circle { x: number; y: number; r: number; kind: 'lamp' | 'gate' | 'white_hole'; /** 矩形安全区（第三章池底的粉笔圈）：有它就按矩形判，r 只用来画调试圈 */ rect?: { l: number; t: number; w: number; h: number } }
+/** 点在不在这块安全区里 */
+export const inZone = (c: Circle, x: number, y: number): boolean => (c.rect ? x >= c.rect.l && y >= c.rect.t && x < c.rect.l + c.rect.w && y < c.rect.t + c.rect.h : Math.hypot(c.x - x, c.y - y) <= c.r);
 
 interface MossCell { lit: number; open: number; regrow: number }
 
@@ -106,7 +109,10 @@ export class WorldMap {
   applyFlagStates(view?: LayerId): void {
     for (const o of this.objects.values()) {
       const f = o.def.props.open_when_flag;
-      if (f && this.state.hasFlag(String(f)) && o.s.state !== 'open') this.setObj(o.def.id, { state: 'open' }, view);
+      const has = (x: string) => this.state.hasFlag(x);
+      // 第三章通关：红光点全部失效；学校暗房那处留着
+      if (gateDead(o.def.type, o.def.props, has)) { if (o.s.state !== 'dead') this.setObj(o.def.id, { state: 'dead' }, view); continue; }
+      if ((f && has(String(f)) || gateKept(o.def.type, o.def.props, has)) && o.s.state !== 'open') this.setObj(o.def.id, { state: 'open' }, view);
     }
   }
   get displayName(): string { return String(this.parsed.props.display_name ?? this.id); }
@@ -439,6 +445,7 @@ export class WorldMap {
       const k = `st_${dtype}_${dtype === 'radio' ? (o.s.state === 'off' ? 'off' : 'on') : o.s.state === 'dispense' ? 'dispense' : 'idle'}`;
       if (this.scene.textures.exists(k)) return k;
     }
+    if (o.def.type === 'gate' && o.s.state === 'dead' && this.scene.textures.exists(`st_${o.def.id}_dead`)) return `st_${o.def.id}_dead`;
     const base = OWN_STATE[generic];
     if (!base) return null;
     // 坏掉的开关（电闸）用 broken 图、刚被打响的铃用 ring 图；没有这张图就退回 on/off/idle
@@ -546,12 +553,17 @@ export class WorldMap {
       if (t === 'gate' && (o.s.state === 'open' || o.s.state === 'unstable' || (o.s.state === 'on' && isRedLamp(o.def) && this.existsIn(o, layer)))) {
         out.push({ x: o.def.x, y: o.def.y, r: DATA.tuning.gate.radius, kind: 'gate' });
       }
+      if (t === 'safe_zone' && this.existsIn(o, layer)) out.push({ x: o.def.x, y: o.def.y, r, kind: 'white_hole' });
+    }
+    for (const z of this.parsed.triggers) {
+      if (z.type !== 'safe_zone' || (z.props.layer === 'dark') !== (layer === 'layer_dark') || !this.triggerPresent(z)) continue;
+      out.push({ x: z.left + z.w / 2, y: z.top + z.h / 2, r: Math.min(z.w, z.h) / 2, kind: 'white_hole', rect: { l: z.left, t: z.top, w: z.w, h: z.h } });
     }
     return out;
   }
 
   isSafe(layer: LayerId, x: number, y: number, zones = this.safeZones(layer)): boolean {
-    return zones.some((c) => Math.hypot(c.x - x, c.y - y) <= c.r);
+    return zones.some((c) => inZone(c, x, y));
   }
 
   // ───────── 感光苔（systems §3.4） ─────────
@@ -562,7 +574,7 @@ export class WorldMap {
     for (const [i, m] of this.moss) {
       const tx = i % this.w, ty = Math.floor(i / this.w);
       const cx = tx * TILE + HALF_TILE, cy = ty * TILE + HALF_TILE;
-      if (zones.some((c) => Math.hypot(c.x - cx, c.y - cy) <= c.r)) { m.open = T.moss.open_time; m.regrow = 0; continue; }
+      if (zones.some((c) => inZone(c, cx, cy))) { m.open = T.moss.open_time; m.regrow = 0; continue; }
       const l = lit(cx, cy);
       if (m.open > 0) {
         m.open -= dt;

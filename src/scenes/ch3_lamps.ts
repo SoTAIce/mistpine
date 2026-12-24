@@ -6,7 +6,7 @@ import type { LayerId } from '../types/data';
 import type { WObj } from '../game/world';
 import { countIn, onMap } from '../game/ch2/party';
 import { ListMenu } from '../ui/modals';
-import { chargesOf, darkBlocked, darkRule, defaultLampPicks, frontSection, isRedLamp, LAMP_SPENT_DELAY_S, lampPicks, lampUsable, pickLock, rescueLamp, sectionAt, SUPPORT_SPAWN, THEO_DARK_VAR, toggleLampPick, TUNNEL_MAP, type LampState, type PickEnv } from '../game/ch3/red_lamp';
+import { chargesOf, darkBlocked, darkRule, defaultLampPicks, frontSection, isRedLamp, LAMP_SPENT_DELAY_S, lampPicks, lampUsable, pickLock, POOL_MAP, rescueLamp, sectionAt, SUPPORT_SPAWN, THEO_DARK_VAR, toggleLampPick, TUNNEL_MAP, type LampState, type PickEnv } from '../game/ch3/red_lamp';
 import { CH3_TEXT as X, dlgText } from '../story/ch3_text';
 
 /** 过灯后看守多久不看你：先看清楚站在哪（限时应对至少 2 秒） */
@@ -85,7 +85,7 @@ export class Ch3Lamps {
     if (!w || s.crossingNow) return;
     this.grace = Math.max(0, this.grace - dt);
     for (const o of w.objects.values()) {
-      if (!isRedLamp(o.def)) continue;
+      if (!isRedLamp(o.def) || w.id === POOL_MAP) continue; // 池厅这盏一直亮着：落脚的地方得是安全的
       if (o.s.state !== 'on' || chargesOf(o.s, o.def.props) > 0) { this.spentT.delete(o.def.id); continue; }
       const t = (this.spentT.get(o.def.id) ?? 0) + dt;
       this.spentT.set(o.def.id, t);

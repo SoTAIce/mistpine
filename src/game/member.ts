@@ -41,6 +41,8 @@ export class Member {
   autoHidden = false;
   /** 第三章现实潜行：没空位、原地等的跟随者（当前角色出来时自动跟上） */
   autoWait = false;
+  /** 剧情换装（玛琳背着以斯拉）：现实层用这张贴图；换图时由导演重新设 */
+  skin: string | null = null;
   onBike = false;
   bikeSpeed = 0;
   flashlightOn = false;
@@ -98,7 +100,7 @@ export class Member {
     sp.setPosition(snap(this.x), snap(y)).setDepth(y).setVisible(visible && !this.hidden);
     // 美术精灵：暗面用 <key>_dark；动画 <key>_<idle|walk|run>_<facing>（art/style_guide.md §6）
     const scene = sp.scene;
-    const base = this.base;
+    const base = this.skin && !dark && scene.textures.exists(this.skin) ? this.skin : this.base;
     const dk = dark ? darkTex(scene, base) : null;
     const key = dk ?? (scene.textures.exists(base) ? base : sp.texture.key);
     // 骑车（人车一体贴图）：<key>_ride（暗面 <base>_dark_ride），动画 <key>_ride_<dir>；有它就换贴图并隐藏单独的自行车

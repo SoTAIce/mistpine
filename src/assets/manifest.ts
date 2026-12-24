@@ -26,6 +26,10 @@ export interface ManifestEntry {
   /** 整张图的像素尺寸（image 类型用来算 display 倍数） */
   width?: number;
   height?: number;
+  /** 锚点落在背景图的哪个像素（每格 64） */
+  bg_px?: [number, number];
+  /** 薄膜上三个粉笔符号的中心（图内像素） */
+  symbol_px?: [number, number][];
 }
 
 export interface Manifest {
@@ -64,6 +68,7 @@ function normEntry(idHint: string, v: Record<string, unknown>): ManifestEntry | 
     body: v.body as ManifestEntry['body'],
     display: v.display as ManifestEntry['display'],
     width: num('width'), height: num('height'),
+    bg_px: v.bg_px as [number, number] | undefined, symbol_px: v.symbol_px as [number, number][] | undefined,
   };
 }
 

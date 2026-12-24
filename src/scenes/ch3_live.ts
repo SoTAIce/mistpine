@@ -12,6 +12,7 @@ import type { SymbolCard } from '../game/ch3/prologue';
 import { BreathModal, DarkroomModal, LockModal, SymbolPickModal } from '../ui/ch3_modals';
 import { Ch3Lamps } from './ch3_lamps';
 import { Ch3Compass } from './ch3_compass';
+import { Ch3Pool } from './ch3_pool';
 import { CH3_TEXT as X, dlgText } from '../story/ch3_text';
 
 export const GATE_MAP = 'map_northridge_outskirts';
@@ -22,28 +23,30 @@ export const CLOCK_CAUGHT_VAR = 'var_ch3_gate_caught';
 export const SEAT_ID = 'chair_backroom_seat';
 
 const B2_LIT_MAPS = ['map_station_tunnel', 'map_station_archive', 'map_tower_pool'];
-const HIDE_GENERIC = ['hide_spot', 'door_locked', 'device'];
+const HIDE_GENERIC = ['hide_spot', 'door_locked', 'device', 'noise_target', 'pickup'];
 
 export class Ch3Live {
   clock: SoftClock | null = null;
   seat: { pull: SeatPull; from: { x: number; y: number }; tryNo: number; done: (tries: number, held: boolean) => void; miss: () => Promise<void>; waiting: boolean } | null = null;
   readonly lamps: Ch3Lamps;
   readonly compass: Ch3Compass;
-  constructor(private s: GameScene) { this.lamps = new Ch3Lamps(s); this.compass = new Ch3Compass(s); }
+  readonly pool: Ch3Pool;
+  constructor(private s: GameScene) { this.lamps = new Ch3Lamps(s); this.compass = new Ch3Compass(s); this.pool = new Ch3Pool(s); }
   private get st() { return this.s.state; }
   private get T() { return ch3Tuning(); }
 
   // ── 布景（game/ch3/decor.ts 的表）；表里没有、又是实心的，画灰盒子，不能看不见 ──
-  private props: { o: WObj; sig: string; views: (Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle)[] }[] = [];
+  private props: { o: WObj; sig: string; views: { v: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle; dark: boolean }[] }[] = [];
   private decorOf(o: WObj): Ch3Decor[] | null {
     return ch3Decor(o.def.id, o.def.props, {
       state: o.s.state, hasFlag: (f) => this.st.hasFlag(f),
       lit: this.s.watchers.find((w) => w.o === o)?.lit ?? true,
       rollTaken: this.st.hasFlag('flag_ch3_roll_developed') || this.st.itemCount('item_daniel_last_roll') > 0,
+      taken: !!o.s.taken, at: [(o.def.x / TILE) * 64, (o.def.y / TILE) * 64],
     });
   }
   private buildProps(): void {
-    this.props.forEach((p) => p.views.forEach((v) => v.destroy()));
+    this.props.forEach((p) => p.views.forEach((x) => x.v.destroy()));
     this.props = [];
     for (const o of this.s.world?.objects.values() ?? []) {
       if (this.decorOf(o) || (o.def.type === 'prop' && /ch3/.test(o.def.id) && o.def.props.span)) this.props.push({ o, sig: '', views: [] });
@@ -54,24 +57,26 @@ export class Ch3Live {
     const list = this.decorOf(p.o), sig = list?.map((d) => d.key).join() ?? 'box';
     if (sig === p.sig) return;
     p.sig = sig;
-    p.views.forEach((v) => v.destroy());
+    p.views.forEach((x) => x.v.destroy());
     const tex = this.s.textures, add = this.s.add;
     p.views = (list ?? []).filter((d) => tex.exists(d.key)).map((d) => {
-      const org = (this.s.registry.get('manifest') as Manifest | null)?.byKey.get(d.key)?.origin ?? [0.5, 1];
-      return add.image((d.bg[0] / 64) * TILE, (d.bg[1] / 64) * TILE, d.key).setOrigin(org[0], org[1]).setScale(texScale(d.key)).setDepth(d.patch ? 0.8 : ((d.foot ?? d.bg[1]) / 64) * TILE - px(8));
+      const art = (this.s.registry.get('manifest') as Manifest | null)?.byKey.get(d.key), org = art?.origin ?? [0.5, 1];
+      const bg = d.bg ?? art?.bg_px ?? [(p.o.def.x / TILE) * 64, (p.o.def.y / TILE + 0.5) * 64];
+      const v = add.image((bg[0] / 64) * TILE, (bg[1] / 64) * TILE, d.key).setOrigin(org[0], org[1]).setScale(texScale(d.key)).setDepth(d.z ?? (d.patch ? 0.8 : ((d.foot ?? bg[1]) / 64) * TILE - px(8)));
+      return { v, dark: !!d.dark };
     });
     if (p.views.length || (list && !p.o.def.props.span)) return;
     if (!p.o.def.props.span) return;
     const [x0, y0, x1, y1] = String(p.o.def.props.span).split(',').map(Number);
     const w = (x1 - x0 + 1) * TILE, bottom = (y1 + 1) * TILE, h = (y1 - y0 + 1) * TILE;
-    p.views = [add.rectangle(x0 * TILE + w / 2, bottom, w - 2, h - 2, 0x4a5058, 0.85).setOrigin(0.5, 1).setStrokeStyle(1, 0x9aa4ae, 0.9).setDepth(bottom - px(8))];
+    p.views = [{ dark: false, v: add.rectangle(x0 * TILE + w / 2, bottom, w - 2, h - 2, 0x4a5058, 0.85).setOrigin(0.5, 1).setStrokeStyle(1, 0x9aa4ae, 0.9).setDepth(bottom - px(8)) }];
   }
 
   onMapLoad(): void {
     this.buildProps();
     this.seat = null;
     this.clock = null;
-    this.lamps.reset(); this.compass.reset();
+    this.lamps.reset(); this.compass.reset(); this.pool.onMapLoad();
     const f = (x: string) => this.st.hasFlag(x);
     if (this.s.world?.id === GATE_MAP && f('flag_ch3_gate_open_card') && !f('flag_ch3_gate_entered')) this.makeClock();
   }
@@ -139,6 +144,7 @@ export class Ch3Live {
   /** 每帧（游戏在跑、玩家能操作时） */
   update(dt: number, holding: boolean): void {
     this.lamps.update(dt);
+    this.pool.update(dt);
     this.compass.update(dt, holding);
     const c = this.clock;
     if (c) {
@@ -165,9 +171,9 @@ export class Ch3Live {
   render(g: Phaser.GameObjects.Graphics): void {
     for (const p of this.props) {
       // chair_backroom_host 地图初始是 absent（终局的状态），椅子本身从第三章开始就摆着
-      const show = this.s.viewLayer === 'layer_real' && this.s.world!.obj(p.o.def.id) === p.o && this.s.world!.flagPresent(p.o); // 导演拿掉的物件（周二的皮卡）图也不画
+      const show = this.s.world!.obj(p.o.def.id) === p.o && this.s.world!.flagPresent(p.o); // 导演拿掉的物件（周二的皮卡）图也不画
       if (show) this.syncProp(p);
-      for (const v of p.views) v.setVisible(show);
+      for (const x of p.views) x.v.setVisible(show && x.dark === (this.s.viewLayer === 'layer_dark'));
       if (CH3_OWN_ART.includes(p.o.def.id) && (p.views.length || HIDE_GENERIC.includes(p.o.def.type))) p.o.sprite?.setVisible(false);
     }
     // 第二批三张图的灯都画在背景里，通用小灯图不再叠
@@ -179,6 +185,7 @@ export class Ch3Live {
       for (let k = 0; k < n; k++) g.lineBetween(a.x + ((b.x - a.x) * k) / n, a.y + ((b.y - a.y) * k) / n, a.x + ((b.x - a.x) * (k + 0.5)) / n, a.y + ((b.y - a.y) * (k + 0.5)) / n);
     }
     this.compass.render(g);
+    this.pool.render(g);
     const z = this.seat, w = this.s.memberById('char_wren');
     if (!z || z.waiting || !w || z.pull.phase !== 'pulled') return;
     const y = w.y - px(40);

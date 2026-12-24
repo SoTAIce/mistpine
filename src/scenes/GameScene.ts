@@ -69,6 +69,8 @@ import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../gam
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
 import { gatherSpots, safeRespawnPoint } from '../game/respawn';
 import { isRedLamp, POOL_MAP, TUNNEL_MAP } from '../game/ch3/red_lamp';
+import { poolMonsterLive } from '../game/ch3/pool';
+import type { Manifest, ManifestEntry } from '../assets/manifest';
 import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { speakerLabel } from '../game/speaker_name';
 import { touchRadioVisible } from '../ui/touch';
@@ -146,7 +148,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 被标记、带 mark_bonus 的目标（下一次相关 d20 用掉） */
   markedTargets = new Set<string>();
   private aim: Aim | null = null;
-  private projectiles: Projectile[] = [];
+  projectiles: Projectile[] = [];
   private channel: { t: number; total: number } | null = null;
   private hold: { id: string; t: number; need: number; noiseT: number; kind?: 'repair' | 'inspect' | 'pry' | 'enlarger' } | null = null;
   /** D5 长按擦拭：松手后进度保留（按物件 ID） */
@@ -310,7 +312,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (e.value) for (const [cid, en] of Object.entries(DATA.ch2_ensure)) if (en.when === e.id && ensureClue(this.state, cid)) this.hud.toast('线索板上多了一张卡');
       if (e.id === 'flag_marlene_joined' && e.value) { this.state.giveItem('item_crowbar_marlene'); this.state.applyEffect({ type: 'join_roster', char: 'char_marlene' }); }
       // 带 requires_flag 的叠影：flag 刚满足时在本图生成（推开教学叠影 flag_ch2_dark_pushdemo 等）
-      if (e.value && this.world) for (const o of this.world.parsed.objects) if (o.type === 'monster' && o.props.requires_flag === e.id && !this.monsters.some((m) => m.id === o.id)) this.spawnMapMonster(o.id);
+      if (e.value && this.world) for (const o of this.world.parsed.objects) if (o.type === 'monster' && o.props.requires_flag === e.id && poolMonsterLive(o, (f) => this.state.hasFlag(f)) && !this.monsters.some((m) => m.id === o.id)) this.spawnMapMonster(o.id);
       // open_when_flag（汽水招牌）跟着 flag 变 open；状态图（路障、招牌、椅子）跟着 flag 换，所以全部刷新
       if (this.world) { this.world.applyFlagStates(this.viewLayer); for (const o of this.world.objects.values()) this.world.refreshSprite(o, this.viewLayer); }
     });
@@ -459,6 +461,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.monsters.forEach((m) => m.destroy());
     this.noise.clear();
     this.projectiles = [];
+    this.marches = []; this.allMembers.forEach((m) => { m.skin = null; });
     this.aim = null; this.channel = null; this.hold = null; this.peek = null;
     this.empAim = null; this.empChannel = null; this.rest = null; this.drinking = 0; this.blasts.clear(); this.enlargerRun.clear();
     const parsed = parseTiledMap(raw, mapId);
@@ -473,7 +476,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.monsters = [];
     for (const o of parsed.objects) {
       if (o.type !== 'monster') continue;
-      if (o.props.requires_flag && !this.state.hasFlag(String(o.props.requires_flag))) continue;
+      if (!poolMonsterLive(o, (f) => this.state.hasFlag(f))) continue;
       this.spawnMapMonster(o.id);
     }
     if (monsters) for (const m of this.monsters) if (monsters[m.id]) m.brain.restore(monsters[m.id]);
@@ -572,6 +575,30 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   }
 
   /** 生成地图里定义的某只叠影（忽略 requires_flag，剧情脚本用） */
+  /** 剧情撤掉的叠影（第三章池厅：换轮、停池） */
+  dropMonsters(gone: (id: string) => boolean): void {
+    for (const m of this.monsters) if (gone(m.id)) m.destroy();
+    this.monsters = this.monsters.filter((m) => !gone(m.id));
+  }
+  get scriptedRetrySpeed(): number { return this.checkpoint && (this.state.d.assist[this.checkpoint.id] ?? 0) > 0 ? TU.scripted_chase.retry_speed : TU.scripted_chase.speed; }
+  manifestEntry(key: string): ManifestEntry | undefined { return (this.registry.get('manifest') as Manifest | null)?.byKey.get(key); }
+  /** 过场走路：自己走到某点（不找路，走直线），走路动画照常。updateFollowers 之后推进 */
+  private marches: { m: Member; to: Pt; speed: number; done: () => void }[] = [];
+  march(id: string, to: Pt, speed: number = TU.move.walk): Promise<void> {
+    const m = this.memberById(id);
+    if (!m) return Promise.resolve();
+    this.marches = this.marches.filter((x) => { if (x.m !== m) return true; x.done(); return false; });
+    if (m !== this.active) m.mode = 'wait';
+    return new Promise((done) => this.marches.push({ m, to, speed, done }));
+  }
+  private updateMarches(dt: number): void {
+    for (const x of [...this.marches]) {
+      const dx = x.to.x - x.m.x, dy = x.to.y - x.m.y, d = Math.hypot(dx, dy), step = x.speed * dt;
+      if (d <= step) { x.m.x = x.to.x; x.m.y = x.to.y; x.m.moving = false; x.m.running = false; this.marches.splice(this.marches.indexOf(x), 1); x.done(); }
+      else { x.m.x += (dx / d) * step; x.m.y += (dy / d) * step; x.m.setFacingFromVec(dx, dy); x.m.moving = true; x.m.running = x.speed > TU.move.walk + 1; }
+    }
+  }
+
   spawnMapMonster(id: string): Monster | null {
     const w = this.world;
     const o = w?.parsed.objects.find((x) => x.id === id && x.type === 'monster');
@@ -682,6 +709,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.recallStranded();
     this.updateAutoOff();
     this.updateFollowers(dt);
+    this.updateMarches(dt);
     this.updateGuard();
 
     // ── 世界 ──
@@ -733,6 +761,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     let vx = ax.x, vy = ax.y;
     if (a.onBike && !moving && a.bikeSpeed > 0) { vx = Math.cos(a.dir); vy = Math.sin(a.dir); } // 松手滑行
     if (moving) a.setFacingFromVec(vx, vy);
+    speed *= this.ch3live.pool.slowMul(a.layer, a.x, a.y);
     const before = { x: a.x, y: a.y };
     const blocked = this.tryMove(a, vx * speed * dt, vy * speed * dt);
     if (blocked && a.onBike) a.bikeSpeed = 0; // 撞墙立即停
@@ -824,7 +853,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         continue;
       }
       if (dist < px(1.5)) { m.stuckTimer = 0; continue; }
-      const sp = a.onBike ? M.bike_max : far > px(48) ? M.follow_catch_up : Math.max(M.walk, Math.min(M.run, dist * 6));
+      const sp = (a.onBike ? M.bike_max : far > px(48) ? M.follow_catch_up : Math.max(M.walk, Math.min(M.run, dist * 6))) * this.ch3live.pool.slowMul(m.layer, m.x, m.y);
       const step = Math.min(dist, sp * dt);
       const bx = m.x, by = m.y;
       this.tryMove(m, ((target.x - m.x) / dist) * step, ((target.y - m.y) / dist) * step);
@@ -1120,7 +1149,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const hits = [mo.y - px(4), mo.midY, mo.topY + px(8)].map((yy) => this.beamAt(mo.x, yy, 'layer_dark'));
       const beam = hits.includes('focus') ? 'focus' : hits.includes('normal') ? 'normal' : 'none';
       const onFeet = justLit.some((o) => Math.hypot(o.def.x - mo.x, o.def.y - mo.y) <= Number(o.def.props.radius ?? px(48)));
-      mo.brain.update(dt, { beam, lamp_on_feet: onFeet, player: { x: prey.x, y: prey.y }, speed_mul: speedMul * (beam === 'normal' ? mo.brain.def.light.normal_beam_speed_mul : 1) }, env);
+      mo.brain.update(dt, { beam, lamp_on_feet: onFeet, player: { x: prey.x, y: prey.y }, speed_mul: speedMul * this.ch3live.pool.slowMul('layer_dark', mo.x, mo.y) * (beam === 'normal' ? mo.brain.def.light.normal_beam_speed_mul : 1) }, env);
       if (mo.state === 'CHASE' && this.aim && this.active.layer === 'layer_dark') { this.aim = null; this.hud.toast('被发现了！取消瞄准'); }
       // 呼吸：任意队员距叠影 ≤ 24 px，每 1 s 自动被听到
       mo.breathTimer -= dt;
@@ -1301,7 +1330,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const q = safeRespawnPoint({ x: a.x, y: a.y }, rect, free, patrols, points);
     if (q) { a.x = q.x; a.y = q.y; this.trail = [{ x: a.x, y: a.y }]; }
     const fol = this.members.filter((m) => m !== a && !m.map && m.layer === L && m.mode === 'follow' && !m.hidden);
-    const spots = gatherSpots({ x: a.x, y: a.y }, fol.length, free, patrols, points);
+    // 第三章池厅：队长在安全区里，队友也收在安全区里，不要摆到圈外面（地方不够就照旧）
+    const zones = w.safeZones(L);
+    const inSafe = w.id === POOL_MAP && w.isSafe(L, a.x, a.y, zones) ? (tx: number, ty: number) => free(tx, ty) && w.isSafe(L, tx * TILE + HALF_TILE, ty * TILE + HALF_TILE, zones) : free;
+    const spots = gatherSpots({ x: a.x, y: a.y }, fol.length, inSafe, patrols, points);
     fol.forEach((m, i) => { m.x = spots[i].x; m.y = spots[i].y; m.orderPath = []; m.stuckTimer = 0; });
     this.insideTriggers = new Set(w.parsed.triggers.filter((t) => this.inRect(a, t)).map((t) => t.id));
   }
@@ -1329,7 +1361,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (this.cutscene > 0 || this.director.hasPending) return;
     for (const t of w.parsed.triggers) {
       // 第二章：blocker / env / call_zone 不是进入触发；普通触发区按 requires_flag / skip_if_flag 存在（不满足时静默）
-      if (t.type === 'blocker' || t.type === 'env' || t.type === 'call_zone') continue;
+      if (t.type === 'blocker' || t.type === 'env' || t.type === 'call_zone' || t.type === 'safe_zone' || t.type === 'slow_zone') continue;
       if (t.type !== 'exit' && t.type !== 'checkpoint' && !w.triggerPresent(t)) { this.insideTriggers.delete(t.id); continue; }
       if (t.type === 'soft_clock' || (t.type === 'checkpoint' && !checkpointLive(t.props, (f) => this.state.hasFlag(f)))) { this.insideTriggers.delete(t.id); continue; }
       if (ch3Silent(t.props, (f) => this.state.hasFlag(f))) { this.insideTriggers.delete(t.id); continue; }
@@ -1450,6 +1482,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   private verbFor(o: WObj): string | null {
     const t = o.def.type, s = o.s;
+    if (this.world?.id === POOL_MAP) { const v = this.director.ch3.b3.verb(o); if (v && !(t === 'door_pry' && this.active.id === 'char_marlene')) return v; }
     switch (t) {
       case 'npc': return '对话';
       case 'inspect': {
@@ -1474,7 +1507,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         if (o.def.props.repair_requires_item && s.state !== (o.def.props.repaired_state ?? 'fitted')) return this.active.def.can_repair && this.state.itemCount(String(o.def.props.repair_requires_item)) > 0 ? '换上（按住）' : '查看';
         return s.state === 'broken' ? (this.active.def.can_repair ? '修理（按住）' : '查看') : o.def.props.device_type === 'radio' ? '调台' : o.def.props.device_type === 'sticker_machine' ? '投币' : null;
       case 'burn_spot': return '查看';
-      case 'door_pry': return s.open ? null : this.active.id === 'char_marlene' ? '撬开（按住）' : '查看';
+      case 'door_pry': return s.open ? null : this.active.id === 'char_marlene' ? (o.def.props.variant === 'wheel' ? '转阀轮（按住）' : '撬开（按住）') : '查看';
       case 'door_electronic': return s.open ? null : '查看';
       case 'rest': case 'rest_spot': return this.active.id === 'char_wren' && this.active.strain > 0 ? '休息（按住）' : null;
       default: return null;
@@ -1709,6 +1742,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     // 【不要应答】合唱期间在区内互动 = 应答（动作照常执行）
     this.ch2live.respond('interact');
+    this.ch3live.pool.respond();
     if (this.director.onInteract(o)) return;
     switch (o.def.type) {
       case 'npc': {
@@ -1875,6 +1909,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       case 'unstable': this.hud.toast('红光不稳……过不去，只能在这里拍照。'); break;
       case 'spent': this.hud.toast('信号灯烧掉了。'); break;
       case 'covered': this.hud.toast('好像需要红色的东西蒙住灯。'); break;
+      case 'dead': this.hud.toast(CH3_TEXT.gate_dead); break;
       default: this.hud.toast('红光熄灭了。');
     }
   }
@@ -2072,7 +2107,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       ? ['lamp', 'lamp_faulty', 'switch', 'noise_target', 'gate', 'door', 'inspect', 'npc']
       : ['lamp', 'lamp_faulty', 'switch', 'noise_target'];
     for (const o of w.objects.values()) {
-      if (!types.includes(o.def.type) || !w.existsIn(o, a.layer)) continue;
+      if (!types.includes(o.def.type) || !w.existsIn(o, a.layer) || this.hookDone(o)) continue;
       if (o.def.type === 'inspect' && !o.def.props.mark_bonus && !o.def.props.hidden) continue;
       if (o.def.type === 'npc' && !o.def.props.mark_bonus) continue;
       if (!w.isRevealed(o) && this.aim?.ability !== 'ability_mark') continue;
@@ -2148,6 +2183,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     while (this.marks.length > DATA.abilities.ability_mark.max_active) this.marks.shift();
   }
 
+  /** 池底的铁钩打下来以后不再算靶子 */
+  private hookDone(o: WObj): boolean { return o.def.id === 'valve_hook' && this.state.hasFlag('flag_ch3_valve_hook'); }
   private updateProjectiles(dt: number): void {
     const w = this.world!, N = TU.noise;
     for (const p of [...this.projectiles]) {
@@ -2165,15 +2202,16 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         this.projectiles.splice(this.projectiles.indexOf(p), 1);
       };
       // 打到物件
-      const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, p.layer) && segD(o.def.x, o.def.y) <= px(7));
+      const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, p.layer) && segD(o.def.x, o.def.y) <= px(Number(o.def.props.hit_radius_px ?? 7)) && !this.hookDone(o));
       if (hit) {
         const t = hit.def.type;
         if (t === 'lamp' && hit.s.state === 'on') { w.setObj(hit.def.id, { state: 'broken' }, this.viewLayer); this.hud.toast('啪！灯被打灭了'); done(p.x, p.y, N.pebble_wall); }
         else if (t === 'lamp_faulty') { hit.flicker = DATA.abilities.ability_slingshot.faulty_lamp_flicker; hit.flickerPulse = 0; this.hud.toast('坏灯开始闪了'); done(p.x, p.y, N.pebble_wall); }
         else if (t === 'switch') { const on = !hit.s.on; w.setObj(hit.def.id, { on }, this.viewLayer); w.setCircuit(String(hit.def.props.circuit), on, this.viewLayer); done(p.x, p.y, N.pebble_wall); }
         else if (t === 'noise_target') {
-          done(hit.def.x, hit.def.y, Number(hit.def.props.radius ?? N.pebble_target));
+          done(hit.def.x, hit.def.y, Number(hit.def.props.radius ?? hit.def.props.noise_radius ?? N.pebble_target));
           this.hud.toast('哐——！');
+          if (hit.def.id === 'valve_hook') { this.state.applyEffects(effectsProp(hit.def.props.on_hit)); }
           hit.ring = NOISE_RING_S; w.refreshSprite(hit, this.viewLayer);
           const echo = sharedEcho(hit.def.props, hit.def.sync, p.layer, this.ch2T.shared_noise.dark_echo);
           if (echo > 0) this.noise.emit(hit.def.x, hit.def.y, 'layer_dark', echo, `shared_${hit.def.id}`);
@@ -2339,22 +2377,24 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (m && m !== this.active) m.mode = mode as PartyMode;
   }
   /** phone：电话亭听筒里的录音（D2），不受对讲机静音影响，字幕用 ☎ */
-  radio(id: string, opts: { phone?: boolean } = {}): void {
+  /** pa = 池厅的广播（不是对讲机，静音了也听得见）；quiet = 剧情里说的，不引来叠影 */
+  radio(id: string, opts: { phone?: boolean; pa?: boolean; quiet?: boolean } = {}): void {
     const r = DATA.radio[id];
     if (!r) { console.warn(`[radio] 没有消息 ${id}`); return; }
     if (CONTENT_EXPLORE[id]) this.explore(CONTENT_EXPLORE[id]);
-    if (radioDeferred(this.radioMuted || this.now < this.walkieMuteUntil, r.channel, !!opts.phone)) { this.radioQueue.push(id); this.hud.toast('🔇 对讲机有新消息'); return; }
+    if (!opts.pa && radioDeferred(this.radioMuted || this.now < this.walkieMuteUntil, r.channel, !!opts.phone)) { this.radioQueue.push(id); this.hud.toast('🔇 对讲机有新消息'); return; }
     const a = this.active;
     const nearGate = [...(this.world?.objects.values() ?? [])].some((o) => o.def.type === 'gate' && Math.hypot(o.def.x - a.x, o.def.y - a.y) <= TU.radio.clear_radius_tiles * TILE);
     const garble = r.garble === 'always' || (r.garble === 'auto' && a.layer === 'layer_dark' && !nearGate);
     const text = r.lines.map((l) => (garble ? [...l].map((c) => (this.rng() < TU.radio.garble_ratio ? '▒' : c)).join('') : l)).join(' ');
     const rname = DATA.characters[r.speaker]?.name ?? DATA.speakers[r.speaker]?.name ?? r.speaker;
-    this.hud.subtitle(`${opts.phone ? '☎' : '📻'} ${rname}：${text}`, TU.radio.sec_per_line * r.lines.length);
+    this.hud.subtitle(opts.pa ? `📢 广播：${text}` : `${opts.phone ? '☎' : '📻'} ${rname}：${text}`, TU.radio.sec_per_line * r.lines.length);
     this.dlog.radio(r.speaker, rname, text);
     this.audio?.radio(r.channel, TU.radio.sec_per_line * r.lines.length, garble);
     // 合唱叫名字期间对讲机本来就锁着（radio_lock），来电不再在当前角色处发声波（云端测试 R-3：天桥离巡逻线 64 px，偶尔被听到 → 合唱重来）
-    if (a.layer === 'layer_dark' && !this.ch2live.radioLocked) this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
     r.give?.forEach((g) => this.state.give(g));
+    if (opts.pa || opts.quiet) return;
+    if (a.layer === 'layer_dark' && !this.ch2live.radioLocked) this.noise.emit(a.x, a.y, 'layer_dark', r.channel === 'whisper' ? TU.noise.radio_whisper : TU.noise.radio_in, 'radio');
   }
   /** checkpoint：追逐开始的检查点（第 5 段 cp_bridge_chase，地图 on_finish 给的；以前忽略了，被抓回的是追逐之前的检查点） */
   scriptedChase(ids: string[], checkpoint?: string): void {
@@ -2940,7 +2980,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       extra: m === a && m.swapping > 0 ? '换电池…' : undefined,
     })));
     this.refreshTop();
-    let prompt: string | null = this.ch3live.seatPrompt;
+    let prompt: string | null = this.ch3live.seatPrompt ?? this.ch3live.pool.prompt;
     if (this.aim) prompt = `<b>方向键</b> 移动准星　<b>R/E</b> ${this.aim.ability === 'ability_mark' ? '标记' : '发射'}　<b>Esc</b> 取消${this.aim.snap ? '　→ 已锁定目标' : ''}`;
     else if (this.hold) prompt = `修理中…… ${Math.floor((this.hold.t / this.hold.need) * 100)}%`;
     else if (this.channel) prompt = `调频中…… ${Math.floor((this.channel.t / this.channel.total) * 100)}%`;
@@ -3415,6 +3455,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private radioCommand(m: Member, fn: () => void): void {
     const a = this.active;
     if (this.ch2live.respond('radio_command')) return;
+    this.ch3live.pool.respond();
     this.noise.emit(a.x, a.y, a.layer, TU.noise.radio_command, 'radio_cmd');
     this.hud.subtitle(`📻 ${a.name}：${m.name}，听到吗？`, 2);
     fn();
@@ -3804,7 +3845,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         wm.setObj(o.def.id, { state: cfg.to_state ?? 'on', on: true }, v);
         if (p.circuit) wm.setCircuit(String(p.circuit), true, v);
         if (p.opens_gate) wm.setObj(String(p.opens_gate), { state: 'open' }, v);
-        this.hud.toast('嗡——亮了');
+        this.hud.toast(o.def.id === 'valve_motor' ? '嗡——停了' : '嗡——亮了');
         break;
       }
       case 'repair_to': {
@@ -3913,7 +3954,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const wm = this.world!, pp = pryProps(o.def.props, DATA.abilities.ability_crowbar as unknown as { pry_time: number; pry_noise: number });
     wm.setObj(o.def.id, pryResultPatch(pp.variant), this.viewLayer);
     if (this.active.layer === 'layer_dark' || (pp.shared && wm.existsIn(o, 'layer_dark'))) this.noise.emit(o.def.x, o.def.y, 'layer_dark', pp.noise_radius, `pry_${o.def.id}`);
-    this.hud.toast(pp.variant === 'door' ? '嘎吱——门撬开了' : '木板 / 铁条被撬了下来');
+    this.hud.toast(o.def.props.variant === 'wheel' ? '吱——阀轮转开了' : pp.variant === 'door' ? '嘎吱——门撬开了' : '木板 / 铁条被撬了下来');
     if (this.active.layer === 'layer_real') this.alertWatchers({ x: o.def.x, y: o.def.y }, px(pp.noise_radius));
     this.state.applyEffects(effectsProp(o.def.props.on_pry));
   }

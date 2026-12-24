@@ -92,8 +92,7 @@ export class Ch3B2 {
       this.d.enter('archive_in', async () => { await this.dlg('archive_enter'); this.sub('archive_cp'); this.st.setVar(ARCHIVE_VAR, 1); s.setCheckpoint('cp_archive'); });
     } else if (mapId === ARCHIVE_MAP) this.archiveProgress();
     if (mapId === POOL_MAP) {
-      if (this.flag('flag_ch3_split')) this.d.enter('batch_end', () => this.batchEnd());
-      else if (this.flag('flag_ch3_fenn_met')) this.d.enter('pool_talk', () => this.poolTalk());
+      if (this.flag('flag_ch3_fenn_met')) this.d.enter('pool_talk', () => this.poolTalk());
       else if (!this.v(POOL_VAR)) {
         s.setStrain('char_wren', 30, 'at_most');
         this.d.enter('pool_in', async () => { this.camTo('cam_pool_real_wide', 1600); await this.dlg('pool_arrive'); s.follow(s.active, 0.2); this.sub('pool_cp'); this.st.setVar(POOL_VAR, 1); s.setCheckpoint('cp_pool_real'); });
@@ -357,7 +356,7 @@ export class Ch3B2 {
     ].reverse(); // 新拿到的排前面：第三章的卡不用翻过前两章的
     return runConfront({
       modals: s.modals, cards, play: (d) => this.d.c.dlg(d), line: dlgText, ensureClue: (c) => this.d.clue(c), toast: (t) => s.hud.toast(t), setVar: (k, n) => this.st.setVar(k, n),
-      effects: (list, _misses) => this.st.applyEffects(list as never),
+      effects: (list) => this.st.applyEffects((list as { type?: string }[]).filter((e) => e.type !== 'confront_result') as never), // 失误数 → flag 由 ch3_b3 在面板关掉以后一起设
     }, def);
   }
   private async vote(): Promise<void> {
@@ -373,7 +372,7 @@ export class Ch3B2 {
     this.d.objective('obj_ch3_pool_stop');
     await this.splitCross();
     this.d.set('flag_ch3_split');
-    await this.batchEnd();
+    await this.d.b3.fromSplit();
   }
   /** 四个人过红灯，西奥留在主座前 */
   private async splitCross(): Promise<void> {
@@ -389,17 +388,5 @@ export class Ch3B2 {
     four.forEach((m, i) => s.placeMember(m.id, `spawn_pool_dark_${i + 1}`, m === s.active ? undefined : 'wait', 'layer_dark'));
     await s.waitSec(1.2);
   }
-  /** 第二批的结尾：存档 → 字卡 → 标题。第 8 段从这个存档接：四人在暗面、西奥在主座前、flag_ch3_split 已设 */
-  private async batchEnd(): Promise<void> {
-    const s = this.s;
-    s.cameras.main.fadeOut(500, 0, 0, 0);
-    await s.waitSec(0.6);
-    s.setCheckpoint('cp_ch3_batch2_end');
-    await s.titleCard(X.card_batch_end, 6);
-    s.modals.closeAll();
-    s.showTitle();
-    s.cameras.main.resetFX();
-  }
-
   update(): void { if (this.map === TUNNEL_MAP) this.tunnelUpdate(); }
 }

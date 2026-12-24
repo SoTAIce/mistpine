@@ -265,5 +265,17 @@
     "searchlight_half_angle_deg": 14,
     "searchlight_sweep_s": 6,
     "searchlight_off_s": 20
+  },
+  "pool_call": {
+    "first_at_s": 8,
+    "interval_s": 14,
+    "window_s": 4,
+    "warn_s": 3,
+    "response_strain": 20,
+    "response_chase_s": 10
+  },
+  "valve": {
+    "pebbles": 3,
+    "hint_idle_s": 20
   }
 }

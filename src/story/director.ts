@@ -245,7 +245,7 @@ export class Director {
     }
   }
 
-  lockedExitText(id: string): string | null { return LOCKED_EXIT[id] ?? null; }
+  lockedExitText(id: string): string | null { return LOCKED_EXIT[id] ?? (this.inCh3 ? this.ch3.b3.exitText(id) : null); }
 
   /** 出口：返回 false 表示拦下（剧情需要） */
   beforeExit(id: string): boolean {
@@ -526,7 +526,7 @@ export class Director {
 
   onRepaired(o: WObj): void {
     const s = this.s;
-    if (this.inCh3) { this.ch3.b2.onEmp(o); return; }
+    if (this.inCh3) { this.ch3.b2.onEmp(o); this.ch3.b3.onEmp(o); return; }
     if (o.def.id === 'switch_forest_cabin_breaker') {
       // 对白 dlg_ch1_breaker_fixed 也会 set_flags flag_breaker_repaired；这里先设上，对白缺失时目标照样完成
       this.st.setFlag('flag_breaker_repaired');
@@ -631,8 +631,8 @@ export class Director {
   /** 第三章：雷恩正被口令拉着走时，不能换成她；池厅握手只能是西奥 */
   seatSwitchBlock(target: string): string | null { return this.inCh3 ? this.ch3.b2.switchBlock(target) : null; }
   /** 琼调频完（第三章：开盘机、红色电话）；返回 true = 已经处理，不再报"只有杂音" */
-  onTuned(m: Member): boolean { return this.inCh3 && this.busy === 0 && this.ch3.b2.onTuned(m); }
-  guideTarget(t: GuideTarget): GuideTarget { return this.inCh3 ? this.ch3.b2.guideTarget(t) : t; }
+  onTuned(m: Member): boolean { return this.inCh3 && this.busy === 0 && (this.ch3.b2.onTuned(m) || this.ch3.b3.onTuned(m)); }
+  guideTarget(t: GuideTarget): GuideTarget { return this.inCh3 ? this.ch3.b3.guideTarget(this.ch3.b2.guideTarget(t)) : t; }
   /** 走进检查点、存快照之前 */
   beforeCheckpoint(id: string): void { if (this.inCh3) this.ch3.b2.beforeCheckpoint(id); }
   /** 剧情没让过的红灯：只能看 */
@@ -1046,7 +1046,7 @@ export class Director {
       const fn = this.pending.shift()!;
       void fn();
     }
-    if (this.inCh3) { if (this.busy === 0 && !s.modals.open && !s.transitioning) this.ch3.update(); return; }
+    if (this.inCh3) { if (this.busy === 0 && !s.modals.open && !s.transitioning) this.ch3.update(dt); return; }
     if (this.inCh2) { if (this.busy === 0 && !s.modals.open && !s.transitioning) this.ch2.update(this.mapId); return; } // 以下全是第一章的逐帧事件
     // 4.3c 躲柜子示范
     if (this.hideDemo && this.busy === 0) {

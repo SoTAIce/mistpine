@@ -819,6 +819,14 @@
     "desc": "第三章：分队：西奥留现实层，四人进暗面",
     "owner": "code"
   },
+  "flag_ch3_round_1_done": {
+    "desc": "第 8 段：第 1 轮对质结束（和叠影数量的 flag 同一批设）",
+    "owner": "code"
+  },
+  "flag_ch3_round_2_done": {
+    "desc": "第 8 段：第 2 轮对质结束（和叠影数量的 flag 同一批设）",
+    "owner": "code"
+  },
   "flag_ch3_round_1_first_try": {
     "desc": "第三章：第 1 轮对质一次选对",
     "owner": "code"

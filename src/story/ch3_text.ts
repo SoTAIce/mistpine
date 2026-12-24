@@ -22,7 +22,6 @@ export const CH3_TEXT = {
   card_wednesday: '周三，傍晚',
   card_north: '周三，晚上八点五十',
   card_detour: '车子拐进林子里的土路。\n\n到东门的时候，已经迟了。',
-  card_batch_end: '第三章　第二批到此为止\n\n他们去找阀门，他去说话。后面的段落还在制作。',
   breath_hold: '按住：屏住呼吸',
   breath_pre: '薄膜起了涟漪……按住，别出声。',
   breath_hush: '……',
@@ -72,6 +71,18 @@ export const CH3_TEXT = {
   trays_next: '胶卷拿到了。去水槽边的三个盘子那里冲出来。',
   roll_first: '先去柜子那边，看看哈维拆开的铁盒。',
   gate_closed: '东门已经关上了。只能往里走。',
+  // ── 第三批 ──
+  theo_busy: '西奥在和费恩说话。',
+  pool_lamp_on: '红灯还亮着。叠影进不来，可以在这儿歇一下。',
+  gate_dead: '红光已经灭了。',
+  call_quiet: '广播在叫人，别应声',
+  call_warn: '要叫了——先别说话、别碰东西',
+  call_window: '它在叫！别应声',
+  valve_echo: '按 <b>R</b> 调频，听听阀门在哪',
+  valve_hook: '按 <b>R</b> 用弹弓，打下那只铁钩',
+  valve_motor: '按 <b>R</b> 干扰，让电机停下来',
+  valve_jobs: { echo: '听', hook: '打钩', wheel: '转阀', motor: '停电机' },
+  valve_pebbles: '菲利克斯从口袋底摸出几颗石子。',
 } as const;
 export const SYMBOL_NAMES = { key: '钥匙', lamp: '灯', hand: '手', tower: '塔', eye: '眼睛', bear: '熊' } as const;
 export const SYMBOL_GLYPH = { key: '🗝', lamp: '💡', hand: '✋', tower: '🗼', eye: '👁', bear: '🐻' } as const;

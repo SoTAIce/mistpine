@@ -76,7 +76,7 @@ export class BreathModal implements Modal {
 }
 
 /** 一排可选项的光标：←→ 选，E / A 按 */
-function moveSel(inp: InputMap, sel: number, n: number, cols: number): number {
+export function moveSel(inp: InputMap, sel: number, n: number, cols: number): number {
   if (inp.justDown('move_left')) return (Math.max(0, sel) + n - 1) % n;
   if (inp.justDown('move_right')) return sel < 0 ? 0 : (sel + 1) % n;
   if (inp.justDown('move_up') && sel >= cols) return sel - cols;
