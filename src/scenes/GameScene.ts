@@ -1420,6 +1420,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   // ── 调查点分级与互动提示（GDD #64，interactions_design §2） ──
   /** 这个调查点现在要不要画"!" */
   inspectBang(o: WObj): boolean {
+    if (this.cutscene > 0 && !this.hud.visible) return false; // 过场收了 HUD，"!"也收
     const p = o.def.props;
     if (String(o.s.state ?? '').startsWith('ring')) return this.hintMode !== 'minimal'; // D8 来电：唯一一次电话亭上有"!"
     const t = this.guideTarget();
@@ -2093,6 +2094,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (t.kind !== 'object') continue;
       const d = Math.hypot(t.x - a.x, t.y - a.y);
       if (d > range || d < 1) continue;
+      if (t.id === 'valve_hook' && this.ch3live.pool.valveOn) return t; // 池底的铁钩：不管脸朝哪边，一按就锁上（触屏不用再挪准星）
       let da = Math.atan2(t.y - a.y, t.x - a.x) - a.dir;
       da = Math.atan2(Math.sin(da), Math.cos(da));
       if (Math.abs(da) <= Math.PI / 4 && d < bd) { bd = d; best = t; }

@@ -49,7 +49,7 @@ export class Ch3B3 {
     if (fin) {
       s.todOverride = mapId === BACKROOM ? null : 'night';
       s.setMember('char_theo', { switchable: true, grey_text: null });
-      if (fin === 'drain' && mapId === POOL_MAP) { this.carry(true); return true; }
+      if (fin === 'drain' && mapId === POOL_MAP) { this.carry(true); this.syncObjects(); return true; }
       this.d.enter('finale', () => this.finale());
       return true;
     }
@@ -62,12 +62,12 @@ export class Ch3B3 {
   /** 池厅第 8 段的站位和物件：西奥留在现实层说话，其余四人在暗面 */
   private setUpPool(): void {
     const s = this.s, theo = s.memberById('char_theo');
-    if (theo) { s.placeMember('char_theo', 'spawn_pool_real_theo', 'wait', 'layer_real'); theo.facing = 'up'; theo.moving = false; s.setMember('char_theo', { switchable: false, grey_text: X.theo_busy }); }
     if (!this.v(DARK_VAR) || s.active.layer !== 'layer_dark') {
       s.forceActive('char_wren');
       DARK4.forEach((id, i) => { const m = s.memberById(id); if (m?.hidden) s.leaveHide(m); s.placeMember(id, `spawn_pool_dark_${i + 1}`, 'follow', 'layer_dark'); });
       s.regroupAtCheckpoint('cp_pool_dark_in');
     }
+    if (theo) { s.placeMember('char_theo', 'spawn_pool_real_theo', 'wait', 'layer_real'); theo.facing = 'up'; theo.moving = false; s.setMember('char_theo', { switchable: false, grey_text: X.theo_busy }); }
     // 过灯把最后一趟用掉了，可是落脚的地方得一直亮着（叠影进不来）
     s.world!.setObj('lamp_red_gate_pool', { state: 'on', charges: 0 }, s.viewLayer);
     this.syncObjects();
@@ -75,6 +75,7 @@ export class Ch3B3 {
   /** 阀门、胶片带的样子跟着 flag 和变量走（被抓回滚的只有地图对象） */
   private syncObjects(): void {
     const s = this.s, w = s.world!, done = this.v(ROLL_I);
+    if (this.has(POOL_STOPPED)) w.setObj('lamp_red_gate_pool', { state: 'off', charges: 0 }, s.viewLayer); // 停池以后红灯跟着灭
     if (this.has('flag_ch3_valve_wheel')) w.setObj('valve_wheel', { open: true, state: 'open' }, s.viewLayer);
     if (this.has('flag_ch3_valve_motor')) w.setObj('valve_motor', { state: 'calm', on: false }, s.viewLayer);
     DATA.roll_call.roll_pool.entries.forEach((e, i) => { if (i < done) w.setObj(e.ribbon, { state: 'released' }, s.viewLayer); });
@@ -119,6 +120,9 @@ export class Ch3B3 {
   onFlag(id: string): void {
     if (this.map !== POOL_MAP || !this.has(id)) return;
     if (id === POOL_STOPPED || id === 'flag_ch3_round_2_done') this.s.dropMonsters((m) => poolMonsterGone(m, this.has));
+    if (id === POOL_STOPPED) this.syncObjects();
+    // 薄膜打开那一刻，人就在架子前面
+    if (id === 'flag_ch3_ezra_adjourned') this.showEzra();
     const v = VALVE_STEPS.find((x) => x.flag === id);
     if (v && !this.has(POOL_STOPPED)) this.d.enter(`valve_${v.key}`, () => this.valveDone(v));
   }
@@ -140,6 +144,7 @@ export class Ch3B3 {
     if (this.has(POOL_STOPPED)) return;
     // 字幕提示：一次只说一句，广播在叫的时候不说
     const quiet = s.ch3live.pool.call?.phase !== 'window' && s.ch3live.pool.call?.phase !== 'warn';
+    if (this.inZone('trg_pool_valve_area') && st === 'dark_2' && !this.st.getVar('ev_ch3_valve_enter')) { this.valveArea(); return; }
     if (s.hud.subtitleOn || !quiet) return;
     if (this.hunted) { if (this.once('pool_hide')) this.sub('pool_hide'); return; }
     if (st === 'dark_1' && this.once('pool_noreply')) { s.radio('radio_ch3_pool_june_noreply', { quiet: true }); return; }
@@ -243,6 +248,8 @@ export class Ch3B3 {
     const s = this.s;
     DARK4.forEach((id, i) => { const m = s.memberById(id); if (!m) return; if (m.hidden) s.leaveHide(m); s.placeMember(id, `spawn_pool_roll_${i + 1}`, 'wait', 'layer_dark'); m.facing = 'up'; m.moving = false; });
     this.camTo('cam_pool_roll', 700);
+    // 红灯灭了以后，薄膜和七条带子自己透出一点亮
+    s.extraLights = [{ x: 20.5 * TILE, y: 13 * TILE, r: px(44) }, ...DATA.roll_call.roll_pool.entries.flatMap((e) => { const o = s.world!.obj(e.ribbon); return o ? [{ x: o.def.x, y: o.def.y, r: px(18) }] : []; })];
   }
   private async roll(): Promise<void> {
     const s = this.s, def = DATA.roll_call.roll_pool, c = this.d.c;
@@ -274,10 +281,11 @@ export class Ch3B3 {
     if (run.full) this.d.set('flag_ch3_roll_complete');
     await c.dlg(run.full ? def.full : def.partial);
   }
+  private showEzra(): void { this.actor('ezra', EZRA + '_dark', { x: 20.5 * TILE, y: 14.4 * TILE }, 'down'); }
   private async adjourn(): Promise<void> {
     const s = this.s;
     if (!this.has('flag_ch3_ezra_adjourned')) { await this.dlg('adjourn'); this.d.set('flag_ch3_ezra_adjourned'); s.setCheckpoint('cp_pool_valve'); }
-    this.actor('ezra', EZRA + '_dark', { x: 20.5 * TILE, y: 14.4 * TILE }, 'down');
+    this.showEzra();
     await s.waitSec(1);
     s.cameras.main.flash(500, 255, 255, 255);
     await this.dlg('shutter');
@@ -353,6 +361,7 @@ export class Ch3B3 {
     s.setBike(false);
     s.loadMap(map, Object.values(at)[0], 'layer_real');
     for (const o of [...s.world!.objects.values()]) if (o.def.type === 'npc' && !keep.includes(o.def.id)) s.world!.removeObject(o.def.id);
+    for (const id of ['prop_tunnel_shutter_s1', 'prop_tunnel_shutter_s2', 'gate_school_darkroom']) if (s.world!.obj(id)) s.world!.removeObject(id); // 断电以后闸门升着；最后一个镜头只看门缝
     s.rebuildWatchers();
     this.place(at);
     this.camTo(cam, 0);
@@ -434,7 +443,9 @@ export class Ch3B3 {
     await this.dlg(`porch_${this.d.route.toLowerCase()}`);
     if (this.d.route === 'B') this.actor('ruth', 'spr_npc_ruth_gray_c', door, 'down');
     this.carry(false);
-    this.actor('ezra', EZRA, { x: door.x + px(15), y: door.y + px(5) }, 'left');
+    this.actor('ezra', EZRA, { x: door.x + px(17), y: door.y + px(6) }, 'left');
+    await s.march('char_marlene', { x: door.x + px(38), y: door.y + px(16) }); // 让开，露丝和以斯拉看得见
+    this.look('up');
     await this.dlg('porch_ruth');
     s.extraLights = [{ x: door.x, y: door.y, r: px(38) }];
     await this.dlg('porch_ezra');
@@ -484,10 +495,11 @@ export class Ch3B3 {
     await this.go(SCHOOL, { char_theo: 'spawn_ch3_school_otis_start' }, 'cam_ch3_school_end');
     s.hud.setVisible(false);
     s.members.forEach((m) => { m.hidden = true; });
-    const w = s.world!, from = w.spawn('spawn_ch3_school_otis_start') ?? { x: 30.5 * TILE, y: 21.5 * TILE }, to = w.spawn('spawn_ch3_school_otis_stop') ?? { x: 23.5 * TILE, y: 20.5 * TILE };
+    const w = s.world!, from = w.spawn('spawn_ch3_school_otis_start') ?? { x: 30.5 * TILE, y: 21.5 * TILE }, to = { ...(w.spawn('spawn_ch3_school_otis_stop') ?? { x: 23.5 * TILE, y: 20.5 * TILE }) };
+    to.x += px(20); // 停在门边上，别把门缝里的光挡住
     const otis = this.actor('otis', 'spr_npc_otis_miller_c', from, 'left', true);
     await s.moveActor('otis', to, 4);
-    otis.play('spr_npc_otis_miller_c_idle_up');
+    otis.play('spr_npc_otis_miller_c_idle_left');
     await s.waitSec(0.8);
     this.d.set('flag_ch3_darkroom_light_on');
     const door = w.obj('fx_school_darkroom_door_red')?.def ?? { x: 23.5 * TILE, y: 19.5 * TILE };
