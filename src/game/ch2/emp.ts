@@ -1,5 +1,6 @@
 // 雷恩干扰（R）：目标判定、默认表、伪目标"对讲机"、读条、"可以吗？"确认（ch2_mechanics §1.1、§1.7、§9.3）。纯逻辑。
 import type { CollapseMode } from './strain';
+import { TILE } from '../../core/units';
 
 export type EmpClass = 'small' | 'large';
 export type EmpEffect = 'toggle' | 'flicker' | 'blast' | 'mute' | 'unlock' | 'power_on' | 'repair_to' | 'overbright' | 'off';
@@ -18,6 +19,8 @@ export interface EmpConfig {
   collapse_mode?: CollapseMode | null;
   invalid_bark?: string | null;
   channel_s?: number | null;
+  /** 单独的射程（格）；不写就用能力本身的射程 */
+  range_tiles?: number | null;
   /** effect: off（探照灯）灭多久 */
   duration_s?: number | null;
 }
@@ -74,13 +77,16 @@ export function empValid(c: EmpConfig, state: string | undefined, hasFlag: (f: s
 export interface EmpCandidate { id: string; x: number; y: number; cfg: EmpConfig; valid: boolean }
 export const WALKIE_TARGET = '__walkie__';
 
+/** 这件东西够得着的距离（像素） */
+export function empRange(c: EmpConfig, range: number): number { return c.range_tiles != null ? Number(c.range_tiles) * TILE : range; }
+
 /**
  * 瞄准列表：射程内（只当前层，调用方已过滤层）有效目标按距离排序，最后一项永远是"对讲机"伪目标。
  * 返回 null 表示范围内没有有效的真实目标 → 默认项是对讲机（列表只剩它）。
  */
 export function empTargets(from: { x: number; y: number }, cands: EmpCandidate[], range: number): { id: string; x: number; y: number; cfg: EmpConfig }[] {
   const inRange = cands
-    .filter((c) => c.valid && Math.hypot(c.x - from.x, c.y - from.y) <= range)
+    .filter((c) => c.valid && Math.hypot(c.x - from.x, c.y - from.y) <= empRange(c.cfg, range))
     .sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y))
     .map(({ id, x, y, cfg }) => ({ id, x, y, cfg }));
   inRange.push({ id: WALKIE_TARGET, x: from.x, y: from.y, cfg: { class: 'small', effect: 'mute' } });
@@ -89,7 +95,7 @@ export function empTargets(from: { x: number; y: number }, cands: EmpCandidate[]
 
 /** 走近时给的"无效"气泡：范围内最近一个不满足条件的物件 */
 export function invalidBark(from: { x: number; y: number }, cands: EmpCandidate[], range: number): string | null {
-  const bad = cands.filter((c) => !c.valid && c.cfg.invalid_bark && Math.hypot(c.x - from.x, c.y - from.y) <= range)
+  const bad = cands.filter((c) => !c.valid && c.cfg.invalid_bark && Math.hypot(c.x - from.x, c.y - from.y) <= empRange(c.cfg, range))
     .sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y));
   return bad[0]?.cfg.invalid_bark ?? null;
 }

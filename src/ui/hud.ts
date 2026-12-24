@@ -45,6 +45,11 @@ export function faceEl(p: PortraitLook | undefined, name: string): HTMLElement {
   return face;
 }
 
+/** 两块界面叠住没有（留 1 px 余量） */
+export function rectsHit(a: { left: number; right: number; top: number; bottom: number }, b: { left: number; right: number; top: number; bottom: number }): boolean {
+  return a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+}
+
 export class Hud {
   private party = h('div', { class: 'hud-party' });
   private top = h('div', { class: 'hud-top' });
@@ -241,9 +246,30 @@ export class Hud {
     if (text) { this.cardEl.textContent = text; this.cardEl.style.background = color; this.cardEl.style.color = color === '#fff' || color === '#ffffff' ? '#111' : '#f0e8dc'; }
   }
 
+  /** 左下角的按键说明（KeyGuide 自己管显示，这里只用来让位） */
+  private avoid: HTMLElement | null = null;
+  avoidEl(el: HTMLElement): void { this.avoid = el; }
+  private bottomKey = '';
+  /** 底部三样东西（按键说明、互动提示/进度、字幕）叠住时，后面的往上让；没叠住就留在原位 */
+  private layoutBottom(): void {
+    const shown = (e: HTMLElement | null): e is HTMLElement => !!e && !e.classList.contains('hidden');
+    const key = [shown(this.avoid), shown(this.prompt) ? this.prompt.textContent : '', shown(this.sub) ? this.sub.textContent : '', innerWidth, innerHeight, this.touchKeys].join('|');
+    if (key === this.bottomKey) return;
+    this.bottomKey = key;
+    const floor = this.el.offsetParent?.getBoundingClientRect().bottom ?? innerHeight;
+    const below: DOMRect[] = shown(this.avoid) ? [this.avoid.getBoundingClientRect()] : [];
+    for (const e of [this.prompt, this.sub]) {
+      if (!shown(e)) continue;
+      e.style.bottom = '';
+      for (const b of below) if (rectsHit(e.getBoundingClientRect(), b)) e.style.bottom = `${Math.ceil(floor - b.top + 3)}px`;
+      below.push(e.getBoundingClientRect());
+    }
+  }
+
   update(dt: number): void {
     this.pumpToasts();
     if (this.subTimer > 0) { this.subTimer -= dt; if (this.subTimer <= 0) this.sub.classList.add('hidden'); }
+    this.layoutBottom();
   }
 
   setVisible(v: boolean): void { this.el.classList.toggle('hidden', !v); }

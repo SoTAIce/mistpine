@@ -218,8 +218,8 @@ export class Ch3Director {
   private develop(): void {
     this.s.ch3live.openDarkroom(() => this.c.later(async () => {
       if (this.st.itemCount('item_daniel_last_roll') > 0) this.st.removeItem('item_daniel_last_roll');
-      this.item('item_daniel_last_prints');
-      await this.dlg(DLG.darkroom_result);
+      await this.dlg(DLG.darkroom_result); // 照片在这段对白里给；没给到才补，免得弹"装不下了"
+      if (this.st.itemCount('item_daniel_last_prints') <= 0) this.item('item_daniel_last_prints');
       this.clue('clue_stop_not_fix'); this.clue('clue_daniel_roll_names');
       this.set('flag_ch3_roll_developed');
       this.siteDone();
@@ -229,6 +229,8 @@ export class Ch3Director {
   onInteract(o: WObj): boolean {
     const id = o.def.id, map = this.s.world?.id;
     if (this.b3.onInteract(o) || this.b2.onInteract(o)) return true;
+    // 有线索能连的时候，墙上的板子直接打开（和 C 键一样）；没有就照旧说句闲话
+    if (id === 'inspect_backroom_clue_board' && this.st.hasFlag('flag_clueboard_unlocked') && this.s.readyDeductions().length) { this.s.openClueBoard(); return true; }
     if (map === 'map_photo_darkroom') {
       const roll = this.st.itemCount('item_daniel_last_roll') > 0, done = this.flag('flag_ch3_roll_developed');
       if (id === 'npc_harvey_pike' || id === 'inspect_photo_cabinet_ch3') {

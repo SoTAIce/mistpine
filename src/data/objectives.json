@@ -611,16 +611,30 @@
     },
     "steps": [
       {
-        "until": "flag_ch3_roll_developed",
+        "until": "item_daniel_last_roll",
+        "skip_if": "flag_ch3_roll_developed",
         "text": "去照相馆的暗房：哈维把那只铁盒拆开了",
         "map": "map_photo_darkroom",
         "object": "inspect_photo_cabinet"
       },
       {
-        "until": "flag_ch3_marlene_father_known",
+        "until": "flag_ch3_roll_developed",
+        "text": "在暗房的三只盘子里，把丹尼尔的胶卷冲出来",
+        "map": "map_photo_darkroom",
+        "object": "inspect_darkroom_trays"
+      },
+      {
+        "until": "clue_hess_ledger",
+        "skip_if": "flag_ch3_marlene_father_known",
         "text": "去赫斯五金店找玛琳",
         "map": "map_hardware_store",
         "object": "npc_marlene"
+      },
+      {
+        "until": "flag_ch3_marlene_father_known",
+        "text": "打开五金店角落里上锁的工具箱：四位数",
+        "map": "map_hardware_store",
+        "object": "inspect_hess_toolbox"
       },
       {
         "until": "flag_ch3_ezra_rule_found",
@@ -646,7 +660,9 @@
     },
     "hints": [
       "照相馆后面的暗房。哈维先生在等你们。",
+      "胶卷在你们手里了。水槽边三只盘子，按顺序来。",
       "玛琳今天没开店，人坐在柜台后面，手里是一本旧账。",
+      "四位数就写在玛琳那本旧账里。",
       "以斯拉房间的书桌，最底下还压着一本。",
       "把哈维说的“停显”和丹尼尔留下的话连起来。",
       "线索连好了，回到线索板前，大家把话说定。"

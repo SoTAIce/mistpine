@@ -9,6 +9,8 @@ import { CH3_TEXT as X } from '../story/ch3_text';
 export interface ConfrontCard { id: string; title: string; type: string; summary: string; detail: string; image?: string | null }
 export interface ConfrontHost {
   modals: ModalStack;
+  /** 触屏：说明文字不写键盘按键 */
+  touch?: boolean;
   /** 播一段对白，播完再往下（面板留在下面） */
   play(id: string): Promise<unknown>;
   /** 现有的线索卡和推论卡（不含道具） */
@@ -72,7 +74,7 @@ export async function runConfront(host: ConfrontHost, def: ConfrontDef): Promise
         action: () => { if (!busy) host.modals.push(new ShowConfirm(host.modals, c.title, (yes) => { if (yes) void show(c); })); },
       })),
       { label: X.confront_again, desc: '回到他刚才那句话，不算出示。', action: () => { if (busy) return; busy = true; void host.play(def.fenn_line).then(() => { busy = false; }); } },
-    ], { title: line, cls: 'clueboard confront', foot: X.confront_foot, cancelable: false });
+    ], { title: line, cls: 'clueboard confront', foot: host.touch ? X.confront_foot_touch : X.confront_foot, cancelable: false });
     host.modals.push(menu);
   });
   await host.play(def.ok);

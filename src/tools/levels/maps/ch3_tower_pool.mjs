@@ -121,7 +121,7 @@ const triggers = [
   { type: 'blocker', id: 'col_pool_west_door', layer: 'real', requires_flag: 'flag_ch3_fenn_met', x: 3, y: 15, w: 1, h: 3, note: '"门在身后锁上了"' },
   { type: 'blocker', id: 'col_pool_service_door', layer: 'real', skip_if_flag: 'flag_ch3_ezra_freed', x: 44, y: 15, w: 1, h: 3 },
   { type: 'exit', id: 'exit_pool_to_archive', layer: 'real', skip_if_flag: 'flag_ch3_fenn_met', to_map: 'map_station_archive', to_spawn: 'spawn_archive_from_pool', x: 3, y: 15, w: 1, h: 3 },
-  { type: 'trigger', id: 'trg_pool_fenn_talk', layer: 'real', ...C3, x: 19, y: 9, w: 11, h: 3, note: '全队走进来触发第 7 段谈话' },
+  { type: 'trigger', id: 'trg_pool_fenn_talk', layer: 'real', ...C3, x: 19, y: 5, w: 11, h: 7, note: '全队走进来触发第 7 段谈话。往北到 y5：照箭头走北边过道、停在费恩正下方 (24,5) 也要能开始' },
   { type: 'confront_node', id: 'trg_pool_talk_demo', confront_id: 'confront_demo', auto: false, layer: 'real', requires_flag: 'flag_ch3_fenn_met', x: 19, y: 9, w: 11, h: 3, note: '第 7 段示范出示；对话末尾的 effect 打开，不自动弹' },
   { type: 'checkpoint', cp_id: 'cp_pool_real', id: 'cp_pool_real', layer: 'real', x: 4, y: 8, w: 40, h: 18, note: '进图即在里面' },
 

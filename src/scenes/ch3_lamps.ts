@@ -53,7 +53,7 @@ export class Ch3Lamps {
         action: () => { picks = toggleLampPick(picks, m.id, e); menu.refresh(); },
       })),
       { label: '▶ 出发', right: `${picks.length}/${e.room}`, desc: X.lamp_go, action: () => { menu.close(); this.s.time.delayedCall(0, () => this.s.crossGate(o, true, near.filter((m) => lampPicks(picks, e).includes(m.id)))); } },
-    ], { title: X.lamp_title, cls: 'split', foot: '↑↓ 选择　E 勾选 / 出发　Esc 先不过去' });
+    ], { title: X.lamp_title, cls: 'split', foot: this.s.hud.touchKeys ? X.split_foot_touch : X.split_foot });
     this.s.modals.push(menu);
     menu.sel = near.length; menu.refresh(); // 光标先停在"出发"：默认就是菲利克斯留守
   }

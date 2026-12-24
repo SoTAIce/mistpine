@@ -411,3 +411,7 @@ body.touch-ui .menu.split .list { display: grid; grid-template-columns: 1fr 1fr;
 .hud-photo .fade { position: absolute; background: #cfccc4; opacity: 0; transition: opacity 14s linear; }
 .hud-photo .fade.on { opacity: 0.72; }
 body.touch-ui :has(> .hud-valve:not(.hidden)) > .hud-toasts { top: max(76px, calc(var(--z) * 30px)); }
+/* 出示前的确认框：自己一块底，不和后面的卡片列表叠字 */
+.c3-confirm .c3-col { padding: calc(var(--z) * 5px) calc(var(--z) * 9px); background: #14131a; border: calc(var(--z) * 1px) solid #a88f5a; box-shadow: 0 0 0 calc(var(--z) * 1px) #000; }
+/* 触屏方向键盖着面板左下角（右沿 = 14 + 138 px）：说明文字让开。面板文字的左沿 = 舞台左沿（50vw − 160 单位）+ 24 单位 */
+body.touch-ui .menu.split .desc, body.touch-ui .menu.split .foot, body.touch-ui .menu.confront .desc, body.touch-ui .menu.confront .foot { padding-left: max(0px, calc(160px + env(safe-area-inset-left) - (50vw - 136 * var(--z) * 1px))); }

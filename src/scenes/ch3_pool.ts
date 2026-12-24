@@ -109,7 +109,8 @@ export class Ch3Pool {
   get prompt(): string | null {
     if (!this.valveOn) return null;
     const v = this.stepNear();
-    return v && v.who === this.s.active.id ? { echo: X.valve_echo, hook: X.valve_hook, wheel: null, motor: X.valve_motor }[v.key] : null;
+    if (!v || v.who !== this.s.active.id) return null;
+    return (this.s.hud.touchKeys ? { echo: X.valve_echo_touch, hook: X.valve_hook_touch, wheel: null, motor: X.valve_motor_touch } : { echo: X.valve_echo, hook: X.valve_hook, wheel: null, motor: X.valve_motor })[v.key];
   }
   private updateValve(dt: number): void {
     const s = this.s, on = this.valveOn;

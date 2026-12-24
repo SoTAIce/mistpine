@@ -189,14 +189,17 @@ export class Ch3B2 {
   }
   onKneel(): void { if (this.map === TUNNEL_MAP && this.once('kneel')) this.sub('tunnel_kneel', 5); }
 
+  /** 档案室里下一件要查的东西；都查完、电话也打完了 = null，只剩连线 */
+  private archiveNext(): string | null {
+    const c = (x: string) => this.st.hasClue(x);
+    return !c('clue_trial_record_open') ? 'inspect_archive_trial_record' : !c('clue_fade_index') ? 'inspect_archive_fade_index' : !c('clue_transfer_forms') ? 'inspect_archive_transfer_forms'
+        : !this.flag('flag_ch3_archive_tapes_seen') ? 'inspect_archive_tape_rack' : !c('clue_nora_tape') ? 'device_archive_reel_deck' : !this.flag('flag_ch3_ezra_call_done') ? 'device_archive_red_phone' : null;
+  }
+  /** 没有东西可指的时候，目标那句话要说清楚去哪儿做 */
+  guideText(obj: string, text: string): string { return obj === 'obj_ch3_archive' && this.map === ARCHIVE_MAP && !this.archiveNext() ? X.archive_link : text; }
   guideTarget(t: GuideTarget): GuideTarget {
     if (t?.obj === 'obj_ch3_tunnel' && this.map === TUNNEL_MAP) { const a = this.s.active; return { ...t, object: tunnelNext(a.layer, Math.floor(a.x / TILE), this.flag('flag_ch3_key_door_open'), this.s.world?.obj('lamp_red_gate_2')?.s) }; }
-    if (t?.obj === 'obj_ch3_archive' && this.map === ARCHIVE_MAP) {
-      const c = (x: string) => this.st.hasClue(x);
-      const next = !c('clue_trial_record_open') ? 'inspect_archive_trial_record' : !c('clue_fade_index') ? 'inspect_archive_fade_index' : !c('clue_transfer_forms') ? 'inspect_archive_transfer_forms'
-        : !this.flag('flag_ch3_archive_tapes_seen') ? 'inspect_archive_tape_rack' : !c('clue_nora_tape') ? 'device_archive_reel_deck' : !this.flag('flag_ch3_ezra_call_done') ? 'device_archive_red_phone' : null;
-      return next ? { ...t, object: next } : null; // 剩下的在线索板上做
-    }
+    if (t?.obj === 'obj_ch3_archive' && this.map === ARCHIVE_MAP) { const next = this.archiveNext(); return next ? { ...t, object: next } : null; } // 剩下的在线索板上做
     return t;
   }
 
@@ -355,7 +358,7 @@ export class Ch3B2 {
       ...this.st.d.deductions.filter((x) => DATA.deductions[x]).map((x) => ({ id: x, title: DATA.deductions[x].title, type: '推论', summary: '你们自己连出来的。', detail: '' })),
     ].reverse(); // 新拿到的排前面：第三章的卡不用翻过前两章的
     return runConfront({
-      modals: s.modals, cards, play: (d) => this.d.c.dlg(d), line: dlgText, ensureClue: (c) => this.d.clue(c), toast: (t) => s.hud.toast(t), setVar: (k, n) => this.st.setVar(k, n),
+      modals: s.modals, touch: s.hud.touchKeys, cards, play: (d) => this.d.c.dlg(d), line: dlgText, ensureClue: (c) => this.d.clue(c), toast: (t) => s.hud.toast(t), setVar: (k, n) => this.st.setVar(k, n),
       effects: (list) => this.st.applyEffects((list as { type?: string }[]).filter((e) => e.type !== 'confront_result') as never), // 失误数 → flag 由 ch3_b3 在面板关掉以后一起设
     }, def);
   }

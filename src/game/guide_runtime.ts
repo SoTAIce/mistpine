@@ -43,6 +43,12 @@ export interface ActiveObjective { obj: string; text: string; target: { map: str
  * 以前只靠院子里的触发区设 ev_left_school_after_dark，读档在院子里、从别的路走都会漏）。
  * 注意不能简单取"最后完成步的下一步"：格雷家车库的相纸（第 3 步）可以在找露丝（第 2 步）之前做。全做完返回 -1。
  */
+/** 分步条件的键：item_ 开头 = 身上有这件道具，clue_ 开头 = 有这条线索，其余是 flag 或变量。从现有状态直接算，旧存档不用补 */
+export function stepKeyDone(st: { hasFlag(k: string): boolean; getVar(k: string): unknown; itemCount(k: string): number; hasClue(k: string): boolean }, k: string): boolean {
+  if (k.startsWith('item_')) return st.itemCount(k) > 0;
+  if (k.startsWith('clue_')) return st.hasClue(k);
+  return st.hasFlag(k) || !!st.getVar(k);
+}
 export function currentStepIndex(steps: { until: string; skip_if?: string }[], done: (key: string) => boolean): number {
   return steps.findIndex((s) => !done(s.until) && !(s.skip_if && done(s.skip_if)));
 }

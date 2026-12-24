@@ -60,7 +60,7 @@ import { LogModal, type PortraitLook } from '../ui/log_view';
 import { SketchMapModal } from '../ui/sketch_map';
 import { Minimap, touchMinimapTop } from '../ui/minimap';
 import { TouchControls, type TouchMode } from '../ui/touch';
-import { activeObjective, allEdges, allParsed, currentStepIndex, currentTarget, displayName, guidePoint, mainFirst, overviewLayout, sideObjectives } from '../game/guide_runtime';
+import { activeObjective, allEdges, allParsed, currentStepIndex, currentTarget, displayName, guidePoint, mainFirst, overviewLayout, sideObjectives, stepKeyDone } from '../game/guide_runtime';
 import { arrowPlacement } from '../world/guide';
 import * as S from '../game/ch2/strain';
 import type { StrainTuning } from '../game/ch2/strain';
@@ -150,7 +150,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private aim: Aim | null = null;
   projectiles: Projectile[] = [];
   private channel: { t: number; total: number } | null = null;
-  private hold: { id: string; t: number; need: number; noiseT: number; kind?: 'repair' | 'inspect' | 'pry' | 'enlarger' } | null = null;
+  private hold: { id: string; t: number; need: number; noiseT: number; kind?: 'repair' | 'inspect' | 'pry' | 'enlarger'; /** 进度前面的动作词，不写就是"修理中" */ verb?: string } | null = null;
   /** D5 长按擦拭：松手后进度保留（按物件 ID） */
   private holdKeep = new Map<string, number>();
   /** D7 敲暗号：后门附近按 E 的时刻 */
@@ -205,7 +205,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   private announcedReady = new Set<string>();
   private clueCheckT = 0;
   /** 分步目标的完成判断：flag 已设或变量非 0 */
-  readonly objDone = (k: string): boolean => this.state.hasFlag(k) || !!this.state.getVar(k);
+  readonly objDone = (k: string): boolean => stepKeyDone(this.state, k);
   /** 指引箭头指谁：目标自己的 target，第三章的几张图按进度换（走廊的下一盏灯、档案室的下一件东西） */
   guideTarget(): ReturnType<typeof currentTarget> { return this.director.guideTarget(currentTarget(this.state.d.objectives.active, this.objDone)); }
   private idleT = 0;
@@ -268,6 +268,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.hud = new Hud();
     this.minimap = new Minimap();
     this.keyGuide = new KeyGuide();
+    this.hud.avoidEl(this.keyGuide.el);
     this.modals = new ModalStack();
     this.lighting = new Lighting(this);
     this.cameras.main.setZoom(ZOOM);
@@ -2539,6 +2540,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     return ((r.bottom - root.top) / root.height) * VIEW_H;
   }
 
+  /** 表盘的上沿：当前角色是最左边那个时，他的名字正好写在表盘的位置，往下让一行 */
+  private dialTopY(): number {
+    const y = this.partyBottomY() + px(2), root = document.getElementById('ui')?.getBoundingClientRect();
+    const nm = this.members[0] === this.active ? this.hud.partyEl.querySelector('.hud-chip.active .nm')?.getBoundingClientRect() : undefined;
+    return root?.height && nm?.height ? Math.max(y, ((nm.bottom - root.top) / root.height) * VIEW_H + px(1)) : y;
+  }
+
   private hudRects(W: number): { x0: number; y0: number; x1: number; y1: number }[] {
     const root = document.getElementById('ui')?.getBoundingClientRect();
     const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
@@ -2829,6 +2837,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const NUM = ['①', '②', '③', '④'];
     const titleOf = (id: string): string => id.startsWith('deduce_') ? DATA.deductions[id]?.title ?? id : id.startsWith('item_') ? DATA.items[id]?.name ?? id : this.state.clueDetail(id).title;
     let hintNote = '';
+    const title = (): string => this.readyDeductions().length ? '线索板 · 📌 有线索能连起来了' : '线索板';
     const menu: ListMenu = new ListMenu(this.modals, () => {
       const ready = this.readyDeductions();
       const chain = picked.map((id, i) => `${NUM[i]} ${titleOf(id)}`).join('\n   ┃ 红线\n');
@@ -2837,7 +2846,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
           label: picked.length >= 2 ? `【连线】把 ${picked.length} 张卡连起来 ←` : `【连线】${picked.length ? '再选至少 1 张' : '先在下面选 2–4 张卡'}`,
           disabled: picked.length < 2,
           desc: picked.length ? `现在的红线：\n${chain}` : '依次选 2–4 张卡（E 选中，再按一次取消），选好后回到这一项确认。',
-          action: () => { this.tryDeduce([...picked]); picked.length = 0; hintNote = ''; },
+          action: () => { this.tryDeduce([...picked]); picked.length = 0; hintNote = ''; menu.setTitle(title()); },
         },
       ];
       if (ready.length) items.push({
@@ -2862,7 +2871,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       }));
       return items;
     }, {
-      title: this.readyDeductions().length ? `线索板 · 📌 有线索能连起来了` : '线索板',
+      title: title(),
       foot: '↑↓ 选择　E 选中/取消（编号是红线顺序）　选【连线】确认　Esc 关闭',
       cls: 'clueboard',
       onCancel: () => { for (const id of this.clueCards()) this.seenCards.add(id); },
@@ -2967,7 +2976,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   /** 右上角：地名、层、当前目标、附属目标（setTop 内部按内容去重，可每帧调） */
   private refreshTop(): void {
     const cur = activeObjective(this.state.d.objectives.active, this.objDone);
-    const objective = cur ? `${DATA.objectives[cur.obj]?.optional ? '（可选）' : ''}${cur.text}` : '';
+    const objective = cur ? `${DATA.objectives[cur.obj]?.optional ? '（可选）' : ''}${this.director.guideText(cur.obj, cur.text)}` : '';
     // 拍照/烧印的取景提示由 render 覆盖
     this.hud.setTop(this.viewLayer === 'layer_dark', this.world!.displayName, objective, this.peek ? '窥视中' : '', sideObjectives(this.state.d.objectives.active, this.objDone), this.ch3live.clock?.hud() ?? null);
     this.placeTouchMinimap();
@@ -2986,7 +2995,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.refreshTop();
     let prompt: string | null = this.ch3live.seatPrompt ?? this.ch3live.pool.prompt;
     if (this.aim) prompt = `<b>方向键</b> 移动准星　<b>R/E</b> ${this.aim.ability === 'ability_mark' ? '标记' : '发射'}　<b>Esc</b> 取消${this.aim.snap ? '　→ 已锁定目标' : ''}`;
-    else if (this.hold) prompt = `修理中…… ${Math.floor((this.hold.t / this.hold.need) * 100)}%`;
+    else if (this.hold) prompt = `${this.hold.verb ?? '修理中'}…… ${Math.floor((this.hold.t / this.hold.need) * 100)}%`;
     else if (this.channel) prompt = `调频中…… ${Math.floor((this.channel.t / this.channel.total) * 100)}%`;
     else if (this.candidate) prompt = `<b>E</b> ${this.candidate.verb}`;
     this.hud.setPrompt(prompt);
@@ -3161,7 +3170,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     }
     this.drawGuideArrow(gh);
     // 验电器表盘：贴在队伍栏（圆标或展开列表）正下方
-    this.renderElectroscope(gh, px(4), this.partyBottomY() + px(2));
+    this.renderElectroscope(gh, px(4), this.dialTopY());
     if (this.shutterFlash > 0) gh.fillStyle(0xffffff, this.shutterFlash * 3).fillRect(0, 0, VIEW_W, VIEW_H);
     const guard = this.members.some((m) => m.mode === 'guard');
     if (guard && a.layer === 'layer_dark') {
@@ -3781,7 +3790,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const wl = warn ? first?.warn_line?.[asker] ?? '你的指针……已经快顶到头了。' : null;
     const choices = E.consentChoices(cfg).map((act) => ({ act, text: first?.choices?.find((c) => (c.action ?? 'cast') === act)?.text ?? (act === 'cast' ? '……可以。' : '等一下。') }));
     const menu: ListMenu = new ListMenu(this.modals, () => choices.map((c) => ({ label: c.text, action: () => { menu.close(); reply(c.act); if (c.act === 'cast') cast(); else cancel(); } })), {
-      title: `${name}：${wl ? `${wl}　` : ''}${q}`, foot: '↑↓ 选择　E 确定', cancelable: cfg.consent_decline === true, onCancel: cancel,
+      title: `${name}：${wl ? `${wl}　` : ''}${q}`, foot: this.hud.touchKeys && this.director.inCh3 ? '点一项回答' : '↑↓ 选择　E 确定', cancelable: cfg.consent_decline === true, onCancel: cancel,
     });
     this.dlog.radio(asker, name, `${wl ? `${wl} ` : ''}${q}`);
     this.modals.push(menu);
@@ -3952,7 +3961,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (why) { this.say(String(o.def.props.text ?? why)); return; }
     const pp = pryProps(o.def.props, DATA.abilities.ability_crowbar as unknown as { pry_time: number; pry_noise: number });
     const mul = o.markedUntil > this.now ? (this.ch2T.crowbar_extra.pry_mark_mul ?? 1) : 1;
-    this.hold = { id: o.def.id, t: 0, need: pp.pry_s * mul, noiseT: 999, kind: 'pry' };
+    this.hold = { id: o.def.id, t: 0, need: pp.pry_s * mul, noiseT: 999, kind: 'pry', verb: o.def.props.variant === 'wheel' ? '转阀门中' : undefined };
   }
   private finishPry(o: WObj): void {
     const wm = this.world!, pp = pryProps(o.def.props, DATA.abilities.ability_crowbar as unknown as { pry_time: number; pry_noise: number });

@@ -299,6 +299,7 @@ export class ListMenu implements Modal {
     this.refresh();
   }
 
+  setTitle(s: string): void { this.el.querySelector('h2')!.textContent = s; }
   setFoot(s: string): void { this.footEl.textContent = s; }
 
   refresh(): void {
