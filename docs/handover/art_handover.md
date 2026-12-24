@@ -416,3 +416,30 @@ key：`spr_npc_otis_miller_c`、`spr_sheriff_caldwell_c`、`spr_npc_gus_albright
 - 池厅：现实层背景画了曝光灯 (24,16) 和敞开的西门框；第三批的 `st_exposure_lamp_pool_*` 要盖在灯上。暗面背景里胶片带 ×7、薄膜架、阀轮、电机只有地上的底座，本体等第三批状态图（在那之前这些格子看着是空地上挡路）。粉笔手印圈和三个小圈 (30–31,12–14 等) 已画在暗面背景里。
 - 特写：`cu_tunnel_whiteboard`、`cu_trial_record`、`cu_fade_index`、`cu_transfer_forms`、`cu_tape_rack`、`cu_red_phone`（`closeups/*.webp`）。
 
+## 2026-12-23 PST 第三章第三批出图（分支 `claude/art-ch3-b3-1223-5e54db`）
+
+清单和全部 key：`docs/art/ch3_asset_list.md` §3。总览图 `docs/art/ch3_b3_overview.png`。**没进游戏实机验证**（第三批地图和程序还没接）；只做了按 manifest 锚点贴背景的合成自查。
+
+**脚本**（`art/ch3/scripts/`）：`refs3.py`（从已入库精灵拼参考图）→ `gen3.py <name>`（全局 img-gen）→ `process3_img.py [组]`（出图的部分）和 `process3.py [组]`（曝光灯、门缝红光、回声点、检修门、失效红光点、药液，程序直接画，不用出图）→ `python src/tools/closeups_webp.py` → `overlay3.py` 自查 → `overview_b3.py`。
+
+### 给程序会话（锚点）
+
+位置同前两批：manifest 的 `origin` + `bg_px`（origin 点在背景里的像素，每格 64；世界像素 = bg_px / 4）。池厅物件的坐标按 `ch3_levels.md` §3.4。
+
+**名字对得上物件 id、状态名需要程序认一下**
+- `membrane_pool`：`st_membrane_pool_{thick,thin,open}`。膜片里已经画了以斯拉的淡影，**不要再叠 `spr_ezra_trapped`**；序章选的三个粉笔符号画在 `symbol_px`（图内像素，缩到 32×32）。`open` 时以斯拉（`spr_ezra_c_rescued_dark`）放在 (20,13) 架子里。
+- `ribbon_*`：`st_ribbon_<名>_{tied,lifting,released}`。**固定画在角色下面**，按 y 排序会把点名站位的人（y17）盖住。
+- `valve_wheel`：`_closed` / `_open`。`valve_motor`：`_on` / `_off`。`valve_hook`：`_idle` / `_done`（打掉以后一直用 `_done`），**画在阀轮上面**。`valve_echo_point`：`_idle` / `_found`，画在角色下面。
+- `exposure_lamp_pool`：现实层 `st_exposure_lamp_pool_{covered,fired}`（叠在背景画好的灯上，origin = 镜片中心）；暗面 `..._dark`（origin = 链脚，格 (24,15)，画在角色和胶片带下面，不挡路）。
+
+**要换贴图 / 加布景表才显示**
+- 以斯拉：休会后用 `spr_ezra_c_rescued(_dark)`；坐着 `spr_ezra_c_rescued_sit(_dark)`。
+- 玛琳背人：把她的贴图换成 `spr_marlene_c_carry`（帧表和 `spr_marlene_c` 一样），以斯拉不单独画。这张没有暗面版（背人只发生在现实层）。`ch3_levels.md` §6 / §7.4 写的"被背沿用 `spr_ezra_c_ride`"不对，那张是骑车。
+- `st_door_pool_service_open`：origin 和关门图同约定（中间一格中心），画在角色下面。
+- `fx_school_darkroom_door_red_{off,on}`：`map_school` (23,19)。
+- `st_chair_backroom_host_occupied`：和 `_empty` 同锚点（`ch3/decor.ts` 的 `chair_backroom_host`）。
+- 红光点失效：`st_gate_main_street_soda_closed`（左上锚定，和 `_open` 同位置；现在 `ch2/decor.ts` 只在 open 时画）、`st_gate_forest_cabin_dead`（`gate_forest_cabin` 现在是占位方块）。
+- `st_pickup_soda_tunnel`：三个 `pickup_soda_tunnel_*` 共用，替换通用小方块。
+- 第 9 段：`fx_ch3_gray_liquid`（横向 tileSprite）+ `fx_ch3_gray_liquid_front`（朝西推进），高 192 = 3 格走廊。
+- `cg_ch3_final_photo`：manifest 的 `photo` = 照片本体在图里的矩形；「不定影」只让这块慢慢变淡。
+

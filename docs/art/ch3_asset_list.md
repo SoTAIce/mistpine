@@ -101,19 +101,32 @@
 
 ## 3. 第三批（第 8、9 段和尾声）
 
-| key | 级 | 描述 |
-|---|---|---|
-| `spr_ezra_c_rescued`（站姿；被背沿用 `spr_ezra_c_ride` 或另出） | P0 | 以斯拉获救版：一缕白发、指尖半透明、眯眼 |
-| `st_membrane_pool_thick` / `_thin` / `_open` | P0 | A translucent skin stretched on a frame with a boy's silhouette |
-| `st_valve_*`（回声点、铁钩、阀轮、电机，各状态） | P0 | brass valve wheel / iron hook / pump motor |
-| `st_ribbon_*_tied` / `_lifting` / `_released` | P0 | 七条胶片带 |
-| `st_exposure_lamp_pool_covered` / `_fired` | P0 | White exposure lamp with a black shutter cap |
-| `st_door_pool_service_closed` / `_open` | P1 | 池厅检修门 |
-| `cg_ch3_final_photo` | P0 | 六人围着台球桌，没有灰斑 |
-| `st_chair_backroom_host_occupied` | P1 | 以斯拉坐主持人座 |
-| `fx_school_darkroom_door_red_off` / `_on` | P0 | 暗房门缝红光 |
-| `st_gate_main_street_soda_closed`、`st_gate_forest_cabin_dead` 等 | P1 | 红光点失效状态（`flag_ch3_gates_dead`） |
-| `cu_theo_hand_root` / `_scar` | P2 | 西奥的手（指根版、留疤版） |
+**状态（2026-12-23）**：P0、P1、P2 全部出图入库，第一批欠的 P2 特写和装饰一并补了。总览图 `ch3_b3_overview.png`。位置字段同前两批：manifest 的 `origin` + `bg_px`。
+
+| key | 级 | 规格 | 说明 |
+|---|---|---|---|
+| `spr_ezra_c_rescued` / `_dark` | P0 | 96×144 × 20（display 24×36） | 获救版：一缕白发、指尖发白、眯眼；四向站 / 走 |
+| `spr_ezra_c_rescued_sit` / `_dark` | P0 | 96×144 × 1 | 坐在地上（朝下） |
+| `spr_marlene_c_carry` | P0 | 96×176 × 20（display 24×44） | 玛琳背着以斯拉，四向站 / 走 |
+| `st_membrane_pool_thick` / `_thin` / `_open` | P0 | 192×288 | 黄铜晾片架上的半透明胶片；`open` = 胶片卷到顶杠上。`symbol_px` = 三个粉笔符号位置 |
+| `st_ribbon_{nora,mark,roy,bella,toby,ada,karl}_{tied,lifting,released}` | P0 | 112×256 × 21 | 七条胶片带 |
+| `st_valve_wheel_closed` / `_open` | P0 | 112×160 | 阀轮（带粉笔手印） |
+| `st_valve_hook_idle` / `_done` / `_ring` | P0 | — | 铁钩：钩着 / 打掉（`_ring` 同 `_done`） |
+| `st_valve_motor_on` / `_off` | P0 | 144×112 | 水泵电机 |
+| `st_valve_echo_point_idle` / `_found` | P0 | 96×64 | 阀杆水下回声点（程序画的水纹） |
+| `st_exposure_lamp_pool_covered` / `_fired`、同名 `_dark` | P0 | 384×320 / 192×384 | 现实层叠在背景的灯上；暗面是倒挂的灯 |
+| `cg_ch3_final_photo` | P0 | 1536×864 | 六人围台球桌的照片（中间带白边，两侧暗底） |
+| `fx_school_darkroom_door_red_off` / `_on` | P0 | 96×64 | 暗房门缝红光 |
+| `st_door_pool_service_open`（`_closed` 第二批已有） | P1 | 同关门图 | 黑门洞 + 开门图，盖住背景里的关门 |
+| `st_chair_backroom_host_occupied` | P1 | 96×112 起 | 以斯拉坐主持人椅（看到椅背和后脑勺） |
+| `st_gate_main_street_soda_closed`、`st_gate_forest_cabin_dead` | P1 | 256×192 / 192×192 | 红光点失效 |
+| `fx_ch3_gray_liquid` / `_front` | P1 | 256×192 × 2 帧 / 128×192 × 2 帧 | 第 9 段灰色药液（可平铺）和前沿。外围排水口用第一批 `prop_ch3_drain_open` |
+| `st_pickup_soda_tunnel` | P1 | 64×64 | 隧道里的汽水瓶 |
+| `cu_theo_hand_root` / `_scar` | P2 | 1536×1024 | 西奥的手 |
+| `cu_hess_ledger`、`cu_ezra_close_rule` | P2 | 1536×1024 | `clues.json` 已经在引用，之前缺图 |
+| `cu_hess_badge`、`cu_ezra_vol2_map`、`cu_iron_box_false_bottom` | P2 | 1536×1024 | 第一批欠的特写 |
+| `card_wednesday_window`、`card_daniel_plates`、`card_halloween_calendar`、`cu_dark_phone_receiver` | P1 | 1024×1024 / 1536×1024 | `clues.json` 引用的线索图，之前缺 |
+| `prop_ch3_forklift`、`prop_ch3_oil_drums`、`prop_ch3_banner`、`fx_ch3_van_headlights` | P2 | — | 装饰；关卡没给坐标（`prop_ch3_pallets` 第一批已有） |
 
 ## 4. 需要别的会话知道的事
 
