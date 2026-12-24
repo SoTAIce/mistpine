@@ -17912,6 +17912,1603 @@
     2848,
     1056
    ]
+  },
+  {
+   "key": "spr_ezra_c_rescued",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_c_rescued.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_ezra_c_rescued_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "第三章第三批。以斯拉获救版（一缕白发、指尖半透明、眯眼）。帧号 = 方向行 × 5 + 列，行 down/left/right/up；第 0 列站立，1–4 行走。脚底在帧内 y=142，和 spr_ezra_c 同约定。",
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_ezra_c_rescued_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_c_rescued_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_ezra_c_rescued_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_dark_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_dark_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_dark_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_dark_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_dark_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_dark_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_rescued_dark_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "第三章第三批。暗面版（×0.78）。以斯拉获救版（一缕白发、指尖半透明、眯眼）。帧号 = 方向行 × 5 + 列，行 down/left/right/up；第 0 列站立，1–4 行走。脚底在帧内 y=142，和 spr_ezra_c 同约定。",
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_marlene_c_carry",
+   "type": "spritesheet",
+   "file": "sprites/spr_marlene_c_carry.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 20,
+   "columns": 5,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_marlene_c_carry_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_c_carry_walk_down",
+     "name": "walk_down",
+     "frames": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_c_carry_idle_left",
+     "name": "idle_left",
+     "frames": [
+      5
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_c_carry_walk_left",
+     "name": "walk_left",
+     "frames": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_c_carry_idle_right",
+     "name": "idle_right",
+     "frames": [
+      10
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_c_carry_walk_right",
+     "name": "walk_right",
+     "frames": [
+      11,
+      12,
+      13,
+      14
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_c_carry_idle_up",
+     "name": "idle_up",
+     "frames": [
+      15
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    },
+    {
+     "key": "spr_marlene_c_carry_walk_up",
+     "name": "walk_up",
+     "frames": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "frame_rate": 6,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "第三章第三批。玛琳背着以斯拉（第 8 段休会后、第 9 段）。替换 spr_marlene_c 即可，以斯拉不再单独画。帧号同 spr_marlene_c，脚底在帧内 y=174。",
+   "body": {
+    "x": 28,
+    "y": 150,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_ezra_c_rescued_sit",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_c_rescued_sit.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "spr_ezra_c_rescued_sit_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "第三章第三批。以斯拉获救版坐在地上（朝下 1 帧），池底 / 门廊用。脚底在帧内 y=142。",
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "spr_ezra_c_rescued_sit_dark",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_c_rescued_sit_dark.png",
+   "frame_width": 96,
+   "frame_height": 144,
+   "frame_count": 1,
+   "columns": 1,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_ezra_c_rescued_sit_dark_idle_down",
+     "name": "idle_down",
+     "frames": [
+      0
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 24,
+    "h": 36
+   },
+   "note": "第三章第三批。暗面版。以斯拉获救版坐在地上（朝下 1 帧），池底 / 门廊用。脚底在帧内 y=142。",
+   "body": {
+    "x": 28,
+    "y": 118,
+    "w": 40,
+    "h": 24
+   }
+  },
+  {
+   "key": "st_chair_backroom_host_occupied",
+   "type": "image",
+   "file": "states/st_chair_backroom_host_occupied.png",
+   "width": 96,
+   "height": 148,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 37
+   },
+   "note": "第三章第三批。后屋主持人椅（以斯拉坐着，看到椅背和后脑勺的白发），尾声用。和 st_chair_backroom_host_empty 同锚点。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    608,
+    512
+   ]
+  },
+  {
+   "key": "st_membrane_pool_thick",
+   "type": "image",
+   "file": "states/st_membrane_pool_thick.png",
+   "width": 192,
+   "height": 288,
+   "layer": "dark",
+   "display": {
+    "w": 48,
+    "h": 72
+   },
+   "note": "第三章第三批。薄膜：黄铜晾片架上绷着一大张半透明照相胶片。占格 x19–21,y12–13，origin 底边中点。停池前。膜片里已经画了人影，不要再叠 spr_ezra_trapped。symbol_px = 三个粉笔符号的中心（图内像素；符号缩到 32×32 图内像素画）。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1312,
+    894
+   ],
+   "symbol_px": [
+    [
+     58,
+     55
+    ],
+    [
+     96,
+     51
+    ],
+    [
+     134,
+     55
+    ]
+   ]
+  },
+  {
+   "key": "st_membrane_pool_thin",
+   "type": "image",
+   "file": "states/st_membrane_pool_thin.png",
+   "width": 192,
+   "height": 288,
+   "layer": "dark",
+   "display": {
+    "w": 48,
+    "h": 72
+   },
+   "note": "第三章第三批。薄膜：黄铜晾片架上绷着一大张半透明照相胶片。占格 x19–21,y12–13，origin 底边中点。停池后：膜片变薄，人影清楚。膜片里已经画了人影，不要再叠 spr_ezra_trapped。symbol_px = 三个粉笔符号的中心（图内像素；符号缩到 32×32 图内像素画）。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1312,
+    894
+   ],
+   "symbol_px": [
+    [
+     58,
+     55
+    ],
+    [
+     96,
+     51
+    ],
+    [
+     134,
+     55
+    ]
+   ]
+  },
+  {
+   "key": "st_membrane_pool_open",
+   "type": "image",
+   "file": "states/st_membrane_pool_open.png",
+   "width": 192,
+   "height": 288,
+   "layer": "dark",
+   "display": {
+    "w": 48,
+    "h": 72
+   },
+   "note": "第三章第三批。薄膜：黄铜晾片架上绷着一大张半透明照相胶片。占格 x19–21,y12–13，origin 底边中点。休会：胶片从下面松开、卷到顶杠上，架子空了（程序在前面放 spr_ezra_c_rescued_dark）。膜片里已经画了人影，不要再叠 spr_ezra_trapped。symbol_px = 三个粉笔符号的中心（图内像素；符号缩到 32×32 图内像素画）。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1312,
+    894
+   ]
+  },
+  {
+   "key": "st_ribbon_nora_tied",
+   "type": "image",
+   "file": "states/st_ribbon_nora_tied.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_nora（格 (17,12)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1120,
+    816
+   ]
+  },
+  {
+   "key": "st_ribbon_nora_lifting",
+   "type": "image",
+   "file": "states/st_ribbon_nora_lifting.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_nora（格 (17,12)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1120,
+    816
+   ]
+  },
+  {
+   "key": "st_ribbon_nora_released",
+   "type": "image",
+   "file": "states/st_ribbon_nora_released.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_nora（格 (17,12)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1120,
+    816
+   ]
+  },
+  {
+   "key": "st_ribbon_mark_tied",
+   "type": "image",
+   "file": "states/st_ribbon_mark_tied.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_mark（格 (23,12)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1504,
+    816
+   ]
+  },
+  {
+   "key": "st_ribbon_mark_lifting",
+   "type": "image",
+   "file": "states/st_ribbon_mark_lifting.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_mark（格 (23,12)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1504,
+    816
+   ]
+  },
+  {
+   "key": "st_ribbon_mark_released",
+   "type": "image",
+   "file": "states/st_ribbon_mark_released.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_mark（格 (23,12)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1504,
+    816
+   ]
+  },
+  {
+   "key": "st_ribbon_roy_tied",
+   "type": "image",
+   "file": "states/st_ribbon_roy_tied.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_roy（格 (16,15)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1056,
+    1008
+   ]
+  },
+  {
+   "key": "st_ribbon_roy_lifting",
+   "type": "image",
+   "file": "states/st_ribbon_roy_lifting.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_roy（格 (16,15)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1056,
+    1008
+   ]
+  },
+  {
+   "key": "st_ribbon_roy_released",
+   "type": "image",
+   "file": "states/st_ribbon_roy_released.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_roy（格 (16,15)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1056,
+    1008
+   ]
+  },
+  {
+   "key": "st_ribbon_bella_tied",
+   "type": "image",
+   "file": "states/st_ribbon_bella_tied.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_bella（格 (16,18)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1056,
+    1200
+   ]
+  },
+  {
+   "key": "st_ribbon_bella_lifting",
+   "type": "image",
+   "file": "states/st_ribbon_bella_lifting.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_bella（格 (16,18)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1056,
+    1200
+   ]
+  },
+  {
+   "key": "st_ribbon_bella_released",
+   "type": "image",
+   "file": "states/st_ribbon_bella_released.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_bella（格 (16,18)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1056,
+    1200
+   ]
+  },
+  {
+   "key": "st_ribbon_toby_tied",
+   "type": "image",
+   "file": "states/st_ribbon_toby_tied.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_toby（格 (19,19)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1248,
+    1264
+   ]
+  },
+  {
+   "key": "st_ribbon_toby_lifting",
+   "type": "image",
+   "file": "states/st_ribbon_toby_lifting.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_toby（格 (19,19)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1248,
+    1264
+   ]
+  },
+  {
+   "key": "st_ribbon_toby_released",
+   "type": "image",
+   "file": "states/st_ribbon_toby_released.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_toby（格 (19,19)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1248,
+    1264
+   ]
+  },
+  {
+   "key": "st_ribbon_ada_tied",
+   "type": "image",
+   "file": "states/st_ribbon_ada_tied.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_ada（格 (23,19)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1504,
+    1264
+   ]
+  },
+  {
+   "key": "st_ribbon_ada_lifting",
+   "type": "image",
+   "file": "states/st_ribbon_ada_lifting.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_ada（格 (23,19)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1504,
+    1264
+   ]
+  },
+  {
+   "key": "st_ribbon_ada_released",
+   "type": "image",
+   "file": "states/st_ribbon_ada_released.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_ada（格 (23,19)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1504,
+    1264
+   ]
+  },
+  {
+   "key": "st_ribbon_karl_tied",
+   "type": "image",
+   "file": "states/st_ribbon_karl_tied.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_karl（格 (24,16)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1568,
+    1072
+   ]
+  },
+  {
+   "key": "st_ribbon_karl_lifting",
+   "type": "image",
+   "file": "states/st_ribbon_karl_lifting.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_karl（格 (24,16)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1568,
+    1072
+   ]
+  },
+  {
+   "key": "st_ribbon_karl_released",
+   "type": "image",
+   "file": "states/st_ribbon_karl_released.png",
+   "width": 112,
+   "height": 256,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 64
+   },
+   "note": "第三章第三批。胶片带 ribbon_karl（格 (24,16)），origin = 铜坠底 = 背景里的铁篦子中心。tied 绷着 / lifting 解开飘起 / released 半透明光带。建议固定画在角色下面：按 y 排序会把点名站位的人盖住。",
+   "origin": [
+    0.5,
+    0.9609
+   ],
+   "bg_px": [
+    1568,
+    1072
+   ]
+  },
+  {
+   "key": "st_valve_wheel_closed",
+   "type": "image",
+   "file": "states/st_valve_wheel_closed.png",
+   "width": 112,
+   "height": 160,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 40
+   },
+   "note": "第三章第三批。阀轮 valve_wheel (20,15)，卡死（圈上有粉笔手印）。origin 底边中点。玛琳站 (20,16)。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1312,
+    1022
+   ]
+  },
+  {
+   "key": "st_valve_wheel_open",
+   "type": "image",
+   "file": "states/st_valve_wheel_open.png",
+   "width": 112,
+   "height": 160,
+   "layer": "dark",
+   "display": {
+    "w": 28,
+    "h": 40
+   },
+   "note": "第三章第三批。阀轮 valve_wheel (20,15)，撬松、转下去了。origin 底边中点。玛琳站 (20,16)。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1312,
+    1022
+   ]
+  },
+  {
+   "key": "st_valve_motor_on",
+   "type": "image",
+   "file": "states/st_valve_motor_on.png",
+   "width": 144,
+   "height": 112,
+   "layer": "dark",
+   "display": {
+    "w": 36,
+    "h": 28
+   },
+   "note": "第三章第三批。水泵电机 valve_motor (22,18)，在转（红灯、震动线）。origin 底边中点。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1440,
+    1212
+   ]
+  },
+  {
+   "key": "st_valve_motor_off",
+   "type": "image",
+   "file": "states/st_valve_motor_off.png",
+   "width": 144,
+   "height": 112,
+   "layer": "dark",
+   "display": {
+    "w": 36,
+    "h": 28
+   },
+   "note": "第三章第三批。水泵电机 valve_motor (22,18)，停了。origin 底边中点。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1440,
+    1212
+   ]
+  },
+  {
+   "key": "st_valve_hook_idle",
+   "type": "image",
+   "file": "states/st_valve_hook_idle.png",
+   "width": 247,
+   "height": 140,
+   "layer": "dark",
+   "display": {
+    "w": 61,
+    "h": 35
+   },
+   "note": "第三章第三批。铁钩 valve_hook (22,14)，钩住阀轮。origin = 立柱脚（底边中点），钩头向左伸到阀轮上：画在阀轮上面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1440,
+    994
+   ]
+  },
+  {
+   "key": "st_valve_hook_done",
+   "type": "image",
+   "file": "states/st_valve_hook_done.png",
+   "width": 247,
+   "height": 140,
+   "layer": "dark",
+   "display": {
+    "w": 61,
+    "h": 35
+   },
+   "note": "第三章第三批。铁钩被打掉、躺在地上（done = 打掉以后一直用这张；ring 同图，给打中那一下）。同 _idle 锚点。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1440,
+    994
+   ]
+  },
+  {
+   "key": "st_valve_hook_ring",
+   "type": "image",
+   "file": "states/st_valve_hook_done.png",
+   "width": 247,
+   "height": 140,
+   "layer": "dark",
+   "display": {
+    "w": 61,
+    "h": 35
+   },
+   "note": "第三章第三批。铁钩被打掉、躺在地上（done = 打掉以后一直用这张；ring 同图，给打中那一下）。同 _idle 锚点。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1440,
+    994
+   ]
+  },
+  {
+   "key": "st_pickup_soda_tunnel",
+   "type": "image",
+   "file": "states/st_pickup_soda_tunnel.png",
+   "width": 64,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 16,
+    "h": 16
+   },
+   "note": "第三章第三批。隧道里捡的汽水（pickup_soda_tunnel_a/b/c 共用）。放在物件格中心，origin 中心。",
+   "origin": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "key": "st_exposure_lamp_pool_covered",
+   "type": "image",
+   "file": "states/st_exposure_lamp_pool_covered.png",
+   "width": 384,
+   "height": 320,
+   "layer": "real",
+   "display": {
+    "w": 96,
+    "h": 80
+   },
+   "note": "第三章第三批。曝光灯盖着快门罩（叠在现实层背景的灯上，只画罩子）。origin = 镜片中心。",
+   "origin": [
+    0.5,
+    0.3
+   ],
+   "bg_px": [
+    1568,
+    1047
+   ]
+  },
+  {
+   "key": "st_exposure_lamp_pool_fired",
+   "type": "image",
+   "file": "states/st_exposure_lamp_pool_fired.png",
+   "width": 384,
+   "height": 320,
+   "layer": "real",
+   "display": {
+    "w": 96,
+    "h": 80
+   },
+   "note": "第三章第三批。曝光灯打开（24:00）：白光照在空池上。叠在现实层背景的灯上。origin = 镜片中心。",
+   "origin": [
+    0.5,
+    0.3
+   ],
+   "bg_px": [
+    1568,
+    1047
+   ]
+  },
+  {
+   "key": "st_exposure_lamp_pool_covered_dark",
+   "type": "image",
+   "file": "states/st_exposure_lamp_pool_covered_dark.png",
+   "width": 192,
+   "height": 384,
+   "layer": "dark",
+   "display": {
+    "w": 48,
+    "h": 96
+   },
+   "note": "第三章第三批。暗面倒挂的白灯（灯口朝上，吊链垂到地上），格 (24,15)；origin = 链脚，贴格下沿。不挡路，画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1568,
+    1024
+   ]
+  },
+  {
+   "key": "st_exposure_lamp_pool_fired_dark",
+   "type": "image",
+   "file": "states/st_exposure_lamp_pool_fired_dark.png",
+   "width": 192,
+   "height": 384,
+   "layer": "dark",
+   "display": {
+    "w": 48,
+    "h": 96
+   },
+   "note": "第三章第三批。暗面倒挂的白灯（灯口朝上，吊链垂到地上），格 (24,15)；origin = 链脚，贴格下沿。不挡路，画在角色下面。",
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "bg_px": [
+    1568,
+    1024
+   ]
+  },
+  {
+   "key": "fx_school_darkroom_door_red_off",
+   "type": "image",
+   "file": "fx/fx_school_darkroom_door_red_off.png",
+   "width": 96,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 16
+   },
+   "note": "第三章第三批。学校暗房门缝（门格 (23,19) 下沿）。on = 尾声最后一个镜头透出一线红光。盖在 st_door_school_darkroom_closed 上面。",
+   "origin": [
+    0.5,
+    0.25
+   ],
+   "bg_px": [
+    1504,
+    1276
+   ]
+  },
+  {
+   "key": "fx_school_darkroom_door_red_on",
+   "type": "image",
+   "file": "fx/fx_school_darkroom_door_red_on.png",
+   "width": 96,
+   "height": 64,
+   "layer": "real",
+   "display": {
+    "w": 24,
+    "h": 16
+   },
+   "note": "第三章第三批。学校暗房门缝（门格 (23,19) 下沿）。on = 尾声最后一个镜头透出一线红光。盖在 st_door_school_darkroom_closed 上面。",
+   "origin": [
+    0.5,
+    0.25
+   ],
+   "bg_px": [
+    1504,
+    1276
+   ]
+  },
+  {
+   "key": "st_valve_echo_point_idle",
+   "type": "image",
+   "file": "states/st_valve_echo_point_idle.png",
+   "width": 96,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 24,
+    "h": 16
+   },
+   "note": "第三章第三批。阀杆水下回声点 valve_echo_point (18,16)，只在暗面。idle = 水面微纹，found = 琼调频确认后。origin = 水面圈心。画在角色下面。",
+   "origin": [
+    0.5,
+    0.5625
+   ],
+   "bg_px": [
+    1184,
+    1056
+   ]
+  },
+  {
+   "key": "st_valve_echo_point_found",
+   "type": "image",
+   "file": "states/st_valve_echo_point_found.png",
+   "width": 96,
+   "height": 64,
+   "layer": "dark",
+   "display": {
+    "w": 24,
+    "h": 16
+   },
+   "note": "第三章第三批。阀杆水下回声点 valve_echo_point (18,16)，只在暗面。idle = 水面微纹，found = 琼调频确认后。origin = 水面圈心。画在角色下面。",
+   "origin": [
+    0.5,
+    0.5625
+   ],
+   "bg_px": [
+    1184,
+    1056
+   ]
+  },
+  {
+   "key": "st_door_pool_service_open",
+   "type": "image",
+   "file": "states/st_door_pool_service_open.png",
+   "width": 92,
+   "height": 292,
+   "layer": "real",
+   "display": {
+    "w": 23,
+    "h": 73
+   },
+   "note": "第三章第三批。池厅东侧检修门 (44,15–17) 开着：黑门洞 + 开门图，不透明盖住背景里的关门。画在角色下面。origin = 中间一格的中心（和 st_door_pool_service_closed 同约定）。",
+   "origin": [
+    0.5,
+    0.6712
+   ],
+   "bg_px": [
+    2848,
+    1056
+   ]
+  },
+  {
+   "key": "st_gate_main_street_soda_closed",
+   "type": "image",
+   "file": "states/st_gate_main_street_soda_closed.png",
+   "width": 256,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 64,
+    "h": 48
+   },
+   "note": "第三章第三批。汽水招牌红光点失效（flag_ch3_gates_dead）：灯管全灭、有裂口。不透明方块贴图，和 _open 同位置同锚点。两层共用现实版也行（暗面另有程序压色）。",
+   "origin": [
+    0,
+    0
+   ],
+   "bg_px": [
+    1664,
+    40
+   ]
+  },
+  {
+   "key": "st_gate_forest_cabin_dead",
+   "type": "image",
+   "file": "states/st_lamp_red_gate_pool_off.png",
+   "width": 192,
+   "height": 192,
+   "layer": "real",
+   "display": {
+    "w": 48,
+    "h": 48
+   },
+   "note": "第三章第三批。松林小屋自制红光门 gate_forest_cabin (18,14) 失效：灭掉的立灯（复用 st_lamp_red_gate_pool_off 的图）。origin = 格中心。",
+   "origin": [
+    0.5,
+    0.6667
+   ],
+   "bg_px": [
+    1184,
+    928
+   ]
+  },
+  {
+   "key": "fx_ch3_gray_liquid",
+   "type": "spritesheet",
+   "file": "fx/fx_ch3_gray_liquid.png",
+   "frame_width": 256,
+   "frame_height": 192,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "fx_ch3_gray_liquid_flow",
+     "name": "flow",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 2,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 64,
+    "h": 48
+   },
+   "note": "第三章第三批。第 9 段灰色药液铺在走廊地面（高 192 = 3 格走廊宽）。液面本体，横向可无缝平铺（tileSprite）。origin 左上。"
+  },
+  {
+   "key": "fx_ch3_gray_liquid_front",
+   "type": "spritesheet",
+   "file": "fx/fx_ch3_gray_liquid_front.png",
+   "frame_width": 128,
+   "frame_height": 192,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "real",
+   "animations": [
+    {
+     "key": "fx_ch3_gray_liquid_front_flow",
+     "name": "flow",
+     "frames": [
+      0,
+      1
+     ],
+     "frame_rate": 3,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    1.0
+   ],
+   "display": {
+    "w": 32,
+    "h": 48
+   },
+   "note": "第三章第三批。第 9 段灰色药液铺在走廊地面（高 192 = 3 格走廊宽）。前沿，朝西（左）推进，朝东用 flipX；右边缘接本体。origin 左上。"
+  },
+  {
+   "key": "cg_ch3_final_photo",
+   "type": "image",
+   "file": "closeups/cg_ch3_final_photo.webp",
+   "width": 1536,
+   "height": 864,
+   "layer": "ui",
+   "note": "第三章第三批。尾声照片：西奥、琼、菲利克斯、雷恩、玛琳、以斯拉（坐着）围着台球桌，没有灰斑和重影。照片本体在画面中间（带白边），两侧是暗底。「不定影」那条路由程序做慢慢变淡。",
+   "photo": [
+    213,
+    16,
+    1109,
+    832
+   ]
+  },
+  {
+   "key": "cu_hess_ledger",
+   "type": "image",
+   "file": "closeups/cu_hess_ledger.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。赫斯账本：第一行红铅笔圈着，旁边画了个灯泡（clues.json 引用）。图里没有可读文字。"
+  },
+  {
+   "key": "cu_ezra_close_rule",
+   "type": "image",
+   "file": "closeups/cu_ezra_close_rule.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。以斯拉笔记最后一页的收尾规则，末条框起来画双线（clues.json 引用）。图里没有可读文字。"
+  },
+  {
+   "key": "cu_theo_hand_root",
+   "type": "image",
+   "file": "closeups/cu_theo_hand_root.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。西奥的右手：五指灰到指根（第 1 段）。图里没有可读文字。"
+  },
+  {
+   "key": "cu_theo_hand_scar",
+   "type": "image",
+   "file": "closeups/cu_theo_hand_scar.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。西奥的右手：只剩指尖一点灰（尾声留疤）。图里没有可读文字。"
+  },
+  {
+   "key": "cu_hess_badge",
+   "type": "image",
+   "file": "closeups/cu_hess_badge.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。马克·赫斯的 1982 年工作证。图里没有可读文字。"
+  },
+  {
+   "key": "cu_ezra_vol2_map",
+   "type": "image",
+   "file": "closeups/cu_ezra_vol2_map.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。以斯拉《第二卷》手绘小镇地图。图里没有可读文字。"
+  },
+  {
+   "key": "cu_iron_box_false_bottom",
+   "type": "image",
+   "file": "closeups/cu_iron_box_false_bottom.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。铁盒夹层里的胶卷罐。图里没有可读文字。"
+  },
+  {
+   "key": "prop_ch3_forklift",
+   "type": "image",
+   "file": "states/prop_ch3_forklift.png",
+   "width": 160,
+   "height": 112,
+   "layer": "real",
+   "display": {
+    "w": 40,
+    "h": 28
+   },
+   "note": "第三章第三批。第 4 段北场地 / 第 3 段主街的装饰（P2，可不放），关卡没给坐标，程序按需摆。origin 底边中点。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "prop_ch3_oil_drums",
+   "type": "image",
+   "file": "states/prop_ch3_oil_drums.png",
+   "width": 128,
+   "height": 92,
+   "layer": "real",
+   "display": {
+    "w": 32,
+    "h": 23
+   },
+   "note": "第三章第三批。第 4 段北场地 / 第 3 段主街的装饰（P2，可不放），关卡没给坐标，程序按需摆。origin 底边中点。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "prop_ch3_banner",
+   "type": "image",
+   "file": "states/prop_ch3_banner.png",
+   "width": 320,
+   "height": 60,
+   "layer": "real",
+   "display": {
+    "w": 80,
+    "h": 15
+   },
+   "note": "第三章第三批。第 4 段北场地 / 第 3 段主街的装饰（P2，可不放），关卡没给坐标，程序按需摆。origin 底边中点。",
+   "origin": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "key": "fx_ch3_van_headlights",
+   "type": "image",
+   "file": "fx/fx_ch3_van_headlights.png",
+   "width": 320,
+   "height": 160,
+   "layer": "real",
+   "display": {
+    "w": 80,
+    "h": 40
+   },
+   "note": "第三章第三批。白色货车的两束车灯（朝西；朝东用 flipX）。origin = 右缘中点（贴车头）。P2。",
+   "origin": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "key": "cu_dark_phone_receiver",
+   "type": "image",
+   "file": "closeups/cu_dark_phone_receiver.webp",
+   "width": 1536,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。线索图（clues.json 引用）：暗面电话亭里垂着的听筒。图里没有可读文字。"
+  },
+  {
+   "key": "card_halloween_calendar",
+   "type": "image",
+   "file": "closeups/card_halloween_calendar.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。线索图（clues.json 引用）：挂历上被红笔圈起的 10 月 31 日。图里没有可读文字。"
+  },
+  {
+   "key": "card_wednesday_window",
+   "type": "image",
+   "file": "closeups/card_wednesday_window.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。线索图（clues.json 引用）：周三 21:00 的十分钟：门、货车和表盘的速写。图里没有可读文字。"
+  },
+  {
+   "key": "card_daniel_plates",
+   "type": "image",
+   "file": "closeups/card_daniel_plates.webp",
+   "width": 1024,
+   "height": 1024,
+   "layer": "ui",
+   "note": "第三章第三批。线索图（clues.json 引用）：丹尼尔的玻璃底板：地下通道草图。图里没有可读文字。"
   }
  ],
  "named_frames": {
