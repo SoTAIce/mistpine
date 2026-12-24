@@ -45,7 +45,7 @@ export class Ch3B3 {
   /** 返回 true = 这张图现在归第三批管 */
   onMapLoaded(mapId: string): boolean {
     const s = this.s, fin = finaleStage(this.has);
-    this.walkT = 0; this.waitSaid = false;
+    this.walkT = 0; this.waitSaid = false; s.extraLights = [];
     if (fin) {
       s.todOverride = mapId === BACKROOM ? null : 'night';
       s.setMember('char_theo', { switchable: true, grey_text: null });

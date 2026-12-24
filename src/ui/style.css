@@ -410,3 +410,4 @@ body.touch-ui .menu.split .list { display: grid; grid-template-columns: 1fr 1fr;
 .hud-photo img { width: 100%; height: 100%; display: block; }
 .hud-photo .fade { position: absolute; background: #cfccc4; opacity: 0; transition: opacity 14s linear; }
 .hud-photo .fade.on { opacity: 0.72; }
+body.touch-ui :has(> .hud-valve:not(.hidden)) > .hud-toasts { top: max(76px, calc(var(--z) * 30px)); }
