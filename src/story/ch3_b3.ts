@@ -101,16 +101,32 @@ export class Ch3B3 {
 
   // ═════════ 轮换：节点 → 预告 → 对质 → 回暗面 ═════════
   private get hunted(): boolean { return this.s.monsters.some((m) => !m.harmless && ['ALERT', 'CHASE', 'SCRIPTED_CHASE'].includes(m.state)); }
+  /** 对质时画面切到现实层的西奥和费恩（cam 钉住镜头），谈完切回暗面那个人 */
+  private async cutTo(id: string, cam?: string): Promise<void> {
+    const s = this.s, c = s.cameras.main;
+    c.fadeOut(250, 0, 0, 0);
+    await s.waitSec(0.3);
+    s.forceActive(id);
+    for (const x of DARK4) { const m = s.memberById(x); if (m && m !== s.active) m.mode = cam ? 'wait' : 'follow'; }
+    const theo = s.memberById('char_theo');
+    if (theo && theo !== s.active) theo.mode = 'wait';
+    if (cam) this.camTo(cam, 0); else s.follow(s.active, 0.2);
+    c.fadeIn(250, 0, 0, 0);
+    await s.waitSec(0.3);
+  }
   private async round(n: 1 | 2): Promise<void> {
     const s = this.s;
     s.ch3live.pool.hideHud();
     s.hud.edgeWhite(true);
     s.radio(`radio_ch3_pool_confront_${n}`, { quiet: true });
     await s.waitSec(1.5);
-    const misses = await this.d.b2.confront(`confront_${n}`);
     s.hud.edgeWhite(false);
-    for (const f of confrontFlags(n, misses)) this.d.set(f);
+    const back = s.active.id;
+    await this.cutTo('char_theo', 'cam_pool_real_talk');
+    const misses = await this.d.b2.confront(`confront_${n}`);
     if (n === 2) { await this.dlg('fenn_your_hand'); s.setStrain('char_wren', 40, 'at_most'); }
+    await this.cutTo(back);
+    for (const f of confrontFlags(n, misses)) this.d.set(f);
     s.regroupAtCheckpoint(`cp_pool_dark_${n}`);
     s.setCheckpoint(`cp_pool_dark_${n}`); // 先存再说话：叠影还停在起点，被抓回来也是这个相位
     s.radio(`radio_ch3_pool_after_${misses ? 'miss' : 'clean'}`, { quiet: true });

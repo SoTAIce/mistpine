@@ -7,6 +7,8 @@ import { ch3Decor } from '../game/ch3/decor';
 import { confrontFlags, finaleStage, gateDead, gateKept, inExclude, PoolCallRun, poolMonsterLive, poolStage, RollCallRun, VALVE_STEPS, valveHint, valveLeft, valveMask, valveReady } from '../game/ch3/pool';
 import { CH3_PRESETS } from '../story/ch3_segments';
 import manifestRaw from '../../public/assets/manifest.json?raw';
+import gsrc from '../scenes/GameScene.ts?raw';
+import b3src from '../story/ch3_b3.ts?raw';
 
 const POOL = parseTiledMap(DATA.maps.map_tower_pool, 'map_tower_pool');
 const set = (...f: string[]) => { const s = new Set(f); return (x: string) => s.has(x); };
@@ -147,4 +149,15 @@ describe('旧存档和进度', () => {
 it('第三批物件的图都在清单里', () => {
   const ids = ['membrane_pool', 'valve_wheel', 'valve_motor', 'valve_hook', 'valve_echo_point', 'exposure_lamp_pool', 'fx_school_darkroom_door_red', 'ribbon_nora', 'ribbon_karl', 'chair_backroom_host'];
   for (const all of [true, false]) for (const id of ids) for (const st of ['tied', 'lifting', 'released', 'occupied']) for (const d of ch3Decor(id, {}, { state: st, hasFlag: () => all, lit: true, rollTaken: false })!) expect(manifestRaw.includes(`"${d.key}"`), d.key).toBe(true);
+});
+
+describe('总控复核补的', () => {
+  it('被抓时正在播过场对白：先作废过场再回滚，不会锁死', () => {
+    const body = gsrc.slice(gsrc.indexOf('private caught('), gsrc.indexOf('  rebuildWatchers(): void {'));
+    expect(body.indexOf('this.director.reset()')).toBeGreaterThan(0);
+    expect(body.indexOf('this.director.reset()')).toBeLessThan(body.indexOf('this.restoreCheckpoint('));
+  });
+  it('两轮对质都切到现实层看西奥和费恩，谈完切回来', () => {
+    expect(b3src).toMatch(/cutTo\('char_theo', 'cam_pool_real_talk'\)[\s\S]*?b2\.confront[\s\S]*?cutTo\(back\)/);
+  });
 });

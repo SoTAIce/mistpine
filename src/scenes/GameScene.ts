@@ -69,7 +69,7 @@ import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../gam
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
 import { gatherSpots, safeRespawnPoint } from '../game/respawn';
 import { isRedLamp, POOL_MAP, TUNNEL_MAP } from '../game/ch3/red_lamp';
-import { poolMonsterLive } from '../game/ch3/pool';
+import { finaleStage, poolMonsterLive } from '../game/ch3/pool';
 import type { Manifest, ManifestEntry } from '../assets/manifest';
 import { SPAWN_SPREAD, monsterSprite, ch2InspectText, ch2Text, darkAlpha, darkUnplayable, gatePeekable, sharedEcho, signalNext } from '../game/ch2/objects';
 import { speakerLabel } from '../game/speaker_name';
@@ -466,7 +466,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.empAim = null; this.empChannel = null; this.rest = null; this.drinking = 0; this.blasts.clear(); this.enlargerRun.clear();
     const parsed = parseTiledMap(raw, mapId);
     this.world = new WorldMap(this, parsed, this.state);
-    this.world.bangFor = (o) => this.inspectBang(o);
+    this.world.bangFor = (o) => !finaleStage((f) => this.state.hasFlag(f)) && this.inspectBang(o); // 第 9 段和尾声是过场，不画"!"
     // 后台预取本图调查点的特写图（GDD #64），等进图转场过去再发，不和地图加载抢带宽
     const cuNames = [...this.world.objects.keys()].map((id) => DATA.closeups[id]?.image).filter((n): n is string => !!n);
     window.setTimeout(() => prefetchCloseups(cuNames), 800);
@@ -1180,6 +1180,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.cameras.main.shake(200, 0.004);
     this.hud.whiteout(true);
     this.time.delayedCall(TU.catch.whiteout_time * 1000, () => {
+      // 被抓的同一刻正好在播过场对白：回滚会把对白关掉，过场就永远等不到它播完，整个游戏锁住。先作废那段过场，进度按 flag 接着走
+      if (this.director.isBusy && this.modals.open) this.director.reset();
       this.restoreCheckpoint(this.active.id);
       this.hud.whiteout(false);
       this.catching = false;
@@ -3654,7 +3656,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const wasCollapsed = w.collapse > 0;
       S.tick(w, dt, { layer: w.layer, running: ctl, rest_mul: resting, hold: !!this.ch2live?.strainHold }, this.strainT);
       if (wasCollapsed && w.collapse <= 0) this.hud.toast('雷恩缓过来了。（能力锁 10 秒）');
-      if (w.strain >= this.strainT.mild && !this.state.getVar('ev_tip_wren_soda') && this.state.hasFlag('flag_ch2_electroscope_built')) {
+      if (!this.cutscene && w.strain >= this.strainT.mild && !this.state.getVar('ev_tip_wren_soda') && this.state.hasFlag('flag_ch2_electroscope_built')) {
         this.state.setVar('ev_tip_wren_soda', 1);
         if (this.state.itemCount('item_soda') > 0) this.hud.toast('背包里有汽水，雷恩可以喝（Z）');
       }

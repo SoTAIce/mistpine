@@ -120,7 +120,7 @@ const objects = [
   // x 依次是 西奥、琼、菲利克斯、雷恩、玛琳；避开看守对象的摆放格 (13,9)(38,9)（看守过场里不在场）
   ...[[1, [18, 17, 15, 14, 12], 'C3 段'], [2, [30, 28, 26, 25, 23], 'C2 段'], [3, [43, 42, 40, 39, 37], 'C1 段']].flatMap(([n, xs, where]) => [
     ...['theo', 'june', 'felix', 'wren', 'marlene'].map((who, i) => ({ type: 'spawn', spawn_id: `spawn_ch3_flee${n}_${who}`, layer: 'real', x: xs[i], y: 9, note: `第 9 段过场镜头 ${n}（${where}）：${who}` })),
-    { type: 'camera_point', id: `cam_ch3_flee${n}`, layer: 'real', sync: 'layer_only', unreachable_ok: true, x: xs[2], y: 8, note: `第 9 段过场镜头 ${n}，钉住不跟人` },
+    { type: 'camera_point', id: `cam_ch3_flee${n}`, layer: 'real', sync: 'layer_only', unreachable_ok: true, x: xs[2] + 2, y: 8, note: `第 9 段过场镜头 ${n}，钉住不跟人` },
   ]),
 ];
 
