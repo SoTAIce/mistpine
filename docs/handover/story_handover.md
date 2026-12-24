@@ -308,3 +308,79 @@ PR #2 等 PR #1 合并后由总控验收。本轮收工。
 
 - 目标 `obj_ch3_tunnel`、`obj_ch3_archive`、`obj_ch3_pool_talk` 的 `target` 仍是占位（本分支上没有新地图）。地图合并后建议改到：`lamp_red_gate_1` → `inspect_archive_trial_record` → `npc_dr_fenn_pool`。
 - **待主会话裁决**：`explore_log.json` 这一批没加条目。每个 key 都要有代码触发点（`interactions2.test.ts` 会查），两份设计文档也没要求。想加的话，候选是锅炉房门后的说话声、“资料附楼”假门，需要程序一起挂。
+
+## 2026-12-23（PST）· 本地剧情会话：第三章第三批对白和数据（分支 `claude/story-ch3-b3-1223-59c8f8`，基于 56e99e5，未合 main）
+
+- **对白**：`dialogue/ch3/` 新增 `seg8_talk.json`、`seg8_dark.json`、`seg8_roll.json`、`seg9_drain.json`、`epilogue.json`。
+- **数据**：`confrontations.json` 加 `confront_1`、`confront_2`；新文件 `roll_call.json`（`roll_pool`）；`radio.json` 加 11 条 `radio_ch3_pool_*`；`recap.json` 加 `ch3`；`objectives.json` 改了 `obj_ch3_pool_stop` / `roll_call` / `exit` 的 target 和 `pool_stop` 第 1 级提示。flag、道具、线索、角色没有新增。
+- **校验**：`validate_story` 0 错误 341 警告（多出来的是新对白还没挂接）；`vitest` 598 项通过。没有在浏览器里看过。
+
+### 交给程序：挂接顺序（对白 ID 省略前缀 `dlg_ch3_`；`radio:` 开头的是对讲机条目，省略前缀 `radio_ch3_pool_`）
+
+从 `cp_ch3_batch2_end` 接：第二批的“到此为止”字卡换成接第 8 段。带 `require_flags` 的条件不满足就跳过。
+
+**第 8 段（`var_ch3_pool_phase` 3～10）**
+
+| 时机 | 对白 / 对讲机 | 设置 | 接什么 |
+|---|---|---|---|
+| 四人落地 | `pool_dark_enter` | — | 走进 `trg_pool_talk_1` |
+| `trg_pool_talk_1` / `_2`，8 格内有叠影警觉 | `radio:wait`（只提示，不弹面板） | — | 叠影回巡逻再弹 |
+| `trg_pool_talk_1` | `radio:confront_1`（1.5 s 预告）→ 面板 `confront_1`（`conf_1_intro` → `conf_1_fenn` → 选错 `conf_1_wrong*`、错 2 次 `conf_1_hint` → `conf_1_ok`） | `confront_result` 按失误数设 `round_1_first_try` / `_b` / `_x` | 失误 0 播 `radio:after_clean`，否则 `radio:after_miss` → `cp_pool_dark_1` + `pool_cp_dark_1` |
+| 段 1 起点（一次） | `radio:june_noreply` | — | 广播开始 |
+| 第一声广播前 | `radio:june_warn` | — | — |
+| `trg_pool_no_reply_zone` 每声 | `radio:call_1`～`call_4` 循环 | — | 应答：第一次 `pool_responded`，以后 `pool_responded_again`；设 `flag_ch3_pool_responded` |
+| 段 1 行走，每 25 s | `pool_walk_1_1`～`1_4`，用 `dlgText` 压字幕，不暂停；叠影警觉 / 追击时不播 | — | 播完 4 条就停 |
+| 能力第一次用上 | `pool_june_hint` / `felix_hint` / `marlene_hint` / `wren_hint` | — | 各一次 |
+| 调查点（关卡想放就放） | `pool_membrane`、`pool_ribbons`、`pool_chalk`、`pool_hide`；找坡道 `pool_ramp_hint` | — | — |
+| 被叠影抓 | `pool_caught_1` / `_2`（按次数） | — | 回检查点 |
+| `trg_pool_talk_2` | `radio:confront_2` → 面板 `confront_2`（同上，`_2_`） | `round_2_*` | `radio:after_*` → `fenn_your_hand`（设 `flag_ch3_theo_hand_refused`）→ `set_strain at_most 40`、`cp_pool_dark_2` + `pool_cp_dark_2` |
+| 下到池底 | `pool_ramp_enter` | — | — |
+| 段 2 行走 | `pool_walk_2_1`～`2_4`，同段 1 | — | — |
+| 进阀门区 | `valve_enter` → `cp_pool_valve` + `pool_cp_valve`；阀轮 `valve_dg` | — | — |
+| 对的人第一次走近热点 | `valve_echo_ready` / `hook_ready` / `wheel_ready` / `motor_ready` | — | — |
+| 别人走近热点 | `valve_need_june` / `felix` / `marlene` / `wren` | — | “该谁了”条高亮 |
+| 雷恩干扰电机 | `wren_consent_valve`（`asker` 格式，同第二章；`valve_motor` 要 `consent_decline: true`） | — | 读条 |
+| 每步完成 | `valve_echo_done` / `hook_done` / `wheel_done` / `motor_done`，然后按**完成个数** 1 / 2 / 3 播 `valve_left_3` / `_2` / `_1`（第 4 个不播） | 四个 `flag_ch3_valve_*` | — |
+| 停池 | `pool_stopped` | `flag_ch3_pool_stopped`、加 `obj_ch3_roll_call` | 点名 |
+| 点名 `roll_pool` | `roll_begin` → 每个名字 `ask` → 选错 `roll_wrong`、错 2 次 `hint` → 选对 `ok` →（这个名字错过 ≥2 次）`unfinished` → 带子升起 | `var_ch3_roll_index` / `_answered` | 第 7 个之后接 `roll_felix_joke`（设 `flag_ch3_felix_joke`），卡尔的带子在笑话末尾升起 |
+| 七个过完 | 7/7：`roll_full`；否则 `roll_partial` | 7/7 设 `flag_ch3_roll_complete` | 休会 |
+| 休会 | `adjourn` → `shutter` →（镜头切现实）`lamp_fired` → `fenn_codeword_empty` →（切回）`ezra_carry` →（全员到 `spawn_pool_return`）`fenn_last` | `ezra_adjourned`、`shutter_closed`（对白里设），`ezra_freed`（程序设）、加 `obj_ch3_exit` | 第 9 段 |
+| 点操作廊上的费恩 | `fenn_pool`（第二批地图已经引用，之前漏写） | — | — |
+
+**第 9 段（过场，没有追逐）**
+
+| 时机 | 对白 | 设置 | 接什么 |
+|---|---|---|---|
+| 检修门打开 | `exit_door_open`；没开时点它 `exit_door_locked` | `cp_ch3_drain` + `drain_cp` | 玩家走到门口 |
+| 进门，黑屏过场 | `drain_lamps` → `drain_fluid` | — | 到排水口 |
+| `spawn_drain_exit` | `drain_out` → `drain_road_a`（A）或 `drain_road_b`（B） | `flag_ch3_drain_exit` | 尾声 |
+
+**尾声**
+
+| 时机 | 对白 | 设置 | 接什么 |
+|---|---|---|---|
+| 格雷家门廊 | `porch_a` 或 `porch_b` → `porch_ruth` → `porch_ezra` → `ep_why` → `ep_why_guilt`（要 `flag_theo_guilt_hint`）→ `ep_why_answer` | 之后 `set_gates_dead` | 黑屏到后屋 |
+| 后屋 | `ep_chairs` → `ep_wren_sit_theo/june/felix/marlene`（播能播的第一段，可能没有）→ `ep_map` → `ep_hand` → `ep_window_a` 或 `_b` → `ep_fenn` → `ep_gates` → 有 `flag_ch3_roll_complete` 播 `ep_roll_full`，**否则**播 `ep_roll_partial` | — | 投票 |
+| 投票 | `ep_vote`（玩家二选一） | `flag_ch3_final_photo`；选“定下来”设 `flag_ch3_photo_fixed` | 暗房 |
+| 照片 | 有 `photo_fixed` 播 `ep_photo_fixed`，**否则**播 `ep_photo_loose`（它没有 `require_flags`，程序二选一） | `flag_ch3_complete`（程序设） | 章末回顾 `recap.ch3` → 最后镜头 |
+| 最后镜头之后 | 黑屏 `ep_end`（“第三章　完”） | — | 回标题 |
+
+**最后一个镜头（演出说明，没有对白、没有字幕）**
+- `map_school`，夜里，现实层。镜头固定在暗房门口的走廊，不跟人，不显示 HUD、目标箭头和手电。
+- 奥蒂斯（`npc_otis_miller`）拖着拖把从走廊一头慢慢走进画面，停在暗房门口。
+- 他停下以后设 `flag_ch3_darkroom_light_on`，门缝下透出一线红光（`fx_school_darkroom_door_red`）。他低头看着，不动。约 3 秒。
+- 声音只有拖把蹭地，停下后全静。不加音乐、不推镜头、不开门。然后黑屏。
+
+### 程序要注意
+- `confront_result` 这个 effect 还没实现：`ui/confront.ts` 现在把 `on_ok` 直接交给 `applyEffects`，要在这里拦下来，按失误数设 flag，`var_ch3_rebuttals` +1（机制 §4.4）。
+- `roll_call.json` 要在 `src/data/index.ts` 里接进 `DATA`。字段：`intro`、`wrong`、`options`、`hint_after_wrong`、`count_if_misses_le`、`entries[].{npc, answer_by, clue, ribbon, ask, answer, hint, unfinished}`、`after_last`、`full`、`partial`。
+- `call_zone` 现在按角色名拼 `radio_ch2_chorus_*`，第三章要改成读 `radio_ch3_pool_call_1`～`4`。
+- `consentAsker` 要有 `flag_ch2_wren_terms` 才弹“可以吗”；没有这个 flag 的存档会直接读条。
+- 带子里的声音用说话人 `phone_voice`（本章叫“带子里的声音”）：七个人没有头像图，用 `npc_nora_winters` 等当说话人会让 `portrait.test.ts` 失败。名字由点名面板的名牌显示。
+
+### 交给关卡 / 总控
+- 目标 target 暂指 `map_tower_pool` 已有物件（`lamp_red_gate_pool`、`seat_goal_pool`、`door_pool_service`）。第三批地图合并后，`obj_ch3_pool_stop` 应改到 `valve_pool`，`obj_ch3_roll_call` 改到 `trg_pool_roll_call`。
+- 地图属性：`confront_id` = `confront_1` / `confront_2`，`roll_id` = `roll_pool`。
+- **待主会话裁决**：关卡 §3.4 写检修门 `door_pool_service` 在 `flag_ch3_pool_stopped` 后开，这样停池后可以不点名就走到门口。建议改成 `flag_ch3_shutter_closed`。
+- 后续可做：`validate_story.mjs` 只扫 `maps/ch1`，不扫第二、三章地图引用的对白（`dlg_ch3_fenn_pool` 就是这么漏的）。
+- 没做：手机上一屏的实际排版没在浏览器里看过（新台词每句都不超过 34 字）；`cg_ch3_final_photo` 还没画，回顾里按无图处理。

@@ -608,9 +608,6 @@
         "n1": {
           "speaker": "system",
           "text": "第三章　完",
-          "set_flags": [
-            "flag_ch3_complete"
-          ],
           "next": null
         }
       }

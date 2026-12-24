@@ -378,6 +378,16 @@
           "next": null
         }
       }
+    },
+    "dlg_ch3_fenn_pool": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "npc_dr_fenn",
+          "text": "请走近一些。我不想喊。",
+          "next": null
+        }
+      }
     }
   }
 }

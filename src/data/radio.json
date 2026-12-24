@@ -597,7 +597,7 @@
   "radio_ch3_pool_after_miss": {
     "speaker": "char_theo",
     "lines": [
-      "我说砸了两句。他们动了机器，你们小心。"
+      "我刚才说岔了。他们动了机器，你们小心。"
     ],
     "channel": "normal",
     "garble": "never"
