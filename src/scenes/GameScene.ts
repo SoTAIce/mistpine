@@ -27,7 +27,7 @@ import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '
 import { DebugPanel, debugAllowed } from '../ui/debug';
 import { Watcher } from '../game/watcher';
 import { dirToFacing } from '../game/facing';
-import { canSwitchAcross, crossGoers, followsAcrossLayer, followTarget, monsterTarget, onExitTile, spreadRank, strandedMembers } from '../game/party_rules';
+import { canSwitchAcross, crossGoers, followsAcrossLayer, followTarget, monsterTarget, onExitTile, spreadRank, spreadSpot, strandedMembers } from '../game/party_rules';
 import { autoOffDue, echoArmed, lampPull, photoHighlighted, pickHintObjective, roomDarkAlpha } from '../game/puzzles';
 import { Director } from '../story/director';
 import { LayerTransition } from '../game/layer_fx';
@@ -513,9 +513,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         // 按跟随顺序取偏移（当前角色不是 1 号时，以前 1 号和当前角色都取 [0,0]，叠在一格）
         const off = SPAWN_SPREAD[Math.min(spreadRank(this.members, this.active, m), SPAWN_SPREAD.length - 1)];
         let q = w.nearestFree(layer, m === this.active ? p : { x: p.x + off[0] * TILE, y: p.y + off[1] * TILE }, 2);
-        // 跟随者别散到出口格上（切过去就会立刻出图）：换别的散开位
-        if (m !== this.active && onExitTile(parsed.triggers, q)) {
-          for (const o2 of SPAWN_SPREAD.slice(1)) { const q2 = w.nearestFree(layer, { x: p.x + o2[0] * TILE, y: p.y + o2[1] * TILE }, 2); if (!onExitTile(parsed.triggers, q2)) { q = q2; break; } }
+        // 跟随者别散到出口格上（切过去就会立刻出图），也别和先站好的人叠在一起：换别的散开位
+        if (m !== this.active) {
+          const taken = this.members.filter((o2, j) => (o2 === this.active || j < i) && o2 !== m && o2.layer === layer && !(o2.map && o2.map !== mapId));
+          q = spreadSpot(q, p, (t) => w.nearestFree(layer, t, 2), (t) => onExitTile(parsed.triggers, t), taken, (t) => w.lineClear(layer, p, t));
         }
         m.x = q.x; m.y = q.y;
         if (m.mode === 'wait' || m.mode === 'guard') m.mode = 'follow';

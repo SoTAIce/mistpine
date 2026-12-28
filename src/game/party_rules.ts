@@ -1,5 +1,6 @@
 // 跨层队伍规则（systems §1.1 / §1.3，2026-12-03 修"队员被留在暗面回不来"）。纯函数，方便单测。
 import type { LayerId, PartyMode } from '../types/data';
+import { TILE } from '../core/units';
 
 export interface PartyRuleMember { id: string; layer: LayerId; mode: PartyMode | 'active'; hidden: boolean; autoHidden: boolean }
 
@@ -51,6 +52,25 @@ export function spreadRank<T>(members: T[], active: T, m: T): number {
 /** 跟随者只跟同一层的当前角色；另一层的人原地等，当前角色回到那一层后接着跟（不会被瞬移穿层） */
 export function followsAcrossLayer(followerLayer: LayerId, activeLayer: LayerId): boolean {
   return followerLayer === activeLayer;
+}
+
+/** 换位时依次试的格子（相对出生点） */
+const SPREAD_TRY: [number, number][] = [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1], [0, -1], [-1, -1], [1, -1], [-2, 0], [2, 0], [0, -2]];
+/**
+ * 进图时跟随者站哪：原定位置 want 没问题就站那；是出口格、或已经有人站了，就在出生点周围换一格。
+ * near = 离那点最近的空格，sees = 从出生点走直线到得了（不会隔着墙）。都不行就还站原定位置附近不是出口的地方。
+ */
+export function spreadSpot(want: TrailPt, home: TrailPt, near: (p: TrailPt) => TrailPt, isExit: (p: TrailPt) => boolean, taken: TrailPt[], sees: (p: TrailPt) => boolean): TrailPt {
+  const busy = (p: TrailPt) => taken.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < TILE / 2);
+  if (!isExit(want) && !busy(want)) return want;
+  let spare: TrailPt | null = null;
+  for (const [dx, dy] of SPREAD_TRY) {
+    const p = near({ x: home.x + dx * TILE, y: home.y + dy * TILE });
+    if (isExit(p) || !sees(p)) continue;
+    if (!busy(p)) return p;
+    spare ??= p;
+  }
+  return isExit(want) ? spare ?? want : want;
 }
 
 /** 点是否落在某个出口触发区里 */
