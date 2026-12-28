@@ -14,13 +14,13 @@ export const CHAPTERS: ChapterEntry[] = [
 /** 章节说明（菜单右侧小字） */
 export const CHAPTER_DESC: Record<1 | 2 | 3, string> = {
   1: '从序章开始。',
-  2: '从第 1 段（后屋）开始；接着选第一章的结局（相信大人 / 保守秘密）。',
+  2: '从序章开始；接着选第一章的结局（相信大人 / 保守秘密）。',
   3: '从序章开始；接着选第一章的结局（相信大人 / 保守秘密）。',
 };
 export const CH3_START_SEGMENT = 'ch3_prologue';
 
-/** 第二章"从头开始"用的段落（序章还没有导演串联，从第 1 段后屋开始；ch2_init 按无存档规则补默认、路线默认 A） */
-export const CH2_START_SEGMENT = 'ch2_seg1';
+/** 第二章"从头开始"用的段落（序章，演完接第 1 段后屋；ch2_init 按无存档规则补默认、路线默认 A） */
+export const CH2_START_SEGMENT = 'ch2_prologue';
 
 /** 段落列表：第一章（序章 + 各段预设）、第二章（调试跳段预设） */
 export function segmentEntries(): ChapterEntry[] {

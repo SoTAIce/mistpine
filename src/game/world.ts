@@ -11,6 +11,7 @@ import { OLD_ART, pickTex, sheetInfo } from '../assets/v3';
 import { npcPose, propFacing } from './facing';
 import { darkScenery, inspectMarks, inspectStateName } from './inspect_hint';
 import type { Facing } from '../types/data';
+import { PRO_DOOR } from './ch2/prologue';
 import { NPC_OBJ_TEX, ch2PropDefaults, ch2TimeOfDay, npcTexCandidates, objectPresent } from './ch2/objects';
 import { ch2Decor, envDecor } from './ch2/decor';
 import { isRedLamp } from './ch3/red_lamp';
@@ -346,7 +347,8 @@ export class WorldMap {
       o.bang?.setVisible(false);
       return;
     }
-    if (t === 'prop') { sp.setVisible(false); return; }
+    // 第二章序章的门和应急灯由 scenes/ch2_prologue_live.ts 画
+    if (t === 'prop' || o.def.id === PRO_DOOR || o.def.id.startsWith('lamp_prologue_alarm_')) { sp.setVisible(false); return; }
     switch (t) {
       case 'gate':
         if (isRedLamp(o.def)) { this.lampSprite(o, sp, visible); return; }

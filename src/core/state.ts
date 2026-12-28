@@ -2,6 +2,7 @@
 import type { ClueDef, Effect, ItemDef, ObjectiveDef } from '../types/data';
 import { Emitter } from './emitter';
 import { ch2Init, ensureClue, ensureItem } from '../game/ch2/init';
+import type { PrologueBase } from '../game/ch2/prologue';
 
 export type StateEvents = {
   flag: { id: string; value: boolean };
@@ -30,6 +31,8 @@ export interface StateData {
   hints: Record<string, { tier: number; last_at: number; started_at: number }>;
   /** 当前队伍（角色 ID 顺序） */
   roster: string[];
+  /** 只在第二章序章期间有：第 1 段开头的整份状态，序章结束时拿回来（game/ch2/prologue.ts） */
+  prologue_base?: PrologueBase;
 }
 
 export interface StateDefs {

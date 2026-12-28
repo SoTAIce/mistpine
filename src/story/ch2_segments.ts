@@ -4,11 +4,13 @@ import type { GameScene } from '../scenes/GameScene';
 import type { LayerId } from '../types/data';
 import { saveToState, type SaveData } from '../core/save';
 import { ch2FromCh1, ensureClue } from '../game/ch2/init';
+import { afterPrologue, PRO_MAP, PRO_SPAWN, prologueState } from '../game/ch2/prologue';
 import { DATA } from '../data';
 import type { GameState } from '../core/state';
 import { A_MONDAY_VAR } from './ch2_director';
 
 const CH2_START_KEY = 'ch2_seg1';
+export const CH2_PROLOGUE_KEY = 'ch2_prologue';
 
 interface Ch2Preset {
   label: string;
@@ -61,6 +63,7 @@ export const SEG6_DEDUCTION = 'deduce_wednesday_full_develop';
 const SEG7 = [...SEG5, 'flag_ch2_bridge_revealed', 'flag_river_chorus_done', 'flag_library_microfilm_read', 'flag_library_calendar_seen', 'flag_deduced_wednesday'];
 
 export const CH2_PRESETS: Record<string, Ch2Preset> = {
+  ch2_prologue: { label: '序章 红灯之外', map: PRO_MAP, spawn: PRO_SPAWN, layer: 'layer_dark', flags: ['flag_ch2_start'], roster: TEAM },
   ch2_seg1: { label: '第 1 段 后屋', map: 'map_backroom', spawn: 'spawn_backroom_start', flags: ['flag_ch2_start'], roster: TEAM },
   // B 线第 2 段（第一章选了保守秘密）：周日计划 B → 街口拦截 → 电话亭 → 格雷家车库
   ch2_seg2b: { label: '第 2 段 B 主街（街口拦截）', map: 'map_main_street', spawn: 'spawn_from_photo_shop', flags: SEG2, roster: TEAM, route: 'B', objectives: ['obj_ch2_bridge_lead'] },
@@ -115,9 +118,10 @@ export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
     if (!st.d.deductions.includes(id)) st.d.deductions.push(id);
   }
   // 第 1 段（= 第二章开头）不预发汽水：开场对白会给一瓶，预发 3 瓶会弹"汽水：装不下了"
-  if (key !== 'ch2_seg1') st.giveItem('item_soda', 3);
+  if (key !== CH2_START_KEY && key !== CH2_PROLOGUE_KEY) st.giveItem('item_soda', 3);
   for (const m of ['map_main_street', 'map_river_bridge', 'map_library', 'map_police_station', 'map_photo_darkroom']) st.unlockMap(m);
   st.d.vars.var_map_transitions = 1;
+  if (key === CH2_PROLOGUE_KEY) { startCh2Prologue(s); return; }
   s.setRoster(p.roster, p.active ?? (p.layer === 'layer_dark' ? 'char_wren' : 'char_theo'));
   s.loadMap(p.map, p.spawn, p.layer ?? 'layer_real');
   // 留守现实层的人：放到支援出生点，待命
@@ -133,11 +137,10 @@ export function jumpToCh2(s: GameScene, key: string, route?: 'A' | 'B'): void {
 }
 
 /**
- * A-14：第一章通关存档 → 第二章第 1 段开头（和 jumpToCh2('ch2_seg1') 同一个起点），但状态从存档带过来、ch2_init 走非 fresh。
+ * A-14：第一章通关存档 → 第二章开头（先演序章，再接第 1 段），状态从存档带过来、ch2_init 走非 fresh。
  * 游戏时间、对话记录、去过的地图也接着算。
  */
 export function continueCh2FromSave(s: GameScene, save: SaveData): void {
-  const p = CH2_PRESETS[CH2_START_KEY];
   s.modals.closeAll();
   s.hud.setVisible(true);
   s.director.reset();
@@ -148,9 +151,36 @@ export function continueCh2FromSave(s: GameScene, save: SaveData): void {
   s.visitedMaps = new Set(save.visited_maps ?? []);
   ch2FromCh1(s.state);
   s.state.d.vars.var_map_transitions = Math.max(1, Number(s.state.d.vars.var_map_transitions ?? 0));
+  startCh2Prologue(s);
+}
+
+/** 从"第 1 段开头、还没进图"的状态进序章：整份状态先收起来，只剩雷恩一个人 */
+function startCh2Prologue(s: GameScene): void {
+  const p = CH2_PRESETS[CH2_PROLOGUE_KEY];
+  s.state.load(prologueState(s.state.d, [...s.visitedMaps]));
+  s.setRoster(['char_wren'], 'char_wren');
+  s.loadMap(p.map, p.spawn, 'layer_dark');
+  s.hud.clearTransient();
+  s.cameras.main.fadeIn(800, 0, 0, 0);
+}
+
+/** 序章演完 → 第 1 段开头：拿回收起来的状态，其余全部清零（头痛、手电、朝向……），和直接从第 1 段开始一样 */
+export function endCh2Prologue(s: GameScene): void {
+  const p = CH2_PRESETS[CH2_START_KEY], base = afterPrologue(s.state.d);
+  if (!base) { console.warn('[ch2] 序章没有第 1 段的底子，按无存档的第 1 段开始'); jumpToCh2(s, CH2_START_KEY); return; }
+  const playTime = s.playTime, log = s.dlog.toSave(), wren = s.memberById('char_wren');
+  s.modals.closeAll();
+  s.director.reset();
+  s.resetState();
+  s.state.load(base.state);
+  s.playTime = playTime;
+  s.dlog.load(log);
+  s.visitedMaps = new Set(base.visited);
+  if (wren) { wren.flashlightOn = false; wren.focus = false; }
   s.setRoster(p.roster, 'char_theo');
   s.loadMap(p.map, p.spawn, 'layer_real');
   s.hud.clearTransient();
+  s.cameras.main.fadeIn(600, 0, 0, 0);
 }
 
 /**

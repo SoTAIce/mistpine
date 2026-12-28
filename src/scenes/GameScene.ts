@@ -10,7 +10,8 @@ import { restoreViewport } from '../ui/no_zoom';
 import { checkpointRestoreSnap, readSave, rollbackVars, SAVE_SLOTS, savedActive, SAVE_VERSION, saveToState, stateToSave, writeSave, type SaveData, type SaveSlot } from '../core/save';
 import { CH2_START_SEGMENT, CH3_START_SEGMENT, CHAPTER_DESC, CHAPTERS, readSegmentToggle, segmentEntries, writeSegmentToggle, type ChapterEntry } from '../story/chapter_select';
 import { jumpToSegment } from '../story/segments';
-import { continueCh2FromSave, jumpToCh2 } from '../story/ch2_segments';
+import { continueCh2FromSave, endCh2Prologue, jumpToCh2 } from '../story/ch2_segments';
+import { Ch2PrologueLive } from './ch2_prologue_live';
 import { NoiseField, ringAlpha } from '../systems/noise';
 import type { BrainEnv } from '../systems/afterimage';
 import { findPath, nearestPassable, type Pt } from '../world/pathfinding';
@@ -198,6 +199,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
   cutscene = 0;
   ch2live!: Ch2Live;
   ch3live!: Ch3Live;
+  ch2pro!: Ch2PrologueLive;
   /** 玛琳推开动作帧剩余秒数 */
   private shoveAnimT = 0;
   /** 线索板：看过的卡（新卡标"·新"）、已经提醒过的推论（GDD #61） */
@@ -335,6 +337,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       interactPressed: () => gs.inp.justDown('interact'), scene: gs, watcher: (id) => gs.watchers.find((x) => x.o.def.id === id),
     }, this.ch2T, this.strainT);
     this.ch3live = new Ch3Live(this);
+    this.ch2pro = new Ch2PrologueLive(this);
     this.showTitle();
     // 标题画面时后台预取最可能先进的图：自动存档所在的图（继续）和序章的学校（新游戏）
     const auto = this.safeRead('auto');
@@ -351,7 +354,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   /** 状态清零（新游戏/段落跳转用） */
   resetState(): void {
-    this.state.load({ ...this.state.serialize(), flags: {}, vars: {}, inventory: { items: {}, equipped_spell_card: null }, clues: [], deductions: [], objectives: { active: [], done: [] }, unlocked_maps: [], world: {}, assist: {}, film: { state: 'none', exposures: [], requested_at_transition: null, shots: 0 }, hints: {}, roster: this.state.d.roster });
+    this.state.load({ ...this.state.serialize(), flags: {}, vars: {}, inventory: { items: {}, equipped_spell_card: null }, clues: [], deductions: [], objectives: { active: [], done: [] }, unlocked_maps: [], world: {}, assist: {}, prologue_base: undefined, film: { state: 'none', exposures: [], requested_at_transition: null, shots: 0 }, hints: {}, roster: this.state.d.roster });
     this.markedTargets.clear(); this.marks = [];
     this.playTime = 0; this.gatePower = null; this.gatePowerLocked = false; this.gateLowWarned = false;
     this.todOverride = null; this.extraLights = []; this.cutscene = 0; this.cameraUp = false;
@@ -532,6 +535,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.debug.dirty();
     this.ch2live.onMapLoad();
     this.ch3live.onMapLoad();
+    this.ch2pro.onMapLoad();
     this.director.onMapLoaded(mapId, isTransition);
     const cp = party ? null : mapCheckpointId(mapId, this.active.layer);
     // 进暗面图：出生点离巡逻线太近时同样收拢（R-4：河湾桥进图点 (8,6) 离 x9 只 1 格，散开的跟随者正站在线上），再存检查点
@@ -1297,6 +1301,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.writeAutoSave();
   }
 
+  /** 第二章序章演完：接第 1 段开头 */
+  startCh2Seg1(): void { endCh2Prologue(this); }
+
   /** 第二章演完：接第三章 */
   startCh3(): void { this.director.reset(); enterCh3(this); this.writeAutoSave(); }
 
@@ -1374,6 +1381,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
 
   canManualSave(): string | null {
     if (this.beingWatched) return CH3_TEXT.save_seen;
+    // 第二章序章整段都在暗面，但没有叠影：可以随时手动存
+    if (this.director.ch2.pro.on) return null;
     if (this.active.layer === 'layer_dark' || this.members.some((m) => m.layer === 'layer_dark')) return '在底片那边停不下来';
     if (this.monsters.some((m) => m.state === 'SCRIPTED_CHASE')) return '正在被追';
     return null;
@@ -3029,11 +3038,13 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.refreshTop();
     let prompt: string | null = this.ch3live.seatPrompt ?? this.ch3live.pool.prompt;
     const tk = this.hud.touchKeys;
+    const proPrompt = this.director.ch2.pro.prompt(tk);
     if (this.aim) prompt = aimPrompt(this.aim.ability === 'ability_mark' ? '标记' : '发射', '移动准星', tk, this.aim.snap ? '　→ 已锁定目标' : '');
     else if (this.empAim) prompt = aimPrompt('放出干扰', this.empAim.list.length > 1 ? '换目标' : null, tk);
     else if (this.empChannel) prompt = channelPrompt(Math.floor((this.empChannel.t / this.empChannel.total) * 100), tk);
     else if (this.hold) prompt = `${this.hold.verb ?? '修理中'}…… ${Math.floor((this.hold.t / this.hold.need) * 100)}%`;
     else if (this.channel) prompt = `调频中…… ${Math.floor((this.channel.t / this.channel.total) * 100)}%`;
+    else if (proPrompt) prompt = proPrompt; // 第二章序章：站在门前先教怎么开门
     else if (this.candidate) prompt = `<b>E</b> ${this.candidate.verb}`;
     this.hud.setPrompt(prompt);
   }
@@ -3086,6 +3097,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (t === 'lamp_faulty' && o.flicker > 0 && exists && Math.floor(this.now * 8) % 3 !== 0) shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r, strength: 0.7 });
       if (t === 'gate' && exists && (o.s.state === 'open' || o.s.state === 'unstable' || (o.s.state === 'on' && isRedLamp(o.def)))) { shapes.push({ kind: 'circle', x: o.def.x, y: o.def.y, r: TU.gate.radius }); red.push({ x: o.def.x, y: o.def.y, r: TU.gate.radius + px(6) }); }
     }
+    const pro = this.ch2pro.render();
+    shapes.push(...pro.lights); red.push(...pro.red);
     for (const l of this.extraLights) { shapes.push({ kind: 'circle', x: l.x, y: l.y, r: l.r }); if (l.red) red.push({ x: l.x, y: l.y, r: l.r + px(4) }); }
     const pg = this.poweredGate();
     if (pg && pg.s.state === 'open' && this.gatePower !== null && this.gatePower <= 0 && Math.floor(this.now * 6) % 2) {
@@ -3616,6 +3629,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     if (this.hud.touchKeys) text = touchKeyText(text);
     // 序章只有以斯拉一个人，琼还没登场
     if (this.director.inPrologue()) { this.hud.subtitle(`以斯拉（自言自语）：${text}`, 6); this.dlog.line('char_ezra', '以斯拉（自言自语）', text); return; }
+    if (this.director.ch2.pro.on) { this.hud.subtitle(`雷恩（自言自语）：${text}`, 6); this.dlog.line('char_wren', '雷恩（自言自语）', text); return; }
     const a = this.active, june = this.memberById('char_june');
     if (june && (june === a || (june.layer === a.layer && june.mode === 'follow'))) { this.hud.subtitle(`${june === a ? '琼（自言自语）' : '琼（小声）'}：${text}`, 6); this.dlog.line('char_june', june === a ? '琼（自言自语）' : '琼（小声）', text); return; }
     if (this.radioMuted) { this.hud.toast('🔇 对讲机静音中（长按 V 打开）'); return; }
@@ -3777,6 +3791,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       if (valid && cfg.effect === 'off' && !this.watchers.find((x) => x.o === o)?.lit) valid = false;
       if (valid && (cfg.effect === 'power_on' || cfg.effect === 'unlock') && (o.s.state === (cfg.to_state ?? 'on') || o.s.open === true)) valid = false;
       if (valid && a.ability_lock > 0 && !cfg.ignore_lock) valid = false;
+      if (valid && this.director.ch2.pro.empBlocked(o.def.id)) valid = false;
       if (!valid && cfg.effect === 'overbright') cfg.invalid_bark ??= enlargerEmpReady(this.enlargerOf(o));
       out.push({ id: o.def.id, x: o.def.x, y: o.def.y, cfg, valid });
     }
@@ -3790,6 +3805,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const cands = this.empCandidates();
     const range = DATA.abilities.ability_emp.range;
     const list = E.empTargets(a, cands, range);
+    // 第二章序章：她身上没有对讲机，附近没有电器就不进瞄准
+    if (this.director.ch2.pro.on) { list.pop(); if (!list.length) { this.showBark('附近没有电器', a.id, () => ({ x: a.x, y: a.y - a.height - px(4) })); return; } }
     const anyIgnoreLock = list.some((t) => t.cfg.ignore_lock);
     const block = S.abilityBlock(a, anyIgnoreLock);
     if (block) { this.hud.toast(block); return; }

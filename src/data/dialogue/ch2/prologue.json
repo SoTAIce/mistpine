@@ -55,8 +55,13 @@
           "speaker": "char_wren",
           "text": "门禁卡，我没有。……可是它在叫我。",
           "emotion": "worried",
-          "next": "n3"
-        },
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_prologue_door_open": {
+      "start": "n3",
+      "nodes": {
         "n3": {
           "speaker": "narrator",
           "text": "她把手掌按在面板上。面板里的灯，一盏一盏，熄了。",
@@ -83,7 +88,7 @@
       "nodes": {
         "n1": {
           "speaker": "system",
-          "text": "【头痛】雷恩每次使用能力，头痛指针都会升高。指针高了，视野里会出现雪花，耳朵里会有哨音。找个安静的地方，它会慢慢降下来。",
+          "text": "【头痛】雷恩每次使用能力，头都会更疼。疼得厉害时，视野里会出现雪花，耳朵里会有哨音。找个安静的地方，它会慢慢降下来。",
           "next": null
         }
       }
@@ -94,7 +99,7 @@
         "n1": {
           "speaker": "narrator",
           "text": "水塔下面，倒挂的池子悬在雾里，像一滴还没落下的水。",
-          "cg": "cg_ch2_prologue_pool",
+          "cg": "cg_prologue_wren_ezra_film",
           "next": "n2"
         },
         "n2": {
@@ -145,8 +150,13 @@
           "speaker": "char_wren",
           "text": "再见。……我会记得您。",
           "emotion": "worried",
-          "next": "n4"
-        },
+          "next": null
+        }
+      }
+    },
+    "dlg_ch2_prologue_title": {
+      "start": "n4",
+      "nodes": {
         "n4": {
           "speaker": "system",
           "text": "《雾松镇》　第二章：不在名单上的玩家",

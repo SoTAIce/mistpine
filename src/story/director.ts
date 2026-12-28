@@ -527,6 +527,7 @@ export class Director {
   onRepaired(o: WObj): void {
     const s = this.s;
     if (this.inCh3) { this.ch3.b2.onEmp(o); this.ch3.b3.onEmp(o); return; }
+    if (this.ch2.pro.on) { this.ch2.pro.onEmp(o); return; }
     if (o.def.id === 'switch_forest_cabin_breaker') {
       // 对白 dlg_ch1_breaker_fixed 也会 set_flags flag_breaker_repaired；这里先设上，对白缺失时目标照样完成
       this.st.setFlag('flag_breaker_repaired');
@@ -633,7 +634,7 @@ export class Director {
   /** 琼调频完（第三章：开盘机、红色电话）；返回 true = 已经处理，不再报"只有杂音" */
   onTuned(m: Member): boolean { return this.inCh3 && this.busy === 0 && (this.ch3.b2.onTuned(m) || this.ch3.b3.onTuned(m)); }
   /** 右上角目标那句话：第三章按进度改写 */
-  guideText(obj: string, text: string): string { return this.inCh3 ? this.ch3.guideText(obj, text) : text; }
+  guideText(obj: string, text: string): string { return this.inCh3 ? this.ch3.guideText(obj, text) : this.ch2.pro.on ? this.ch2.pro.guideText(obj, text, this.s.hud.touchKeys) : text; }
   guideTarget(t: GuideTarget): GuideTarget { return this.inCh3 ? this.ch3.b3.guideTarget(this.ch3.b2.guideTarget(t)) : t; }
   /** 走进检查点、存快照之前 */
   beforeCheckpoint(id: string): void { if (this.inCh3) this.ch3.b2.beforeCheckpoint(id); }
@@ -1112,6 +1113,7 @@ export class Director {
   /** 跳段/新游戏：作废旧过场（epoch），清空过场队列，并清掉上一段的补间、相机效果、穿越过场（GameScene.clearTransient） */
   reset(): void {
     this.epoch++;
+    this.ch2.pro.reset();
     this.ch3.reset();
     this.pending = []; this.busy = 0; this.s.cutscene = 0; this.hideDemo = null; this.stunHintShown = false;
     this.s.clearTransient();

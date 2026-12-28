@@ -2,6 +2,7 @@
 import type { Facing, LayerId, PartyMode } from '../types/data';
 import type { StateData } from './state';
 import type { WatcherSave } from '../game/watcher';
+import type { PrologueBase } from '../game/ch2/prologue';
 
 export const SAVE_VERSION = 1;
 export type SaveSlot = 'auto' | '1' | '2' | '3';
@@ -52,6 +53,8 @@ export interface SaveData {
   monsters?: Record<string, Record<string, unknown>>;
   /** 程序扩展：第三章看守的位置和朝向。只有手动存档带；检查点、自动存档和旧存档没有，读回来看守从起点走、给几秒安全时间 */
   watchers?: Record<string, WatcherSave>;
+  /** 程序扩展：第二章序章进行中才有，存着第 1 段开头的状态 */
+  prologue_base?: PrologueBase;
   /** 程序扩展：对话记录（GDD §11 #47，最近 300 条；旧存档没有） */
   dialogue_log?: unknown[];
   /** 程序扩展：去过的地图（手绘地图只显示这些，GDD §11 #46） */
@@ -89,11 +92,12 @@ export function deleteSave(slot: SaveSlot, storage: Storage = localStorage): voi
   storage.removeItem(key(slot));
 }
 
-export function stateToSave(state: StateData): Pick<SaveData, 'inventory' | 'flags' | 'vars' | 'clues' | 'deductions' | 'objectives' | 'unlocked_maps' | 'world' | 'assist' | 'film' | 'hints'> {
+export function stateToSave(state: StateData): Pick<SaveData, 'inventory' | 'flags' | 'vars' | 'clues' | 'deductions' | 'objectives' | 'unlocked_maps' | 'world' | 'assist' | 'film' | 'hints' | 'prologue_base'> {
   const s = JSON.parse(JSON.stringify(state)) as StateData;
   return {
     inventory: s.inventory, flags: s.flags, vars: s.vars, clues: s.clues, deductions: s.deductions,
     objectives: s.objectives, unlocked_maps: s.unlocked_maps, world: s.world, assist: s.assist, film: s.film, hints: s.hints,
+    ...(s.prologue_base ? { prologue_base: s.prologue_base } : {}),
   };
 }
 
@@ -116,6 +120,7 @@ export function saveToState(save: SaveData): StateData {
     film: save.film && 'shots' in save.film ? save.film : { state: 'none', exposures: [], requested_at_transition: null, shots: 0 },
     hints: save.hints ?? {},
     roster: save.party.map((m) => m.id),
+    prologue_base: save.prologue_base,
   }));
 }
 

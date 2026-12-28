@@ -7,6 +7,7 @@ import type { Watcher } from '../game/watcher';
 import { DATA } from '../data';
 import { TILE } from '../core/units';
 import { lydiaOpening } from '../game/ch2/npc_dialogue';
+import { Ch2Prologue } from './ch2_prologue';
 
 export interface Ch2DirectorCtx {
   s: GameScene;
@@ -136,7 +137,9 @@ export function lydiaBadgeDialogue(hasFlag: (f: string) => boolean, exists: (id:
 }
 
 export class Ch2Director {
-  constructor(private c: Ch2DirectorCtx) {}
+  /** 序章：进行中时接管下面所有事件，第 1 段以后的一律不触发 */
+  readonly pro: Ch2Prologue;
+  constructor(private c: Ch2DirectorCtx) { this.pro = new Ch2Prologue(c); }
   private get s() { return this.c.s; }
   private get st() { return this.c.s.state; }
   private flag(f: string): boolean { return this.st.hasFlag(f); }
@@ -160,6 +163,7 @@ export class Ch2Director {
   onMapLoaded(mapId: string): void {
     const s = this.s, dark = s.active.layer === 'layer_dark';
     s.todOverride = null;
+    if (this.pro.on) { this.pro.onMapLoaded(mapId); return; }
     // 第 4、5 段分队默认：菲利克斯留守现实层（ch2_levels §5），玛琳进暗面撬木板、推开（以前默认勾前 4 个，玛琳被留下）
     s.forceRoster?.(undefined, this.flag('flag_ch2_gate_soda_open') && !this.flag('flag_ch2_bridge_revealed') ? ['char_felix'] : undefined);
     switch (mapId) {
@@ -310,6 +314,7 @@ export class Ch2Director {
 
   /** 被抓回检查点：第 5 段追逐重新开始（玛琳领跑，三只小叠影接着追） */
   onCheckpointRestored(mapId: string): void {
+    if (this.pro.on) return;
     if (mapId !== 'map_river_bridge' || !this.flag('flag_ch2_bridge_chase') || this.flag('flag_ch2_bridge_revealed')) return;
     this.chaseLead(false);
     const s = this.s;
@@ -332,6 +337,7 @@ export class Ch2Director {
 
   /** 每帧（没有对白 / 过场时）：第 1 段第一次切到雷恩 → 落地灯教学（剧情 §5 dlg_ch2_wren_lamp_teach，之前没挂） */
   update(mapId: string | null): void {
+    if (this.pro.on) { this.pro.update(mapId); return; }
     if (mapId === 'map_river_bridge') { this.flushChaseToast(); this.chaseHints(); this.chaseHandoff(); }
     if (mapId === 'map_backroom' && this.s.active?.id === 'char_wren' && this.flag('flag_ch2_wren_terms') && !this.flag('flag_wren_joined') && !this.flag('flag_ch2_wren_switched')) this.play('ch2_lamp_teach', 'dlg_ch2_wren_lamp_teach');
   }
@@ -449,6 +455,7 @@ export class Ch2Director {
   }
 
   onTrigger(id: string): void {
+    if (this.pro.on) { this.pro.onTrigger(id); return; }
     switch (id) {
       // 第 2 段 B：街口被警长拦下（关卡 trg_street_sheriff_stop；周日计划 B 之后才响应，第 1 段从后屋出来路过这里不算）
       case 'trg_street_sheriff_stop':
@@ -489,6 +496,7 @@ export class Ch2Director {
 
   /** 出口：暗面主街走出口时先播"出口"对白（设 flag_dark_main_street_done，货车撤走） */
   beforeExit(id: string): boolean {
+    if (this.pro.on) return false;
     const s = this.s;
     // Q-14：A 线过桥逃出来后离开河湾桥 → "周一，上午"字卡 → 图书馆
     if (id === 'exit_river_to_main_street' && s.active.layer === 'layer_real' && aMondayDue((f) => this.flag(f), (v) => this.st.getVar(v))) {
@@ -510,6 +518,7 @@ export class Ch2Director {
   }
 
   onInteract(o: WObj): boolean {
+    if (this.pro.on) return false;
     const id = o.def.id;
     // 第 4 段：第一次碰木板先播撬棍教学，再按一次才撬
     if (id === 'door_pry_main_dark_boards' && this.c.once('ch2_pry_teach')) { this.c.cut(() => this.chain('dlg_ch2_dark_pry_teach')); return true; }
