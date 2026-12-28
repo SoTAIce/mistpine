@@ -179,6 +179,8 @@ export interface CheckHooks {
   roll(speaker: string): CheckResult;
   /** 列表上方的说明（默认"选谁出面？"）；check_fenn 写明选中的人会走出躲藏点 */
   prompt?: string;
+  /** 菜单底部的小字（没有就不占地方） */
+  foot?: string;
   animTime: number;
   labelOf(bonusLabel: string): string;
   onDone(r: CheckResult): void;
@@ -208,7 +210,7 @@ export class CheckModal implements Modal {
       this.rows.push(r);
       list.append(r);
     });
-    this.el = h('div', { class: 'panel chk' }, h('h3', {}, hk.title), h('div', { class: 'px' }, `${hk.prompt ?? '选谁出面？'}（↑↓ 选择，E 掷骰）`), list, this.detail, this.die, this.res);
+    this.el = h('div', { class: 'panel chk' }, h('h3', {}, hk.title), h('div', { class: 'px' }, `${hk.prompt ?? '选谁出面？'}（↑↓ 选择，E 掷骰）`), list, this.detail, this.die, this.res, ...(hk.foot ? [h('div', { class: 'foot' }, hk.foot)] : []));
     this.renderSel();
   }
 
@@ -223,6 +225,7 @@ export class CheckModal implements Modal {
   }
 
   private startRoll(): void {
+    this.el.querySelector('.foot')?.remove(); // 掷骰和结果要用这块地方
     this.phase = 'roll';
     this.t = 0;
     this.result = this.hk.roll(this.hk.candidates[this.sel].id);

@@ -89,7 +89,7 @@ import { continueCh3FromSave, enterCh3, jumpToCh3 } from '../story/ch3_segments'
 import { ch3Tuning } from '../game/ch3/tuning';
 import { ch3Silent, checkpointLive } from '../core/checkpoints';
 import { CH3_TEXT } from '../story/ch3_text';
-import { Ch2Live, FENN_FACE_PROMPT } from './ch2_live';
+import { Ch2Live, FENN_FACE_PROMPT, FENN_STRAIN_NOTE } from './ch2_live';
 import { clueReadyMuted, fennFaceDialogue } from '../story/ch2_director';
 export { mapCheckpointId };
 import type { DialogueCheck, DialogueDef, DialogueNode, Effect, LayerId, PartyMode, StatId } from '../types/data';
@@ -2402,6 +2402,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.modals.push(new CheckModal(this.modals, {
       title: `d20 检定 · ${statName[check.stat] ?? check.stat} · DC ${check.dc}`,
       prompt: fenn ? FENN_FACE_PROMPT : undefined,
+      foot: fenn && (this.wren?.strain ?? 0) >= this.strainT.severe ? FENN_STRAIN_NOTE : undefined,
       candidates: ids.map((id) => ({ id, name: DATA.characters[id]?.name ?? id, preview: previewCheck(check, id, ctxFor(id)) })),
       defaultIndex: Math.max(0, ids.indexOf(this.active.id)),
       roll: (sp) => { fenn?.fennFace(sp); return rollCheck(check, sp, ctx, this.rng); },

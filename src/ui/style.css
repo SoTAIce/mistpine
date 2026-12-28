@@ -74,6 +74,7 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .chk .row { display: flex; justify-content: space-between; gap: calc(var(--z) * 4px); padding: 0 calc(var(--z) * 3px); color: var(--dim); cursor: pointer; }
 .chk .row.sel { color: var(--ink); background: rgba(255,216,74,0.12); }
 .chk .detail { margin-top: calc(var(--z) * 3px); font-size: calc(var(--z) * 7px); color: var(--dim); min-height: calc(var(--z) * 20px); }
+.chk .foot { margin-top: calc(var(--z) * 2px); font-size: calc(var(--z) * 6px); color: var(--dim); text-align: center; }
 .chk .die { font-size: calc(var(--z) * 22px); text-align: center; color: var(--ink); margin: calc(var(--z) * 2px) 0; }
 .chk .res { text-align: center; }
 .chk .res.ok { color: #7fe07f; } .chk .res.bad { color: var(--accent); } .chk .res.crit { color: var(--gold); }

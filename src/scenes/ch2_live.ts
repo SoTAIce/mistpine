@@ -63,6 +63,8 @@ export const fennStandingToast = (names: string[]) => `${names.join('、')}还�
 /** Q-8：选中的人走出来（剧情定稿 B.1；掷骰时弹，之后接该角色的应付台词） */
 export const fennFaceToast = (name: string) => `${name}朝费恩走了过去。`;
 /** Q-8：检定面板选人那一行的说明 */
+/** 选人菜单底部小字：雷恩头痛 ≥ 80 才有（docs/story/ch2_q_rulings_text.md §3.1） */
+export const FENN_STRAIN_NOTE = '雷恩的耳鸣还没停。不管谁去，都会难一点。';
 export const FENN_FACE_PROMPT = '谁出去应付他？其他没躲的会被看见。';
 
 /** 费恩搜查一开始的握手预告（L4）；暗语时那句"握住她的手！"照旧 */
