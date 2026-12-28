@@ -70,6 +70,7 @@ import * as E from '../game/ch2/emp';
 import { canPry, knockback, pryProps, pryResultPatch, shoveTarget } from '../game/ch2/marlene';
 import { countIn, defaultPicks, onMap, planCross, recallList, sortRoster, switchBlock, togglePick, type LayerCap } from '../game/ch2/party';
 import { gatherSpots, safeRespawnPoint } from '../game/respawn';
+import { pebbleBlocked, type Flight } from '../game/pebble';
 import { isRedLamp, POOL_MAP, TUNNEL_MAP } from '../game/ch3/red_lamp';
 import { finaleStage, poolMonsterLive } from '../game/ch3/pool';
 import type { Manifest, ManifestEntry } from '../assets/manifest';
@@ -116,7 +117,7 @@ function writeGuideSetting(on: boolean): void { try { localStorage.setItem(GUIDE
 
 type Mark = { kind: 'object' | 'monster' | 'ground'; id: string; x: number; y: number };
 type Aim = { ability: 'ability_mark' | 'ability_slingshot'; x: number; y: number; snap: { kind: 'object' | 'monster'; id: string; x: number; y: number } | null };
-type Projectile = { x: number; y: number; vx: number; vy: number; dist: number; max: number; layer: LayerId };
+type Projectile = { x: number; y: number; vx: number; vy: number; dist: number; max: number; layer: LayerId; flight?: Flight };
 
 export class GameScene extends Phaser.Scene implements EffectHost {
   state!: GameState;
@@ -2220,7 +2221,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       const S = DATA.abilities.ability_slingshot;
       this.state.removeItem('item_pebble');
       const d = Math.hypot(tx - a.x, ty - a.handY) || 1;
-      this.projectiles.push({ x: a.x, y: a.handY, vx: ((tx - a.x) / d) * S.projectile_speed, vy: ((ty - a.handY) / d) * S.projectile_speed, dist: 0, max: S.range, layer: a.layer });
+      this.projectiles.push({ x: a.x, y: a.handY, vx: ((tx - a.x) / d) * S.projectile_speed, vy: ((ty - a.handY) / d) * S.projectile_speed, dist: 0, max: S.range, layer: a.layer, flight: { from: { x: a.x, y: a.y }, to: { x: tx, y: ty }, total: d } });
       if (a.layer === 'layer_dark') this.noise.emit(a.x, a.y, 'layer_dark', TU.noise.pebble_fire, 'sling');
       a.ability_cooldown = S.cooldown;
     }
@@ -2238,7 +2239,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const w = this.world!, N = TU.noise;
     for (const p of [...this.projectiles]) {
       const step = Math.hypot(p.vx, p.vy) * dt;
-      const x0 = p.x, y0 = p.y;
+      const x0 = p.x, y0 = p.y, d0 = p.dist;
       p.x += p.vx * dt; p.y += p.vy * dt; p.dist += step;
       // 命中按本帧走过的线段检测（GDD §11 #44），不只看帧末位置：帧时间长时也不会穿过去
       const segD = (qx: number, qy: number) => {
@@ -2250,6 +2251,8 @@ export class GameScene extends Phaser.Scene implements EffectHost {
         if (p.layer === 'layer_dark' && r > 0) this.noise.emit(x, y, 'layer_dark', r, 'pebble');
         this.projectiles.splice(this.projectiles.indexOf(p), 1);
       };
+      // 集装箱、货车这类挡视线的东西也挡石子，按碰墙算（没标 blocks_sight 的照旧飞过去）
+      if (p.flight && pebbleBlocked(p.flight, d0, p.dist, (tx, ty) => w.sightBlockerAt(p.layer, tx, ty))) { done(p.x, p.y, N.pebble_wall); continue; }
       // 打到物件
       const hit = [...w.objects.values()].find((o) => ['lamp', 'lamp_faulty', 'switch', 'noise_target'].includes(o.def.type) && w.existsIn(o, p.layer) && segD(o.def.x, o.def.y) <= px(Number(o.def.props.hit_radius_px ?? 7)) && !this.hookDone(o));
       if (hit) {
