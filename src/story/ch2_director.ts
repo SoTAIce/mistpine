@@ -56,6 +56,12 @@ export function clueReadyMuted(flag: (f: string) => boolean): boolean {
 export function seg6Done(flag: (f: string) => boolean): boolean { return flag('flag_library_microfilm_read') && flag(SEG6_DONE_FLAG); }
 /** 第 6 段：线索齐了（读完胶片、看过挂历）还没连推论时提示一次（剧情定稿 ch2_q_rulings_text.md A.2） */
 export const DEDUCE_HINT = '东西齐了。打开线索板（C），把红灯泡、周三的试验、别靠近水塔和挂历连起来。';
+/** 第 6 段走到图书馆门口、推论还没连：给什么提示（null = 不提示）。只提示，不拦人 */
+export function libraryLeaveHint(flag: (f: string) => boolean, hasCalendar: boolean): string | null {
+  if (!flag('flag_library_microfilm_read') || flag(SEG6_DONE_FLAG)) return null;
+  return hasCalendar ? DEDUCE_HINT : CALENDAR_HINT;
+}
+export const CALENDAR_HINT = '好像还缺一条：看看墙上的挂历。';
 /** 第 4 段暗面主街出口：木板没撬 / 电话没接不让走（P-15）。返回提示文字（剧情定稿 docs/story/ch2_q_rulings_text.md §1），null = 放行 */
 export function darkExitBlock(flag: (f: string) => boolean): string | null {
   if (!flag('flag_ch2_dark_boards_pried')) return '木板钉得死死的。这活儿得玛琳的撬棍来。';
@@ -503,6 +509,11 @@ export class Ch2Director {
       this.st.setVar(A_MONDAY_VAR, 1); // 先占住：过场排队期间再踩出口不重复
       this.c.cut(() => this.mondayMorning('A', [A_MONDAY_MAP, A_MONDAY_SPAWN]));
       return false;
+    }
+    // 第 6 段：胶片读完、推论还没连就要走 → 走到门口提示一次（不拦人，线索板在哪都能连）
+    if (id === 'exit_library_to_main_street') {
+      const hint = libraryLeaveHint((f) => this.flag(f), this.st.hasClue(CALENDAR_CLUE));
+      if (hint && this.c.once('ch2_deduce_leave_hint')) s.hud?.toast?.(hint);
     }
     // 12-16 实机测试 P-15：出口 x4–5 两格宽，木板只钉在 x4，从 x5 能直接走出去，跳过撬木板、推开教学和以斯拉的电话
     if (id === 'exit_main_street_to_river' && s.active.layer === 'layer_dark' && !this.flag('flag_dark_main_street_done')) {
