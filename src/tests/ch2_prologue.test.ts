@@ -29,7 +29,7 @@ function scene() {
     state, playTime: 0, visitedMaps: new Set<string>(), members: [] as M[], activeIdx: 0, checkpoint: null as unknown, world: null as null | { id: string }, spawn: '',
     log: [] as unknown[],
     get active(): M { return s.members[s.activeIdx]; },
-    modals: { closeAll() {} }, hud: { setVisible() {}, clearTransient() {} }, director: { reset() {} }, cameras: { main: { fadeIn() {} } },
+    modals: { closeAll() {} }, hud: { setVisible() {}, clearTransient() {}, cardOnly() {} }, director: { reset() {} }, cameras: { main: { fadeIn() {} } }, updateHud() {},
     dlog: { load: (l: unknown[]) => { s.log = [...l]; }, toSave: () => [...s.log] },
     memberById: (id: string) => s.members.find((m) => m.id === id),
     resetState() {

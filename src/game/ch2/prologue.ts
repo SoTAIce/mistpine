@@ -12,7 +12,7 @@ export const PRO_DOOR = 'door_ecard_prologue';
 export const PRO_POOL_TRG = 'trg_outskirts_prologue_pool';
 export const PRO_DRAIN_TRG = 'exit_outskirts_prologue_drain';
 /** 演过没有：记在变量里，演完才写。演到一半的存档读回来从那一场重演，不会漏 */
-export const PRO_VARS = { intro: 'ev_ch2_pro_intro', pool: 'ev_ch2_pro_pool', door: 'ev_ch2_pro_door', opened: 'ev_ch2_pro_opened', drain: 'ev_ch2_pro_drain' } as const;
+export const PRO_VARS = { intro: 'ev_ch2_pro_intro', pool: 'ev_ch2_pro_pool', door: 'ev_ch2_pro_door', opened: 'ev_ch2_pro_opened', drain: 'ev_ch2_pro_drain', through: 'ev_ch2_pro_through' } as const;
 export type ProBeat = keyof typeof PRO_VARS;
 
 /** 序章进行中。flag_ch2_start 一有就不算（旧的第二章、第三章存档都有它） */
@@ -50,6 +50,8 @@ export const DOOR_AT = center(22, 14);
 const near = (p: { x: number; y: number }, c: { x: number; y: number }, tiles: number) => Math.hypot(p.x - c.x, p.y - c.y) <= tiles * TILE;
 /** 池下这一场不能绕过去：走近池子，或者斜着直奔电子门，都会停步 */
 export function poolReached(p: { x: number; y: number }): boolean { return near(p, POOL_AT, 2.6) || near(p, DOOR_AT, 5.2); }
+/** 已经走到横墙南边 */
+export function throughDoor(p: { x: number; y: number }): boolean { return p.y >= 15 * TILE; }
 /** 走近电子门：门在叫她 */
 export function doorReached(p: { x: number; y: number }): boolean { return near(p, DOOR_AT, 2.6); }
 

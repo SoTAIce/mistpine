@@ -281,6 +281,7 @@
       { "until": "ev_ch2_pro_pool", "text": "沿着有红灯的方向，往西走", "object": "trg_outskirts_prologue_pool" },
       { "until": "ev_ch2_pro_door", "text": "往南走，找出去的路", "object": "door_ecard_prologue" },
       { "until": "ev_ch2_pro_opened", "text": "让电子门失灵", "object": "door_ecard_prologue" },
+      { "until": "ev_ch2_pro_through", "text": "门开了，从电子门出去", "object": "door_ecard_prologue" },
       { "until": "flag_ch2_prologue_done", "text": "从铁丝网下面的排水口离开", "object": "exit_outskirts_prologue_drain" }
     ],
     "complete_when": {
@@ -290,6 +291,7 @@
       "红灯的意思是，这里可以过去。",
       "从水塔往南走。横着的墙上有一道电子门。",
       "站在门前用雷恩的干扰，等圈走完，门就开了。",
+      "门开着，直接往南走过去。",
       "门的那一边，铁丝网下面有一个排水口，在西边。"
     ]
   },

@@ -12,6 +12,7 @@ import { CH2_START_SEGMENT, CH3_START_SEGMENT, CHAPTER_DESC, CHAPTERS, readSegme
 import { jumpToSegment } from '../story/segments';
 import { continueCh2FromSave, endCh2Prologue, jumpToCh2 } from '../story/ch2_segments';
 import { Ch2PrologueLive } from './ch2_prologue_live';
+import { PRO_ACTIVE } from '../game/ch2/prologue';
 import { NoiseField, ringAlpha } from '../systems/noise';
 import type { BrainEnv } from '../systems/afterimage';
 import { findPath, nearestPassable, type Pt } from '../world/pathfinding';
@@ -20,7 +21,7 @@ import { NOISE_RING_S, WorldMap, otherLayer, type WObj } from '../game/world';
 import { interactDist } from '../game/obj_pos';
 import { Member } from '../game/member';
 import { Monster, STATE_COLOR, STATE_LABEL } from '../game/monster';
-import { Lighting, conePolygon, type LightShape } from '../game/lighting';
+import { type RedGlow, Lighting, conePolygon, type LightShape } from '../game/lighting';
 import { aimPrompt, channelPrompt, Hud, touchKeyText } from '../ui/hud';
 import { CheckModal, DialogueModal, ListMenu, ModalStack, type MenuItem } from '../ui/modals';
 import { DebugPanel, debugAllowed } from '../ui/debug';
@@ -480,7 +481,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.monsters = [];
     for (const o of parsed.objects) {
       if (o.type !== 'monster') continue;
-      if (!poolMonsterLive(o, (f) => this.state.hasFlag(f))) continue;
+      if (!poolMonsterLive(o, (f) => this.state.hasFlag(f)) || (o.props.skip_if_flag === PRO_ACTIVE && this.director.ch2.pro.on)) continue; // 第二章序章：没有叠影
       this.spawnMapMonster(o.id);
     }
     if (monsters) for (const m of this.monsters) if (monsters[m.id]) m.brain.restore(monsters[m.id]);
@@ -798,8 +799,10 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const w = this.world!;
     let blocked = false;
     const B = (x: number, y: number) => w.boxBlocked(m.layer, x, y, m.hw, m.hh);
-    if (dx) { if (!B(m.x + dx, m.y)) m.x += dx; else { blocked = true; if (!dy) this.slide(m, dx, 'x', B); } }
-    if (dy) { if (!B(m.x, m.y + dy)) m.y += dy; else { blocked = true; if (!dx) this.slide(m, dy, 'y', B); } }
+    // 触屏摇杆很难推得完全横平竖直：操作的角色偏斜不到约 20 度也算正着推，照样对准门口
+    const lean = m === this.active ? 0.36 : 0, straightX = Math.abs(dy) <= Math.abs(dx) * lean, straightY = Math.abs(dx) <= Math.abs(dy) * lean;
+    if (dx) { if (!B(m.x + dx, m.y)) m.x += dx; else { blocked = true; if (straightX) this.slide(m, dx, 'x', B); } }
+    if (dy) { if (!B(m.x, m.y + dy)) m.y += dy; else { blocked = true; if (straightY) this.slide(m, dy, 'y', B); } }
     return blocked;
   }
 
@@ -3025,7 +3028,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     this.placeTouchMinimap();
   }
 
-  private updateHud(): void {
+  updateHud(): void {
     const a = this.active;
     this.hud.setParty(this.members.map((m, i) => ({
       id: m.id, name: `${i + 1} ${m.name}`, battery: m.battery, active: m === a, layer: m.layer,
@@ -3080,7 +3083,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       }
     }
     const shapes: LightShape[] = [];
-    const red: { x: number; y: number; r: number }[] = [];
+    const red: RedGlow[] = [];
     for (const m of this.members) if (m.layer === view && !m.hidden) shapes.push({ kind: 'circle', x: m.x, y: m.y - Math.round(m.height * 0.35), r: TU.flashlight.ambient_radius, strength: 0.8 });
     const a = this.active;
     if (a.layer === view && a.flashlightOn && a.battery > 0 && !this.flashlightBlinkOff(a)) {
@@ -3806,7 +3809,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
     const range = DATA.abilities.ability_emp.range;
     const list = E.empTargets(a, cands, range);
     // 第二章序章：她身上没有对讲机，附近没有电器就不进瞄准
-    if (this.director.ch2.pro.on) { list.pop(); if (!list.length) { this.showBark('附近没有电器', a.id, () => ({ x: a.x, y: a.y - a.height - px(4) })); return; } }
+    if (this.director.ch2.pro.on) { list.pop(); if (!list.length) { this.showBark('附近没有要关掉的电器', a.id, () => ({ x: a.x, y: a.y - a.height - px(4) })); return; } }
     const anyIgnoreLock = list.some((t) => t.cfg.ignore_lock);
     const block = S.abilityBlock(a, anyIgnoreLock);
     if (block) { this.hud.toast(block); return; }

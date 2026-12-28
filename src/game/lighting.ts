@@ -6,6 +6,9 @@ import { CANVAS_H, CANVAS_W, SCREEN_OX, SCREEN_OY, TILE, ZOOM } from '../core/un
 
 export interface LightShape { kind: 'circle' | 'poly'; x: number; y: number; r?: number; pts?: { x: number; y: number }[]; soft?: boolean; strength?: number }
 
+/** 红色光圈；k = 淡多少（默认 1） */
+export interface RedGlow { x: number; y: number; r: number; k?: number }
+
 export class Lighting {
   private rt: Phaser.GameObjects.RenderTexture;
   private g: Phaser.GameObjects.Graphics;
@@ -19,14 +22,14 @@ export class Lighting {
   }
 
   /** alpha=0 时不画遮罩 */
-  draw(alpha: number, tint: number, shapes: LightShape[], red: { x: number; y: number; r: number }[]): void {
+  draw(alpha: number, tint: number, shapes: LightShape[], red: RedGlow[]): void {
     const cam = this.scene.cameras.main;
     const ox = cam.worldView.x, oy = cam.worldView.y;
     this.rt.clear();
     this.glow.clear();
     for (const c of red) {
-      this.glow.fillStyle(0xff2020, 0.16).fillCircle(c.x, c.y, c.r);
-      this.glow.fillStyle(0xff3030, 0.18).fillCircle(c.x, c.y, c.r * 0.55);
+      this.glow.fillStyle(0xff2020, 0.16 * (c.k ?? 1)).fillCircle(c.x, c.y, c.r);
+      this.glow.fillStyle(0xff3030, 0.18 * (c.k ?? 1)).fillCircle(c.x, c.y, c.r * 0.55);
     }
     if (alpha <= 0) { this.rt.setVisible(false); return; }
     this.rt.setVisible(true);

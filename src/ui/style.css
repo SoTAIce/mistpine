@@ -52,6 +52,7 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .hud-gatebar { position: absolute; left: 50%; top: calc(var(--z) * 3px); transform: translateX(-50%); font-size: calc(var(--z) * 7px); color: #ff8080; background: rgba(0,0,0,0.6); padding: 0 calc(var(--z) * 3px); }
 .hud-flash { position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity 0.3s; }
 .hud-flash.on { opacity: 1; transition: opacity 0.25s; }
+.card-only > :not(.hud-card) { visibility: hidden; }
 .hud-card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; white-space: pre-wrap; font-size: calc(var(--z) * 11px); letter-spacing: 0.15em; line-height: 1.8; z-index: 5; animation: cardin 0.6s; }
 @keyframes cardin { from { opacity: 0; } to { opacity: 1; } }
 .hud-film { position: absolute; right: calc(var(--z) * 84px); bottom: calc(var(--z) * 4px); font-size: calc(var(--z) * 7px); color: var(--gold); animation: toast 1.2s forwards; }

@@ -161,6 +161,7 @@ function startCh2Prologue(s: GameScene): void {
   s.setRoster(['char_wren'], 'char_wren');
   s.loadMap(p.map, p.spawn, 'layer_dark');
   s.hud.clearTransient();
+  s.updateHud(); // 一进图就是对白，HUD 不会自己刷新，队伍头像先换好
   s.cameras.main.fadeIn(800, 0, 0, 0);
 }
 
@@ -180,6 +181,8 @@ export function endCh2Prologue(s: GameScene): void {
   s.setRoster(p.roster, 'char_theo');
   s.loadMap(p.map, p.spawn, 'layer_real');
   s.hud.clearTransient();
+  s.hud.cardOnly(false);
+  s.updateHud();
   s.cameras.main.fadeIn(600, 0, 0, 0);
 }
 

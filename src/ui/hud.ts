@@ -272,6 +272,8 @@ export class Hud {
     this.layoutBottom();
   }
 
+  /** 标题卡上什么都不留：只显示字卡，其余 HUD 先藏起来 */
+  cardOnly(v: boolean): void { this.el.classList.toggle('card-only', v); }
   setVisible(v: boolean): void { this.el.classList.toggle('hidden', !v); }
   get visible(): boolean { return !this.el.classList.contains('hidden'); }
 }
