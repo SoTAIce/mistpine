@@ -19509,6 +19509,130 @@
    "height": 1024,
    "layer": "ui",
    "note": "第三章第三批。线索图（clues.json 引用）：丹尼尔的玻璃底板：地下通道草图。图里没有可读文字。"
+  },
+  {
+   "key": "spr_ezra_c_trapped",
+   "type": "spritesheet",
+   "file": "sprites/spr_ezra_c_trapped.png",
+   "frame_width": 96,
+   "frame_height": 176,
+   "frame_count": 2,
+   "columns": 2,
+   "layer": "dark",
+   "animations": [
+    {
+     "key": "spr_ezra_c_trapped_idle",
+     "name": "idle",
+     "frames": [
+      0
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    },
+    {
+     "key": "spr_ezra_c_trapped_speak",
+     "name": "speak",
+     "frames": [
+      1
+     ],
+     "frame_rate": 1,
+     "repeat": -1
+    }
+   ],
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "display": {
+    "w": 24,
+    "h": 44
+   },
+   "note": "第二章序章补图（img-gen 出图，64 px / 格）。胶片里的以斯拉，替换低清 spr_ezra_trapped。0 = 垂手闭嘴，1 = 抬手贴胶片、张嘴说话。胶片半透明。没有相机和眼镜（学校相机那时在警局）。"
+  },
+  {
+   "key": "st_wall_prologue",
+   "type": "image",
+   "file": "states/wall_prologue.png",
+   "width": 768,
+   "height": 91,
+   "layer": "dark",
+   "display": {
+    "w": 192,
+    "h": 22.75
+   },
+   "note": "第二章序章补图（img-gen 出图，64 px / 格）。混凝土横墙，6 块板 = 12 格宽，左右可循环；左下锚定，墙脚在 y15。在门柱处断开（x21.75、x23.25）。",
+   "origin": [
+    0,
+    1
+   ]
+  },
+  {
+   "key": "st_door_ecard_prologue_closed",
+   "type": "image",
+   "file": "states/st_door_ecard_prologue_closed.png",
+   "width": 104,
+   "height": 116,
+   "layer": "dark",
+   "display": {
+    "w": 26,
+    "h": 29
+   },
+   "note": "第二章序章补图（img-gen 出图，64 px / 格）。电子门连两侧门柱，底边中点 = (22.5, 15)。读卡器红灯亮。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_door_ecard_prologue_open",
+   "type": "image",
+   "file": "states/st_door_ecard_prologue_open.png",
+   "width": 104,
+   "height": 116,
+   "layer": "dark",
+   "display": {
+    "w": 26,
+    "h": 29
+   },
+   "note": "第二章序章补图（img-gen 出图，64 px / 格）。电子门连两侧门柱，底边中点 = (22.5, 15)。门洞全黑，读卡器灯灭。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_lamp_prologue_alarm_off",
+   "type": "image",
+   "file": "states/st_lamp_prologue_alarm_off.png",
+   "width": 26,
+   "height": 80,
+   "layer": "dark",
+   "display": {
+    "w": 6.5,
+    "h": 20
+   },
+   "note": "第二章序章补图（img-gen 出图，64 px / 格）。红色应急灯柱，底边中点 = 所在格下沿中点；灯泡中心在底边上方 15 世界像素。不带光晕。",
+   "origin": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "key": "st_lamp_prologue_alarm_on",
+   "type": "image",
+   "file": "states/st_lamp_prologue_alarm_on.png",
+   "width": 26,
+   "height": 80,
+   "layer": "dark",
+   "display": {
+    "w": 6.5,
+    "h": 20
+   },
+   "note": "第二章序章补图（img-gen 出图，64 px / 格）。红色应急灯柱，底边中点 = 所在格下沿中点；灯泡中心在底边上方 15 世界像素。不带光晕。",
+   "origin": [
+    0.5,
+    1
+   ]
   }
  ],
  "named_frames": {
