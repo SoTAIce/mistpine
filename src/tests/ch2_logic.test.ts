@@ -365,7 +365,7 @@ describe('ch2 §9.7-18 缩微胶片', () => {
 describe('ch2 §9.7-20 d20', () => {
   const ctx = (over: Partial<CheckContext> = {}): CheckContext => ({
     stats: { char_june: { stat_nerve: 3, stat_speech: 1, stat_wits: 5, stat_agility: 2 }, char_wren: { stat_nerve: 2, stat_speech: 3, stat_wits: 4, stat_agility: 3 } },
-    names: {}, hasFlag: () => false, itemCount: () => 0, marked: new Set(), marker: 'char_theo', bonus_cap: 5, stat_offset: 2, mark_bonus: 2, ...over,
+    names: {}, hasFlag: () => false, itemCount: () => 0, hasClue: () => false, marked: new Set(), marker: 'char_theo', bonus_cap: 5, stat_offset: 2, mark_bonus: 2, ...over,
   });
   const fenn: DialogueCheck = {
     stat: 'stat_wits', dc: 14, bonus_flags: { flag_ch2_gus_blocks_door: 1 }, mark_target: 'npc_dr_fenn',
@@ -394,8 +394,21 @@ describe('ch2 §9.7-20 d20', () => {
   });
   it('check_marlene 示例 75%', () => {
     const m: DialogueCheck = { stat: 'stat_speech', dc: 13, bonus_flags: { flag_met_marlene: 1, flag_ch2_sheriff_met: 1 }, bonus_items: { clue_red_bulbs: 2 }, mark_target: 'npc_marlene', success: 'a', fail: 'b' };
-    const p = previewCheck(m, 'char_felix', ctx({ stats: { char_felix: { stat_nerve: 3, stat_speech: 4, stat_wits: 2, stat_agility: 5 } }, hasFlag: () => true, itemCount: () => 1, marked: new Set(['npc_marlene']) }));
+    const p = previewCheck(m, 'char_felix', ctx({ stats: { char_felix: { stat_nerve: 3, stat_speech: 4, stat_wits: 2, stat_agility: 5 } }, hasFlag: () => true, hasClue: () => true, marked: new Set(['npc_marlene']) }));
     expect(p.bonus_total).toBe(5); expect(p.chance).toBe(0.75);
+  });
+  it('bonus_items 里的线索查线索、不查背包：有 +2，没有不加，封顶 +5', () => {
+    const m = DATA.dialogues.dlg_ch2_hardware_marlene.nodes.n6.check!;
+    const st = newState(), of = (sp: string, o: Partial<CheckContext> = {}) => previewCheck(m, sp, ctx({ itemCount: (i) => st.itemCount(i), hasClue: (c) => st.hasClue(c), ...o }));
+    expect(of('char_june').bonuses).toEqual([]);
+    st.giveClue('clue_red_bulbs');
+    expect(of('char_june').bonuses).toEqual([{ label: 'clue_red_bulbs', value: 2 }]); expect(of('char_june').bonus_total).toBe(2);
+    const full = of('char_june', { hasFlag: () => true, marked: new Set(['npc_marlene']) });
+    expect(full.bonuses.reduce((n, b) => n + b.value, 0)).toBe(6); expect(full.bonus_total).toBe(5);
+    expect(previewCheck({ ...m, bonus_items: { item_soda: 1 } }, 'char_june', ctx({ itemCount: () => 1 })).bonus_total).toBe(1);
+  });
+  it('所有检定的 bonus_items 都有中文名，面板不露 ID', () => {
+    for (const [id, d] of Object.entries(DATA.dialogues)) for (const n of Object.values(d.nodes)) for (const k of Object.keys(n.check?.bonus_items ?? {})) expect(k.startsWith('clue_') ? DATA.clues[k]?.title : DATA.items[k]?.name, `${id} ${k}`).toMatch(/[\u4e00-\u9fff]/);
   });
 });
 

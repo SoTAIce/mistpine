@@ -57,12 +57,12 @@ export function doorReached(p: { x: number; y: number }): boolean { return near(
 
 // ── 红色应急灯 ──
 /** 灯的位置（和地图 lamp_prologue_alarm_1…6 一致），按追着她跑的顺序 */
-export const ALARM_LAMPS = ([[26, 6], [22, 3], [18, 12], [22, 12], [26, 16], [18, 16]] as const).map(([x, y]) => center(x, y));
+export const ALARM_LAMPS = ([[26, 6], [22, 3], [18, 12], [24, 12], [26, 16], [18, 16]] as const).map(([x, y]) => center(x, y));
 /** 每隔几秒亮下一盏 */
 export const ALARM_STEP_S = 0.4;
-/** 池下那场之前只亮着指路的两盏，慢慢明暗；之后一盏接一盏全亮，闪得快。since = 警报响了几秒（没响 = null）。返回 0..1 的亮度 */
+/** 池下那场之前只亮着指路的两盏，慢慢明暗；之后一盏接一盏全亮，一秒闪一下。since = 警报响了几秒（没响 = null）。返回 0..1 的亮度 */
 export function alarmLevel(i: number, now: number, since: number | null): number {
   if (since === null) return i < 2 ? 0.75 + 0.25 * Math.sin(now * 2 + i * 1.7) : 0;
   if (since < i * ALARM_STEP_S) return i < 2 ? 0.75 : 0;
-  return (now * 1.6 + i * 0.22) % 1 < 0.62 ? 1 : 0.3;
+  return (now + i * 0.22) % 1 < 0.72 ? 1 : 0.3; // 一秒一下，不要太频闪；亮得比暗久，一屏四盏能同时亮着
 }

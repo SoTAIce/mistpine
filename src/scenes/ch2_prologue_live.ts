@@ -1,33 +1,40 @@
-// 第二章序章的画面：横墙、电子门、铁丝网、排水口（借用外围两张整图和第三章的排水口图）、红色应急灯、池子里的以斯拉。
+// 第二章序章的画面：横墙、电子门、红色应急灯（专门的图），铁丝网、排水口（借用外围现实层整图和第三章的排水口图）。
 // 规则在 game/ch2/prologue.ts，剧情在 story/ch2_prologue.ts。
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { GameScene } from './GameScene';
 import type { LightShape, RedGlow } from '../game/lighting';
-import { bgKeys, px, TILE } from '../core/units';
+import { bgKeys, px, texScale, TILE } from '../core/units';
 import { alarmLevel, ALARM_LAMPS, DOOR_AT, PRO_DOOR, PRO_MAP, PRO_VARS } from '../game/ch2/prologue';
 
 /** 背景图每格的像素 */
 const SRC = 64;
-/** 从背景上裁一块（格坐标）贴到别处；第三章东门以外没有这些东西的专门图 */
-interface Patch { layer: 'real' | 'dark'; from: [number, number, number, number]; to: [number, number]; depth: number }
-const WALL_Y = 13.85, WALL_H = 15 - WALL_Y;
-/** 泵房右半面砖墙（没有树根的一段）：x33–36，屋檐到墙脚 */
-const BRICK: [number, number] = [33, 4.18];
+/** 横墙：左下锚定，墙脚 y=15，12 格一循环，电子门的门柱那里断开（格） */
+const WALL = { y: 15, period: 12, from: -2, spans: [[1, 21.75], [23.25, 39]] } as const;
+/** 读卡器上的红灯在门图里的位置：离门中线、离墙脚多少世界像素 */
+const READER = { dx: 10, up: 21 };
+/** 应急灯：灯泡中心在底边上方 15 世界像素，底边是所在格下沿 */
+const BULB_UP = 15;
+const DOOR_ART = { closed: 'st_door_ecard_prologue_closed', open: 'st_door_ecard_prologue_open' } as const;
+const LAMP_ART = { off: 'st_lamp_prologue_alarm_off', on: 'st_lamp_prologue_alarm_on' } as const;
+/** 亮度过了这条线就换成亮灯图 */
+const LAMP_ON = 0.5;
 /** 现实层那道完好的铁丝网（和背景对齐，不挪位置）。人在它北边走，所以画在人后面 */
 const FENCE = [9.8, 17.6, 21.1, 1.35] as const;
-const DOOR_PATCH: Patch = { layer: 'dark', from: [31.88, 5.04, 1.06, 1.26], to: [21.97, 13.74], depth: 14.96 * TILE };
 
-export function prologuePatches(): Patch[] {
-  const out: Patch[] = [];
-  const wall = (x0: number, x1: number) => { for (let x = x0; x < x1; x += 3) out.push({ layer: 'dark', from: [...BRICK, Math.min(3, x1 - x), WALL_H], to: [x, WALL_Y], depth: 14.95 * TILE }); };
-  wall(1, 22); wall(23, 39);
+/** 墙要贴哪几段：图的左边 x、从图里第几格裁到第几格 */
+export function wallPieces(): { x: number; a: number; b: number }[] {
+  const out: { x: number; a: number; b: number }[] = [];
+  for (const [l, r] of WALL.spans) for (let x: number = WALL.from; x < r; x += WALL.period) {
+    const a = Math.max(l, x), b = Math.min(r, x + WALL.period);
+    if (a < b) out.push({ x, a: a - x, b: b - x });
+  }
   return out;
 }
 
 export class Ch2PrologueLive {
   private imgs: Phaser.GameObjects.Image[] = [];
   private door: Phaser.GameObjects.Image | null = null;
-  private g: Phaser.GameObjects.Graphics | null = null;
+  private lamps: Phaser.GameObjects.Image[] = [];
   private built = false;
   /** 警报从哪一刻开始响（游戏累计时间，秒）；null = 还没响 */
   private alarmAt: number | null = null;
@@ -39,7 +46,7 @@ export class Ch2PrologueLive {
 
   onMapLoad(): void {
     for (const i of this.imgs) i.destroy();
-    this.imgs = []; this.door = null; this.g?.destroy(); this.g = null; this.built = false;
+    this.imgs = []; this.lamps = []; this.door = null; this.built = false;
     this.alarmAt = this.s.state.getVar(PRO_VARS.pool) ? -Infinity : null;
   }
   /** 池下那场演完：灯从水塔那边一盏一盏亮过来 */
@@ -47,20 +54,22 @@ export class Ch2PrologueLive {
 
   private build(): void {
     const s = this.s;
-    const key = { real: bgKeys(PRO_MAP, 'real').find((k) => s.textures.exists(k)), dark: bgKeys(PRO_MAP, 'dark').find((k) => s.textures.exists(k)) };
-    if (!key.real || !key.dark) return; // 背景还在加载
-    const put = (p: Patch) => {
-      const [x, y, w, h] = p.from, k = TILE / SRC;
-      const img = s.add.image((p.to[0] - x) * TILE, (p.to[1] - y) * TILE, key[p.layer]!).setOrigin(0, 0).setScale(k).setCrop(x * SRC, y * SRC, w * SRC, h * SRC).setDepth(p.depth);
+    const real = bgKeys(PRO_MAP, 'real').find((k) => s.textures.exists(k));
+    if (!real) return; // 背景还在加载
+    const put = (key: string, x: number, y: number, depth: number) => {
+      const img = s.add.image(x, y, key).setScale(texScale(key)).setDepth(depth);
       this.imgs.push(img);
       return img;
     };
-    prologuePatches().forEach(put);
-    this.door = put(DOOR_PATCH);
+    if (s.textures.exists('st_wall_prologue')) for (const w of wallPieces()) {
+      const img = put('st_wall_prologue', w.x * TILE, WALL.y * TILE, 14.95 * TILE).setOrigin(0, 1);
+      img.setCrop(w.a * SRC, 0, (w.b - w.a) * SRC, img.height);
+    }
+    if (s.textures.exists(DOOR_ART.closed)) this.door = put(DOOR_ART.closed, DOOR_AT.x, WALL.y * TILE, 14.96 * TILE).setOrigin(0.5, 1);
+    if (s.textures.exists(LAMP_ART.off)) this.lamps = ALARM_LAMPS.map((p) => put(LAMP_ART.off, p.x, p.y + TILE / 2, p.y + TILE / 2).setOrigin(0.5, 1));
     const [fx, fy, fw, fh] = FENCE;
-    this.dark('pro_fence_dark', key.real, [fx * SRC, fy * SRC, fw * SRC, fh * SRC], [fx * SRC, fy * SRC], 17.5 * TILE, 18);
+    this.dark('pro_fence_dark', real, [fx * SRC, fy * SRC, fw * SRC, fh * SRC], [fx * SRC, fy * SRC], 17.5 * TILE, 18);
     if (s.textures.exists('prop_ch3_drain_open')) this.dark('pro_drain_dark', 'prop_ch3_drain_open', null, [792, 1142], 17.55 * TILE, 0);
-    this.g = s.add.graphics();
     this.built = true;
   }
 
@@ -92,33 +101,26 @@ export class Ch2PrologueLive {
     const lights: LightShape[] = [], red: RedGlow[] = [];
     if (!this.on) { if (this.built) this.onMapLoad(); return { lights, red }; }
     if (!this.built) this.build();
-    const g = this.g, now = this.clock;
-    if (!g) return { lights, red };
-    g.clear();
-    const open = !!this.s.world!.obj(PRO_DOOR)?.s.open;
-    // 门开着：人从门洞里走过去要画在门的上面
-    this.door?.setDepth(open ? 13.9 * TILE : 14.96 * TILE);
-    g.setDepth(open ? 13.95 * TILE : 14.97 * TILE);
-    if (open) g.fillStyle(0x010304, 0.94).fillRect(DOOR_AT.x - px(6), 13.88 * TILE, px(12), 1.1 * TILE);
-    else {
-      const beat = (now * 1.2) % 1 < 0.5 ? 1 : 0.35;
-      g.fillStyle(0xff3a30, beat).fillRect(DOOR_AT.x + px(9), DOOR_AT.y - px(4), px(2), px(3));
+    if (!this.built) return { lights, red };
+    const now = this.clock, open = !!this.s.world!.obj(PRO_DOOR)?.s.open;
+    // 门开着：人从门洞里走过去要画在门洞和门柱的前面
+    this.door?.setTexture(open ? DOOR_ART.open : DOOR_ART.closed).setDepth(open ? 13.9 * TILE : 14.96 * TILE);
+    if (!open) {
+      // 读卡器的红灯画在图里，这里只加一圈一明一暗的光
+      const beat = (now * 1.2) % 1 < 0.5 ? 1 : 0.35, y = WALL.y * TILE - px(READER.up);
       lights.push({ kind: 'circle', x: DOOR_AT.x, y: DOOR_AT.y - px(2), r: px(18), strength: 0.4 + 0.3 * beat });
-      if (beat === 1) red.push({ x: DOOR_AT.x + px(10), y: DOOR_AT.y - px(3), r: px(9) });
+      red.push({ x: DOOR_AT.x + px(READER.dx), y, r: px(9), k: 0.6 * beat });
     }
     // 排水口漏进来一点外面的天光，远远看得出那里有个口子
     lights.push({ kind: 'circle', x: 13.5 * TILE, y: 18.5 * TILE, r: px(26), strength: 0.7 });
     const since = this.alarmAt === null ? null : now - this.alarmAt;
     ALARM_LAMPS.forEach((p, i) => {
       const v = alarmLevel(i, now, since);
-      // 矮灯柱 + 罩子里的红灯泡
-      g.fillStyle(0x05080a, 1).fillRect(p.x - px(1.5), p.y - px(1), px(3), px(8)).fillRect(p.x - px(3), p.y + px(6), px(6), px(1.5));
-      g.fillStyle(0x4a1c1a, 1).fillCircle(p.x, p.y - px(3), px(3));
-      if (v > 0) g.fillStyle(0xff4a3a, v).fillCircle(p.x, p.y - px(3), px(3)).fillStyle(0xffc0a8, 0.8 * v).fillCircle(p.x - px(0.8), p.y - px(3.8), px(1));
-      g.lineStyle(px(0.6), 0x05080a, 1).lineBetween(p.x, p.y - px(6.5), p.x, p.y).strokeCircle(p.x, p.y - px(3), px(3.4));
+      const y = p.y + TILE / 2 - px(BULB_UP);
+      this.lamps[i]?.setTexture(v > LAMP_ON ? LAMP_ART.on : LAMP_ART.off);
       if (v <= 0) return;
       lights.push({ kind: 'circle', x: p.x, y: p.y, r: px(40), strength: 0.25 + 0.5 * v });
-      for (const r of [40, 30, 20, 11]) red.push({ x: p.x, y: p.y - px(3), r: px(r), k: 0.42 * v });
+      for (const r of [40, 30, 20, 11]) red.push({ x: p.x, y, r: px(r), k: 0.42 * v });
     });
     return { lights, red };
   }

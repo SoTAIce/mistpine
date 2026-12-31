@@ -7,6 +7,8 @@ export interface CheckContext {
   names: Record<string, string>;
   hasFlag(id: string): boolean;
   itemCount(id: string): number;
+  /** bonus_items 里 clue_ 开头的是线索，不在背包里 */
+  hasClue(id: string): boolean;
   /** 被西奥标记的目标 ID 集合 */
   marked: Set<string>;
   /** 标记者（通常是 char_theo）。标记加值只给"队友"。 */
@@ -63,7 +65,7 @@ export function previewCheck(check: DialogueCheck, speaker: string, ctx: CheckCo
     if (ctx.hasFlag(flag)) bonuses.push({ label: flag, value: v });
   }
   for (const [item, v] of Object.entries(check.bonus_items ?? {})) {
-    if (ctx.itemCount(item) > 0) bonuses.push({ label: item, value: v });
+    if (item.startsWith('clue_') ? ctx.hasClue(item) : ctx.itemCount(item) > 0) bonuses.push({ label: item, value: v });
   }
   if (check.mark_target && ctx.marked.has(check.mark_target) && speaker !== ctx.marker) {
     bonuses.push({ label: `mark:${check.mark_target}`, value: ctx.mark_bonus });
@@ -89,7 +91,7 @@ export function previewCheck(check: DialogueCheck, speaker: string, ctx: CheckCo
 /** 固定减值（penalties）在检定面板上显示的说明（12-18 实机测试 P-25：以前直接显示 "penalty:strain_wren_ge"）。文字为剧情 12-19 定稿 */
 export const PENALTY_LABELS: Record<string, string> = { strain_wren_ge: '耳鸣压着：雷恩头痛 ≥ 80' };
 
-/** 检定面板上一条加减值的说明：西奥标记 / 固定减值 / flag 说明 / 物品名，都没有就原样 */
+/** 检定面板上一条加减值的说明：西奥标记 / 固定减值 / flag 说明 / 物品名 / 线索名，都没有就原样 */
 export function bonusLabel(label: string, desc: (id: string) => string | undefined): string {
   if (label.startsWith('mark:')) return '西奥标记过';
   if (label.startsWith('penalty:')) return PENALTY_LABELS[label.slice('penalty:'.length)] ?? '场景惩罚';

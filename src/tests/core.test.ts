@@ -104,7 +104,7 @@ describe('d20', () => {
   const check = DATA.dialogues.dlg_ch1_sheriff_check.nodes.sheriff_002.check as DialogueCheck;
   const mk = (flags: string[], marked: string[]): CheckContext => ({
     stats: Object.fromEntries(Object.entries(DATA.characters).map(([k, c]) => [k, c.stats])) as Record<string, Record<StatId, number>>,
-    names: {}, hasFlag: (f) => flags.includes(f), itemCount: () => 0, marked: new Set(marked), marker: 'char_theo',
+    names: {}, hasFlag: (f) => flags.includes(f), itemCount: () => 0, hasClue: () => false, marked: new Set(marked), marker: 'char_theo',
     bonus_cap: 5, stat_offset: 2, mark_bonus: 2,
   });
   it('西奥出面、出示照片 → +3，需 9 以上，60%', () => {

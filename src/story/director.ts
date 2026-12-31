@@ -11,6 +11,7 @@ import { DATA, isPlaceholderDialogue } from '../data';
 import { HALF_TILE, TILE, px } from '../core/units';
 import { garageEnlarger, garageTray } from '../game/puzzles';
 import { Ch2Director, ch2Active, type Ch2DirectorCtx } from './ch2_director';
+import { showEzraFilm } from './ezra_film';
 import { Ch3Director, ch3Active } from './ch3_director';
 import { CH3_TEXT } from './ch3_text';
 
@@ -964,12 +965,16 @@ export class Director {
     if (s.active.id !== 'char_theo') { if (this.once('pool_need_theo')) s.hud.toast('这得西奥自己去。'); return; }
     if (!this.once('under_pool')) return;
     this.cut(async () => {
-      const ep = s.world!.spawn('spawn_ezra_trapped');
-      if (ep) s.addActor('ezra', s.textures.exists('spr_ezra_trapped') ? 'spr_ezra_trapped' : 'actor_ezra_film', { x: ep.x, y: ep.y }, { anim: 'spr_ezra_trapped_float', depth: 20003, originY: 0.5 });
+      showEzraFilm(s);
       const gp = s.world!.spawn('spawn_guardian_silhouette');
       const g = gp ? s.addActor('guardian', 'actor_guardian', { x: gp.x, y: gp.y + px(70) }, { alpha: 0, depth: 20002 }) : null;
       if (g) void s.animate(6, (p) => g.setAlpha(0.85 * p));
+      // 镜头抬高一点：池子里的人不被屏幕顶上的计时条压住；演完回到西奥身上
+      const cam = s.cameras.main;
+      cam.stopFollow();
+      cam.pan(cam.midPoint.x, cam.midPoint.y - px(18), 500, 'Sine.easeInOut');
       await this.dlg('dlg_ch1_under_pool', 'dlg_ch1_outskirts_under_pool');
+      s.follow(s.active, 0.2);
       this.st.setFlag('flag_found_ezra');
       this.st.setFlag('flag_saw_guardian');
       s.monsters.forEach((m) => { m.brain.enter('ALERT'); m.brain.focus = 1.0; });

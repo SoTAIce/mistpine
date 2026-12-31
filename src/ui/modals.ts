@@ -60,6 +60,8 @@ export interface DialogueHooks {
   onEnd(): void;
   /** 对话记录（GDD §11 #47）：显示一句时 / 选定选项时 */
   onLine?(speaker: string, name: string, text: string): void;
+  /** 换到哪个节点（过场里的演员跟着换姿势） */
+  onNode?(id: string): void;
   onChoice?(options: string[], picked: number): void;
 }
 
@@ -107,6 +109,7 @@ export class DialogueModal implements Modal {
     this.textEl.style.color = sp === 'system' ? '#9fd0ff' : sp === 'narrator' ? '#c8c2b4' : '';
     this.full = keyText(v.node.text);
     this.hooks.onLine?.(sp, name, v.node.text);
+    this.hooks.onNode?.(v.node_id);
     this.shown = 0;
     this.sel = 0;
     this.choicesEl.innerHTML = '';
@@ -186,6 +189,9 @@ export interface CheckHooks {
   onDone(r: CheckResult): void;
 }
 
+/** 面板底边离画面底边至少留 4 个世界像素（画面高 180） */
+export function checkFits(bottom: number, stageBottom: number, stageHeight: number): boolean { return bottom <= stageBottom - (stageHeight * 4) / 180; }
+
 export class CheckModal implements Modal {
   el: HTMLElement;
   private rows: HTMLElement[] = [];
@@ -230,6 +236,17 @@ export class CheckModal implements Modal {
     this.t = 0;
     this.result = this.hk.roll(this.hk.candidates[this.sel].id);
     this.die.classList.remove('hidden');
+    this.fit();
+  }
+
+  /** 骰子和结果两行都出来以后放不下（候选多、说明长）：骰子收小。掷骰一开始就定好，中途不再变 */
+  private fit(): void {
+    const box = this.el.parentElement?.getBoundingClientRect();
+    if (!box) return;
+    this.res.textContent = '　';
+    this.res.classList.remove('hidden');
+    this.el.classList.toggle('tight', !checkFits(this.el.getBoundingClientRect().bottom, box.bottom, box.height));
+    this.res.classList.add('hidden');
   }
 
   private showResult(): void {

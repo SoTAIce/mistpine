@@ -60,7 +60,7 @@ objects.push(
   { type: 'door_locked', id: 'door_ecard_prologue', layer: 'dark', sync: 'layer_only', open: false, event_open: true, ...PRO, x: 22, y: 14,
     emp: { class: 'large', effect: 'unlock', to_state: 'open', consent: null, ignore_lock: false, strain_override: 55, invalid_bark: '' },
     text: '电子门禁，读卡器亮着红灯。', note: '序章第一次干扰（+55，过 50 才看得见雪花、听得见哨音），永久解锁。位置在池子正南 5 格' },
-  ...[[22, 3], [26, 6], [18, 12], [22, 12], [18, 16], [26, 16]].map(([x, y], i) => ({ type: 'lamp', id: `lamp_prologue_alarm_${i + 1}`, layer: 'dark', sync: 'layer_only', state: 'blink', color: 'red', ambient: true, radius: 0, ...PRO, x, y, note: '红色闪烁应急灯，纯氛围：不是安全区也不是引诱源（序章没有叠影）' })),
+  ...[[22, 3], [26, 6], [18, 12], [24, 12], [18, 16], [26, 16]].map(([x, y], i) => ({ type: 'lamp', id: `lamp_prologue_alarm_${i + 1}`, layer: 'dark', sync: 'layer_only', state: 'blink', color: 'red', ambient: true, radius: 0, ...PRO, x, y, note: '红色闪烁应急灯，纯氛围：不是安全区也不是引诱源（序章没有叠影）' })),
 );
 // ───── 第三章状态（flag_ch3_start；设计 ch3_levels.md §4.1，裁决 2026-12-23）：现实层，东门进 → 南通道 → 西缺口 → 北场地 → 泵房门 ─────
 // 全部只在现实层（layer: real, sync: layer_only）；暗面本章不进。进泵房（flag_ch3_gate_entered）后碰撞和看守撤掉，之后本图只剩第 9 段从南墙外出口出来。

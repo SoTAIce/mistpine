@@ -89,6 +89,7 @@ import { continueCh3FromSave, enterCh3, jumpToCh3 } from '../story/ch3_segments'
 import { ch3Tuning } from '../game/ch3/tuning';
 import { ch3Silent, checkpointLive } from '../core/checkpoints';
 import { CH3_TEXT } from '../story/ch3_text';
+import { ezraLine } from '../story/ezra_film';
 import { Ch2Live, FENN_FACE_PROMPT, FENN_STRAIN_NOTE } from './ch2_live';
 import { clueReadyMuted, fennFaceDialogue } from '../story/ch2_director';
 export { mapCheckpointId };
@@ -2332,7 +2333,9 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       onCheck: (check, done) => this.openCheck(check, done),
       onLine: (sp, name, text) => this.dlog.line(sp, name, text),
       onChoice: (opts, i) => this.dlog.choice(opts, i),
+      onNode: (n) => ezraLine(this, id, n),
       onEnd: () => {
+        ezraLine(this, id, null);
         this.state.setVar(`seen_${id}`, 1);
         this.debug.dirty();
         onEnd?.();
@@ -2370,6 +2373,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       names: Object.fromEntries(Object.entries(DATA.characters).map(([k, c]) => [k, c.name])),
       hasFlag: (f) => this.state.hasFlag(f),
       itemCount: (i) => this.state.itemCount(i),
+      hasClue: (c) => this.state.hasClue(c),
       marked: this.markedTargets,
       marker: 'char_theo',
       bonus_cap: TU.d20.bonus_cap,
@@ -2408,7 +2412,7 @@ export class GameScene extends Phaser.Scene implements EffectHost {
       defaultIndex: Math.max(0, ids.indexOf(this.active.id)),
       roll: (sp) => { fenn?.fennFace(sp); return rollCheck(check, sp, ctx, this.rng); },
       animTime: TU.d20.roll_anim_time,
-      labelOf: (l) => bonusLabel(l, (id) => DATA.flags[id]?.desc ?? DATA.items[id]?.name),
+      labelOf: (l) => bonusLabel(l, (id) => DATA.flags[id]?.desc ?? DATA.items[id]?.name ?? DATA.clues[id]?.title),
       onDone: (r) => {
         const cid = check.id ?? 'check_unnamed';
         this.state.setVar(`${cid}_result`, r.result);

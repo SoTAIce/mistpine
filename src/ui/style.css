@@ -77,8 +77,8 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .chk .foot { margin-top: calc(var(--z) * 2px); font-size: calc(var(--z) * 6px); color: var(--dim); text-align: center; }
 .chk .die { font-size: calc(var(--z) * 22px); text-align: center; color: var(--ink); margin: calc(var(--z) * 2px) 0; }
 .chk .res { text-align: center; }
-/* 手机横屏：掷骰后多出骰子和结果两行，五个候选 + 两行说明时会伸出屏幕底，把骰子收小一点 */
-body.touch-ui .chk .die { font-size: calc(var(--z) * 16px); line-height: 1.1; margin: calc(var(--z) * 1px) 0; }
+/* 掷骰后多出骰子和结果两行，五个候选 + 两行说明时会伸出屏幕底，把骰子收小一点：触屏一直用小的，电脑只在放不下时用（CheckModal.fit） */
+body.touch-ui .chk .die, .chk.tight .die { font-size: calc(var(--z) * 16px); line-height: 1.1; margin: calc(var(--z) * 1px) 0; }
 .chk .res.ok { color: #7fe07f; } .chk .res.bad { color: var(--accent); } .chk .res.crit { color: var(--gold); }
 .menu { left: calc(var(--z) * 16px); right: calc(var(--z) * 16px); top: calc(var(--z) * 12px); bottom: calc(var(--z) * 12px); padding: calc(var(--z) * 5px) calc(var(--z) * 7px); display: flex; flex-direction: column; }
 .menu h2 { margin: 0 0 calc(var(--z) * 3px); font-size: calc(var(--z) * 9px); font-weight: normal; color: var(--gold); }

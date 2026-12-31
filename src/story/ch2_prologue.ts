@@ -4,6 +4,7 @@ import type { WObj } from '../game/world';
 import type { Ch2DirectorCtx } from './ch2_director';
 import { DATA } from '../data';
 import { k1 } from '../core/keybinds';
+import { showEzraFilm } from './ezra_film';
 import { ALARM_LAMPS, doorReached, DOOR_AT, POOL_AT, poolReached, PRO_DOOR, PRO_DRAIN_TRG, PRO_MAP, PRO_OBJ, PRO_POOL_TRG, PRO_VARS, prologueOn, throughDoor, type ProBeat } from '../game/ch2/prologue';
 
 export const PRO_DLG = {
@@ -69,8 +70,7 @@ export class Ch2Prologue {
 
   /** 池子里的以斯拉：和第一章一样，演到池下才出现 */
   private showEzra(): Phaser.GameObjects.Sprite | null {
-    const s = this.s, ep = s.world?.spawn('spawn_ezra_trapped');
-    return ep ? s.addActor('ezra', s.textures.exists('spr_ezra_trapped') ? 'spr_ezra_trapped' : 'actor_ezra_film', ep, { anim: 'spr_ezra_trapped_float', depth: 20003, originY: 0.5, alpha: this.done('pool') ? 1 : 0 }) : null;
+    return showEzraFilm(this.s, this.done('pool') ? 1 : 0);
   }
 
   private face(p: { x: number; y: number }): void { const a = this.s.active; a.moving = false; a.setFacingFromVec(p.x - a.x, p.y - a.y); }
